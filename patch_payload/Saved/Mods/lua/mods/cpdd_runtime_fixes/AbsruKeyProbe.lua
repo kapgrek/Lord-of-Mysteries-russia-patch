@@ -25,7 +25,7 @@ local U = require("mods.cpdd_runtime_fixes.AbsruExportUtil")
 local warn, get, nowMs = U.warn, U.get, U.nowMs
 
 local M = {}
-local S = { started = false, disabled = false, armed = false, done = false }
+local S = { started = false, disabled = false, armed = false, done = false, pending = false }
 
 -- Windows memory constants.
 local MEM_COMMIT  = 0x1000
@@ -283,6 +283,9 @@ function M.Start(loader, runtimeFixes, version, diag)
 end
 
 -- Armed on the first UIComponent.Open (world/UI up): schedule the one-shot probe once.
+-- During loading/menu screens Game.NewUIManager is not ready yet, so schedule() quietly
+-- fails and we retry on the next panel. The first such miss logs one breadcrumb so the
+-- log proves the module is alive instead of staying silent (TASK-055 follow-up).
 function M.OnPanelOpen(component)
     if not S.started or S.disabled or S.armed then
         return
@@ -290,6 +293,10 @@ function M.OnPanelOpen(component)
     if schedule(3, probe) then
         S.armed = true
         logline("armed version=" .. tostring(S.version or "") .. " (probe in 3s)")
+    elseif not S.pending then
+        S.pending = true
+        logline("loaded version=" .. tostring(S.version or "")
+            .. "; UI timer not ready yet (enter the world / open an in-game panel to arm)")
     end
 end
 
