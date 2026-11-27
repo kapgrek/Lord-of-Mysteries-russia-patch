@@ -12730,6 +12730,7 @@ local function installEventDrivenPanelRepair(value, environment)
         if type(original) == "function" then
             class[methodName] = runtimeFixes.diagWrap("ui:UIComponent." .. methodName, "ui", function(self, ...)
                 clearComponentCaches(self)
+                if runtimeFixes.ModelProbe then runtimeFixes.ModelProbe.OnPanelClose(self, methodName) end
                 return original(self, ...)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent", light = true })
         end

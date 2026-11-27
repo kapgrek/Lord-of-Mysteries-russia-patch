@@ -125,6 +125,8 @@ local cfg = {
     DelaySec = 10, GeometryMeshes = 1, FrameBudgetMs = 4, Textures = false, MipWaitMs = 3000,
     -- Wardrobe mode (TASK-052)
     Wardrobe = false, WardrobePanels = { "Fashion_Main_Panel" }, ScanSec = 1, StableSec = 2, MaxFiles = 3000, MaxMB = 4000,
+    -- TASK-053: the wardrobe preview actor classes (one "preview slot")
+    PreviewClasses = { "BP_LocalCharacter_C" },
 }
 local S = { started = false, disabled = false, errors = {}, errorTotal = 0, P = nil }
 
@@ -1690,6 +1692,14 @@ local function texQueue(T, rec, due)
     end
 end
 
+-- Classes Canvas cannot draw into a 2D target (TASK-053): skipped before any RT.
+K.TEX_SKIP_CLASSES = { Texture2DArray = true, TextureCube = true, TextureCubeArray = true, VolumeTexture = true }
+
+local function texSkipClass(rec)
+    local class = tostring(rec.class or "")
+    return K.TEX_SKIP_CLASSES[class] == true or class:find("^TextureRenderTarget") ~= nil
+end
+
 -- Collection and the export queue. A texture in T.known (exported earlier this
 -- session) is not queued: rec.source points at the record that exported it.
 local function texCollect(T, comps)
@@ -1719,7 +1729,9 @@ local function texCollect(T, comps)
             if T.known ~= nil then
                 T.known[rec.path] = rec
             end
-            if T.noExport then
+            if texSkipClass(rec) then
+                rec.status, rec.reason = "skipped", tostring(rec.class)
+            elseif T.noExport then
                 rec.status = "not exported"
             else
                 texQueue(T, rec, due)
@@ -1874,12 +1886,14 @@ local function texSummary(T)
         T.job.targets = {}
     end
     texRefresh(T)
-    local sum = { done = 0, failed = 0, flat = 0, streamed_unknown = 0, skipped = 0 }
+    local sum = { done = 0, failed = 0, flat = 0, streamed_unknown = 0, skipped = 0, unsupported = 0 }
     for _, rec in ipairs(T.list) do
         if rec.status == "ok" then
             sum.done = sum.done + 1
         elseif rec.status == "fail" then
             sum.failed = sum.failed + 1
+        elseif rec.status == "skipped" then
+            sum.unsupported = sum.unsupported + 1
         else
             sum.skipped = sum.skipped + 1
         end
@@ -1902,7 +1916,8 @@ local function texFinish(P, R, T)
         R.textures[key] = value
     end
     R.textures.current = nil
-    warn("[AbsruModel] textures done=" .. sum.done .. " failed=" .. sum.failed .. " flat=" .. sum.flat
+    warn("[AbsruModel] textures done=" .. sum.done .. " failed=" .. sum.failed .. " skipped=" .. sum.unsupported
+        .. " flat=" .. sum.flat
         .. " streamed_unknown=" .. sum.streamed_unknown .. " mb=" .. tostring(sum.mb)
         .. " json=" .. tostring(S.dir) .. tostring(S.prefix) .. "textures.json")
     return sum.done > 0 or #T.list == 0
@@ -1963,6 +1978,10 @@ end }
 -- scan), <costume>/{components,materials_index,textures}.json, textures/*.png (once
 -- per session), skeleton.json (once), index.json (after every capture).
 
+-- TASK-053: only the panel root opens the wardrobe, Close/Destroy of that root closes
+-- it (OnPanelClose), the active actor is the PreviewClasses slot (never NPC), and
+-- scans.jsonl records every slot / signature change.
+
 K.WARD_DIR = "wardrobe/"
 K.WARD_CLASSES = { "Character", "SkeletalMeshActor", "Pawn" }
 K.WARD_ASSET_ROOT = "/Game/Arts/Character/"
@@ -1971,6 +1990,10 @@ K.WARD_CANDIDATES_MAX = 32
 K.WARD_RENDER_SEC = 0.2       -- WasRecentlyRendered tolerance
 K.WARD_OPEN_MAX_SEC = 3600    -- no working close check: stop scanning after an hour
 K.WARD_RECHECK_SCANS = 10     -- an actor without a character mesh is signed again after this many scans
+K.WARD_CLOSE_POLLS = 3        -- TASK-053: fallback close needs this many "closed" polls in a row
+K.WARD_NO_PREVIEW_SEC = 10    -- "wardrobe no preview actor" after this long without one
+K.WARD_NEAR_CM = 2000         -- classes listed in that line: camera_dist up to this
+K.WARD_ROOTLESS_OPENS = 5     -- "wardrobe no root" after this many child opens without a root
 K.SKEL_ASSET_FIELDS = { "SkeletalMesh", "SkinnedAsset", "SkeletalMeshAsset" }
 K.SKEL_ASSET_METHODS = { "GetSkeletalMeshAsset", "GetSkinnedAsset" }
 
@@ -2068,7 +2091,7 @@ local function wardCandidates(W, first)
     local list, seen, tried, examined = {}, {}, {}, 0
     local t0 = nowMs()
     local function consider(actor, via)
-        if actor == nil or #list >= K.WARD_CANDIDATES_MAX or examined >= K.WARD_ACTORS_MAX then
+        if actor == nil then
             return
         end
         local path = objectPath(actor)
@@ -2076,9 +2099,21 @@ local function wardCandidates(W, first)
             return
         end
         seen[path] = true
-        -- Known candidates are signed every scan; rejected actors are rechecked every
-        -- WARD_RECHECK_SCANS scans; other new actors wait for the next scan past FrameBudgetMs.
-        if W.actors[path] == nil then
+        -- TASK-053: preview-class actors and the player are signed every scan and never
+        -- wait for the budget or the caps. Other actors (NPC, other players) are only
+        -- listed for scan.json / scans.jsonl: signed once, re-signed every WARD_RECHECK_SCANS scans.
+        local class = className(actor)
+        local preview = cfg.PreviewSet[tostring(class)] == true
+        local st = W.actors[path]
+        if not preview and path ~= W.player then
+            if #list >= K.WARD_CANDIDATES_MAX or examined >= K.WARD_ACTORS_MAX then
+                return
+            end
+            if st ~= nil and st.cand ~= nil and W.scans - st.signed < K.WARD_RECHECK_SCANS then
+                st.cand.actor = actor
+                list[#list + 1] = st.cand
+                return
+            end
             local rejected = W.rejected[path]
             if rejected ~= nil and W.scans - rejected < K.WARD_RECHECK_SCANS then
                 return
@@ -2091,8 +2126,14 @@ local function wardCandidates(W, first)
         examined = examined + 1
         local sig, parts, leader, character = wardSign(actor)
         if character then
-            list[#list + 1] = { actor = actor, path = path, class = className(actor), via = via, sig = sig,
-                parts = parts, leader = leader }
+            local c = { actor = actor, path = path, class = class, via = via, sig = sig, parts = parts, leader = leader,
+                preview = preview }
+            list[#list + 1] = c
+            if st == nil then
+                st = {}
+                W.actors[path] = st
+            end
+            st.cand, st.signed = c, W.scans
         else
             W.rejected[path] = W.scans
         end
@@ -2147,38 +2188,56 @@ local function wardDetails(W, c)
     c.player = c.path == W.player
 end
 
--- The active actor: the last whose signature changed; before any change the
--- recently rendered one nearest to the camera, a non-player one on a tie.
+-- The preview slot (TASK-053): a PreviewClasses actor, the recently rendered one
+-- nearest to the camera if there are several. The player's own character only while
+-- no preview actor was seen since the root opened. NPC and other players never.
 local function wardChoose(W, list)
-    local best = nil
-    for _, c in ipairs(list) do
-        local st = W.actors[c.path]
-        if st.changedMs ~= nil and (best == nil or st.changedMs > W.actors[best.path].changedMs) then
-            best = c
-        end
-    end
-    if best ~= nil then
-        return best, "signature changed"
-    end
+    local best, previews = nil, 0
     local function rank(c)
-        return (c.rendered == true and 0 or (c.rendered == "unknown" and 1 or 2)), c.camera_dist or math.huge,
-            c.player and 1 or 0
+        return (c.rendered == true and 0 or (c.rendered == "unknown" and 1 or 2)), c.camera_dist or math.huge
     end
     for _, c in ipairs(list) do
-        if best == nil then
-            best = c
-        else
-            local r1, d1, p1 = rank(c)
-            local r2, d2, p2 = rank(best)
-            if r1 < r2 or (r1 == r2 and (d1 < d2 or (d1 == d2 and p1 < p2))) then
+        if c.preview then
+            previews = previews + 1
+            if best == nil then
                 best = c
+            else
+                local r1, d1 = rank(c)
+                local r2, d2 = rank(best)
+                if r1 < r2 or (r1 == r2 and d1 < d2) then
+                    best = c
+                end
             end
         end
     end
-    if best == nil then
-        return nil, "no candidates"
+    if best ~= nil then
+        W.previewSeen = true
+        return best, previews == 1 and "preview class" or "preview class, rendered, nearest to camera"
     end
-    return best, #list == 1 and "only candidate" or "rendered, nearest to camera"
+    if not W.previewSeen then
+        for _, c in ipairs(list) do
+            if c.player then
+                return c, "player (no preview actor)"
+            end
+        end
+    end
+    return nil, W.previewSeen and "preview actor gone" or "no preview actor"
+end
+
+-- Up to n candidates nearest to the camera, for scans.jsonl.
+local function nearestViews(list, n)
+    local sorted = {}
+    for _, c in ipairs(list) do
+        sorted[#sorted + 1] = c
+    end
+    table.sort(sorted, function(a, b) return (a.camera_dist or math.huge) < (b.camera_dist or math.huge) end)
+    local out = {}
+    for index = 1, math.min(n, #sorted) do
+        local c = sorted[index]
+        out[#out + 1] = { class = c.class, dist = c.camera_dist, rendered = c.rendered, preview = c.preview == true,
+            player = c.player }
+    end
+    return arr(out)
 end
 
 local function wardIndex(W)
@@ -2194,6 +2253,8 @@ local function wardIndex(W)
     end
     writeJson(K.WARD_DIR .. "index.json", {
         started = W.started, panels = W.panels, opens = W.opens, open = W.open, scans = W.scans,
+        child_opens = W.childOpens, child_opens_closed = W.childOpensClosed, preview_classes = arr(cfg.PreviewClasses),
+        preview_path_changes = W.pathChanges, signature_changes = W.sigChanges,
         open_check = W.openCheck, close_reason = W.closeReason, player = W.player, active = W.active,
         skeleton = W.skeleton, scan_ms = W.scanMs, budget_skips = W.budgetSkips,
         totals = { files = W.total.files, mb = U.mb(W.total.bytes), limited = W.limited == true,
@@ -2208,6 +2269,7 @@ local function wardFinish(W, costume)
         local sum = texSummary(T)
         costume.textures, costume.textures_done, costume.textures_failed = #T.list, sum.done, sum.failed
         costume.textures_flat, costume.files, costume.mb = sum.flat, sum.files, sum.mb
+        costume.textures_skipped = sum.unsupported
         local stale = 0
         for _, rec in ipairs(T.list) do
             if rec.status == "stale" then
@@ -2221,7 +2283,7 @@ local function wardFinish(W, costume)
     costume.ms = math.floor(nowMs() - costume.startedMs + 0.5)
     warn("[AbsruModel] costume #" .. costume.n .. " name=" .. costume.name .. " comps=" .. costume.comps
         .. " textures new=" .. tostring(costume.textures_new or 0) .. " shared=" .. tostring(costume.textures_shared or 0)
-        .. " ms=" .. costume.ms)
+        .. " skipped=" .. tostring(costume.textures_skipped or 0) .. " ms=" .. costume.ms)
     wardIndex(W)
 end
 
@@ -2231,7 +2293,7 @@ local function wardMaybeClose(W)
     end
     W.closing = false
     warn("[AbsruModel] wardrobe close costumes=" .. #W.costumes .. " textures=" .. W.total.files
-        .. " mb=" .. tostring(U.mb(W.total.bytes)))
+        .. " mb=" .. tostring(U.mb(W.total.bytes)) .. " reason=" .. tostring(W.closeReason))
     wardIndex(W)
 end
 
@@ -2340,14 +2402,37 @@ local function wardCapture(W, c, reason)
 end
 
 local function candidateView(W, c)
-    local st = W.actors[c.path] or {}
     return {
         class = c.class, path = c.path, via = c.via, level = c.level, camera_dist = c.camera_dist,
-        rendered = c.rendered, player = c.player, parts = c.parts, leader = objectName(c.leader),
-        signature = c.sig, changes = st.changes, location = c.location,
+        rendered = c.rendered, player = c.player, preview = c.preview == true, parts = c.parts,
+        leader = objectName(c.leader), signature = c.sig, location = c.location,
     }
 end
 
+-- wardrobe/scans.jsonl: one line per costume change of the slot (kept in memory, rewritten).
+K.WARD_SCANLOG_MAX = 500
+
+local function wardScanLog(W, list, active, via, pathChanged)
+    local line = {
+        t = stamp("%H:%M:%S"), scan = W.scans, open = W.opens, class = active and active.class or nil,
+        path = active and active.path or nil, path_changed = pathChanged, via = via,
+        signature = active and clip(active.sig) or nil, parts = active and active.parts or nil,
+        nearest = nearestViews(list, 5),
+    }
+    local ok, text = pcall(S.encode, line)
+    if not ok or type(text) ~= "string" then
+        return
+    end
+    W.scanLog[#W.scanLog + 1] = text
+    if #W.scanLog > K.WARD_SCANLOG_MAX then
+        table.remove(W.scanLog, 1)
+    end
+    writeText(K.WARD_DIR .. "scans.jsonl", table.concat(W.scanLog, "\n") .. "\n")
+end
+
+-- One scan: candidates, the preview slot and its signature timer. The slot keeps
+-- its state when the preview actor is recreated with a new path (TASK-053): only a
+-- new signature restarts StableSec. Captures come from the slot only.
 local function wardScan(W, first)
     local t0 = nowMs()
     W.scans = W.scans + 1
@@ -2356,16 +2441,10 @@ local function wardScan(W, first)
     local now = nowMs()
     for _, c in ipairs(list) do
         wardDetails(W, c)
-        local st = W.actors[c.path]
-        if st == nil then
-            W.actors[c.path] = { sig = c.sig, sinceMs = now, changes = 0 }
-        elseif st.sig ~= c.sig then
-            st.sig, st.sinceMs, st.changedMs, st.changes = c.sig, now, now, st.changes + 1
-        end
     end
     local active, via = wardChoose(W, list)
     W.scanMs = math.floor(nowMs() - t0 + 0.5)
-    if first then
+    if first and W.opens == 1 then
         local views = {}
         for _, c in ipairs(list) do
             views[#views + 1] = candidateView(W, c)
@@ -2373,45 +2452,81 @@ local function wardScan(W, first)
         writeJson(K.WARD_DIR .. "scan.json", {
             t = stamp("%Y-%m-%d %H:%M:%S"), ms = W.scanMs, actor_scan_ms = W.actorScanMs, examined = examined,
             panel = W.uid, player = W.player, camera = W.camera, queries = arr(tried), candidates = arr(views),
-            active = active and active.path or nil, active_via = via,
+            active = active and active.path or nil, active_via = via, preview_classes = arr(cfg.PreviewClasses),
         })
     end
-    if active ~= nil then
-        if W.activePath ~= active.path then
-            if W.activePath ~= nil then
-                warn("[AbsruModel] wardrobe active=" .. tostring(active.class) .. " via=" .. tostring(via))
+    if not W.noPreviewLogged and not W.previewSeen and now - W.openedMs >= K.WARD_NO_PREVIEW_SEC * 1000 then
+        W.noPreviewLogged = true
+        local near, seen = {}, {}
+        for _, c in ipairs(list) do
+            if (c.camera_dist or math.huge) <= K.WARD_NEAR_CM and not seen[tostring(c.class)] then
+                seen[tostring(c.class)] = true
+                near[#near + 1] = tostring(c.class)
             end
-            W.activePath = active.path
         end
-        W.active = { class = active.class, path = active.path, via = via, player = active.player }
-        local st = W.actors[active.path]
-        if now - st.sinceMs >= cfg.StableSec * 1000 and not W.bySig[st.sig] then
-            local ok, err = pcall(wardCapture, W, active, via)
-            if not ok then
-                W.bySig[st.sig] = true
-                noteError("wardrobe_capture", err)
-            end
+        warn("[AbsruModel] wardrobe no preview actor classes=" .. (#near > 0 and table.concat(near, ",") or "-"))
+    end
+    if active == nil then
+        return list, nil, via
+    end
+    local slot = W.slot
+    local pathChanged = slot ~= nil and slot.path ~= active.path
+    if slot == nil or slot.preview ~= (active.preview == true) then
+        slot = { preview = active.preview == true, path = active.path, sig = active.sig, sinceMs = now, changes = 0 }
+        W.slot = slot
+        pathChanged = false
+        warn("[AbsruModel] wardrobe active=" .. tostring(active.class) .. " path_changed=no via=" .. tostring(via)
+            .. " dist=" .. tostring(active.camera_dist) .. " rendered=" .. tostring(active.rendered))
+        pcall(wardScanLog, W, list, active, via, false)
+    elseif pathChanged then
+        W.pathChanges = W.pathChanges + 1
+        slot.path = active.path
+        warn("[AbsruModel] wardrobe active=" .. tostring(active.class) .. " path_changed=yes via=" .. tostring(via)
+            .. " dist=" .. tostring(active.camera_dist) .. " rendered=" .. tostring(active.rendered))
+    end
+    if slot.sig ~= active.sig then
+        slot.sig, slot.sinceMs, slot.changes = active.sig, now, slot.changes + 1
+        W.sigChanges = W.sigChanges + 1
+        pcall(wardScanLog, W, list, active, via, pathChanged)
+    end
+    W.active = { class = active.class, path = active.path, via = via, player = active.player,
+        preview = active.preview == true, dist = active.camera_dist, rendered = active.rendered }
+    if now - slot.sinceMs >= cfg.StableSec * 1000 and not W.bySig[slot.sig] then
+        local ok, err = pcall(wardCapture, W, active, via)
+        if not ok then
+            W.bySig[slot.sig] = true
+            noteError("wardrobe_capture", err)
         end
     end
     return list, active, via
 end
 
--- Whether the panel is still open: userWidget IsInViewport / IsVisible (false from any closes it).
+-- Fallback close check (TASK-053): IsVisible / GetVisibility of the root userWidget.
+-- IsInViewport is false on a visible KGUI panel: recorded, never used to close.
 local function panelOpen(W)
     local widget = get(W.panel, "userWidget") or get(W.panel, "widget")
     if widget == nil then
         return nil, "no userWidget"
     end
     local open, via = nil, {}
-    for _, method in ipairs({ "IsInViewport", "IsVisible" }) do
-        local ok, value = callMethod(widget, method)
-        if ok and type(value) == "boolean" then
-            via[#via + 1] = method .. "=" .. tostring(value)
-            if value == false then
-                open = false
-            elseif open == nil then
-                open = true
-            end
+    local okVp, inViewport = callMethod(widget, "IsInViewport")
+    if okVp and type(inViewport) == "boolean" then
+        via[#via + 1] = "IsInViewport=" .. tostring(inViewport)
+    end
+    local ok, visible = callMethod(widget, "IsVisible")
+    if ok and type(visible) == "boolean" then
+        via[#via + 1] = "IsVisible=" .. tostring(visible)
+        open = visible
+    end
+    local okV, visibility = callMethod(widget, "GetVisibility")
+    visibility = okV and tonumber(visibility) or nil
+    if visibility ~= nil then
+        via[#via + 1] = "GetVisibility=" .. visibility
+        -- ESlateVisibility: 1 Collapsed, 2 Hidden.
+        if visibility == 1 or visibility == 2 then
+            open = false
+        elseif open == nil then
+            open = true
         end
     end
     return open, #via > 0 and table.concat(via, " ") or "no check"
@@ -2419,21 +2534,28 @@ end
 
 local function wardClose(W, reason)
     W.open, W.closing, W.closeReason = false, true, reason
+    W.gen = W.gen + 1
     wardMaybeClose(W)
 end
 
 local wardTick
 
-wardTick = function()
+-- gen: the open this tick chain belongs to; a reopen starts a new chain.
+wardTick = function(gen)
     local W = S.W
-    if W == nil or not W.open or S.disabled then
+    if W == nil or not W.open or S.disabled or gen ~= W.gen then
         return
     end
     local open, via = panelOpen(W)
     W.openCheck = via
     if open == false then
-        wardClose(W, via)
-        return
+        W.closedPolls = W.closedPolls + 1
+        if W.closedPolls >= K.WARD_CLOSE_POLLS then
+            wardClose(W, "poll:" .. via)
+            return
+        end
+    else
+        W.closedPolls = 0
     end
     if open == nil and nowMs() - W.openedMs > K.WARD_OPEN_MAX_SEC * 1000 then
         wardClose(W, "timeout (" .. tostring(via) .. ")")
@@ -2443,37 +2565,59 @@ wardTick = function()
     if not ok then
         noteError("wardrobe_scan", err)
     end
-    schedule(cfg.ScanSec, wardTick)
+    schedule(cfg.ScanSec, function() wardTick(gen) end)
 end
 
--- Child components open first and share the panel uid: the root's userWidget is named uid.
+-- Only the root component opens the wardrobe: child components open first and share
+-- the panel uid, the root's userWidget is named uid (TASK-018, TASK-053).
 local function wardPanel(component)
     local W = S.W
     local uid = componentUid(component)
     if not cfg.PanelSet[uid] then
         return
     end
-    local root = objectName(get(component, "userWidget") or get(component, "widget")) == uid
-    if W.open then
-        if root then
-            W.panel = component
+    local widgetName = objectName(get(component, "userWidget") or get(component, "widget"))
+    if widgetName ~= uid then
+        if W.open then
+            W.childOpens = W.childOpens + 1
+        else
+            W.childOpensClosed = W.childOpensClosed + 1
+            if W.childOpensClosed == K.WARD_ROOTLESS_OPENS and W.opens == 0 then
+                warn("[AbsruModel] wardrobe no root uid=" .. uid .. " widget=" .. tostring(widgetName)
+                    .. " child_opens=" .. W.childOpensClosed)
+            end
         end
         return
     end
+    if W.open then
+        W.panel = component
+        return
+    end
     W.panel, W.uid, W.open, W.closing, W.closeReason = component, uid, true, false, nil
-    W.opens = W.opens + 1
+    W.opens, W.gen, W.closedPolls = W.opens + 1, W.gen + 1, 0
     W.openedMs = nowMs()
+    W.slot, W.previewSeen, W.noPreviewLogged = nil, false, false
     if W.ctx == nil and type(GetContextObject) == "function" then
         local ok, value = pcall(GetContextObject)
         W.ctx = ok and value or nil
     end
+    local gen = W.gen
     local list, active, via = wardScan(W, true)
     warn("[AbsruModel] wardrobe open candidates=" .. #list .. " active=" .. tostring(active and active.class or "nil")
         .. " via=" .. tostring(via))
     wardIndex(W)
-    if not schedule(cfg.ScanSec, wardTick) then
+    if not schedule(cfg.ScanSec, function() wardTick(gen) end) then
         W.open = false
     end
+end
+
+-- Close / Destroy of the same root component object closes the wardrobe.
+local function wardPanelClose(component, method)
+    local W = S.W
+    if not W.open or component ~= W.panel then
+        return
+    end
+    wardClose(W, "event:" .. tostring(method))
 end
 
 -- Driver -----------------------------------------------------------------------
@@ -2613,6 +2757,17 @@ function M.OnPanelOpen(component)
     end
 end
 
+-- Called from the UIComponent Close/Destroy/OnDestroy/Dispose wrapper in Init.lua (TASK-053).
+function M.OnPanelClose(component, method)
+    if S.W == nil or S.disabled or component == nil then
+        return
+    end
+    local ok, err = pcall(wardPanelClose, component, method)
+    if not ok then
+        noteError("wardrobe_close", err)
+    end
+end
+
 -- diag: the started AbsruDiagnostics module (EncodeJson, JsonArray).
 function M.Start(loader, runtimeFixes, version, diag)
     if S.started then
@@ -2646,6 +2801,13 @@ function M.Start(loader, runtimeFixes, version, diag)
         cfg.StableSec = math.max(0, tonumber(flags.StableSec) or cfg.StableSec)
         cfg.MaxFiles = tonumber(flags.MaxFiles) or cfg.MaxFiles
         cfg.MaxMB = tonumber(flags.MaxMB) or cfg.MaxMB
+        local previews = {}
+        cfg.PreviewSet = {}
+        for _, class in ipairs(type(flags.PreviewClasses) == "table" and flags.PreviewClasses or cfg.PreviewClasses) do
+            previews[#previews + 1] = tostring(class)
+            cfg.PreviewSet[tostring(class)] = true
+        end
+        cfg.PreviewClasses = previews
     end
     if cfg.Textures then
         for index, stage in ipairs(STAGES) do
@@ -2702,10 +2864,13 @@ function M.Start(loader, runtimeFixes, version, diag)
         local config = S.P.result.config
         config.Wardrobe, config.WardrobePanels, config.ScanSec = true, arr(cfg.WardrobePanels), cfg.ScanSec
         config.StableSec, config.MaxFiles, config.MaxMB = cfg.StableSec, cfg.MaxFiles, cfg.MaxMB
+        config.PreviewClasses = arr(cfg.PreviewClasses)
         S.W = {
             started = stamp("%Y-%m-%d %H:%M:%S"), panels = cfg.WardrobePanels, opens = 0, open = false, scans = 0,
             actors = {}, rejected = {}, costumes = {}, bySig = {}, names = {}, queue = {}, known = {}, fileNames = {},
             total = { files = 0, bytes = 0 }, share = {},
+            childOpens = 0, childOpensClosed = 0, pathChanges = 0, sigChanges = 0, gen = 0, closedPolls = 0,
+            scanLog = {},
         }
     end
     writeProbe()

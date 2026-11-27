@@ -611,8 +611,11 @@ $flat = @($texList | Where-Object { (Get-V $_ 'flat') -eq $true } | ForEach-Obje
 $notStreamed = @($texList | Where-Object { $null -ne (Get-V $_ 'streamed') -and (Get-V $_ 'streamed') -ne $true } | ForEach-Object { "$(Get-V $_ 'name') ($(Format-Cell (Get-V $_ 'streamed')))" })
 $readme.Add("- ``flat`` (одинаковый цвет во всех точках сетки 4×4 у текстуры больше 64 px — непрогруженный мип или пустая текстура): $(if ($flat.Count) { $flat -join ', ' } else { 'нет' })")
 $readme.Add("- ``streamed`` не true (мипы могли не догрузиться — повторить с большим MipWaitMs): $(if ($notStreamed.Count) { $notStreamed -join ', ' } else { 'нет' })")
-$failed = @($texList | Where-Object { (Get-V $_ 'status') -ne 'ok' } | ForEach-Object { "$(Get-V $_ 'name'): $(Format-Cell (Get-V $_ 'status')) $(Format-Cell (Get-V $_ 'error'))" })
+$failed = @($texList | Where-Object { (Get-V $_ 'status') -ne 'ok' -and (Get-V $_ 'status') -ne 'skipped' } | ForEach-Object { "$(Get-V $_ 'name'): $(Format-Cell (Get-V $_ 'status')) $(Format-Cell (Get-V $_ 'error'))" })
 $readme.Add("- Не выгружены: $(if ($failed.Count) { $failed -join '; ' } else { 'нет' })")
+# TASK-053: Texture2DArray, TextureCube и т. п. Canvas не рисует — пропущены до экспорта, это не ошибка.
+$unsupported = @($texList | Where-Object { (Get-V $_ 'status') -eq 'skipped' } | ForEach-Object { "$(Get-V $_ 'name') ($(Format-Cell (Get-V $_ 'reason')))" })
+$readme.Add("- Пропущены (класс не рисуется Canvas): $(if ($unsupported.Count) { $unsupported -join ', ' } else { 'нет' })")
 $readme.Add('')
 $readme.Add('## Normal map')
 $readme.Add('')
@@ -737,7 +740,7 @@ $skeletonSrc = Join-Path $wardRaw 'skeleton.json'
 if ((Test-Path -LiteralPath $skeletonSrc) -and -not (Test-Path -LiteralPath (Join-Path $wardOut 'skeleton.json'))) {
     Copy-Item -LiteralPath $skeletonSrc -Destination (Join-Path $wardOut 'skeleton.json')
 }
-foreach ($name in 'index.json', 'scan.json') {
+foreach ($name in 'index.json', 'scan.json', 'scans.jsonl') {
     $source = Join-Path $wardRaw $name
     if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $wardOut ("last_" + $name)) -Force }
 }
@@ -751,7 +754,7 @@ Write-Text $registryFile ($json.Serialize(@($plain)))
 
 # index.md: все костюмы реестра и текстуры, общие для нескольких костюмов.
 $md = New-Object System.Collections.Generic.List[string]
-$md.Add('# Костюмы из гардероба (TASK-052)')
+$md.Add('# Костюмы из гардероба (TASK-052, TASK-053)')
 $md.Add('')
 $md.Add("Собрано костюмов: $($registry.Count). Последний сбор: ``$raw`` (новых или пересобранных: $built, пропущено как уже собранные: $skipped).")
 $md.Add('')
@@ -780,6 +783,18 @@ if ($shared.Count -eq 0) { $md.Add('Нет: каждая текстура вст
     $md.Add('| Текстура | Костюмов | Где |')
     $md.Add('|---|---|---|')
     foreach ($key in $shared) { $md.Add("| $key | $($usedBy[$key].Count) | $(($usedBy[$key] -join ', ')) |") }
+}
+$md.Add('')
+# TASK-053: как гардероб открывался, закрывался и какой актёр показывал костюм (index.json последней сессии).
+$md.Add('## Диагностика последней сессии')
+$md.Add('')
+if ($null -eq $session) { $md.Add('`wardrobe/index.json` нет.') } else {
+    $activeView = Get-V $session 'active'
+    $md.Add("- Открытий гардероба (корень панели): $(Format-Cell (Get-V $session 'opens')); открытий дочерних компонентов при открытом: $(Format-Cell (Get-V $session 'child_opens')), при закрытом: $(Format-Cell (Get-V $session 'child_opens_closed')); сканов: $(Format-Cell (Get-V $session 'scans')).")
+    $md.Add("- Закрытие: $(Format-Cell (Get-V $session 'close_reason')); последняя проверка видимости: $(Format-Cell (Get-V $session 'open_check')).")
+    $md.Add("- Классы превью: $(Format-Cell ((@(Get-List (Get-V $session 'preview_classes'))) -join ', ')); смен пути актёра превью: $(Format-Cell (Get-V $session 'preview_path_changes')); смен подписи: $(Format-Cell (Get-V $session 'signature_changes')).")
+    $md.Add("- Последний активный актёр: $(Format-Cell (Get-V $activeView 'class')) (``$(Format-Cell (Get-V $activeView 'path'))``), причина: $(Format-Cell (Get-V $activeView 'via')).")
+    $md.Add('- Подробно по каждой смене костюма: `last_scans.jsonl` (активный слот и 5 ближайших к камере кандидатов).')
 }
 $md.Add('')
 $md.Add('## C7.log')
