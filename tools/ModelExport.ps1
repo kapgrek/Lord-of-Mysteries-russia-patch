@@ -1,30 +1,34 @@
-﻿# ModelExport.ps1 — сбор результатов пробы моделей персонажа из игры (TASK-050, docs/tasks/TASK-050-model-probe.md).
+﻿# ModelExport.ps1 — сбор результатов пробы моделей и текстур персонажа из игры
+# (TASK-050 docs/tasks/TASK-050-model-probe.md, TASK-051 docs/tasks/TASK-051-costume-textures.md).
 #
 # Из игры только ЧИТАЕТ: Saved/Mods/logs/model/** (или Saved/Mods/logs/model-*, если модуль не смог
 # создать подпапку), строки [AbsruModel] из Saved/Logs/C7.log и Saved/Mods/lua/absoluteru_dev.lua.
 # В папке игры ничего не создаёт, не меняет и не удаляет. Всё пишется в reference/model_export/.
 #
-# -ProbeOnly   копия результатов пробы в raw/<yyyy-MM-dd_HHmm>/ и probe_summary.md: актёр и способ,
+# -ProbeOnly   копия результатов в raw/<yyyy-MM-dd_HHmm>/ и probe_summary.md: актёр и способ,
 #              компоненты (меш, ведущий, слоты материалов, морфы), кости, итог каждого способа
 #              копирования геометрии, OBJ с числом вершин и граней.
-# без ключа    полная выгрузка пока не реализована (отдельная задача после пробы).
+# без ключа    то же и сборка <имя ведущего меша>/ (режим ModelExport.Textures, TASK-051):
+#              textures/<компонент>/ и textures/_shared/ (PNG проверены по заголовку), JSON,
+#              README.md (компонент → меш → слоты → текстуры, flat, не прогруженные мипы,
+#              каналы масок, проверка normal map; для «сырого» BC5 с B ≈ 0 — копия *.rebuilt.png).
+# -FromRaw <папка>  пересборка из готовой raw-копии, без игры.
 #
 # Примеры:
+#   powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1
 #   powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -ProbeOnly
-#   powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -ProbeOnly -GameDir temp\fake_game -Out temp\model_test
+#   powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -FromRaw reference\model_export\raw\2026-11-27_1900
+#   powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -GameDir temp\fake_game -Out temp\model_test
 param(
     [string]$GameDir,
     [string]$Out,                  # по умолчанию reference/model_export
-    [switch]$ProbeOnly
+    [switch]$ProbeOnly,
+    [string]$FromRaw
 )
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Web.Extensions
-
-if (-not $ProbeOnly) {
-    throw 'Полная выгрузка моделей не реализована: запустите с -ProbeOnly (TASK-050).'
-}
 
 $repo = Split-Path $PSScriptRoot -Parent
 function Resolve-Full([string]$path) {
@@ -34,12 +38,16 @@ function Resolve-Full([string]$path) {
 $Out = Resolve-Full $(if ($Out) { $Out } else { Join-Path $repo 'reference\model_export' })
 if (-not $GameDir -and (Test-Path 'D:\Games\GMZZLauncher\Game\C7')) { $GameDir = 'D:\Games\GMZZLauncher\Game\C7' }
 $GameDir = Resolve-Full $GameDir
-if (-not $GameDir -or -not (Test-Path -LiteralPath (Join-Path $GameDir 'Saved'))) {
-    throw "Папка игры не найдена: '$GameDir'. Укажите -GameDir <...\C7>."
+$FromRaw = Resolve-Full $FromRaw
+if ($FromRaw) {
+    if (-not (Test-Path -LiteralPath $FromRaw -PathType Container)) { throw "Папка -FromRaw не найдена: '$FromRaw'." }
+} elseif (-not $GameDir -or -not (Test-Path -LiteralPath (Join-Path $GameDir 'Saved'))) {
+    throw "Папка игры не найдена: '$GameDir'. Укажите -GameDir <...\C7> или -FromRaw <папка raw>."
 }
 
 # Никогда не писать в папку игры.
 function Assert-OutsideGame([string]$path) {
+    if (-not $GameDir) { return }
     $game = $GameDir.TrimEnd('\') + '\'
     $full = (Resolve-Full $path).TrimEnd('\') + '\'
     if ($full.StartsWith($game, [StringComparison]::OrdinalIgnoreCase)) {
@@ -92,6 +100,13 @@ function Format-Vec($v) {
 }
 
 # 1. Копирование ИЗ игры -------------------------------------------------------------------------
+if ($FromRaw) {
+    $raw = $FromRaw
+    Assert-OutsideGame $raw
+    $logFile = Join-Path $raw 'C7_AbsruModel.log'
+    $logLines = @(if (Test-Path -LiteralPath $logFile) { [IO.File]::ReadAllLines($logFile, $utf8) | Where-Object { $_ -ne '' } })
+    Write-Host "Пересборка из $raw (строк [AbsruModel]: $($logLines.Count))"
+} else {
 $gameSaved = Join-Path $GameDir 'Saved'
 $logsDir = Join-Path $gameSaved 'Mods\logs'
 $raw = Join-Path $Out ('raw\' + (Get-Date -Format 'yyyy-MM-dd_HHmm'))
@@ -140,6 +155,7 @@ Write-Text (Join-Path $raw 'C7_AbsruModel.log') (($logLines -join "`n") + "`n")
 $flagsFile = Join-Path $gameSaved 'Mods\lua\absoluteru_dev.lua'
 if (Test-Path -LiteralPath $flagsFile) { Copy-Item -LiteralPath $flagsFile -Destination (Join-Path $raw 'absoluteru_dev.lua') }
 Write-Host "Скопировано из игры: $($sources.Count) файлов, строк [AbsruModel]: $($logLines.Count) -> $raw"
+}
 
 # 2. Сводка пробы ---------------------------------------------------------------------------------
 $report = New-Object System.Collections.Generic.List[string]
@@ -337,6 +353,292 @@ if ($objs.Count -eq 0) {
     $report.Add('Координаты OBJ — единицы Unreal (см), ось Z вверх, левая система; `vt` = (u, 1 − v). В Blender: импорт OBJ с Up = Z, Forward = −Y (или Y) и масштабом 0.01.')
 }
 
+$texturesState = Get-V $probe 'textures'
+if ($null -ne $texturesState) {
+    $report.Add('')
+    $report.Add('## Текстуры (TASK-051)')
+    $report.Add('')
+    $report.Add('Итог стадии `textures`: ' + (Format-Cell $texturesState))
+}
+
 $summary = Join-Path $raw 'probe_summary.md'
 Write-Text $summary (($report -join "`n") + "`n")
 Write-Host "Сводка: $summary"
+
+if ($ProbeOnly) { return }
+
+# 3. Сборка текстур костюма (TASK-051) ------------------------------------------------------------
+$texJson = Read-Json (Join-Path $raw 'textures.json')
+if ($null -eq $texJson) {
+    Write-Warning "В '$raw' нет textures.json: проба шла без ModelExport.Textures = true. Собрана только сводка."
+    return
+}
+
+# Статистика PNG и пересборка Z normal map — на C#: циклы по пикселям в PowerShell слишком медленные.
+Add-Type -AssemblyName System.Drawing
+if (-not ('AbsruPng' -as [type])) {
+    Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Runtime.InteropServices;
+public static class AbsruPng {
+    // Ширина и высота из IHDR; null, если сигнатура не PNG.
+    public static int[] Header(string path) {
+        byte[] head = new byte[24];
+        using (FileStream f = File.OpenRead(path)) { if (f.Read(head, 0, 24) < 24) return null; }
+        byte[] sig = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+        for (int i = 0; i < 8; i++) if (head[i] != sig[i]) return null;
+        int w = (head[16] << 24) | (head[17] << 16) | (head[18] << 8) | head[19];
+        int h = (head[20] << 24) | (head[21] << 16) | (head[22] << 8) | head[23];
+        return new int[] { w, h };
+    }
+    static byte[] Pixels(Bitmap bmp) {
+        Rectangle r = new Rectangle(0, 0, bmp.Width, bmp.Height);
+        BitmapData d = bmp.LockBits(r, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        try {
+            byte[] buf = new byte[d.Stride * d.Height];
+            Marshal.Copy(d.Scan0, buf, 0, buf.Length);
+            byte[] px = new byte[bmp.Width * bmp.Height * 4];
+            for (int y = 0; y < bmp.Height; y++) Buffer.BlockCopy(buf, y * d.Stride, px, y * bmp.Width * 4, bmp.Width * 4);
+            return px;
+        } finally { bmp.UnlockBits(d); }
+    }
+    // R, G, B, A: среднее, стандартное отклонение, минимум, максимум (BGRA в памяти).
+    public static double[] Stats(string path) {
+        using (Bitmap bmp = new Bitmap(path)) {
+            byte[] px = Pixels(bmp);
+            double[] sum = new double[4], sq = new double[4], min = { 255, 255, 255, 255 }, max = new double[4];
+            int n = px.Length / 4;
+            int[] order = { 2, 1, 0, 3 };
+            for (int i = 0; i < n; i++) {
+                for (int c = 0; c < 4; c++) {
+                    double v = px[i * 4 + order[c]];
+                    sum[c] += v; sq[c] += v * v;
+                    if (v < min[c]) min[c] = v;
+                    if (v > max[c]) max[c] = v;
+                }
+            }
+            double[] o = new double[16];
+            for (int c = 0; c < 4; c++) {
+                double mean = sum[c] / n;
+                o[c * 4] = mean;
+                o[c * 4 + 1] = Math.Sqrt(Math.Max(0, sq[c] / n - mean * mean));
+                o[c * 4 + 2] = min[c];
+                o[c * 4 + 3] = max[c];
+            }
+            return o;
+        }
+    }
+    // Копия с восстановленным Z = sqrt(1 - x^2 - y^2) из R, G (оригинал не меняется).
+    public static void RebuildZ(string src, string dst) {
+        using (Bitmap bmp = new Bitmap(src)) {
+            int w = bmp.Width, h = bmp.Height;
+            byte[] px = Pixels(bmp);
+            for (int i = 0; i < w * h; i++) {
+                double x = px[i * 4 + 2] / 255.0 * 2 - 1, y = px[i * 4 + 1] / 255.0 * 2 - 1;
+                double z = Math.Sqrt(Math.Max(0, 1 - x * x - y * y));
+                px[i * 4] = (byte)Math.Round((z * 0.5 + 0.5) * 255);
+                px[i * 4 + 3] = 255;
+            }
+            using (Bitmap o = new Bitmap(w, h, PixelFormat.Format32bppArgb)) {
+                BitmapData d = o.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+                try {
+                    for (int y = 0; y < h; y++) Marshal.Copy(px, y * w * 4, IntPtr.Add(d.Scan0, y * d.Stride), w * 4);
+                } finally { o.UnlockBits(d); }
+                o.Save(dst, ImageFormat.Png);
+            }
+        }
+    }
+}
+'@
+}
+
+function Get-SafeName([string]$name) { return ($name -replace '[^\w\-\.]', '_') }
+function Test-NormalTexture($rec) {
+    $compression = [string](Get-V $rec 'CompressionSettings')
+    $name = ([string](Get-V $rec 'name')).ToLowerInvariant()
+    return ($compression -eq '1' -or $compression -like '*Normal*' -or $name -match '_n$|_nrm|normal')
+}
+function Get-ParamKind([string]$param) {
+    $p = $param.ToLowerInvariant()
+    if ($p -match 'normal|nrm') { return 'normal' }
+    if ($p -match 'mask') { return 'mask' }
+    if ($p -match 'albedo|basecolor|diffuse|color') { return 'albedo' }
+    return 'other'
+}
+
+$componentsJson = Read-Json (Join-Path $raw 'components.json')
+$skeletonJson = Read-Json (Join-Path $raw 'skeleton.json')
+$indexJson = Read-Json (Join-Path $raw 'materials_index.json')
+$compList = @(Get-List (Get-V $componentsJson 'components'))
+$leader = Get-V $skeletonJson 'leader'
+$leaderComp = @($compList | Where-Object { (Get-V $_ 'name') -eq $leader }) | Select-Object -First 1
+if ($null -eq $leaderComp) { $leaderComp = @($compList | Where-Object { (Get-V $_ 'kind') -eq 'skeletal' }) | Select-Object -First 1 }
+$meshName = Get-V (Get-V $leaderComp 'asset') 'name'
+if (-not $meshName) { $meshName = 'unknown_mesh' }
+$costume = Join-Path $Out (Get-SafeName $meshName)
+Assert-OutsideGame $costume
+if (Test-Path -LiteralPath (Join-Path $costume 'textures')) {
+    # Пересборка: старые PNG этой сборки заменяются (папка в reference/, не в игре).
+    Remove-Item -LiteralPath (Join-Path $costume 'textures') -Recurse -Force
+}
+
+$texList = @(Get-List (Get-V $texJson 'textures'))
+$rows = @()            # одна запись на текстуру: куда скопирована и что проверено
+$fileByPath = @{}      # путь объекта текстуры -> относительный путь PNG в сборке
+foreach ($rec in $texList) {
+    $uses = @(Get-List (Get-V $rec 'uses'))
+    $comps = @($uses | ForEach-Object { Get-V $_ 'component' } | Sort-Object -Unique)
+    $folder = if ($comps.Count -eq 1) { Get-SafeName $comps[0] } else { '_shared' }
+    $row = [ordered]@{
+        name = Get-V $rec 'name'; path = Get-V $rec 'path'; folder = $folder; components = $comps
+        params = @($uses | ForEach-Object { Get-V $_ 'param' } | Sort-Object -Unique)
+        w = Get-V $rec 'w'; h = Get-V $rec 'h'; status = Get-V $rec 'status'; files = @(); problems = @()
+        normal = (Test-NormalTexture $rec); stats = $null; normal_verdict = $null
+    }
+    foreach ($field in 'file', 'file_linear') {
+        $rel = Get-V $rec $field
+        if (-not $rel) { continue }
+        $source = Join-Path $raw ($rel.Replace('+', '/').Replace('/', '\'))
+        if (-not (Test-Path -LiteralPath $source)) {
+            $row.problems += "$field нет в raw ($rel)"
+            continue
+        }
+        $leaf = Split-Path $source -Leaf
+        $target = Join-Path $costume ("textures\$folder\$leaf")
+        Assert-OutsideGame $target
+        New-Item -ItemType Directory -Force (Split-Path $target -Parent) | Out-Null
+        Copy-Item -LiteralPath $source -Destination $target -Force
+        $relOut = "textures/$folder/$leaf"
+        $row.files += $relOut
+        if ($field -eq 'file') { $fileByPath[[string](Get-V $rec 'path')] = $relOut }
+        $size = [AbsruPng]::Header($target)
+        if ($null -eq $size) {
+            $row.problems += "$leaf — не PNG (нет сигнатуры)"
+            continue
+        }
+        if ($null -ne $row.w -and ($size[0] -ne [int]$row.w -or $size[1] -ne [int]$row.h)) {
+            $row.problems += "$leaf — размер $($size[0])×$($size[1]), в textures.json $($row.w)×$($row.h)"
+        }
+        if ($field -eq 'file') {
+            try {
+                $row.stats = [AbsruPng]::Stats($target)
+            } catch {
+                $row.problems += "$leaf — не читается System.Drawing: $($_.Exception.Message)"
+            }
+        }
+    }
+    if ($row.normal -and $null -ne $row.stats) {
+        $r, $g, $b = $row.stats[0], $row.stats[4], $row.stats[8]
+        if ($b -lt 32) {
+            $first = Join-Path $costume ($row.files[0].Replace('/', '\'))
+            $rebuilt = [IO.Path]::ChangeExtension($first, $null).TrimEnd('.') + '.rebuilt.png'
+            [AbsruPng]::RebuildZ($first, $rebuilt)
+            $row.files += 'textures/' + $folder + '/' + (Split-Path $rebuilt -Leaf)
+            $row.normal_verdict = ('«сырой» BC5: B ≈ {0:0} → сделана копия {1}' -f $b, (Split-Path $rebuilt -Leaf))
+        } elseif ([math]::Abs($r - 128) -lt 24 -and [math]::Abs($g - 128) -lt 24 -and $b -gt 200) {
+            $row.normal_verdict = 'похоже на обычную normal map (≈128,128,255)'
+        } else {
+            $row.normal_verdict = 'не похоже ни на normal map, ни на сырой BC5 — проверить вручную'
+        }
+    }
+    $rows += [pscustomobject]$row
+}
+
+foreach ($name in 'components.json', 'skeleton.json', 'textures.json', 'materials_index.json') {
+    $source = Join-Path $raw $name
+    if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $costume $name) -Force }
+}
+
+# README.md ---------------------------------------------------------------------------------------
+function Format-Stats($stats) {
+    if ($null -eq $stats) { return '—' }
+    $parts = foreach ($c in 0..3) {
+        $label = 'RGBA'[$c]
+        $mean, $sd = $stats[$c * 4], $stats[$c * 4 + 1]
+        if ($sd -lt 2) { '{0}: const {1:0}' -f $label, $mean } else { '{0}: {1:0}±{2:0} [{3:0}..{4:0}]' -f $label, $mean, $sd, $stats[$c * 4 + 2], $stats[$c * 4 + 3] }
+    }
+    return ($parts -join '; ')
+}
+function Format-Link([string]$relPath) {
+    if (-not $relPath) { return '—' }
+    return "[$((Split-Path $relPath -Leaf))]($relPath)"
+}
+$readme = New-Object System.Collections.Generic.List[string]
+$sumView = Get-V $texJson 'summary'
+$readme.Add("# Текстуры костюма $meshName")
+$readme.Add('')
+$readme.Add("Актёр: ``$(Format-Cell (Get-V $texJson 'actor'))``, ведущий компонент: ``$(Format-Cell $leader)``. Источник: ``$raw``.")
+$readme.Add('')
+$readme.Add("Итог в игре: $(Format-Cell $sumView)")
+$readme.Add('')
+$readme.Add('Текстуры одного компонента лежат в `textures/<компонент>/`, общие для нескольких — в `textures/_shared/`. Описание каждой текстуры — в `textures.json`, параметры материалов по слотам — в `materials_index.json`.')
+$readme.Add('')
+$readme.Add('## Компоненты и слоты')
+$readme.Add('')
+$readme.Add('| Компонент | Меш | Слот | Материал | Albedo | Normal | Маски | Прочее |')
+$readme.Add('|---|---|---|---|---|---|---|---|')
+foreach ($comp in Get-List (Get-V $indexJson 'components')) {
+    foreach ($slot in Get-List (Get-V $comp 'slots')) {
+        $cells = @{ albedo = @(); normal = @(); mask = @(); other = @() }
+        $textures = Get-V $slot 'textures'
+        if ($textures -is [System.Collections.IDictionary]) {
+            foreach ($param in ($textures.Keys | Sort-Object)) {
+                $ref = $textures[$param]
+                $file = $fileByPath[[string](Get-V $ref 'path')]
+                $cells[(Get-ParamKind $param)] += "$param=$(if ($file) { Format-Link $file } else { Format-Cell (Get-V $ref 'name') })"
+            }
+        }
+        $chain = (Get-List (Get-V $slot 'chain') | ForEach-Object { Get-V $_ 'name' }) -join ' → '
+        $readme.Add("| $(Format-Cell (Get-V $comp 'component')) | $(Format-Cell (Get-V $comp 'mesh')) | $(Get-V $slot 'index') $(Format-Cell (Get-V $slot 'slot')) | $(Format-Cell $chain) | $(($cells.albedo -join '<br>')) | $(($cells.normal -join '<br>')) | $(($cells.mask -join '<br>')) | $(($cells.other -join '<br>')) |")
+    }
+}
+$readme.Add('')
+$readme.Add('## Все текстуры')
+$readme.Add('')
+$readme.Add('| Текстура | Размер | Папка | Параметры | Статус | Файлы | Проблемы |')
+$readme.Add('|---|---|---|---|---|---|---|')
+foreach ($row in $rows) {
+    $readme.Add("| $(Format-Cell $row.name) | $($row.w)×$($row.h) | $($row.folder) | $(($row.params -join ', ')) | $(Format-Cell $row.status) | $((($row.files | ForEach-Object { Format-Link $_ }) -join '<br>')) | $(if ($row.problems.Count) { ($row.problems -join '<br>') } else { '—' }) |")
+}
+$readme.Add('')
+$readme.Add('## Подозрительные')
+$readme.Add('')
+$flat = @($texList | Where-Object { (Get-V $_ 'flat') -eq $true } | ForEach-Object { Get-V $_ 'name' })
+$notStreamed = @($texList | Where-Object { $null -ne (Get-V $_ 'streamed') -and (Get-V $_ 'streamed') -ne $true } | ForEach-Object { "$(Get-V $_ 'name') ($(Format-Cell (Get-V $_ 'streamed')))" })
+$readme.Add("- ``flat`` (одинаковый цвет во всех точках сетки 4×4 у текстуры больше 64 px — непрогруженный мип или пустая текстура): $(if ($flat.Count) { $flat -join ', ' } else { 'нет' })")
+$readme.Add("- ``streamed`` не true (мипы могли не догрузиться — повторить с большим MipWaitMs): $(if ($notStreamed.Count) { $notStreamed -join ', ' } else { 'нет' })")
+$failed = @($texList | Where-Object { (Get-V $_ 'status') -ne 'ok' } | ForEach-Object { "$(Get-V $_ 'name'): $(Format-Cell (Get-V $_ 'status')) $(Format-Cell (Get-V $_ 'error'))" })
+$readme.Add("- Не выгружены: $(if ($failed.Count) { $failed -join '; ' } else { 'нет' })")
+$readme.Add('')
+$readme.Add('## Normal map')
+$readme.Add('')
+$normals = @($rows | Where-Object { $_.normal })
+if ($normals.Count -eq 0) { $readme.Add('Normal map не найдены (по CompressionSettings и имени).') }
+foreach ($row in $normals) {
+    $mean = if ($null -ne $row.stats) { '({0:0}, {1:0}, {2:0})' -f $row.stats[0], $row.stats[4], $row.stats[8] } else { '—' }
+    $readme.Add("- **$($row.name)**: средний цвет PNG $mean — $(Format-Cell $row.normal_verdict)")
+}
+$readme.Add('')
+$readme.Add('## Каналы масок')
+$readme.Add('')
+$readme.Add('Наблюдаемые значения по всему PNG: среднее ± отклонение [мин..макс], `const` — канал постоянен. Смысл каналов здесь не угадывается.')
+$readme.Add('')
+$readme.Add('| Текстура | Параметры | Каналы |')
+$readme.Add('|---|---|---|')
+foreach ($row in $rows | Where-Object { @($_.params | Where-Object { (Get-ParamKind $_) -eq 'mask' }).Count -gt 0 }) {
+    $readme.Add("| $($row.name) | $(($row.params -join ', ')) | $(Format-Stats $row.stats) |")
+}
+$readme.Add('')
+$readme.Add('## Остальные текстуры: каналы')
+$readme.Add('')
+$readme.Add('| Текстура | Параметры | Каналы |')
+$readme.Add('|---|---|---|')
+foreach ($row in $rows | Where-Object { @($_.params | Where-Object { (Get-ParamKind $_) -eq 'mask' }).Count -eq 0 }) {
+    $readme.Add("| $($row.name) | $(($row.params -join ', ')) | $(Format-Stats $row.stats) |")
+}
+Write-Text (Join-Path $costume 'README.md') (($readme -join "`n") + "`n")
+$problemCount = @($rows | Where-Object { $_.problems.Count -gt 0 }).Count
+Write-Host "Сборка: $costume (текстур: $($rows.Count), с проблемами: $problemCount)"

@@ -320,6 +320,14 @@ ModelExport = { Probe = true, DelaySec = 10, GeometryMeshes = 1 },
 - `FrameBudgetMs` (необязательно, 4) — бюджет сборки OBJ за тик.
 - Проба выполняется один раз за сессию. `Probe = false` (полная выгрузка) не реализовано: выполняется та же проба.
 
+**Текстуры костюма (TASK-051, [tasks/TASK-051-costume-textures.md](tasks/TASK-051-costume-textures.md)).** Геометрия из cooked-мешей не читается («Source Meshes are not available at Runtime»), поэтому основной режим — выгрузка текстур:
+```lua
+ModelExport = { Textures = true, GeometryMeshes = 0, DelaySec = 10 },
+```
+- `Textures = true` добавляет стадию `textures` перед `geometry`; `GeometryMeshes = 0` пропускает `geometry` (`geometry.skipped`).
+- `MipWaitMs` (необязательно, 3000) — пауза между `SetForceMipLevelsToBeResident(30, 0)` (сразу для всех текстур) и первым экспортом.
+- Конвейер «текстура → RT → PNG» общий с `AbsruAssetExport.lua` (TASK-018) и лежит в `AbsruExportUtil.lua` (`createTarget`, `beginCanvas`, `canvasCopy`, `exportTarget`, `readPixels`, `prepareMips`). Состояние рендера хранится в таблице задания `J`, которую передаёт вызывающий модуль.
+
 ### Стадии (одна за тик, всё через `pcall`)
 1. `api` — какие классы GeometryScript, `KismetProceduralMeshLibrary`, `DynamicMesh`, `GameplayStatics` и компоненты импортируются, какие методы у них есть; какие структуры (`GeometryScriptMeshReadLOD`, списки…) создаются экземплярами.
 2. `actor` — актёр игрока: `GameplayStatics.GetPlayerCharacter/GetPlayerPawn/GetPlayerController`, поля и методы `Game.me` и `Game.me.CppEntity` с `Actor` в имени, `KAPI_Actor_GetComponentByClass(SkeletalMeshComponent):GetOwner()`, id → `GetObjectByID`. Проверка: `K2_GetActorLocation` против `CppEntity:KAPI_GetLocation` (≤ 300 см). Списки ключей `Game.me`/`CppEntity`, прикреплённые актёры.
@@ -328,22 +336,30 @@ ModelExport = { Probe = true, DelaySec = 10, GeometryMeshes = 1 },
 5. `geometry` — по каждому выбранному мешу все способы: `CopyMeshFromSkeletalMesh` / `CopyMeshFromStaticMesh` (LOD `RenderData`, затем `MaxAvailable`), `CopyMeshFromComponent`, `GetSectionFromStaticMesh` (StaticMesh). Записываются сигнатура, `outcome`, сообщения `GeometryScriptDebug`, вершины и треугольники. Первый способ с вершинами → OBJ (`v`, `vt` UV0, `vn`, `usemtl` по слоту, `f`), данные пакетно (`GetAllVertexPositions` → `ConvertVectorListToArray` и т. п.); веса — только факт и пример для первых 100 вершин. Потолок: 300 000 вершин на меш, 64 МБ на пробу. Перед каждой попыткой копирования `probe_model.json` перезаписывается с `geometry.current`: если игра упала, там видно, на чём.
 6. `done` — строка в C7.log.
 
+Стадия `textures` (при `Textures = true`, между `skeleton` и `geometry`): по каждому компоненту и слоту проходит цепочку MID → MIC → … → Material. Действующие значения параметров берутся с верхнего материала (`K2_GetScalar/Vector/TextureParameterValue`), а если методов нет — первое значение вниз по цепочке. Текстуры дедуплицируются по пути объекта, у каждой записан список использований `{component, slot_index, slot_name, material, param}`. Экспорт идёт по одной текстуре за тик: RT размером `Blueprint_GetSizeX/Y`, формат по `SRGB` (`RTF_RGBA8_SRGB` / `RTF_RGBA8`; если `SRGB` не прочитался — оба варианта, `.srgb.png` и `.linear.png`), Canvas `BLEND_Opaque`, `ExportRenderTarget`, затем `ReadRenderTargetPixel` в сетке 4×4. Если все точки одинаковы у текстуры больше 64 px, ставится `flat = true`. У normal map (`CompressionSettings = 1` или имя `*_N`/`*_NRM`/`Normal`) записывается средний цвет точек `normal_avg`. Служебные текстуры 1–8 px тоже выгружаются. Потолок — 300 файлов и 400 МБ несжатого RGBA, после него `[AbsruModel] limit …` и остановка. Перед каждым экспортом `probe_model.json` перезаписывается с `textures.current`.
+
 ### Файлы (`Saved/Mods/logs/model/`; запасной вариант — `Saved/Mods/logs/model-*`)
 - `probe_model.json` — ход пробы: стадии, API, актёр и все попытки, геометрия (перезаписывается до и после каждой стадии).
 - `components.json`, `skeleton.json` — описание компонентов и скелета.
 - `meshes/<компонент>.obj` (если подпапка не создалась — `meshes+<компонент>.obj`). Координаты — единицы Unreal (см), Z вверх, левая система; `vt` = (u, 1 − v).
 - `model-state.txt` — проверка записи при старте.
+- `textures/<текстура>.png` (если подпапка не создалась — `textures+<текстура>.png`), `textures.json` (по текстуре: `path`, `name`, `file`/`file_linear`, `w`, `h`, `SRGB`, `CompressionSettings`, `LODGroup`, `AddressX/Y`, `Filter`, `rt_format`, `force_mips`, `streamed` — `IsFullyStreamedIn()` или `"unknown"`, `flat`, `pixels`, `normal_avg`, `status`, `uses[]`; итог в `summary`), `materials_index.json` (компонент → слоты: цепочка материалов, действующие scalar/vector-параметры, `values_via`, ссылки на текстуры по параметрам) — режим `Textures`.
 
 ### Строки C7.log
-- `[AbsruModel] ready armed_by=start|panel dir=<папка> delay=<с> meshes=<n>` — таймер ожидания игрока взведён. Во время загрузки Init.lua таймера (`Game.NewUIManager`) ещё нет, поэтому обычно взвод происходит при первой открытой панели (`armed_by=panel`). До этого в `probe_model.json` стоит `status = "waiting for timer"`.
+- `[AbsruModel] textures done=<n> failed=<n> flat=<n> streamed_unknown=<n> mb=<m> json=<путь>` — итог стадии `textures`; `[AbsruModel] limit files=… mb=…` — достигнут потолок.
+- `[AbsruModel] ready armed_by=start|panel dir=<папка> delay=<с> meshes=<n> textures=<true|false>` — таймер ожидания игрока взведён. Во время загрузки Init.lua таймера (`Game.NewUIManager`) ещё нет, поэтому обычно взвод происходит при первой открытой панели (`armed_by=panel`). До этого в `probe_model.json` стоит `status = "waiting for timer"`.
 - `[AbsruModel] probe actor=<класс|nil> via=<способ> comps=<n> skel=<костей> leader=<имя|nil> gs=<ok|missing> copy=<способ:вершины|fail> obj=<файл|none> json=<путь>` — итог.
 - `[AbsruModel] error stage=<стадия>: …` (первые 3 на стадию; после 200 ошибок — `[AbsruModel] disabled: …`); `[CPDDRuntimeFix] model probe unavailable: …` — модуль не запустился.
 
 ### Сбор
 ```
+powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1
 powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -ProbeOnly
+powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -FromRaw reference\model_export\raw\<дата>
 ```
-Из игры скрипт только читает: `logs/model/**` (или `model-*`), строки `[AbsruModel]` из C7.log и `absoluteru_dev.lua`. Всё копируется в `reference/model_export/raw/<yyyy-MM-dd_HHmm>/`, там же `probe_summary.md`: актёр и способ, таблица компонентов, материалы, кости, итог каждого способа копирования, OBJ с числом `v`/`vt`/`vn`/`f`. Без `-ProbeOnly` скрипт останавливается: полная выгрузка не реализована. `-GameDir` и `-Out` — как у `GodWayExport.ps1`.
+Из игры скрипт только читает: `logs/model/**` (или `model-*`), строки `[AbsruModel]` из C7.log и `absoluteru_dev.lua`. Всё копируется в `reference/model_export/raw/<yyyy-MM-dd_HHmm>/`, там же `probe_summary.md`: актёр и способ, таблица компонентов, материалы, кости, итог каждого способа копирования, OBJ с числом `v`/`vt`/`vn`/`f`, итог стадии `textures`. `-ProbeOnly` на этом останавливается.
+
+Без `-ProbeOnly` (если есть `textures.json`) скрипт собирает `reference/model_export/<ведущий меш>/`: `textures/<компонент>/<текстура>.png`, общие для нескольких компонентов — в `textures/_shared/`; JSON-файлы пробы; `README.md` с таблицей «компонент → меш → слот → цепочка → albedo / normal / маски / прочее», списком `flat`, `streamed` ≠ true и невыгруженных, проверкой normal map и наблюдаемыми каналами масок (среднее ± отклонение, мин..макс по R/G/B/A, без догадок о смысле). PNG проверяются по сигнатуре и размеру из заголовка (сравнение с `textures.json`). Если средний B у normal map меньше 32 («сырой» BC5), рядом кладётся копия `<имя>.rebuilt.png` с Z = sqrt(1 − x² − y²); оригинал не меняется. Повторная сборка заменяет `textures/` этой папки. `-FromRaw <папка>` пересобирает всё из готовой raw-копии без игры. `-GameDir` и `-Out` — как у `GodWayExport.ps1`.
 
 ## Чек-лист проверки в игре
 1. Установить сборку v2.9.9-RU (`build\Lord-of-Mysteries-Russian-Patch.exe`: он возьмёт `patch_payload` из репозитория).

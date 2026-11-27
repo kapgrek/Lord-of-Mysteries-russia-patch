@@ -16,6 +16,13 @@
 -- a StaticMesh section. Cooked meshes without CPU access may come back empty: the
 -- probe records every attempt. OBJ coordinates are raw Unreal units (cm, Z up,
 -- left-handed); vt is (u, 1 - v).
+--
+-- Textures (TASK-051, ModelExport.Textures = true): a "textures" stage before
+-- geometry exports every unique effective texture of the material slots to
+-- textures/<name>.png (render target of the texture's size and colour space,
+-- MipWaitMs after SetForceMipLevelsToBeResident), textures.json,
+-- materials_index.json and one "[AbsruModel] textures" line. GeometryMeshes = 0
+-- skips the geometry stage.
 
 local U = require("mods.cpdd_runtime_fixes.AbsruExportUtil")
 local get, callMethod, importSafe, clip = U.get, U.callMethod, U.importSafe, U.clip
@@ -52,6 +59,11 @@ local K = {
     RTS_COMPONENT = 2,
     LOD_MAX_AVAILABLE = 0,
     LOD_RENDER_DATA = 3,
+    TEX_FILES_MAX = 300,     -- textures stage ceiling (TASK-051)
+    TEX_MB_MAX = 400,        -- uncompressed RGBA
+    TEX_GRID = 4,            -- readPixels grid after each export
+    TEX_FLAT_SIDE = 64,      -- one colour on a larger texture -> flat = true
+    TEX_SAVE_EVERY = 10,     -- textures.json rewrite period (exports)
 }
 
 -- { key in P.lib, class, methods recorded by the api stage }
@@ -105,7 +117,7 @@ K.ACTOR_SKIP = {
 K.HEAD_WORDS = { "head", "hair", "face", "tou", "lian", "fa_" }
 K.BODY_WORDS = { "body", "shen", "torso" }
 
-local cfg = { DelaySec = 10, GeometryMeshes = 1, FrameBudgetMs = 4 }
+local cfg = { DelaySec = 10, GeometryMeshes = 1, FrameBudgetMs = 4, Textures = false, MipWaitMs = 3000 }
 local S = { started = false, disabled = false, errors = {}, errorTotal = 0, P = nil }
 
 local function disable(reason)
@@ -773,14 +785,19 @@ local function componentInfo(component, kind, owner)
     local okSlots, slotNames = callMethod(component, "GetMaterialSlotNames")
     local slots = okSlots and namesOf(slotNames) or arr({})
     rec.material_count, rec.slots, rec.materials = num, slots, {}
+    -- mats keeps the material objects for the textures stage (TASK-051).
+    local mats = {}
     for index = 0, math.min(num, 64) - 1 do
         local okMat, material = callMethod(component, "GetMaterial", index)
         rec.materials[#rec.materials + 1] = {
             index = index, slot = slots[index + 1], chain = okMat and materialChain(material) or arr({}),
         }
+        if okMat and material ~= nil then
+            mats[#mats + 1] = { index = index, slot = slots[index + 1], material = material }
+        end
     end
     rec.materials = arr(rec.materials)
-    return rec, asset
+    return rec, asset, mats
 end
 
 STAGES[#STAGES + 1] = { "components", function(P, R)
@@ -848,13 +865,13 @@ STAGES[#STAGES + 1] = { "components", function(P, R)
     P.comps = {}
     local records = {}
     for _, entry in ipairs(found) do
-        local ok, rec, asset = pcall(componentInfo, entry.component, entry.kind, entry.owner)
+        local ok, rec, asset, mats = pcall(componentInfo, entry.component, entry.kind, entry.owner)
         if ok then
             rec.via = entry.via
             records[#records + 1] = rec
             P.comps[#P.comps + 1] = {
                 component = entry.component, asset = asset, kind = entry.kind, rec = rec, name = rec.name or "?",
-                verts = rec.asset and rec.asset.verts or nil,
+                verts = rec.asset and rec.asset.verts or nil, mats = mats,
             }
         else
             noteError("components", rec)
@@ -1321,6 +1338,10 @@ local function finishJob(P, R, G, job)
 end
 
 STAGES[#STAGES + 1] = { "geometry", function(P, R)
+    if cfg.GeometryMeshes <= 0 then
+        R.geometry = { skipped = "GeometryMeshes = 0" }
+        return true
+    end
     local G = P.geo
     if G == nil then
         G = { ji = 1, phase = "copy", jobs = {} }
@@ -1463,6 +1484,350 @@ STAGES[#STAGES + 1] = { "geometry", function(P, R)
     return false
 end }
 
+-- Textures (TASK-051) -------------------------------------------------------------
+-- Every effective texture parameter of every material slot -> one PNG per unique
+-- texture (Canvas BLEND_Opaque into a render target of the texture's size and
+-- colour space, then ExportRenderTarget), textures.json and materials_index.json.
+-- Inserted before "geometry" by Start when ModelExport.Textures = true.
+
+local function isNormalTexture(rec)
+    local name = tostring(rec.name or ""):lower()
+    local compression = tostring(rec.CompressionSettings or "")
+    return compression == "1" or compression:find("Normal", 1, true) ~= nil
+        or name:find("_n$") ~= nil or name:find("_nrm", 1, true) ~= nil or name:find("normal", 1, true) ~= nil
+end
+
+local function noteTexture(T, texture, use)
+    local path = objectPath(texture)
+    if path == nil then
+        return nil
+    end
+    local rec = T.byPath[path]
+    if rec == nil then
+        rec = { path = path, name = objectName(texture) or U.shortName(path), class = className(texture), uses = {}, refs = {} }
+        T.byPath[path] = rec
+        T.list[#T.list + 1] = rec
+        T.objects[path] = texture
+    end
+    rec.uses[#rec.uses + 1] = use
+    local ref = { path = path, name = rec.name }
+    rec.refs[#rec.refs + 1] = ref
+    return ref
+end
+
+-- Effective value of a parameter on the slot's top material: K2_Get*ParameterValue
+-- (MaterialInstanceDynamic), else the first value found down the chain.
+local function effective(top, method, name, fallback, via)
+    local ok, value = callMethod(top, method, name)
+    if ok and value ~= nil then
+        via.K2 = via.K2 + 1
+        return value
+    end
+    via.chain = via.chain + 1
+    return fallback
+end
+
+local function slotIndex(T, c, m)
+    local top = m.material
+    local slot = { index = m.index, slot = m.slot, material = objectName(top), chain = {}, scalar = {}, vector = {}, textures = {} }
+    local order = { scalar = {}, vector = {}, texture = {} }
+    local first = { scalar = {}, vector = {}, texture = {} }
+    local kinds = { ScalarParameterValues = "scalar", VectorParameterValues = "vector", TextureParameterValues = "texture" }
+    local current, depth = top, 0
+    while current ~= nil and objectPath(current) ~= nil and depth < K.CHAIN_MAX do
+        depth = depth + 1
+        slot.chain[#slot.chain + 1] = { name = objectName(current), class = className(current) }
+        materialParams(current, function(field, name, value)
+            local kind = kinds[field]
+            if kind ~= nil and first[kind][name] == nil then
+                first[kind][name] = value == nil and false or value
+                order[kind][#order[kind] + 1] = name
+            end
+        end)
+        current = get(current, "Parent")
+    end
+    slot.chain = arr(slot.chain)
+    local via = { K2 = 0, chain = 0 }
+    for _, name in ipairs(order.scalar) do
+        local value = effective(top, "K2_GetScalarParameterValue", name, first.scalar[name], via)
+        slot.scalar[name] = type(value) == "number" and value or describe(value)
+    end
+    for _, name in ipairs(order.vector) do
+        slot.vector[name] = describe(effective(top, "K2_GetVectorParameterValue", name, first.vector[name], via))
+    end
+    for _, name in ipairs(order.texture) do
+        local texture = effective(top, "K2_GetTextureParameterValue", name, first.texture[name], via)
+        if texture ~= nil and texture ~= false then
+            slot.textures[name] = noteTexture(T, texture, {
+                component = c.name, slot_index = m.index, slot_name = m.slot, material = slot.material, param = name,
+            }) or describe(texture)
+        end
+    end
+    slot.values_via = via
+    return slot
+end
+
+local function texturesJson(T)
+    for _, rec in ipairs(T.list) do
+        for _, ref in ipairs(rec.refs) do
+            ref.file, ref.file_linear = rec.file, rec.file_linear
+        end
+    end
+    local list = {}
+    for _, rec in ipairs(T.list) do
+        local view = {}
+        for key, value in pairs(rec) do
+            if key ~= "refs" then
+                view[key] = value
+            end
+        end
+        list[#list + 1] = view
+    end
+    writeJson("textures.json", { actor = T.actor, summary = T.summary, textures = arr(list) })
+    writeJson("materials_index.json", { actor = T.actor, components = arr(T.index) })
+end
+
+-- Render job, collection, forced mips and the export queue (one item per colour space).
+local function texSetup(P, R)
+    local out = {}
+    R.textures = out
+    local lib = importSafe("KismetRenderingLibrary")
+    for _, name in ipairs({ "CreateRenderTarget2D", "BeginDrawCanvasToRenderTarget", "EndDrawCanvasToRenderTarget",
+        "ExportRenderTarget", "ReadRenderTargetPixel" }) do
+        if type(get(lib, name)) ~= "function" then
+            out.error = "KismetRenderingLibrary." .. name .. " unavailable"
+            return false
+        end
+    end
+    local ctx, ctxVia = P.actor, "actor"
+    if ctx == nil and type(GetContextObject) == "function" then
+        local ok, value = pcall(GetContextObject)
+        ctx, ctxVia = ok and value or nil, "GetContextObject"
+    end
+    local formats, blend = importSafe("ETextureRenderTargetFormat"), importSafe("EBlendMode")
+    local J = {
+        lib = lib, ctx = ctx, targets = {}, formatSrgb = get(formats, "RTF_RGBA8_SRGB") or 3,
+        formatLinear = get(formats, "RTF_RGBA8") or 2, blendOpaque = get(blend, "BLEND_Opaque") or 0,
+    }
+    J.format = J.formatSrgb
+    out.context = ctxVia .. " " .. tostring(objectName(ctx))
+    local T = {
+        job = J, list = {}, byPath = {}, objects = {}, index = {}, queue = {}, qi = 1, fileNames = {},
+        files = 0, bytes = 0, actor = R.actor_class,
+    }
+    P.tex = T
+    for _, c in ipairs(P.comps or {}) do
+        local comp = { component = c.name, mesh = c.rec.asset and c.rec.asset.name, slots = {} }
+        for _, m in ipairs(c.mats or {}) do
+            local ok, slot = pcall(slotIndex, T, c, m)
+            if ok then
+                comp.slots[#comp.slots + 1] = slot
+            else
+                noteError("textures", slot)
+            end
+        end
+        comp.slots = arr(comp.slots)
+        T.index[#T.index + 1] = comp
+    end
+    local due = nowMs() + cfg.MipWaitMs
+    for _, rec in ipairs(T.list) do
+        rec.uses = arr(rec.uses)
+        local texture = T.objects[rec.path]
+        local srgb = U.prepareMips(texture, rec)
+        rec.status = "pending"
+        local variants
+        if srgb == true then
+            variants = { { "file", ".png", J.formatSrgb, "RTF_RGBA8_SRGB" } }
+        elseif srgb == false then
+            variants = { { "file", ".png", J.formatLinear, "RTF_RGBA8" } }
+        else
+            variants = { { "file", ".srgb.png", J.formatSrgb, "RTF_RGBA8_SRGB" },
+                { "file_linear", ".linear.png", J.formatLinear, "RTF_RGBA8" } }
+        end
+        rec.rt_format = srgb == nil and "both" or variants[1][4]
+        for _, variant in ipairs(variants) do
+            local base = "textures/" .. safeName(rec.name)
+            local file, n = base .. variant[2], 1
+            while T.fileNames[file] do
+                n = n + 1
+                file = base .. "_" .. n .. variant[2]
+            end
+            T.fileNames[file] = true
+            rec[variant[1]] = file
+            T.queue[#T.queue + 1] = { rec = rec, object = texture, field = variant[1], file = file, format = variant[3], due = due }
+        end
+    end
+    out.unique, out.queued, out.json, out.index = #T.list, #T.queue, "textures.json", "materials_index.json"
+    texturesJson(T)
+    return true
+end
+
+-- The first export checks that ExportRenderTarget created textures/; if not,
+-- files are named "textures+x.png" (ModelExport.ps1 restores the folder).
+local function texExport(T, rt, file)
+    local function run()
+        local name = T.flatNames and (file:gsub("/", "+")) or file
+        local result = U.exportTarget(T.job, rt, S.dir, S.prefix .. name, fileExists)
+        result.name = name
+        return result
+    end
+    local result = run()
+    if not T.folderChecked and result.call == "ok" and result.exists ~= nil then
+        T.folderChecked = true
+        if result.exists == false then
+            T.flatNames = true
+            result = run()
+        end
+    end
+    return result
+end
+
+local function pixelView(px)
+    local view = { read = px.read, distinct = px.distinct, samples = {} }
+    local sum, n = { 0, 0, 0 }, 0
+    for _, s in ipairs(px.samples) do
+        if s.r ~= nil then
+            view.samples[#view.samples + 1] = { s.r, s.g, s.b, s.a }
+            sum[1], sum[2], sum[3], n = sum[1] + s.r, sum[2] + (s.g or 0), sum[3] + (s.b or 0), n + 1
+        end
+    end
+    view.samples = arr(view.samples)
+    return view, n > 0 and arr({ math.floor(sum[1] / n + 0.5), math.floor(sum[2] / n + 0.5), math.floor(sum[3] / n + 0.5) }) or nil
+end
+
+local function texExportOne(T, entry)
+    local rec, texture = entry.rec, entry.object
+    local function fail(err)
+        rec.status = "fail"
+        rec.error = (rec.error and rec.error .. "; " or "") .. entry.field .. ": " .. clip(err)
+    end
+    local w, h = textureSize(texture)
+    rec.w, rec.h = w, h
+    if w == nil then
+        return fail("no size")
+    end
+    local bytes = w * h * 4
+    if T.files + 1 > K.TEX_FILES_MAX or (T.bytes + bytes) / 1048576 > K.TEX_MB_MAX then
+        T.limited = true
+        if rec.status == "pending" then
+            rec.status = "skipped: limit"
+        end
+        warn("[AbsruModel] limit files=" .. T.files .. " mb=" .. U.mb(T.bytes) .. " max_files=" .. K.TEX_FILES_MAX
+            .. " max_mb=" .. K.TEX_MB_MAX)
+        return
+    end
+    if rec.streamed == nil then
+        local okStream, streamed = callMethod(texture, "IsFullyStreamedIn")
+        if okStream then
+            rec.streamed = streamed == true
+        else
+            rec.streamed = "unknown"
+        end
+    end
+    local J = T.job
+    local rt, how = U.createTarget(J, w, h, entry.format)
+    if rt == nil then
+        return fail("create: " .. tostring(how))
+    end
+    U.clearTarget(J, rt)
+    local ok, err = U.canvasCopy(J, texture, rt, w, h)
+    if not ok then
+        U.releaseTarget(J, rt)
+        return fail(err)
+    end
+    local result = texExport(T, rt, entry.file)
+    if entry.field == "file" then
+        local px = U.readPixels(J, rt, w, h, K.TEX_GRID)
+        local avg
+        rec.pixels, avg = pixelView(px)
+        if not px.read then
+            rec.flat = "unknown"
+        else
+            rec.flat = px.distinct == 1 and math.max(w, h) > K.TEX_FLAT_SIDE
+        end
+        if isNormalTexture(rec) then
+            rec.normal_avg = avg
+        end
+    end
+    U.releaseTarget(J, rt)
+    if result.call ~= "ok" then
+        return fail("export: " .. tostring(result.call))
+    end
+    T.files, T.bytes = T.files + 1, T.bytes + bytes
+    rec[entry.field] = result.name
+    rec.exists = result.exists
+    if rec.status ~= "fail" then
+        rec.status = "ok"
+    end
+end
+
+local function texFinish(P, R, T)
+    for index = T.qi, #T.queue do
+        local rec = T.queue[index].rec
+        if rec.status == "pending" then
+            rec.status = "skipped: limit"
+        end
+    end
+    for _, rt in ipairs(T.job.targets) do
+        pcall(T.job.lib.ReleaseRenderTarget2D, rt)
+    end
+    T.job.targets = {}
+    local sum = { done = 0, failed = 0, flat = 0, streamed_unknown = 0, skipped = 0 }
+    for _, rec in ipairs(T.list) do
+        if rec.status == "ok" then
+            sum.done = sum.done + 1
+        elseif rec.status == "fail" then
+            sum.failed = sum.failed + 1
+        else
+            sum.skipped = sum.skipped + 1
+        end
+        if rec.flat == true then
+            sum.flat = sum.flat + 1
+        end
+        if rec.streamed ~= nil and rec.streamed ~= true then
+            sum.streamed_unknown = sum.streamed_unknown + 1
+        end
+    end
+    sum.files, sum.mb, sum.limited, sum.flat_names = T.files, U.mb(T.bytes), T.limited == true, T.flatNames == true
+    T.summary = sum
+    for key, value in pairs(sum) do
+        R.textures[key] = value
+    end
+    R.textures.current = nil
+    texturesJson(T)
+    warn("[AbsruModel] textures done=" .. sum.done .. " failed=" .. sum.failed .. " flat=" .. sum.flat
+        .. " streamed_unknown=" .. sum.streamed_unknown .. " mb=" .. tostring(sum.mb)
+        .. " json=" .. tostring(S.dir) .. tostring(S.prefix) .. "textures.json")
+    return sum.done > 0 or #T.list == 0
+end
+
+local TEXTURES_STAGE = { "textures", function(P, R)
+    local T = P.tex
+    if T == nil then
+        return texSetup(P, R) and "again" or false
+    end
+    local entry = not T.limited and T.queue[T.qi] or nil
+    if entry == nil then
+        return texFinish(P, R, T)
+    end
+    if entry.due > nowMs() then
+        return "again"
+    end
+    T.qi = T.qi + 1
+    R.textures.current = entry.file
+    R.textures.exported = T.files
+    writeProbe()
+    local ok, err = pcall(texExportOne, T, entry)
+    if not ok then
+        entry.rec.status, entry.rec.error = "fail", clip(err)
+        noteError("textures", err)
+    end
+    if T.qi % K.TEX_SAVE_EVERY == 0 then
+        texturesJson(T)
+    end
+    return "again"
+end }
+
 STAGES[#STAGES + 1] = { "done", function()
     return true
 end }
@@ -1576,7 +1941,8 @@ local function arm(by)
     R.status, R.armed_by, R.armed_at = "waiting for player", by, stamp("%Y-%m-%d %H:%M:%S")
     writeProbe()
     warn("[AbsruModel] ready armed_by=" .. tostring(by) .. " dir=" .. S.dir .. S.prefix
-        .. " delay=" .. tostring(cfg.DelaySec) .. " meshes=" .. tostring(cfg.GeometryMeshes))
+        .. " delay=" .. tostring(cfg.DelaySec) .. " meshes=" .. tostring(cfg.GeometryMeshes)
+        .. " textures=" .. tostring(cfg.Textures))
     return true
 end
 
@@ -1609,6 +1975,16 @@ function M.Start(loader, runtimeFixes, version, diag)
     cfg.GeometryMeshes = math.max(0, math.floor(tonumber(flags.GeometryMeshes) or cfg.GeometryMeshes))
     cfg.FrameBudgetMs = tonumber(flags.FrameBudgetMs) or cfg.FrameBudgetMs
     cfg.Mode = flags.Probe == false and "full (not implemented, probe runs)" or "probe"
+    cfg.Textures = flags.Textures == true
+    cfg.MipWaitMs = tonumber(flags.MipWaitMs) or cfg.MipWaitMs
+    if cfg.Textures then
+        for index, stage in ipairs(STAGES) do
+            if stage[1] == "geometry" then
+                table.insert(STAGES, index, TEXTURES_STAGE)
+                break
+            end
+        end
+    end
 
     local library = importSafe("LuaFunctionLibrary")
     if library == nil or type(library.SaveStringContentToFile) ~= "function" then
@@ -1648,7 +2024,8 @@ function M.Start(loader, runtimeFixes, version, diag)
         result = {
             version = tostring(version), started = stamp("%Y-%m-%d %H:%M:%S"), mode = cfg.Mode,
             dir = S.dir, prefix = S.prefix, status = "waiting for timer", stages = {},
-            config = { DelaySec = cfg.DelaySec, GeometryMeshes = cfg.GeometryMeshes, FrameBudgetMs = cfg.FrameBudgetMs },
+            config = { DelaySec = cfg.DelaySec, GeometryMeshes = cfg.GeometryMeshes, FrameBudgetMs = cfg.FrameBudgetMs,
+                Textures = cfg.Textures, MipWaitMs = cfg.MipWaitMs },
         },
     }
     writeProbe()

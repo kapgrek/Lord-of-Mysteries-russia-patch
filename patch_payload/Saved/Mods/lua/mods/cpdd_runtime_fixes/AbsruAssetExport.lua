@@ -103,7 +103,6 @@ K.ATLAS_FIELDS = {
 K.ATLAS_METHODS_BY_NAME = { "GetSprite", "FindSprite", "GetSpriteByName", "GetSpriteInfo", "GetSpriteData" }
 K.ATLAS_METHODS = { "GetTexture", "GetTextures", "GetAtlasTexture", "GetSprites", "GetSpriteNames", "GetSize" }
 K.MATERIAL_ARRAYS = { "ScalarParameterValues", "VectorParameterValues", "TextureParameterValues" }
-K.TEXTURE_PROPS = { "SRGB", "CompressionSettings", "AddressX", "AddressY", "Filter", "LODGroup" }
 K.MATERIAL_PROPS = {
     "BlendMode", "MaterialDomain", "TwoSided", "ShadingModel", "OpacityMaskClipValue", "bUsedWithUI",
     "bIsMasked", "TranslucencyLightingMode", "bDisableDepthTest", "bUseMaterialAttributes",
@@ -183,21 +182,8 @@ local function componentUid(component)
     return tostring(uid or "?")
 end
 
-local function vector2(x, y)
-    local ok, value = pcall(function() return FVector2D(x, y) end)
-    if ok and value ~= nil then
-        return value
-    end
-    return { X = x, Y = y }
-end
-
-local function linearColor(r, g, b, a)
-    local ok, value = pcall(function() return FLinearColor(r, g, b, a) end)
-    if ok and value ~= nil then
-        return value
-    end
-    return { R = r, G = g, B = b, A = a }
-end
+local vector2 = U.vector2
+local linearColor = U.linearColor
 
 local function probeFields(object, fields, out, found)
     for _, field in ipairs(fields) do
@@ -279,180 +265,39 @@ local function fileExists(path)
     return result == true
 end
 
--- Render targets (shared by the probes and the full export) ---------------------
+-- Render targets (shared by the probes and the full export): the pipeline lives
+-- in AbsruExportUtil.lua (TASK-051 step 1); S.job is the job it works for.
 
 local function createTarget(w, h, format)
-    local J = S.job
-    local lib = J.lib
-    format = format or J.format
-    local ok, rt = pcall(lib.CreateRenderTarget2D, J.ctx, w, h, format, linearColor(0, 0, 0, 0), false)
-    local first = ok and rt ~= nil and "full" or clip(rt)
-    if not ok or rt == nil then
-        ok, rt = pcall(lib.CreateRenderTarget2D, J.ctx, w, h, format)
-    end
-    if ok and rt ~= nil then
-        J.targets[#J.targets + 1] = rt
-        return rt, first == "full" and "full" or "short"
-    end
-    return nil, "full: " .. tostring(first) .. "; short: " .. clip(rt)
+    return U.createTarget(S.job, w, h, format)
 end
 
 local function releaseTarget(rt)
-    local J = S.job
-    local targets = J.targets
-    for index = #targets, 1, -1 do
-        if targets[index] == rt then
-            table.remove(targets, index)
-            break
-        end
-    end
-    local release = get(J.lib, "ReleaseRenderTarget2D")
-    if type(release) == "function" then
-        pcall(release, rt)
-    end
+    return U.releaseTarget(S.job, rt)
 end
 
 local function exportTarget(rt, fileName)
-    local J = S.job
-    local name = S.prefix .. outName(fileName)
-    local ok, result = pcall(J.lib.ExportRenderTarget, J.ctx, rt, S.dir, name)
-    return {
-        call = ok and "ok" or clip(result), returned = ok and describe(result) or nil,
-        file = S.dir .. name, exists = fileExists(S.dir .. name),
-    }
+    return U.exportTarget(S.job, rt, S.dir, S.prefix .. outName(fileName), fileExists)
 end
 
 local function readPixels(rt, w, h, grid)
-    local J = S.job
-    local samples, distinct, seen, nonBlack, readOk = {}, 0, {}, 0, false
-    for gy = 1, grid do
-        for gx = 1, grid do
-            local x = math.floor(w * (gx - 0.5) / grid)
-            local y = math.floor(h * (gy - 0.5) / grid)
-            local ok, color = pcall(J.lib.ReadRenderTargetPixel, J.ctx, rt, x, y)
-            local r, g, b, a = get(color, "R"), get(color, "G"), get(color, "B"), get(color, "A")
-            if ok and type(r) == "number" then
-                readOk = true
-                local key = string.format("%d,%d,%d,%d", r, g or 0, b or 0, a or 0)
-                if not seen[key] then
-                    seen[key] = true
-                    distinct = distinct + 1
-                end
-                if r + (g or 0) + (b or 0) > 0 then
-                    nonBlack = nonBlack + 1
-                end
-                samples[#samples + 1] = { x = x, y = y, r = r, g = g, b = b, a = a }
-            else
-                samples[#samples + 1] = { x = x, y = y, error = ok and describe(color) or clip(color) }
-            end
-        end
-    end
-    return { read = readOk, distinct = distinct, non_black = nonBlack, samples = samples }
+    return U.readPixels(S.job, rt, w, h, grid)
 end
 
--- slua wants the out parameters (Canvas, Size, Context) as arguments:
--- (ctx, rt) fails with "expect userdata at arg 4" (probe 2026-09-26_1616).
--- Probe 2 passed the imported struct type itself ("expect struct but got
--- nil"); an instance is needed. FVector2D is a callable table here, so the
--- imported struct type is called the same way (probe 3: works).
-local function newDrawContext()
-    local J = S.job
-    if J.contextStruct == nil then
-        J.contextStruct = importSafe("DrawToRenderTargetContext") or false
-    end
-    local struct = J.contextStruct or nil
-    local drawContext, contextVia = nil, "none"
-    local tried = {}
-    local function tryMake(label, make)
-        if drawContext ~= nil then
-            return
-        end
-        local ok, value = pcall(make)
-        tried[#tried + 1] = label .. ": " .. (ok and (value ~= nil and ("ok " .. type(value)) or "nil") or clip(value))
-        if ok and value ~= nil then
-            drawContext, contextVia = value, label
-        end
-    end
-    tryMake("DrawToRenderTargetContext()", function() return struct() end)
-    tryMake("DrawToRenderTargetContext.new()", function() return struct.new() end)
-    tryMake("FDrawToRenderTargetContext()", function() return FDrawToRenderTargetContext() end)
-    tryMake("import F()", function() return import("FDrawToRenderTargetContext")() end)
-    return drawContext, contextVia, tried, type(struct)
-end
-
--- Opens a Canvas on rt. Returns canvas, context, info (the probe records info;
--- info.begin_returns is nil when BeginDrawCanvasToRenderTarget failed).
 local function beginCanvas(rt)
-    local J = S.job
-    local drawContext, contextVia, tried, structType = newDrawContext()
-    local info = { context_type = structType, context_tried = tried, context_via = contextVia, begin = {} }
-    local attempts = {
-        { "ctx,rt,nil,size,context", function() return J.lib.BeginDrawCanvasToRenderTarget(J.ctx, rt, nil, vector2(0, 0), drawContext) end },
-        { "ctx,rt,size,context", function() return J.lib.BeginDrawCanvasToRenderTarget(J.ctx, rt, vector2(0, 0), drawContext) end },
-        { "ctx,rt", function() return J.lib.BeginDrawCanvasToRenderTarget(J.ctx, rt) end },
-    }
-    if J.canvasSig ~= nil then
-        table.insert(attempts, 1, attempts[J.canvasSig])
-    end
-    local returns = nil
-    for index, attempt in ipairs(attempts) do
-        local result = { pcall(attempt[2]) }
-        info.begin[#info.begin + 1] = attempt[1] .. ": " .. (result[1] and "ok" or clip(result[2]))
-        if result[1] then
-            returns = result
-            if J.canvasSig == nil then
-                J.canvasSig = index
-            end
-            break
-        end
-    end
-    if returns == nil then
-        return nil, nil, info
-    end
-    info.begin_returns = { describe(returns[2]), describe(returns[3]), describe(returns[4]), describe(returns[5]) }
-    local canvas, context = nil, nil
-    for index = 2, 5 do
-        local value = returns[index]
-        if canvas == nil and type(get(value, "K2_DrawTexture")) == "function" then
-            canvas = value
-        elseif canvas ~= nil and context == nil and value ~= nil and get(value, "X") == nil then
-            context = value
-        end
-    end
-    return canvas, context or drawContext, info
+    return U.beginCanvas(S.job, rt)
 end
 
 local function endCanvas(context)
-    local J = S.job
-    return pcall(J.lib.EndDrawCanvasToRenderTarget, J.ctx, context)
+    return U.endCanvas(S.job, context)
 end
 
--- Copies source (Texture2D or a render target) into rt with Canvas K2_DrawTexture.
--- BLEND_Opaque keeps straight alpha and the RGB of transparent pixels (probe 3).
 local function canvasCopy(source, rt, w, h)
-    local J = S.job
-    local canvas, context, info = beginCanvas(rt)
-    if canvas == nil then
-        if info.begin_returns ~= nil then
-            endCanvas(context)
-        end
-        return false, "no canvas: " .. table.concat(info.begin, "; ")
-    end
-    local okDraw, _, drawErr = callMethod(canvas, "K2_DrawTexture", source, vector2(0, 0), vector2(w, h),
-        vector2(0, 0), vector2(1, 1), linearColor(1, 1, 1, 1), J.blendOpaque, 0, vector2(0.5, 0.5))
-    local okEnd, endErr = endCanvas(context)
-    if not okDraw then
-        return false, "draw: " .. tostring(drawErr)
-    end
-    if not okEnd then
-        return false, "end: " .. clip(endErr)
-    end
-    return true
+    return U.canvasCopy(S.job, source, rt, w, h)
 end
 
 local function clearTarget(rt)
-    local J = S.job
-    pcall(J.lib.ClearRenderTarget2D, J.ctx, rt, linearColor(0, 0, 0, 0))
+    return U.clearTarget(S.job, rt)
 end
 
 local function realSeconds(J)
@@ -1591,16 +1436,7 @@ end
 
 -- Texture props, forced mips and the export items (one per colour space).
 local function prepareTexture(J, texture, rec, dir, kind)
-    for _, prop in ipairs(K.TEXTURE_PROPS) do
-        local value = get(texture, prop)
-        if value ~= nil and type(value) ~= "function" then
-            rec[prop] = describe(value)
-        end
-    end
-    local srgb = toBool(get(texture, "SRGB"))
-    rec.SRGB = srgb
-    local ok, _, err = callMethod(texture, "SetForceMipLevelsToBeResident", 30, 0)
-    rec.force_mips = ok and "ok" or err
+    local srgb = U.prepareMips(texture, rec)
     local due = math.max(nowMs() + K.MIP_WAIT_MS, J.openedMs + K.FULL_DELAY_MS)
     local variants
     if srgb == true then
