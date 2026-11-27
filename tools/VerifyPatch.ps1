@@ -220,6 +220,9 @@ $errors += Test-LuaModule (Join-Path $shardsDir "Init.lua") 190
 $errors += Test-LuaModule (Join-Path $shardsDir "AbsruDiagnostics.lua") 150
 # Выгрузка ассетов (TASK-018), dev-only: пробы и полная выгрузка, константы собраны в таблицу K.
 $errors += Test-LuaModule (Join-Path $shardsDir "AbsruAssetExport.lua") 180
+# Общие хелперы выгрузок и проба моделей (TASK-050), dev-only.
+$errors += Test-LuaModule (Join-Path $shardsDir "AbsruExportUtil.lua") 60
+$errors += Test-LuaModule (Join-Path $shardsDir "AbsruModelProbe.lua") 180
 
 if ($errors -eq 0) {
     Write-Host "`nВсе ключевые компоненты русской локализации успешно проверены и готовы к установке!" -ForegroundColor Green

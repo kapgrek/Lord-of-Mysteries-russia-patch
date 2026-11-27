@@ -1,0 +1,1633 @@
+-- AbsoluteRU model probe from game memory (TASK-050, docs/tasks/TASK-050-model-probe.md).
+--
+-- Dev-only. Init.lua loads this module only when Saved/Mods/lua/absoluteru_dev.lua
+-- returns Enabled = true and a non-empty ModelExport table, after
+-- AbsruDiagnostics has started (its JSON encoder is reused).
+-- Once per session: a timer waits for the player (Game.me), then after
+-- ModelExport.DelaySec runs one stage per tick: api, actor, components,
+-- skeleton, geometry, done. Output goes to Saved/Mods/logs/model/ (fallback
+-- logs/model-*): probe_model.json (rewritten before and after every stage and
+-- before every mesh copy, so a crash shows where it happened), components.json,
+-- skeleton.json, meshes/<component>.obj and one "[AbsruModel] probe" line in
+-- C7.log. Every engine call is protected; nothing is written to the game.
+--
+-- Geometry: GeometryScript copies a mesh into a UDynamicMesh (CopyMeshFromSkeletalMesh,
+-- CopyMeshFromComponent, CopyMeshFromStaticMesh) or KismetProceduralMeshLibrary reads
+-- a StaticMesh section. Cooked meshes without CPU access may come back empty: the
+-- probe records every attempt. OBJ coordinates are raw Unreal units (cm, Z up,
+-- left-handed); vt is (u, 1 - v).
+
+local U = require("mods.cpdd_runtime_fixes.AbsruExportUtil")
+local get, callMethod, importSafe, clip = U.get, U.callMethod, U.importSafe, U.clip
+local objectPath, objectName, className, describe = U.objectPath, U.objectName, U.className, U.describe
+local count, item, metaKeys, eachPair = U.count, U.item, U.metaKeys, U.eachPair
+local warn, nowMs, stamp, safeName = U.warn, U.nowMs, U.stamp, U.safeName
+local materialParams, textureSize = U.materialParams, U.textureSize
+local unpack = unpack or table.unpack
+
+local M = {}
+
+-- Constants live in one table: the main chunk stays far below 200 locals (VerifyPatch.ps1).
+local K = {
+    WAIT_SEC = 2,            -- player poll
+    WAIT_TRIES = 900,        -- 30 min without Game.me -> give up
+    STAGE_SEC = 0.25,        -- between stages
+    STEP_SEC = 0.05,         -- between geometry sub-steps
+    ERRORS_LOGGED = 3,
+    ERRORS_MAX = 200,
+    KEYS_MAX = 200,
+    OWNERS_MAX = 20,
+    COMPONENTS_MAX = 64,
+    BONES_MAX = 2000,
+    NAMES_MAX = 500,
+    WEIGHT_SAMPLE = 100,
+    WEIGHT_DETAIL = 5,
+    MESSAGES_MAX = 10,
+    VERTS_MAX = 300000,
+    BYTES_MAX = 64 * 1048576,
+    MATCH_CM = 300,          -- actor location vs Game.me location
+    CHAIN_MAX = 4,           -- MID -> MIC -> ... -> Material
+    PATTERN_CALLS_MAX = 10,
+    ITEMS_PER_CHECK = 256,
+    RTS_COMPONENT = 2,
+    LOD_MAX_AVAILABLE = 0,
+    LOD_RENDER_DATA = 3,
+}
+
+-- { key in P.lib, class, methods recorded by the api stage }
+K.API = {
+    { "SMF", "GeometryScriptLibrary_StaticMeshFunctions",
+        { "CopyMeshFromStaticMesh", "CopyMeshFromSkeletalMesh", "CopyMeshToStaticMesh" } },
+    { "SkMF", "GeometryScriptLibrary_SkeletalMeshFunctions",
+        { "CopyMeshFromSkeletalMesh", "GetBoneInfo", "GetRootBoneName", "GetNumBones" } },
+    { "Scene", "GeometryScriptLibrary_SceneUtilityFunctions", { "CopyMeshFromComponent" } },
+    { "Q", "GeometryScriptLibrary_MeshQueryFunctions", {
+        "GetVertexCount", "GetNumTriangleIDs", "GetAllVertexPositions", "GetAllTriangleIndices",
+        "GetAllTriangleIDs", "GetTriangleIndices", "GetVertexPosition", "GetTriangleUVs", "GetNumUVSets",
+        "GetTriangleNormals", "GetTriangleNormalTangents", "GetTriangleMaterialID", "GetMeshInfoString" } },
+    { "List", "GeometryScriptLibrary_ListUtilityFunctions", {
+        "ConvertVectorListToArray", "ConvertIndexListToArray", "ConvertTriangleListToArray",
+        "ConvertUVListToArray", "GetVectorListLength" } },
+    { "W", "GeometryScriptLibrary_MeshBoneWeightFunctions", { "MeshHasBoneWeights", "GetVertexBoneWeights" } },
+    { "Mat", "GeometryScriptLibrary_MeshMaterialFunctions",
+        { "GetAllTriangleMaterialIDs", "GetTriangleMaterialID", "GetMaxMaterialID" } },
+    { "UV", "GeometryScriptLibrary_MeshUVFunctions", { "GetMeshPerVertexUVs" } },
+    { "Nrm", "GeometryScriptLibrary_MeshNormalsFunctions", { "GetMeshPerVertexNormals" } },
+    { "Proc", "KismetProceduralMeshLibrary",
+        { "GetSectionFromStaticMesh", "CopyProceduralMeshFromStaticMeshComponent" } },
+    { "DynamicMesh", "DynamicMesh", { "Reset", "GetTriangleCount" } },
+    { "Debug", "GeometryScriptDebug", {} },
+    { "Statics", "GameplayStatics", { "GetPlayerCharacter", "GetPlayerPawn", "GetPlayerController" } },
+    { "SkelComp", "SkeletalMeshComponent", {
+        "GetNumBones", "GetBoneName", "GetParentBone", "GetSocketTransform", "GetRefPosePosition",
+        "GetAllSocketNames", "GetSkeletalMeshAsset", "GetAnimInstance", "GetMaterialSlotNames" } },
+    { "SkinnedComp", "SkinnedMeshComponent", { "GetNumBones", "GetBoneName", "GetRefPosePosition", "GetSkinnedAsset" } },
+    { "StaticComp", "StaticMeshComponent", { "GetStaticMesh", "GetMaterial", "GetNumMaterials" } },
+    { "GroomComp", "GroomComponent", {} },
+    { "ChildActorComp", "ChildActorComponent", { "GetChildActor" } },
+}
+K.STRUCTS = {
+    "GeometryScriptMeshReadLOD", "GeometryScriptCopyMeshFromAssetOptions",
+    "GeometryScriptCopyMeshFromComponentOptions", "GeometryScriptVectorList", "GeometryScriptTriangleList",
+    "GeometryScriptUVList", "GeometryScriptIndexList", "GeometryScriptBoneWeightProfile", "Transform",
+}
+K.COMPONENT_CLASSES = { "SkeletalMeshComponent", "StaticMeshComponent", "GroomComponent" }
+K.ACTOR_FIELDS = { "Actor", "actor", "CppActor", "RootActor", "OwnerActor", "Owner", "Avatar", "Character", "Pawn" }
+K.ACTOR_METHODS = {
+    "GetActor", "GetOwnerActor", "GetCharacter", "GetPawn", "GetActorObject",
+    "KAPI_GetActor", "KAPI_GetOwnerActor", "KAPI_Actor_GetActor",
+}
+-- Getters with these words are not actor getters (or need arguments).
+K.ACTOR_SKIP = {
+    "Component", "Location", "Rotation", "Transform", "Scale", "Velocity", "By", "Set", "Attach",
+    "Distance", "Forward", "Bound", "Socket", "Bone", "Tag", "Class", "Name", "Num", "Count",
+}
+K.HEAD_WORDS = { "head", "hair", "face", "tou", "lian", "fa_" }
+K.BODY_WORDS = { "body", "shen", "torso" }
+
+local cfg = { DelaySec = 10, GeometryMeshes = 1, FrameBudgetMs = 4 }
+local S = { started = false, disabled = false, errors = {}, errorTotal = 0, P = nil }
+
+local function disable(reason)
+    S.disabled = true
+    warn("[AbsruModel] disabled: " .. tostring(reason))
+    return false
+end
+
+local function noteError(stage, err)
+    S.errors[stage] = (S.errors[stage] or 0) + 1
+    S.errorTotal = S.errorTotal + 1
+    if S.errors[stage] <= K.ERRORS_LOGGED then
+        warn("[AbsruModel] error stage=" .. tostring(stage) .. ": " .. tostring(err))
+    end
+    if S.errorTotal >= K.ERRORS_MAX and not S.disabled then
+        disable("too many errors (" .. tostring(S.errorTotal) .. ")")
+    end
+end
+
+local function arr(values)
+    values = values or {}
+    local mark = S.diag and S.diag.JsonArray
+    if type(mark) == "function" then
+        return mark(values)
+    end
+    return values
+end
+
+-- Files -------------------------------------------------------------------------
+
+local function fileExists(path)
+    local paths = S.paths
+    if paths == nil or type(paths.FileExists) ~= "function" then
+        return nil
+    end
+    local ok, result = pcall(paths.FileExists, path)
+    if not ok then
+        return nil
+    end
+    return result == true
+end
+
+-- name may hold one sub-folder ("meshes/x.obj"). When SaveStringContentToFile
+-- does not create it, the file is written as "meshes+x.obj" (ModelExport.ps1 restores it).
+local function writeText(name, content)
+    local path = S.dir .. S.prefix .. name
+    local ok, result = pcall(S.save, content, path)
+    if ok and result ~= false and name:find("/", 1, true) and fileExists(path) == false then
+        path = S.dir .. S.prefix .. name:gsub("/", "+")
+        ok, result = pcall(S.save, content, path)
+    end
+    if not ok or result == false then
+        noteError("io", ok and "write returned false" or result)
+        return nil
+    end
+    return path
+end
+
+local function writeJson(name, value)
+    local ok, content = pcall(S.encode, value)
+    if not ok then
+        noteError("encode", content)
+        return nil
+    end
+    return writeText(name, content)
+end
+
+local function writeProbe()
+    local P = S.P
+    if P ~= nil then
+        writeJson("probe_model.json", P.result)
+    end
+end
+
+-- Engine helpers ----------------------------------------------------------------
+
+local function schedule(delay, step)
+    local manager = nil
+    pcall(function() manager = Game and Game.NewUIManager end)
+    local addTimer = get(manager, "AddTimerWithFunction")
+    local ok, result = false, "AddTimerWithFunction unavailable"
+    if type(addTimer) == "function" then
+        ok, result = pcall(addTimer, manager, delay, 1, function()
+            local stepOk, err = pcall(step)
+            if not stepOk then
+                noteError("tick", err)
+            end
+        end)
+    end
+    if not ok or result == false then
+        noteError("timer", result)
+        return false
+    end
+    return true
+end
+
+local function pack(...)
+    return { n = select("#", ...), ... }
+end
+
+local function readXYZ(v)
+    return v.X, v.Y, v.Z
+end
+
+local function readXYZW(v)
+    return v.X, v.Y, v.Z, v.W
+end
+
+local function readXY(v)
+    return v.X, v.Y
+end
+
+local function vec3(v)
+    if v == nil then
+        return nil
+    end
+    local ok, x, y, z = pcall(readXYZ, v)
+    if ok and type(x) == "number" then
+        return { x = x, y = y, z = z }
+    end
+    return nil
+end
+
+local function quat(v)
+    if v == nil then
+        return nil
+    end
+    local ok, x, y, z, w = pcall(readXYZW, v)
+    if ok and type(x) == "number" then
+        return { x = x, y = y, z = z, w = w }
+    end
+    return nil
+end
+
+local function transformView(t)
+    if t == nil then
+        return nil
+    end
+    local out = {
+        t = vec3(get(t, "Translation")), r = quat(get(t, "Rotation")), s = vec3(get(t, "Scale3D")),
+    }
+    if out.t == nil then
+        local _, location = callMethod(t, "GetLocation")
+        local _, rotation = callMethod(t, "GetRotation")
+        local _, scale = callMethod(t, "GetScale3D")
+        out.t, out.r, out.s = vec3(location), quat(rotation), vec3(scale)
+    end
+    if out.t == nil then
+        return describe(t)
+    end
+    return out
+end
+
+local function nameText(value)
+    if value == nil then
+        return nil
+    end
+    local ok, text = pcall(tostring, value)
+    return ok and text or nil
+end
+
+local function isArrayLike(value)
+    local kind = type(value)
+    if kind == "table" then
+        return value[1] ~= nil or next(value) == nil
+    end
+    return kind == "userdata" and type(get(value, "Num")) == "function"
+end
+
+-- A TArray / Lua array as a Lua list (at most limit items).
+local function listOf(value, limit)
+    local out = {}
+    local n = math.min(count(value), limit or K.NAMES_MAX)
+    for index = 0, n - 1 do
+        out[#out + 1] = item(value, index)
+    end
+    return out
+end
+
+-- The first returned value (after pcall's ok) that is array-like and not skip.
+local function pickArray(results, skip)
+    for index = 2, results.n do
+        local value = results[index]
+        if value ~= nil and value ~= skip and isArrayLike(value) then
+            return value
+        end
+    end
+    return nil
+end
+
+-- The first returned struct (no GetPathName, not a number/boolean) other than skip.
+local function pickStruct(results, skip)
+    for index = 2, results.n do
+        local value = results[index]
+        local kind = type(value)
+        if value ~= nil and value ~= skip and (kind == "table" or kind == "userdata") and objectPath(value) == nil then
+            return value
+        end
+    end
+    return nil
+end
+
+local function firstNumber(results)
+    for index = 2, results.n do
+        if type(results[index]) == "number" then
+            return results[index]
+        end
+    end
+    return nil
+end
+
+local function describeReturns(results)
+    local out = {}
+    for index = 2, math.min(results.n, 7) do
+        out[#out + 1] = describe(results[index])
+    end
+    return arr(out)
+end
+
+-- slua out parameters need struct instances (TASK-018: the type itself fails).
+local function newStruct(name)
+    local tried = {}
+    for _, attempt in ipairs({
+        { name .. "()", function() return import(name)() end },
+        { "F" .. name .. "()", function() return import("F" .. name)() end },
+        { name .. ".new()", function() return import(name).new() end },
+        { "_G.F" .. name .. "()", function() return rawget(_G, "F" .. name)() end },
+    }) do
+        local ok, value = pcall(attempt[2])
+        if ok and value ~= nil then
+            return value, attempt[1]
+        end
+        tried[#tried + 1] = attempt[1] .. ": " .. (ok and "nil" or clip(value))
+    end
+    return nil, table.concat(tried, "; ")
+end
+
+local function newObject(name, outer)
+    local class = importSafe(name) or importSafe("U" .. name)
+    if class == nil then
+        return nil, "class " .. name .. " unavailable"
+    end
+    local manager = nil
+    pcall(function() manager = Game and Game.ObjectActorManager end)
+    local ok, object = callMethod(manager, "KGNewObject", class, outer, true)
+    if ok and object ~= nil then
+        return object, "KGNewObject"
+    end
+    local globalNew = rawget(_G, "NewObject")
+    if type(globalNew) == "function" then
+        local okNew, result = pcall(globalNew, class, outer)
+        if okNew and result ~= nil then
+            return result, "NewObject"
+        end
+    end
+    return nil, "no factory created " .. name
+end
+
+local function objectByID(id)
+    local manager = nil
+    pcall(function() manager = Game and Game.ObjectActorManager end)
+    if manager == nil then
+        manager = importSafe("KGObjectActorManager")
+    end
+    local getter = get(manager, "GetObjectByID")
+    if type(getter) ~= "function" then
+        return nil, "GetObjectByID unavailable"
+    end
+    local ok, object = pcall(getter, id)
+    if ok and object ~= nil then
+        return object
+    end
+    ok, object = pcall(getter, manager, id)
+    if ok then
+        return object
+    end
+    return nil, clip(object)
+end
+
+local function isActor(value)
+    return value ~= nil and type(get(value, "K2_GetActorLocation")) == "function"
+end
+
+local function hasWord(text, words)
+    local lower = tostring(text or ""):lower()
+    for _, word in ipairs(words) do
+        if lower:find(word, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
+-- Stages -----------------------------------------------------------------------
+
+local STAGES = {}
+
+STAGES[#STAGES + 1] = { "api", function(P, R)
+    R.api, R.structs = {}, {}
+    for _, entry in ipairs(K.API) do
+        local lib = importSafe(entry[2]) or importSafe("U" .. entry[2])
+        local view = { imported = lib ~= nil, type = type(lib), methods = {} }
+        for _, method in ipairs(entry[3]) do
+            view.methods[method] = type(get(lib, method))
+        end
+        R.api[entry[2]] = view
+        P.lib[entry[1]] = lib
+    end
+    for _, name in ipairs(K.STRUCTS) do
+        local value, via = newStruct(name)
+        R.structs[name] = value ~= nil and ("ok " .. via) or via
+    end
+    local L = P.lib
+    P.copySkel = (type(get(L.SMF, "CopyMeshFromSkeletalMesh")) == "function" and L.SMF)
+        or (type(get(L.SkMF, "CopyMeshFromSkeletalMesh")) == "function" and L.SkMF) or nil
+    P.gs = type(get(L.Q, "GetVertexCount")) == "function" and L.DynamicMesh ~= nil
+        and (P.copySkel ~= nil or type(get(L.Scene, "CopyMeshFromComponent")) == "function"
+            or type(get(L.SMF, "CopyMeshFromStaticMesh")) == "function")
+    R.gs = P.gs and "ok" or "missing"
+    return true
+end }
+
+STAGES[#STAGES + 1] = { "actor", function(P, R)
+    local me = nil
+    pcall(function() me = Game and Game.me end)
+    local cpp = get(me, "CppEntity")
+    local A = { tries = {} }
+    R.actor = A
+    if type(GetContextObject) == "function" then
+        local ok, value = pcall(GetContextObject)
+        P.ctx = ok and value or nil
+    end
+    A.context = describe(P.ctx)
+
+    local okLoc, lx, ly, lz = false, nil, nil, nil
+    local locResults = pack(pcall(function() return cpp:KAPI_GetLocation() end))
+    if locResults[1] then
+        if type(locResults[2]) == "number" then
+            okLoc, lx, ly, lz = true, locResults[2], locResults[3], locResults[4]
+        else
+            local v = vec3(locResults[2])
+            if v ~= nil then
+                okLoc, lx, ly, lz = true, v.x, v.y, v.z
+            end
+        end
+    end
+    A.entity_location = okLoc and { x = lx, y = ly, z = lz } or clip(locResults[2])
+
+    local candidates = {}
+    local function consider(via, make)
+        local ok, value = pcall(make)
+        local try = { via = via }
+        A.tries[#A.tries + 1] = try
+        if not ok then
+            try.result = clip(value)
+            return
+        end
+        if type(value) == "number" then
+            local object, err = objectByID(value)
+            try.id = value
+            value = object
+            if object == nil then
+                try.result = "id: " .. tostring(err)
+                return
+            end
+        end
+        if not isActor(value) then
+            try.result = value == nil and "nil" or ("not actor: " .. clip(tostring(describe(value))))
+            return
+        end
+        local okA, location = callMethod(value, "K2_GetActorLocation")
+        local v = okA and vec3(location) or nil
+        try.result, try.class, try.path = "actor", className(value), objectPath(value)
+        try.location = v
+        if v ~= nil and okLoc then
+            try.dist = math.sqrt((v.x - lx) ^ 2 + (v.y - ly) ^ 2 + (v.z - lz) ^ 2)
+        end
+        candidates[#candidates + 1] = { actor = value, via = via, dist = try.dist }
+    end
+
+    local statics = P.lib.Statics
+    consider("GameplayStatics.GetPlayerCharacter", function() return statics.GetPlayerCharacter(P.ctx, 0) end)
+    consider("GameplayStatics.GetPlayerPawn", function() return statics.GetPlayerPawn(P.ctx, 0) end)
+    consider("GameplayStatics.GetPlayerController:K2_GetPawn", function()
+        return statics.GetPlayerController(P.ctx, 0):K2_GetPawn()
+    end)
+    for _, owner in ipairs({ { "me", me }, { "CppEntity", cpp } }) do
+        for _, field in ipairs(K.ACTOR_FIELDS) do
+            local value = get(owner[2], field)
+            if value ~= nil and type(value) ~= "function" then
+                consider(owner[1] .. "." .. field, function() return value end)
+            end
+        end
+        for _, method in ipairs(K.ACTOR_METHODS) do
+            if type(get(owner[2], method)) == "function" then
+                consider(owner[1] .. ":" .. method, function() return owner[2][method](owner[2]) end)
+            end
+        end
+    end
+    consider("KAPI_Actor_GetComponentByClass(SkeletalMeshComponent):GetOwner", function()
+        local id = cpp:KAPI_Actor_GetComponentByClass(P.lib.SkelComp)
+        local component = objectByID(id)
+        return component:GetOwner()
+    end)
+
+    -- Key lists of Game.me / CppEntity (UPROPERTYs are not listed by slua metatables).
+    A.me_keys, A.cpp_keys, A.me_pairs = arr(metaKeys(me)), arr(metaKeys(cpp)), {}
+    local pairKeys = {}
+    A.me_pairs_error = eachPair(me, K.KEYS_MAX, function(key)
+        pairKeys[#pairKeys + 1] = tostring(key)
+    end)
+    table.sort(pairKeys)
+    A.me_pairs = arr(pairKeys)
+
+    local verified = false
+    for _, c in ipairs(candidates) do
+        if c.dist ~= nil and c.dist <= K.MATCH_CM then
+            verified = true
+        end
+    end
+    if not verified then
+        -- Pattern getters (no arguments) and *ActorID* fields, at most PATTERN_CALLS_MAX calls.
+        local calls = 0
+        for _, owner in ipairs({ { "me", me, A.me_keys }, { "CppEntity", cpp, A.cpp_keys }, { "me", me, A.me_pairs } }) do
+            for _, key in ipairs(owner[3]) do
+                local name = tostring(key):gsub("^get:", "")
+                local value = get(owner[2], name)
+                if calls < K.PATTERN_CALLS_MAX and name:find("Actor", 1, true) then
+                    local skip = false
+                    for _, word in ipairs(K.ACTOR_SKIP) do
+                        if name:find(word, 1, true) then
+                            skip = true
+                        end
+                    end
+                    if type(value) == "function" and not skip and (name:find("^Get") or name:find("^KAPI_.*Get")) then
+                        calls = calls + 1
+                        consider(owner[1] .. ":" .. name .. "()", function() return value(owner[2]) end)
+                    elseif type(value) == "number" and (name:find("ID") or name:find("Id")) then
+                        calls = calls + 1
+                        consider(owner[1] .. "." .. name .. "->GetObjectByID", function() return value end)
+                    end
+                end
+            end
+        end
+    end
+
+    local best = nil
+    for _, c in ipairs(candidates) do
+        if c.dist ~= nil and c.dist <= K.MATCH_CM and (best == nil or best.dist == nil or c.dist < best.dist) then
+            best = c
+        end
+    end
+    if best == nil then
+        best = candidates[1]
+    end
+    if best == nil then
+        A.found = false
+        return false
+    end
+    P.actor = best.actor
+    P.ctx = P.ctx or best.actor
+    A.found, A.via, A.verified = true, best.via, best.dist ~= nil and best.dist <= K.MATCH_CM
+    A.class, A.path = className(best.actor), objectPath(best.actor)
+    R.actor_class, R.actor_via = A.class, A.via
+
+    -- Attached actors (weapon, accessories): out array or return value.
+    local attached = nil
+    for _, args in ipairs({ {}, { {}, true }, { {} } }) do
+        local results = pack(pcall(best.actor.GetAttachedActors, best.actor, unpack(args)))
+        if results[1] then
+            attached = pickArray(results) or attached
+            if attached ~= nil and count(attached) > 0 then
+                break
+            end
+        end
+    end
+    P.owners = { best.actor }
+    A.attached = {}
+    for _, actor in ipairs(listOf(attached, K.OWNERS_MAX)) do
+        A.attached[#A.attached + 1] = { class = className(actor), path = objectPath(actor) }
+        if isActor(actor) and actor ~= best.actor then
+            P.owners[#P.owners + 1] = actor
+        end
+    end
+    A.attached = arr(A.attached)
+    return true
+end }
+
+-- Components -------------------------------------------------------------------
+
+local function textureView(texture)
+    local w, h = textureSize(texture)
+    return {
+        path = objectPath(texture), w = w, h = h, srgb = get(texture, "SRGB"),
+        compression = describe(get(texture, "CompressionSettings")),
+    }
+end
+
+local function materialChain(material)
+    local chain = {}
+    local current = material
+    for _ = 1, K.CHAIN_MAX do
+        if current == nil or objectPath(current) == nil then
+            break
+        end
+        local entry = { path = objectPath(current), class = className(current), scalar = {}, vector = {}, texture = {} }
+        materialParams(current, function(field, name, value)
+            if field == "ScalarParameterValues" then
+                entry.scalar[name] = type(value) == "number" and value or describe(value)
+            elseif field == "VectorParameterValues" then
+                entry.vector[name] = describe(value)
+            elseif value ~= nil then
+                entry.texture[name] = textureView(value)
+            end
+        end)
+        chain[#chain + 1] = entry
+        current = get(current, "Parent")
+    end
+    return arr(chain)
+end
+
+local function weakName(value)
+    if value == nil then
+        return nil
+    end
+    local name = objectName(value)
+    if name == nil then
+        local ok, target = callMethod(value, "Get")
+        name = ok and objectName(target) or nil
+    end
+    return name
+end
+
+local function firstValue(owner, fields, methods)
+    for _, field in ipairs(fields) do
+        local value = get(owner, field)
+        if value ~= nil and type(value) ~= "function" and objectPath(value) ~= nil then
+            return value, field
+        end
+    end
+    for _, method in ipairs(methods) do
+        local ok, value = callMethod(owner, method)
+        if ok and value ~= nil then
+            return value, method .. "()"
+        end
+    end
+    return nil, nil
+end
+
+local function namesOf(value)
+    local out = {}
+    for _, name in ipairs(listOf(value, K.NAMES_MAX)) do
+        out[#out + 1] = nameText(objectName(name) or name)
+    end
+    return arr(out)
+end
+
+local function boundsView(bounds)
+    if bounds == nil then
+        return nil
+    end
+    return {
+        origin = vec3(get(bounds, "Origin")), extent = vec3(get(bounds, "BoxExtent")),
+        radius = get(bounds, "SphereRadius"),
+    }
+end
+
+local function assetInfo(asset, kind)
+    local info = { path = objectPath(asset), name = objectName(asset), class = className(asset) }
+    local okLod, lods = callMethod(asset, "GetNumLODs")
+    if not okLod then
+        okLod, lods = callMethod(asset, "GetLODNum")
+    end
+    info.lods = okLod and lods or nil
+    local okBounds, bounds = callMethod(asset, "GetBounds")
+    info.bounds = okBounds and boundsView(bounds) or nil
+    local okImported, imported = callMethod(asset, "GetImportedBounds")
+    info.imported_bounds = okImported and boundsView(imported) or nil
+    if kind == "static" then
+        local okV, verts = callMethod(asset, "GetNumVertices", 0)
+        local okT, tris = callMethod(asset, "GetNumTriangles", 0)
+        local okS, sections = callMethod(asset, "GetNumSections", 0)
+        info.verts = okV and tonumber(verts) or nil
+        info.tris = okT and tonumber(tris) or nil
+        info.sections = okS and tonumber(sections) or nil
+        info.allow_cpu_access = get(asset, "bAllowCPUAccess")
+    elseif kind == "skeletal" then
+        local skeleton = firstValue(asset, { "Skeleton" }, { "GetSkeleton" })
+        info.skeleton = objectPath(skeleton)
+        local morphs = nil
+        for _, method in ipairs({ "K2_GetAllMorphTargetNames", "GetAllMorphTargetNames" }) do
+            local ok, names = callMethod(asset, method)
+            if ok and names ~= nil then
+                morphs, info.morphs_via = names, method
+                break
+            end
+        end
+        if morphs == nil then
+            morphs = get(asset, "MorphTargets")
+            info.morphs_via = morphs ~= nil and "MorphTargets" or "none"
+        end
+        info.morph_count = count(morphs)
+        info.morphs = namesOf(morphs)
+        local physics = firstValue(asset, { "PhysicsAsset" }, { "GetPhysicsAsset" })
+        info.physics = objectPath(physics)
+    elseif kind == "groom" then
+        info.note = "groom: path only"
+    end
+    return info
+end
+
+local function componentKind(component, classHint)
+    local class = tostring(classHint or className(component) or "")
+    if class:find("Groom", 1, true) then
+        return "groom"
+    elseif type(get(component, "GetStaticMesh")) == "function" and not class:find("Skel", 1, true) then
+        return "static"
+    elseif type(get(component, "GetNumBones")) == "function" then
+        return "skeletal"
+    end
+    return nil
+end
+
+local function componentInfo(component, kind, owner)
+    local rec = {
+        name = objectName(component), class = className(component), path = objectPath(component), kind = kind,
+        owner = objectName(owner),
+    }
+    local okVisible, visible = callMethod(component, "IsVisible")
+    rec.visible = okVisible and visible or nil
+    rec.hidden_in_game = get(component, "bHiddenInGame")
+    local okParent, parent = callMethod(component, "GetAttachParent")
+    rec.attach_parent = okParent and objectName(parent) or nil
+    local okSocket, socket = callMethod(component, "GetAttachSocketName")
+    rec.attach_socket = okSocket and nameText(socket) or nil
+    rec.relative = {
+        location = vec3(get(component, "RelativeLocation")), rotation = describe(get(component, "RelativeRotation")),
+        scale = vec3(get(component, "RelativeScale3D")),
+    }
+    local asset, via = nil, nil
+    if kind == "skeletal" then
+        asset, via = firstValue(component, { "SkeletalMesh", "SkinnedAsset", "SkeletalMeshAsset" },
+            { "GetSkeletalMeshAsset", "GetSkinnedAsset" })
+        rec.leader = weakName(get(component, "LeaderPoseComponent")) or weakName(get(component, "MasterPoseComponent"))
+        local animClass = get(component, "AnimClass")
+        rec.anim_class = objectPath(animClass) or objectName(animClass)
+        local okAnim, anim = callMethod(component, "GetAnimInstance")
+        rec.anim_instance = okAnim and className(anim) or nil
+        rec.physics_override = objectPath(get(component, "PhysicsAssetOverride"))
+        local okBones, bones = callMethod(component, "GetNumBones")
+        rec.bones = okBones and tonumber(bones) or nil
+    elseif kind == "static" then
+        asset, via = firstValue(component, { "StaticMesh" }, { "GetStaticMesh" })
+    else
+        asset, via = firstValue(component, { "GroomAsset" }, { "GetGroomAsset" })
+    end
+    rec.asset_via = via
+    rec.asset = asset ~= nil and assetInfo(asset, kind) or nil
+
+    local okNum, num = callMethod(component, "GetNumMaterials")
+    num = okNum and tonumber(num) or 0
+    local okSlots, slotNames = callMethod(component, "GetMaterialSlotNames")
+    local slots = okSlots and namesOf(slotNames) or arr({})
+    rec.material_count, rec.slots, rec.materials = num, slots, {}
+    for index = 0, math.min(num, 64) - 1 do
+        local okMat, material = callMethod(component, "GetMaterial", index)
+        rec.materials[#rec.materials + 1] = {
+            index = index, slot = slots[index + 1], chain = okMat and materialChain(material) or arr({}),
+        }
+    end
+    rec.materials = arr(rec.materials)
+    return rec, asset
+end
+
+STAGES[#STAGES + 1] = { "components", function(P, R)
+    if P.actor == nil then
+        R.components_note = "no actor"
+        return false
+    end
+    local seen, found = {}, {}
+    local function add(component, classHint, owner, via)
+        if component == nil or #found >= K.COMPONENTS_MAX then
+            return
+        end
+        local key = objectPath(component) or tostring(component)
+        if seen[key] then
+            return
+        end
+        local kind = componentKind(component, classHint)
+        if kind == nil then
+            return
+        end
+        seen[key] = true
+        found[#found + 1] = { component = component, kind = kind, owner = owner, via = via }
+    end
+    R.component_queries = {}
+    for _, owner in ipairs(P.owners) do
+        for _, class in ipairs(K.COMPONENT_CLASSES) do
+            local lib = importSafe(class)
+            if lib ~= nil then
+                local results = pack(pcall(owner.K2_GetComponentsByClass, owner, lib))
+                local list = results[1] and pickArray(results) or nil
+                R.component_queries[#R.component_queries + 1] = objectName(owner) .. " " .. class .. ": "
+                    .. (results[1] and tostring(count(list)) or clip(results[2]))
+                for _, component in ipairs(listOf(list, K.COMPONENTS_MAX)) do
+                    add(component, class, owner, "K2_GetComponentsByClass")
+                end
+            end
+        end
+    end
+    if #found == 0 then
+        local me = nil
+        pcall(function() me = Game and Game.me end)
+        local cpp = get(me, "CppEntity")
+        for _, class in ipairs(K.COMPONENT_CLASSES) do
+            local lib = importSafe(class)
+            local ok, id = callMethod(cpp, "KAPI_Actor_GetComponentByClass", lib)
+            if ok and id ~= nil then
+                add(objectByID(id), class, P.actor, "KAPI_Actor_GetComponentByClass")
+            end
+        end
+        local okRoot, root = callMethod(P.actor, "K2_GetRootComponent")
+        if okRoot and root ~= nil then
+            for _, args in ipairs({ { true }, { true, {} } }) do
+                local results = pack(pcall(root.GetChildrenComponents, root, unpack(args)))
+                local list = results[1] and pickArray(results) or nil
+                for _, component in ipairs(listOf(list, K.COMPONENTS_MAX)) do
+                    add(component, nil, P.actor, "GetChildrenComponents")
+                end
+                if list ~= nil and count(list) > 0 then
+                    break
+                end
+            end
+        end
+    end
+    R.component_queries = arr(R.component_queries)
+    P.comps = {}
+    local records = {}
+    for _, entry in ipairs(found) do
+        local ok, rec, asset = pcall(componentInfo, entry.component, entry.kind, entry.owner)
+        if ok then
+            rec.via = entry.via
+            records[#records + 1] = rec
+            P.comps[#P.comps + 1] = {
+                component = entry.component, asset = asset, kind = entry.kind, rec = rec, name = rec.name or "?",
+                verts = rec.asset and rec.asset.verts or nil,
+            }
+        else
+            noteError("components", rec)
+        end
+    end
+    R.comps = #P.comps
+    writeJson("components.json", { actor = R.actor_class, components = arr(records) })
+    R.components_json = "components.json"
+    return #P.comps > 0
+end }
+
+STAGES[#STAGES + 1] = { "skeleton", function(P, R)
+    local skels = {}
+    local referenced = {}
+    for _, c in ipairs(P.comps or {}) do
+        if c.kind == "skeletal" then
+            skels[#skels + 1] = c
+            if c.rec.leader ~= nil then
+                referenced[c.rec.leader] = true
+            end
+        end
+    end
+    if #skels == 0 then
+        return false
+    end
+    local leader = nil
+    for _, c in ipairs(skels) do
+        if referenced[c.name] and c.rec.leader == nil then
+            leader = c
+        end
+    end
+    if leader == nil then
+        for _, c in ipairs(skels) do
+            if leader == nil or (c.rec.bones or 0) > (leader.rec.bones or 0) then
+                leader = c
+            end
+        end
+    end
+    P.leader = leader
+    R.leader = leader.name
+    local component = leader.component
+    local okNum, num = callMethod(component, "GetNumBones")
+    num = okNum and tonumber(num) or 0
+    local bones = {}
+    for index = 0, math.min(num, K.BONES_MAX) - 1 do
+        local okName, name = callMethod(component, "GetBoneName", index)
+        local bone = { i = index, name = okName and nameText(name) or nil }
+        if okName and name ~= nil then
+            local okParent, parent = callMethod(component, "GetParentBone", name)
+            bone.parent = okParent and nameText(parent) or nil
+            local okT, t = callMethod(component, "GetSocketTransform", name, K.RTS_COMPONENT)
+            bone.component = okT and transformView(t) or nil
+        end
+        local okRef, ref = callMethod(component, "GetRefPosePosition", index)
+        bone.ref = okRef and vec3(ref) or nil
+        bones[#bones + 1] = bone
+    end
+    local okSockets, sockets = callMethod(component, "GetAllSocketNames")
+    local leaderSkeleton = leader.rec.asset and leader.rec.asset.skeleton or nil
+    local followers = {}
+    for _, c in ipairs(skels) do
+        if c ~= leader then
+            local skeleton = c.rec.asset and c.rec.asset.skeleton or nil
+            followers[#followers + 1] = {
+                name = c.name, bones = c.rec.bones, leader = c.rec.leader, skeleton = skeleton,
+                same_skeleton = skeleton ~= nil and skeleton == leaderSkeleton,
+            }
+        end
+    end
+    R.skel_bones = num
+    writeJson("skeleton.json", {
+        leader = leader.name, skeleton = leaderSkeleton, bone_count = num, space = "component (RTS_Component)",
+        bones = arr(bones), sockets = okSockets and namesOf(sockets) or arr({}), followers = arr(followers),
+    })
+    R.skeleton_json = "skeleton.json"
+    return num > 0
+end }
+
+-- Geometry ---------------------------------------------------------------------
+
+local function meshRank(c)
+    local rank = 2
+    if hasWord(c.name, K.HEAD_WORDS) or hasWord(c.rec.asset and c.rec.asset.name, K.HEAD_WORDS) then
+        rank = 1
+    elseif hasWord(c.name, K.BODY_WORDS) or hasWord(c.rec.asset and c.rec.asset.name, K.BODY_WORDS) then
+        rank = 3
+    end
+    -- Skeletal parts (the modular costume) before static props at the same rank.
+    return rank * 2 + (c.kind == "skeletal" and 0 or 1)
+end
+
+local function meshOrder(a, b)
+    local ra, rb = meshRank(a), meshRank(b)
+    if ra ~= rb then
+        return ra < rb
+    end
+    local va, vb = a.verts or math.huge, b.verts or math.huge
+    if va ~= vb then
+        return va < vb
+    end
+    return tostring(a.name) < tostring(b.name)
+end
+
+local function lodStruct(lodType)
+    local lod, via = newStruct("GeometryScriptMeshReadLOD")
+    if lod ~= nil then
+        pcall(function() lod.LODType = lodType end)
+        pcall(function() lod.LODIndex = 0 end)
+    end
+    return lod, via
+end
+
+local function debugMessages(debug)
+    local out = {}
+    for _, message in ipairs(listOf(get(debug, "Messages"), K.MESSAGES_MAX)) do
+        out[#out + 1] = {
+            type = describe(get(message, "MessageType")), text = nameText(get(message, "Message")),
+        }
+    end
+    return arr(out)
+end
+
+local function meshCounts(P, dm)
+    local Q = P.lib.Q
+    local okV, verts = pcall(Q.GetVertexCount, dm)
+    local okT, tris = pcall(Q.GetNumTriangleIDs, dm)
+    if not okT then
+        okT, tris = callMethod(dm, "GetTriangleCount")
+    end
+    return okV and tonumber(verts) or nil, okT and tonumber(tris) or nil
+end
+
+-- Runs fn with each argument list until one does not raise; returns results, signature label.
+local function trySignatures(fn, signatures)
+    local errors = {}
+    if type(fn) ~= "function" then
+        return nil, "missing"
+    end
+    for _, signature in ipairs(signatures) do
+        local results = pack(pcall(fn, unpack(signature[2], 1, signature[2].n or #signature[2])))
+        if results[1] then
+            return results, signature[1]
+        end
+        errors[#errors + 1] = signature[1] .. ": " .. clip(results[2])
+    end
+    return nil, table.concat(errors, "; ")
+end
+
+local function args(...)
+    return { n = select("#", ...), ... }
+end
+
+-- One copy attempt into a fresh UDynamicMesh. try.kind = "dm" or "arrays".
+local function copyAttempt(P, job, label)
+    local c, L = job.comp, P.lib
+    local try = { method = label }
+    if label == "proc_section" then
+        local results, sig = trySignatures(get(L.Proc, "GetSectionFromStaticMesh"), {
+            { "mesh,0,0,out x5", args(c.asset, 0, 0, {}, {}, {}, {}, {}) },
+            { "mesh,0,0", args(c.asset, 0, 0) },
+        })
+        try.signature = sig
+        if results == nil then
+            try.result = "fail"
+            return try
+        end
+        local lists = {}
+        for index = 2, results.n do
+            if isArrayLike(results[index]) then
+                lists[#lists + 1] = results[index]
+            end
+        end
+        try.returns = describeReturns(results)
+        try.kind, try.arrays = "arrays", { pos = lists[1], tris = lists[2], normals = lists[3], uvs = lists[4] }
+        try.verts = count(lists[1])
+        try.tris = math.floor(count(lists[2]) / 3)
+        try.result = try.verts > 0 and "ok" or "empty"
+        return try
+    end
+    local dm, dmVia = newObject("DynamicMesh", P.actor)
+    try.dynamic_mesh = dmVia
+    if dm == nil then
+        try.result = "fail"
+        return try
+    end
+    local debug = newObject("GeometryScriptDebug", P.actor)
+    local fn, signatures = nil, nil
+    if label == "skel_asset:RenderData" or label == "skel_asset:MaxAvailable" then
+        local opts = newStruct("GeometryScriptCopyMeshFromAssetOptions")
+        local lod = lodStruct(label == "skel_asset:RenderData" and K.LOD_RENDER_DATA or K.LOD_MAX_AVAILABLE)
+        fn = get(P.copySkel, "CopyMeshFromSkeletalMesh")
+        signatures = {
+            { "asset,dm,opts,lod,outcome,debug", args(c.asset, dm, opts, lod, 0, debug) },
+            { "asset,dm,opts,lod,outcome", args(c.asset, dm, opts, lod, 0) },
+            { "asset,dm,opts,lod", args(c.asset, dm, opts, lod) },
+        }
+    elseif label == "static_asset:RenderData" or label == "static_asset:MaxAvailable" then
+        local opts = newStruct("GeometryScriptCopyMeshFromAssetOptions")
+        local lod = lodStruct(label == "static_asset:RenderData" and K.LOD_RENDER_DATA or K.LOD_MAX_AVAILABLE)
+        fn = get(L.SMF, "CopyMeshFromStaticMesh")
+        signatures = {
+            { "asset,dm,opts,lod,outcome,debug", args(c.asset, dm, opts, lod, 0, debug) },
+            { "asset,dm,opts,lod,outcome", args(c.asset, dm, opts, lod, 0) },
+            { "asset,dm,opts,lod", args(c.asset, dm, opts, lod) },
+        }
+    else
+        local opts = newStruct("GeometryScriptCopyMeshFromComponentOptions")
+        local transform = newStruct("Transform")
+        fn = get(L.Scene, "CopyMeshFromComponent")
+        signatures = {
+            { "comp,dm,opts,false,xf,outcome,debug", args(c.component, dm, opts, false, transform, 0, debug) },
+            { "comp,dm,opts,false,xf,outcome", args(c.component, dm, opts, false, transform, 0) },
+            { "comp,dm,opts,false", args(c.component, dm, opts, false) },
+        }
+    end
+    local results, sig = trySignatures(fn, signatures)
+    try.signature = sig
+    if debug ~= nil then
+        try.messages = debugMessages(debug)
+    end
+    if results == nil then
+        try.result = "fail"
+        return try
+    end
+    try.returns = describeReturns(results)
+    try.outcome = firstNumber(results)
+    try.verts, try.tris = meshCounts(P, dm)
+    try.kind, try.dm = "dm", dm
+    try.result = (try.verts or 0) > 0 and "ok" or "empty"
+    return try
+end
+
+local function attemptsFor(P, c)
+    if c.kind == "skeletal" then
+        return { "skel_asset:RenderData", "skel_asset:MaxAvailable", "component" }
+    end
+    return { "static_asset:RenderData", "static_asset:MaxAvailable", "component", "proc_section" }
+end
+
+-- Reads one GeometryScript list into a TArray: query(dm, list, ...) then convert(list, out).
+local function readList(P, query, structName, convert, queryArgs)
+    local list, via = newStruct(structName)
+    if list == nil then
+        return nil, "struct " .. structName .. ": " .. tostring(via)
+    end
+    if type(query) ~= "function" or type(convert) ~= "function" then
+        return nil, "missing"
+    end
+    local call = args(unpack(queryArgs, 1, queryArgs.n))
+    for index = 1, call.n do
+        if call[index] == "<list>" then
+            call[index] = list
+        end
+    end
+    local results = pack(pcall(query, unpack(call, 1, call.n)))
+    if not results[1] then
+        return nil, "query: " .. clip(results[2])
+    end
+    local filled = pickStruct(results, call[1]) or list
+    for _, convertArgs in ipairs({ args(filled, {}), args(filled) }) do
+        local converted = pack(pcall(convert, unpack(convertArgs, 1, convertArgs.n)))
+        if converted[1] then
+            local array = pickArray(converted, filled)
+            if array ~= nil then
+                return array, "ok"
+            end
+        end
+    end
+    return nil, "convert: no array"
+end
+
+local function fetchStep(P, G, job, name)
+    local L, dm, rec = P.lib, job.copy.dm, job.rec
+    if name == "positions" then
+        G.pos, rec.positions = readList(P, get(L.Q, "GetAllVertexPositions"), "GeometryScriptVectorList",
+            get(L.List, "ConvertVectorListToArray"), args(dm, "<list>", false, false))
+    elseif name == "triangles" then
+        G.tris, rec.triangles = readList(P, get(L.Q, "GetAllTriangleIndices"), "GeometryScriptTriangleList",
+            get(L.List, "ConvertTriangleListToArray"), args(dm, "<list>", true, false))
+    elseif name == "uvs" then
+        G.uvs, rec.uvs = readList(P, get(L.UV, "GetMeshPerVertexUVs"), "GeometryScriptUVList",
+            get(L.List, "ConvertUVListToArray"), args(dm, 0, "<list>", false, false, false))
+    elseif name == "normals" then
+        G.normals, rec.normals = readList(P, get(L.Nrm, "GetMeshPerVertexNormals"), "GeometryScriptVectorList",
+            get(L.List, "ConvertVectorListToArray"), args(dm, "<list>", false, false, false))
+    elseif name == "materials" then
+        G.matids, rec.material_ids = readList(P, get(L.Mat, "GetAllTriangleMaterialIDs"), "GeometryScriptIndexList",
+            get(L.List, "ConvertIndexListToArray"), args(dm, "<list>", false))
+    elseif name == "weights" then
+        local W = L.W
+        local has = pack(pcall(get(W, "MeshHasBoneWeights"), dm, false, newStruct("GeometryScriptBoneWeightProfile")))
+        local weights = { has = has[1] and describeReturns(has) or clip(has[2]), valid = 0, sample = {} }
+        local getWeights = get(W, "GetVertexBoneWeights")
+        for vid = 0, math.min(job.copy.verts or 0, K.WEIGHT_SAMPLE) - 1 do
+            local results = pack(pcall(getWeights, dm, vid, {}, false, newStruct("GeometryScriptBoneWeightProfile")))
+            if not results[1] then
+                weights.error = clip(results[2])
+                break
+            end
+            local list = pickArray(results, dm)
+            if list ~= nil and count(list) > 0 then
+                weights.valid = weights.valid + 1
+                if #weights.sample < K.WEIGHT_DETAIL then
+                    local bones = {}
+                    for _, w in ipairs(listOf(list, 8)) do
+                        bones[#bones + 1] = { bone = get(w, "BoneIndex"), weight = get(w, "Weight") }
+                    end
+                    weights.sample[#weights.sample + 1] = { vid = vid, bones = arr(bones) }
+                end
+            end
+        end
+        weights.sample = arr(weights.sample)
+        rec.weights = weights
+    end
+end
+
+local FETCH_ORDER = { "positions", "triangles", "uvs", "normals", "materials", "weights" }
+
+local function slotName(job, id)
+    local slots = job.comp.rec.slots or {}
+    local name = slots[(id or 0) + 1]
+    if name == nil or name == "" or name == "None" then
+        name = "mat" .. tostring(id or 0)
+    end
+    return safeName(name)
+end
+
+-- Emits OBJ lines within the frame budget; returns true when the file is complete.
+local function emitStep(P, G, job)
+    local deadline = nowMs() + cfg.FrameBudgetMs
+    local parts = G.parts
+    local arrays = job.copy.kind == "arrays"
+    while true do
+        for _ = 1, K.ITEMS_PER_CHECK do
+            local section, i = G.section, G.i
+            local line = nil
+            if section == "v" then
+                if i >= G.nv then
+                    G.section, G.i = (G.uvs and "vt") or (G.normals and "vn") or "f", 0
+                else
+                    local ok, x, y, z = pcall(readXYZ, item(G.pos, i))
+                    if not ok or type(x) ~= "number" then
+                        x, y, z = 0, 0, 0
+                        G.badVerts = G.badVerts + 1
+                    end
+                    line = string.format("v %.4f %.4f %.4f", x, y, z)
+                    G.i = i + 1
+                end
+            elseif section == "vt" then
+                if i >= G.nv then
+                    G.section, G.i = G.normals and "vn" or "f", 0
+                else
+                    local ok, u, v = pcall(readXY, item(G.uvs, i))
+                    if not ok or type(u) ~= "number" then
+                        u, v = 0, 0
+                    end
+                    line = string.format("vt %.5f %.5f", u, 1 - v)
+                    G.i = i + 1
+                end
+            elseif section == "vn" then
+                if i >= G.nv then
+                    G.section, G.i = "f", 0
+                else
+                    local ok, x, y, z = pcall(readXYZ, item(G.normals, i))
+                    if not ok or type(x) ~= "number" then
+                        x, y, z = 0, 0, 1
+                    end
+                    line = string.format("vn %.4f %.4f %.4f", x, y, z)
+                    G.i = i + 1
+                end
+            elseif section == "f" then
+                if i >= G.nf then
+                    return true
+                end
+                local a, b, c
+                if arrays then
+                    a, b, c = item(G.tris, i * 3), item(G.tris, i * 3 + 1), item(G.tris, i * 3 + 2)
+                else
+                    local tri = item(G.tris, i)
+                    local ok
+                    ok, a, b, c = pcall(readXYZ, tri)
+                    if not ok then
+                        a = nil
+                    end
+                end
+                G.i = i + 1
+                if type(a) == "number" and type(b) == "number" and type(c) == "number"
+                    and a >= 0 and b >= 0 and c >= 0 and a < G.nv and b < G.nv and c < G.nv then
+                    local id = G.matids and item(G.matids, i) or 0
+                    if id ~= G.material then
+                        G.material = id
+                        local mtl = slotName(job, id)
+                        G.used[mtl] = true
+                        parts[#parts + 1] = "usemtl " .. mtl
+                        G.bytes = G.bytes + #mtl + 8
+                    end
+                    a, b, c = a + 1, b + 1, c + 1
+                    if G.uvs and G.normals then
+                        line = string.format("f %d/%d/%d %d/%d/%d %d/%d/%d", a, a, a, b, b, b, c, c, c)
+                    elseif G.uvs then
+                        line = string.format("f %d/%d %d/%d %d/%d", a, a, b, b, c, c)
+                    elseif G.normals then
+                        line = string.format("f %d//%d %d//%d %d//%d", a, a, b, b, c, c)
+                    else
+                        line = string.format("f %d %d %d", a, b, c)
+                    end
+                    G.faces = G.faces + 1
+                else
+                    G.badFaces = G.badFaces + 1
+                end
+            end
+            if line ~= nil then
+                parts[#parts + 1] = line
+                G.bytes = G.bytes + #line + 1
+                if S.bytes + G.bytes > K.BYTES_MAX then
+                    G.overflow = true
+                    return true
+                end
+            end
+        end
+        if nowMs() >= deadline then
+            return false
+        end
+    end
+end
+
+local function finishJob(P, R, G, job)
+    local rec = job.rec
+    if G.parts ~= nil and not G.overflow then
+        local header = {
+            "# AbsoluteRU TASK-050 model probe: " .. tostring(job.comp.name),
+            "# asset " .. tostring(job.comp.rec.asset and job.comp.rec.asset.path),
+            "# source " .. tostring(job.copy.method) .. "; Unreal units (cm), Z up, left-handed; vt = (u, 1 - v)",
+            "o " .. safeName(job.comp.name),
+        }
+        local content = table.concat(header, "\n") .. "\n" .. table.concat(G.parts, "\n") .. "\n"
+        local name = "meshes/" .. safeName(job.comp.name) .. ".obj"
+        local path = writeText(name, content)
+        S.bytes = S.bytes + #content
+        local used = {}
+        for mtl in pairs(G.used) do
+            used[#used + 1] = mtl
+        end
+        table.sort(used)
+        rec.obj = path and name or nil
+        rec.obj_path = path
+        rec.obj_verts, rec.obj_faces, rec.obj_bytes = G.nv, G.faces, #content
+        rec.obj_uv, rec.obj_normals = G.uvs ~= nil, G.normals ~= nil
+        rec.bad_verts, rec.bad_faces, rec.usemtl = G.badVerts, G.badFaces, arr(used)
+        if not rec.obj_uv or not rec.obj_normals then
+            rec.obj_note = "uv/normals unavailable: v/f only where missing"
+        end
+        if path ~= nil and R.obj == nil then
+            R.obj = name
+        end
+    elseif G.overflow then
+        rec.obj_note = "skipped: probe byte ceiling " .. tostring(K.BYTES_MAX)
+    end
+    G.parts, G.pos, G.tris, G.uvs, G.normals, G.matids = nil, nil, nil, nil, nil, nil
+    if job.copy ~= nil then
+        job.copy.dm = nil
+    end
+    G.ji, G.phase = G.ji + 1, "copy"
+end
+
+STAGES[#STAGES + 1] = { "geometry", function(P, R)
+    local G = P.geo
+    if G == nil then
+        G = { ji = 1, phase = "copy", jobs = {} }
+        P.geo = G
+        local list = {}
+        for _, c in ipairs(P.comps or {}) do
+            if c.asset ~= nil and c.kind ~= "groom" then
+                list[#list + 1] = c
+            end
+        end
+        table.sort(list, meshOrder)
+        local meshes = {}
+        for index = 1, math.min(cfg.GeometryMeshes, #list) do
+            local c = list[index]
+            local rec = { component = c.name, kind = c.kind, asset = c.rec.asset and c.rec.asset.path, tries = arr({}) }
+            meshes[#meshes + 1] = rec
+            G.jobs[#G.jobs + 1] = { comp = c, rec = rec, attempts = attemptsFor(P, c), ai = 1 }
+        end
+        R.geometry = { order = arr((function()
+            local names = {}
+            for _, c in ipairs(list) do
+                names[#names + 1] = c.name
+            end
+            return names
+        end)()), meshes = arr(meshes) }
+        if not P.gs and P.lib.Proc == nil then
+            R.geometry.note = "GeometryScript and KismetProceduralMeshLibrary unavailable"
+            R.copy = "fail"
+            for _, rec in ipairs(meshes) do
+                rec.result = "skipped: no geometry API"
+            end
+            return false
+        end
+        return "again"
+    end
+    local job = G.jobs[G.ji]
+    if job == nil then
+        return R.obj ~= nil
+    end
+    local rec = job.rec
+    if G.phase == "copy" then
+        local label = job.attempts[job.ai]
+        if label == nil then
+            if job.copy == nil then
+                rec.result = "fail"
+                G.ji = G.ji + 1
+                return "again"
+            end
+            -- The first successful attempt goes to the OBJ.
+            rec.result, rec.used = "ok", job.copy.method
+            local nv = job.copy.verts or 0
+            if nv > K.VERTS_MAX then
+                rec.obj_note = "skipped: " .. tostring(nv) .. " vertices > " .. tostring(K.VERTS_MAX)
+                finishJob(P, R, G, job)
+                return "again"
+            end
+            G.phase, G.fi = "fetch", 1
+            return "again"
+        end
+        R.geometry.current = tostring(job.comp.name) .. " " .. label
+        writeProbe()
+        local ok, try = pcall(copyAttempt, P, job, label)
+        if not ok then
+            try = { method = label, result = "error: " .. clip(try) }
+            noteError("geometry", try.result)
+        end
+        local view = {}
+        for key, value in pairs(try) do
+            if key ~= "dm" and key ~= "arrays" then
+                view[key] = value
+            end
+        end
+        rec.tries[#rec.tries + 1] = view
+        R.geometry.current = nil
+        if try.result == "ok" and job.copy == nil then
+            job.copy = try
+            R.copy = R.copy or (label .. ":" .. tostring(try.verts))
+        end
+        job.ai = job.ai + 1
+        return "again"
+    elseif G.phase == "fetch" then
+        if job.copy.kind == "arrays" then
+            local a = job.copy.arrays
+            G.pos, G.tris, G.normals, G.uvs = a.pos, a.tris, a.normals, a.uvs
+            if count(G.normals) == 0 then
+                G.normals = nil
+            end
+            if count(G.uvs) == 0 then
+                G.uvs = nil
+            end
+            rec.positions, rec.triangles = "arrays", "arrays"
+            G.nf = math.floor(count(G.tris) / 3)
+        else
+            local name = FETCH_ORDER[G.fi]
+            if name ~= nil then
+                local ok, err = pcall(fetchStep, P, G, job, name)
+                if not ok then
+                    rec[name .. "_error"] = clip(err)
+                end
+                G.fi = G.fi + 1
+                return "again"
+            end
+            if count(G.uvs) == 0 then
+                G.uvs = nil
+            end
+            if count(G.normals) == 0 then
+                G.normals = nil
+            end
+            if count(G.matids) == 0 then
+                G.matids = nil
+            end
+            G.nf = G.tris ~= nil and count(G.tris) or 0
+        end
+        G.nv = job.copy.verts or count(G.pos)
+        if G.pos ~= nil then
+            G.nv = math.min(G.nv, count(G.pos))
+        end
+        if G.uvs ~= nil and count(G.uvs) < G.nv then
+            G.uvs = nil
+        end
+        if G.normals ~= nil and count(G.normals) < G.nv then
+            G.normals = nil
+        end
+        if (G.pos == nil or G.tris == nil) then
+            rec.obj_note = "positions or triangles unavailable"
+            finishJob(P, R, G, job)
+            G.parts = nil
+            return "again"
+        end
+        G.parts, G.section, G.i, G.bytes, G.faces = {}, "v", 0, 0, 0
+        G.badVerts, G.badFaces, G.used, G.material, G.overflow = 0, 0, {}, nil, false
+        G.phase = "emit"
+        return "again"
+    elseif G.phase == "emit" then
+        if emitStep(P, G, job) then
+            finishJob(P, R, G, job)
+        end
+        return "again"
+    end
+    return false
+end }
+
+STAGES[#STAGES + 1] = { "done", function()
+    return true
+end }
+
+-- Driver -----------------------------------------------------------------------
+
+local function probeLine(R)
+    return "[AbsruModel] probe actor=" .. tostring(R.actor_class or "nil")
+        .. " via=" .. tostring(R.actor_via or "none")
+        .. " comps=" .. tostring(R.comps or 0)
+        .. " skel=" .. tostring(R.skel_bones or 0)
+        .. " leader=" .. tostring(R.leader or "nil")
+        .. " gs=" .. tostring(R.gs or "missing")
+        .. " copy=" .. tostring(R.copy or "fail")
+        .. " obj=" .. tostring(R.obj or "none")
+        .. " json=" .. tostring(S.dir) .. tostring(S.prefix) .. "probe_model.json"
+end
+
+local function finish(P, status)
+    if P.done then
+        return
+    end
+    P.done = true
+    local R = P.result
+    R.status, R.finished, R.errors = status, stamp("%Y-%m-%d %H:%M:%S"), S.errors
+    writeProbe()
+    warn(probeLine(R))
+end
+
+local runStage
+
+runStage = function()
+    local P = S.P
+    if P == nil or P.done then
+        return
+    end
+    if S.disabled then
+        finish(P, "disabled")
+        return
+    end
+    local R = P.result
+    local stage = STAGES[P.index]
+    if stage == nil then
+        finish(P, "done")
+        return
+    end
+    local name = stage[1]
+    if not P.inStage then
+        P.inStage = true
+        R.stage = name
+        R.stages[name] = "running"
+        writeProbe()
+    end
+    local ok, result = pcall(stage[2], P, R)
+    if ok and result == "again" then
+        schedule(K.STEP_SEC, runStage)
+        return
+    end
+    if not ok then
+        noteError(name, result)
+        R.stages[name] = "error: " .. clip(result)
+    else
+        R.stages[name] = result == false and "fail" or "ok"
+    end
+    P.inStage = false
+    P.index = P.index + 1
+    writeProbe()
+    if STAGES[P.index] == nil then
+        finish(P, "done")
+        return
+    end
+    schedule(K.STAGE_SEC, runStage)
+end
+
+local waitPlayer
+
+waitPlayer = function()
+    local P = S.P
+    if P == nil or P.done or S.disabled then
+        return
+    end
+    P.waits = P.waits + 1
+    local me = nil
+    pcall(function() me = Game and Game.me end)
+    if me ~= nil and get(me, "CppEntity") ~= nil then
+        P.result.player_wait_s = P.waits * K.WAIT_SEC
+        if not schedule(cfg.DelaySec, runStage) then
+            finish(P, "timer failed")
+        end
+        return
+    end
+    if P.waits >= K.WAIT_TRIES then
+        finish(P, "no player")
+        return
+    end
+    schedule(K.WAIT_SEC, waitPlayer)
+end
+
+-- diag: the started AbsruDiagnostics module (EncodeJson, JsonArray).
+function M.Start(loader, runtimeFixes, version, diag)
+    if S.started then
+        return not S.disabled
+    end
+    S.started = true
+    if type(diag) ~= "table" or type(diag.EncodeJson) ~= "function" then
+        return disable("AbsruDiagnostics is not running")
+    end
+    S.diag, S.encode = diag, diag.EncodeJson
+    local flags = type(loader) == "table" and type(loader.DevFlags) == "table" and loader.DevFlags.ModelExport
+    if type(flags) ~= "table" then
+        return disable("DevFlags.ModelExport is not a table")
+    end
+    cfg.DelaySec = tonumber(flags.DelaySec) or cfg.DelaySec
+    cfg.GeometryMeshes = math.max(0, math.floor(tonumber(flags.GeometryMeshes) or cfg.GeometryMeshes))
+    cfg.FrameBudgetMs = tonumber(flags.FrameBudgetMs) or cfg.FrameBudgetMs
+    cfg.Mode = flags.Probe == false and "full (not implemented, probe runs)" or "probe"
+
+    local library = importSafe("LuaFunctionLibrary")
+    if library == nil or type(library.SaveStringContentToFile) ~= "function" then
+        return disable("LuaFunctionLibrary.SaveStringContentToFile unavailable")
+    end
+    S.save = library.SaveStringContentToFile
+    S.paths = importSafe("BlueprintPathsLibrary")
+    local root = type(loader) == "table" and loader.Root or nil
+    if type(root) ~= "string" or root == "" then
+        return disable("Loader.Root unavailable")
+    end
+    -- Root is "<Saved>//Mods/": collapse doubled slashes for the file API.
+    local base = (root:gsub("(.)//+", "%1/"))
+    local token = "model " .. tostring(stamp("%Y%m%d-%H%M%S") or nowMs()) .. "\n"
+    local function tryDirectory(directory, prefix)
+        local okSave, result = pcall(S.save, token, directory .. prefix .. "model-state.txt")
+        if not okSave or result == false then
+            return false
+        end
+        local load = library.LoadFile
+        if type(load) ~= "function" then
+            return true
+        end
+        local okLoad, back = pcall(load, directory .. prefix .. "model-state.txt")
+        return okLoad and type(back) == "string" and back:find(token, 1, true) ~= nil
+    end
+    if tryDirectory(base .. "logs/model/", "") then
+        S.dir, S.prefix = base .. "logs/model/", ""
+    elseif tryDirectory(base .. "logs/", "model-") then
+        S.dir, S.prefix = base .. "logs/", "model-"
+    else
+        return disable("cannot write to " .. base .. "logs/model/")
+    end
+    S.bytes = 0
+    S.P = {
+        index = 1, waits = 0, lib = {}, comps = {}, owners = {},
+        result = {
+            version = tostring(version), started = stamp("%Y-%m-%d %H:%M:%S"), mode = cfg.Mode,
+            dir = S.dir, prefix = S.prefix, status = "waiting for player", stages = {},
+            config = { DelaySec = cfg.DelaySec, GeometryMeshes = cfg.GeometryMeshes, FrameBudgetMs = cfg.FrameBudgetMs },
+        },
+    }
+    writeProbe()
+    if not schedule(K.WAIT_SEC, waitPlayer) then
+        return disable("timer unavailable")
+    end
+    warn("[AbsruModel] ready dir=" .. S.dir .. S.prefix .. " delay=" .. tostring(cfg.DelaySec)
+        .. " meshes=" .. tostring(cfg.GeometryMeshes))
+    return true
+end
+
+M.State = S
+M.Config = cfg
+
+return M

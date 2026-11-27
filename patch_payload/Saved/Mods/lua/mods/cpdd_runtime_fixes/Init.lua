@@ -1450,6 +1450,20 @@ if Loader.DevFlags then
             report("asset export unavailable: " .. tostring(exportErr))
         end
     end
+    -- TASK-050: ModelExport = { Probe = true, DelaySec = 10, GeometryMeshes = 1 } in absoluteru_dev.lua.
+    local modelFlags = Loader.DevFlags.ModelExport
+    if runtimeFixes.Diag and type(modelFlags) == "table" and next(modelFlags) ~= nil then
+        local okModel, model = pcall(require, "mods.cpdd_runtime_fixes.AbsruModelProbe")
+        local modelStarted, modelErr = false, model
+        if okModel and type(model) == "table" then
+            modelStarted, modelErr = pcall(model.Start, Loader, runtimeFixes, VERSION, runtimeFixes.Diag)
+        end
+        if modelStarted and modelErr == true then
+            runtimeFixes.ModelProbe = model
+        else
+            report("model probe unavailable: " .. tostring(modelErr))
+        end
+    end
 end
 
 -- Release logs keep failures and one startup summary. Routine install,

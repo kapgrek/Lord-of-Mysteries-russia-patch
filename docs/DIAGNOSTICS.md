@@ -308,6 +308,43 @@ powershell -ExecutionPolicy Bypass -File tools\GodWayExport.ps1              # �
 ```
 Из игры скрипт только читает: `logs/godway/**` (или `godway-*`), строки `[AbsruExport]` из C7.log, `absoluteru_dev.lua`. Всё копируется в `reference/godway_export/raw/<yyyy-MM-dd_HHmm>/`. Затем скрипт собирает `reference/godway_export/`: `textures/`, `atlases/`, `calib/`, `textures/sprites/*.png` (нарезка по `sprites.json` через `LockBits` `Format32bppArgb`, построчное копирование байтов без премультипликации и сглаживания), проверку PNG (сигнатура, размер ≠ 0, совпадение с `textures.json` / `sprites.json` / `frames.json`), `layout.json` (индекс со всеми снимками), копии JSON, `manifest.json` (путь, вид, байты, sha256, размер PNG) и `summary.md` (файлы по типам, базовые материалы, `streamed != true`, непрочитанный `SRGB`, calib, строки done/limit/error, проблемы). Производные папки и файлы пересобираются целиком, `raw/` и `demo/` не трогаются. `-FromRaw <папка raw>` собирает выгрузку заново без игры, `-GameDir` и `-Out` — как у `CollectDiagLogs.ps1`.
 
+## ModelExport (TASK-050)
+
+Модуль `patch_payload/Saved/Mods/lua/mods/cpdd_runtime_fixes/AbsruModelProbe.lua` (только для разработки) пробует выгрузить из памяти игры модель персонажа игрока: компоненты модульного костюма, скелет, материалы и, если получится, геометрию в OBJ. Путь — штатный Lua-мод, без AES-ключа и без инъекций (в игре ACE). `Init.lua` загружает модуль в блоке `if Loader.DevFlags` только при непустой таблице `ModelExport` в `absoluteru_dev.lua` и запущенной `AbsruDiagnostics` (берёт у неё `D.EncodeJson`, `D.JsonArray`). Общие хелперы (`get`, `callMethod`, `describe`, `metaKeys`, `eachPair`, `materialParams`, `loadObject`…) лежат в `AbsruExportUtil.lua`, их использует и `AbsruAssetExport.lua`. План: [tasks/TASK-050-model-probe.md](tasks/TASK-050-model-probe.md).
+
+```lua
+ModelExport = { Probe = true, DelaySec = 10, GeometryMeshes = 1 },
+```
+- `DelaySec` — пауза после появления `Game.me` (игрок в мире) до первой стадии.
+- `GeometryMeshes` — сколько мешей пробовать скопировать (по умолчанию 1). Порядок: голова, волосы, лицо → прочее → тело; при равенстве скелетные части костюма раньше статических, затем по числу вершин LOD0.
+- `FrameBudgetMs` (необязательно, 4) — бюджет сборки OBJ за тик.
+- Проба выполняется один раз за сессию. `Probe = false` (полная выгрузка) не реализовано: выполняется та же проба.
+
+### Стадии (одна за тик, всё через `pcall`)
+1. `api` — какие классы GeometryScript, `KismetProceduralMeshLibrary`, `DynamicMesh`, `GameplayStatics` и компоненты импортируются, какие методы у них есть; какие структуры (`GeometryScriptMeshReadLOD`, списки…) создаются экземплярами.
+2. `actor` — актёр игрока: `GameplayStatics.GetPlayerCharacter/GetPlayerPawn/GetPlayerController`, поля и методы `Game.me` и `Game.me.CppEntity` с `Actor` в имени, `KAPI_Actor_GetComponentByClass(SkeletalMeshComponent):GetOwner()`, id → `GetObjectByID`. Проверка: `K2_GetActorLocation` против `CppEntity:KAPI_GetLocation` (≤ 300 см). Списки ключей `Game.me`/`CppEntity`, прикреплённые актёры.
+3. `components` — `K2_GetComponentsByClass(SkeletalMeshComponent | StaticMeshComponent | GroomComponent)` у актёра и прикреплённых (запасной путь: `KAPI_Actor_GetComponentByClass`, `GetChildrenComponents(true)`). По компоненту: видимость, родитель и сокет, относительный трансформ, ассет, `LeaderPoseComponent`, `AnimClass`, материалы по слотам с цепочкой родителей (scalar/vector/texture, у текстур размер и `SRGB`), у ассета LOD, границы, вершины/треугольники/секции и `bAllowCPUAccess` (StaticMesh), морфы, скелет и PhysicsAsset (SkeletalMesh).
+4. `skeleton` — ведущий SkeletalMeshComponent: кости (имя, родитель, трансформ в пространстве компонента `GetSocketTransform(name, RTS_Component)`, `GetRefPosePosition`), сокеты; у ведомых — число костей и тот ли скелет.
+5. `geometry` — по каждому выбранному мешу все способы: `CopyMeshFromSkeletalMesh` / `CopyMeshFromStaticMesh` (LOD `RenderData`, затем `MaxAvailable`), `CopyMeshFromComponent`, `GetSectionFromStaticMesh` (StaticMesh). Записываются сигнатура, `outcome`, сообщения `GeometryScriptDebug`, вершины и треугольники. Первый способ с вершинами → OBJ (`v`, `vt` UV0, `vn`, `usemtl` по слоту, `f`), данные пакетно (`GetAllVertexPositions` → `ConvertVectorListToArray` и т. п.); веса — только факт и пример для первых 100 вершин. Потолок: 300 000 вершин на меш, 64 МБ на пробу. Перед каждой попыткой копирования `probe_model.json` перезаписывается с `geometry.current`: если игра упала, там видно, на чём.
+6. `done` — строка в C7.log.
+
+### Файлы (`Saved/Mods/logs/model/`; запасной вариант — `Saved/Mods/logs/model-*`)
+- `probe_model.json` — ход пробы: стадии, API, актёр и все попытки, геометрия (перезаписывается до и после каждой стадии).
+- `components.json`, `skeleton.json` — описание компонентов и скелета.
+- `meshes/<компонент>.obj` (если подпапка не создалась — `meshes+<компонент>.obj`). Координаты — единицы Unreal (см), Z вверх, левая система; `vt` = (u, 1 − v).
+- `model-state.txt` — проверка записи при старте.
+
+### Строки C7.log
+- `[AbsruModel] ready dir=<папка> delay=<с> meshes=<n>` — модуль запущен, ждёт игрока.
+- `[AbsruModel] probe actor=<класс|nil> via=<способ> comps=<n> skel=<костей> leader=<имя|nil> gs=<ok|missing> copy=<способ:вершины|fail> obj=<файл|none> json=<путь>` — итог.
+- `[AbsruModel] error stage=<стадия>: …` (первые 3 на стадию; после 200 ошибок — `[AbsruModel] disabled: …`); `[CPDDRuntimeFix] model probe unavailable: …` — модуль не запустился.
+
+### Сбор
+```
+powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -ProbeOnly
+```
+Из игры скрипт только читает: `logs/model/**` (или `model-*`), строки `[AbsruModel]` из C7.log и `absoluteru_dev.lua`. Всё копируется в `reference/model_export/raw/<yyyy-MM-dd_HHmm>/`, там же `probe_summary.md`: актёр и способ, таблица компонентов, материалы, кости, итог каждого способа копирования, OBJ с числом `v`/`vt`/`vn`/`f`. Без `-ProbeOnly` скрипт останавливается: полная выгрузка не реализована. `-GameDir` и `-Out` — как у `GodWayExport.ps1`.
+
 ## Чек-лист проверки в игре
 1. Установить сборку v2.9.9-RU (`build\Lord-of-Mysteries-Russian-Patch.exe`: он возьмёт `patch_payload` из репозитория).
 2. **Сначала без флагов:** запустить игру, пройти пару экранов. В `Saved\Logs\C7.log` должна быть строка `v2.9.9-RU active hooks_installed=` и **не должно быть** `[AbsruDiag]`; строк `[CPDDRuntimeFix]`, кроме этой, `cyrillic font mode=…`, `text fit mode=…` (и, возможно, `text fit prepass=…`) и ошибок, быть не должно. Папка `Saved\Mods\logs\` не появилась. Субъективно подвисаний не больше, чем на v2.9.0.
