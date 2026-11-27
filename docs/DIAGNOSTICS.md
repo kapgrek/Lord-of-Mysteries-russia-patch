@@ -356,10 +356,34 @@ ModelExport = { Textures = true, GeometryMeshes = 0, DelaySec = 10 },
 powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1
 powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -ProbeOnly
 powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -FromRaw reference\model_export\raw\<дата>
+powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -Wardrobe
 ```
 Из игры скрипт только читает: `logs/model/**` (или `model-*`), строки `[AbsruModel]` из C7.log и `absoluteru_dev.lua`. Всё копируется в `reference/model_export/raw/<yyyy-MM-dd_HHmm>/`, там же `probe_summary.md`: актёр и способ, таблица компонентов, материалы, кости, итог каждого способа копирования, OBJ с числом `v`/`vt`/`vn`/`f`, итог стадии `textures`. `-ProbeOnly` на этом останавливается.
 
 Без `-ProbeOnly` (если есть `textures.json`) скрипт собирает `reference/model_export/<ведущий меш>/`: `textures/<компонент>/<текстура>.png`, общие для нескольких компонентов — в `textures/_shared/`; JSON-файлы пробы; `README.md` с таблицей «компонент → меш → слот → цепочка → albedo / normal / маски / прочее», списком `flat`, `streamed` ≠ true и невыгруженных, проверкой normal map и наблюдаемыми каналами масок (среднее ± отклонение, мин..макс по R/G/B/A, без догадок о смысле). PNG проверяются по сигнатуре и размеру из заголовка (сравнение с `textures.json`). Если средний B у normal map меньше 32 («сырой» BC5), рядом кладётся копия `<имя>.rebuilt.png` с Z = sqrt(1 − x² − y²); оригинал не меняется. Повторная сборка заменяет `textures/` этой папки. `-FromRaw <папка>` пересобирает всё из готовой raw-копии без игры. `-GameDir` и `-Out` — как у `GodWayExport.ps1`.
+
+### Гардероб (TASK-052, [tasks/TASK-052-wardrobe-costumes.md](tasks/TASK-052-wardrobe-costumes.md))
+```lua
+ModelExport = { Wardrobe = true, Textures = true, GeometryMeshes = 0 },
+```
+- `Wardrobe = true` — разовая проба при входе в мир **не выполняется**. Модуль ждёт панель из `WardrobePanels` (по умолчанию `{ "Fashion_Main_Panel" }`, uid из хука `UIComponent.Open`; корень панели — компонент, у которого `userWidget` назван uid).
+- `ScanSec` (1) — период скана, пока панель открыта; `StableSec` (2) — сколько подпись должна держаться, чтобы костюм захватили; `MaxFiles` (3000) / `MaxMB` (4000, несжатый RGBA) — потолок PNG на сессию, после него `[AbsruModel] limit …` и только JSON. `MipWaitMs` и `FrameBudgetMs` — как выше.
+- Скан: персонаж игрока (`GetPlayerCharacter`) и `GameplayStatics.GetAllActorsOfClass` для `Character`, `SkeletalMeshActor`, `Pawn`; `Actor` — только при первом скане и только если кроме игрока никого нет. Кандидат — актёр с видимым SkeletalMeshComponent, чей ассет лежит в `/Game/Arts/Character/`. Актёр без такого меша проверяется снова через 10 сканов; новые актёры сверх `FrameBudgetMs` ждут следующего скана (`budget_skips` в `index.json`).
+- Подпись костюма — отсортированный список «путь меша | пути верхних MI» по видимым Skeletal/StaticMesh-компонентам (у MID берётся родитель). Активный актёр — тот, у кого подпись менялась последней; до первой смены — недавно рендерившийся (`WasRecentlyRendered(0.2)`) и ближайший к камере (`GetPlayerCameraManager → GetCameraLocation`), при равенстве — не игрок.
+- Захват: подпись активного актёра держится `StableSec` и ещё не встречалась в сессии → сразу собираются компоненты, скелет (один раз), материалы и очередь текстур (ссылки на объекты сохраняются), затем PNG выгружаются по одной за тик, захваты по очереди. Текстура, уже выгруженная в этой сессии, не выгружается снова (`shared: true`, в `textures.json` — ссылка на тот же файл). Объект, ставший недействительным до экспорта, получает `status = "stale"`.
+- Имя костюма — ассет ведущего меша (SkeletalMesh без `LeaderPoseComponent` с наибольшим числом слотов), при совпадении с другой подписью — `_2`, `_3`.
+- Закрытие панели: `userWidget:IsInViewport()` / `IsVisible()` (`false` от любого — закрыта; что сработало — `open_check` в `index.json`). Если ни один не отвечает, скан прекращается через час.
+
+Файлы (`logs/model/wardrobe/`): `scan.json` (первый скан: все кандидаты с классом, путём, уровнем, расстоянием до камеры, `rendered`, подписью, запросами `GetAllActorsOfClass` — главный файл, если активный актёр выбран не тот), `<костюм>/components.json` (+ `signature`, `leader`, `bones`, `skeleton`), `<костюм>/materials_index.json`, `<костюм>/textures.json`, `textures/<текстура>.png` (общая на сессию), `skeleton.json` (один раз), `index.json` (после каждого захвата: костюмы с `signature`, `actor`, `status`, `comps`, `textures`/`textures_new`/`textures_shared`/`stale`, `ms`; активный актёр, `open_check`, итоги). Если подпапка не создалась — плоские имена `wardrobe+<костюм>+components.json`.
+
+Строки C7.log:
+- `[AbsruModel] ready … wardrobe=true panels=Fashion_Main_Panel` — режим включён;
+- `[AbsruModel] wardrobe open candidates=<n> active=<класс> via=<причина>`; `[AbsruModel] wardrobe active=<класс> via=<причина>` — сменился активный актёр;
+- `[AbsruModel] costume #<n> name=<имя> comps=<n> textures new=<n> shared=<n> ms=<n>` — после каждого захвата;
+- `[AbsruModel] wardrobe close costumes=<n> textures=<n> mb=<m>` — панель закрыта и очередь выгрузки пуста;
+- ошибки — `[AbsruModel] error stage=wardrobe_…`.
+
+Сбор: `powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1 -Wardrobe` (или `-Wardrobe -FromRaw <raw>`). Копия, как обычно, в `raw/<дата>/` (вместе с `wardrobe\`), затем `reference/model_export/wardrobe/<костюм>/` — те же `README.md`, `textures/<компонент>/` и `.rebuilt.png`, что в TASK-051, плюс подпись и статус захвата; `wardrobe/index.md` — все собранные костюмы и текстуры, общие для нескольких костюмов; `wardrobe/costumes.json` — реестр «подпись → папка». Костюм с подписью из реестра, пришедший из другой raw-копии, пропускается; из той же — пересобирается в ту же папку; новый дописывается. Папки костюмов в игре от прошлых сессий тоже собираются, но новая сессия может перезаписать папку с тем же именем, поэтому `-Wardrobe` лучше запускать после каждой сессии.
 
 ## Чек-лист проверки в игре
 1. Установить сборку v2.9.9-RU (`build\Lord-of-Mysteries-Russian-Patch.exe`: он возьмёт `patch_payload` из репозитория).

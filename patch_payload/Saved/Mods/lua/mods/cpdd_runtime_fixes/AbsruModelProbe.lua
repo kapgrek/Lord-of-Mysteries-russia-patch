@@ -23,6 +23,10 @@
 -- MipWaitMs after SetForceMipLevelsToBeResident), textures.json,
 -- materials_index.json and one "[AbsruModel] textures" line. GeometryMeshes = 0
 -- skips the geometry stage.
+--
+-- Wardrobe (TASK-052, ModelExport.Wardrobe = true): no one-shot probe; every costume
+-- shown while Fashion_Main_Panel is open goes to wardrobe/<costume>/ (see the
+-- "Wardrobe" section below).
 
 local U = require("mods.cpdd_runtime_fixes.AbsruExportUtil")
 local get, callMethod, importSafe, clip = U.get, U.callMethod, U.importSafe, U.clip
@@ -117,7 +121,11 @@ K.ACTOR_SKIP = {
 K.HEAD_WORDS = { "head", "hair", "face", "tou", "lian", "fa_" }
 K.BODY_WORDS = { "body", "shen", "torso" }
 
-local cfg = { DelaySec = 10, GeometryMeshes = 1, FrameBudgetMs = 4, Textures = false, MipWaitMs = 3000 }
+local cfg = {
+    DelaySec = 10, GeometryMeshes = 1, FrameBudgetMs = 4, Textures = false, MipWaitMs = 3000,
+    -- Wardrobe mode (TASK-052)
+    Wardrobe = false, WardrobePanels = { "Fashion_Main_Panel" }, ScanSec = 1, StableSec = 2, MaxFiles = 3000, MaxMB = 4000,
+}
 local S = { started = false, disabled = false, errors = {}, errorTotal = 0, P = nil }
 
 local function disable(reason)
@@ -800,11 +808,11 @@ local function componentInfo(component, kind, owner)
     return rec, asset, mats
 end
 
-STAGES[#STAGES + 1] = { "components", function(P, R)
-    if P.actor == nil then
-        R.components_note = "no actor"
-        return false
-    end
+-- Components of owners (owners[1] is the actor) -> comps ({component, asset, kind, rec,
+-- name, verts, mats}) and records. queries collects one line per class query.
+-- playerFallback: Game.me KAPI and root children when the class query finds nothing.
+local function gatherComponents(owners, queries, playerFallback)
+    local actor = owners[1]
     local seen, found = {}, {}
     local function add(component, classHint, owner, via)
         if component == nil or #found >= K.COMPONENTS_MAX then
@@ -821,14 +829,13 @@ STAGES[#STAGES + 1] = { "components", function(P, R)
         seen[key] = true
         found[#found + 1] = { component = component, kind = kind, owner = owner, via = via }
     end
-    R.component_queries = {}
-    for _, owner in ipairs(P.owners) do
+    for _, owner in ipairs(owners) do
         for _, class in ipairs(K.COMPONENT_CLASSES) do
             local lib = importSafe(class)
             if lib ~= nil then
                 local results = pack(pcall(owner.K2_GetComponentsByClass, owner, lib))
                 local list = results[1] and pickArray(results) or nil
-                R.component_queries[#R.component_queries + 1] = objectName(owner) .. " " .. class .. ": "
+                queries[#queries + 1] = tostring(objectName(owner)) .. " " .. class .. ": "
                     .. (results[1] and tostring(count(list)) or clip(results[2]))
                 for _, component in ipairs(listOf(list, K.COMPONENTS_MAX)) do
                     add(component, class, owner, "K2_GetComponentsByClass")
@@ -836,7 +843,8 @@ STAGES[#STAGES + 1] = { "components", function(P, R)
             end
         end
     end
-    if #found == 0 then
+    local empty = #found == 0
+    if empty and playerFallback then
         local me = nil
         pcall(function() me = Game and Game.me end)
         local cpp = get(me, "CppEntity")
@@ -844,16 +852,18 @@ STAGES[#STAGES + 1] = { "components", function(P, R)
             local lib = importSafe(class)
             local ok, id = callMethod(cpp, "KAPI_Actor_GetComponentByClass", lib)
             if ok and id ~= nil then
-                add(objectByID(id), class, P.actor, "KAPI_Actor_GetComponentByClass")
+                add(objectByID(id), class, actor, "KAPI_Actor_GetComponentByClass")
             end
         end
-        local okRoot, root = callMethod(P.actor, "K2_GetRootComponent")
+    end
+    if empty then
+        local okRoot, root = callMethod(actor, "K2_GetRootComponent")
         if okRoot and root ~= nil then
             for _, args in ipairs({ { true }, { true, {} } }) do
                 local results = pack(pcall(root.GetChildrenComponents, root, unpack(args)))
                 local list = results[1] and pickArray(results) or nil
                 for _, component in ipairs(listOf(list, K.COMPONENTS_MAX)) do
-                    add(component, nil, P.actor, "GetChildrenComponents")
+                    add(component, nil, actor, "GetChildrenComponents")
                 end
                 if list ~= nil and count(list) > 0 then
                     break
@@ -861,15 +871,13 @@ STAGES[#STAGES + 1] = { "components", function(P, R)
             end
         end
     end
-    R.component_queries = arr(R.component_queries)
-    P.comps = {}
-    local records = {}
+    local comps, records = {}, {}
     for _, entry in ipairs(found) do
         local ok, rec, asset, mats = pcall(componentInfo, entry.component, entry.kind, entry.owner)
         if ok then
             rec.via = entry.via
             records[#records + 1] = rec
-            P.comps[#P.comps + 1] = {
+            comps[#comps + 1] = {
                 component = entry.component, asset = asset, kind = entry.kind, rec = rec, name = rec.name or "?",
                 verts = rec.asset and rec.asset.verts or nil, mats = mats,
             }
@@ -877,16 +885,29 @@ STAGES[#STAGES + 1] = { "components", function(P, R)
             noteError("components", rec)
         end
     end
+    return comps, records
+end
+
+STAGES[#STAGES + 1] = { "components", function(P, R)
+    if P.actor == nil then
+        R.components_note = "no actor"
+        return false
+    end
+    local queries = {}
+    local records
+    P.comps, records = gatherComponents(P.owners, queries, true)
+    R.component_queries = arr(queries)
     R.comps = #P.comps
     writeJson("components.json", { actor = R.actor_class, components = arr(records) })
     R.components_json = "components.json"
     return #P.comps > 0
 end }
 
-STAGES[#STAGES + 1] = { "skeleton", function(P, R)
+-- Leader skeleton of comps -> file (bones in component space). Returns leader, bone count, skeleton path.
+local function writeSkeleton(comps, file)
     local skels = {}
     local referenced = {}
-    for _, c in ipairs(P.comps or {}) do
+    for _, c in ipairs(comps or {}) do
         if c.kind == "skeletal" then
             skels[#skels + 1] = c
             if c.rec.leader ~= nil then
@@ -895,7 +916,7 @@ STAGES[#STAGES + 1] = { "skeleton", function(P, R)
         end
     end
     if #skels == 0 then
-        return false
+        return nil
     end
     local leader = nil
     for _, c in ipairs(skels) do
@@ -910,8 +931,6 @@ STAGES[#STAGES + 1] = { "skeleton", function(P, R)
             end
         end
     end
-    P.leader = leader
-    R.leader = leader.name
     local component = leader.component
     local okNum, num = callMethod(component, "GetNumBones")
     num = okNum and tonumber(num) or 0
@@ -941,11 +960,21 @@ STAGES[#STAGES + 1] = { "skeleton", function(P, R)
             }
         end
     end
-    R.skel_bones = num
-    writeJson("skeleton.json", {
+    writeJson(file, {
         leader = leader.name, skeleton = leaderSkeleton, bone_count = num, space = "component (RTS_Component)",
         bones = arr(bones), sockets = okSockets and namesOf(sockets) or arr({}), followers = arr(followers),
     })
+    return leader, num, leaderSkeleton
+end
+
+STAGES[#STAGES + 1] = { "skeleton", function(P, R)
+    local leader, num = writeSkeleton(P.comps, "skeleton.json")
+    if leader == nil then
+        return false
+    end
+    P.leader = leader
+    R.leader = leader.name
+    R.skel_bones = num
     R.skeleton_json = "skeleton.json"
     return num > 0
 end }
@@ -1567,7 +1596,22 @@ local function slotIndex(T, c, m)
     return slot
 end
 
+-- Fields a costume's shared texture takes from the capture that exported it (TASK-052).
+K.TEX_SHARED_FIELDS = { "file", "file_linear", "w", "h", "status", "error", "flat", "streamed", "srgb", "rt_format",
+    "normal_avg", "pixels", "exists" }
+
+local function texRefresh(T)
+    for _, rec in ipairs(T.list) do
+        if rec.source ~= nil then
+            for _, key in ipairs(K.TEX_SHARED_FIELDS) do
+                rec[key] = rec.source[key]
+            end
+        end
+    end
+end
+
 local function texturesJson(T)
+    texRefresh(T)
     for _, rec in ipairs(T.list) do
         for _, ref in ipairs(rec.refs) do
             ref.file, ref.file_linear = rec.file, rec.file_linear
@@ -1577,32 +1621,24 @@ local function texturesJson(T)
     for _, rec in ipairs(T.list) do
         local view = {}
         for key, value in pairs(rec) do
-            if key ~= "refs" then
+            if key ~= "refs" and key ~= "source" then
                 view[key] = value
             end
         end
         list[#list + 1] = view
     end
-    writeJson("textures.json", { actor = T.actor, summary = T.summary, textures = arr(list) })
-    writeJson("materials_index.json", { actor = T.actor, components = arr(T.index) })
+    writeJson(T.jsonDir .. "textures.json", { actor = T.actor, summary = T.summary, textures = arr(list) })
+    writeJson(T.jsonDir .. "materials_index.json", { actor = T.actor, components = arr(T.index) })
 end
 
--- Render job, collection, forced mips and the export queue (one item per colour space).
-local function texSetup(P, R)
-    local out = {}
-    R.textures = out
+-- Render job on a world context object, or nil and the reason.
+local function texJob(ctx)
     local lib = importSafe("KismetRenderingLibrary")
     for _, name in ipairs({ "CreateRenderTarget2D", "BeginDrawCanvasToRenderTarget", "EndDrawCanvasToRenderTarget",
         "ExportRenderTarget", "ReadRenderTargetPixel" }) do
         if type(get(lib, name)) ~= "function" then
-            out.error = "KismetRenderingLibrary." .. name .. " unavailable"
-            return false
+            return nil, "KismetRenderingLibrary." .. name .. " unavailable"
         end
-    end
-    local ctx, ctxVia = P.actor, "actor"
-    if ctx == nil and type(GetContextObject) == "function" then
-        local ok, value = pcall(GetContextObject)
-        ctx, ctxVia = ok and value or nil, "GetContextObject"
     end
     local formats, blend = importSafe("ETextureRenderTargetFormat"), importSafe("EBlendMode")
     local J = {
@@ -1610,13 +1646,54 @@ local function texSetup(P, R)
         formatLinear = get(formats, "RTF_RGBA8") or 2, blendOpaque = get(blend, "BLEND_Opaque") or 0,
     }
     J.format = J.formatSrgb
-    out.context = ctxVia .. " " .. tostring(objectName(ctx))
+    return J
+end
+
+-- Texture state of one export: jsonDir prefixes textures.json / materials_index.json.
+-- The wardrobe replaces total, share, fileNames and known with session-wide tables.
+local function texState(J, actor, jsonDir)
     local T = {
         job = J, list = {}, byPath = {}, objects = {}, index = {}, queue = {}, qi = 1, fileNames = {},
-        files = 0, bytes = 0, actor = R.actor_class,
+        files = 0, bytes = 0, actor = actor, jsonDir = jsonDir or "", texDir = "textures/",
+        maxFiles = K.TEX_FILES_MAX, maxMB = K.TEX_MB_MAX,
     }
-    P.tex = T
-    for _, c in ipairs(P.comps or {}) do
+    T.share, T.total = T, T
+    return T
+end
+
+-- Forced mips and one queue item per colour space.
+local function texQueue(T, rec, due)
+    local J = T.job
+    local texture = T.objects[rec.path]
+    local srgb = U.prepareMips(texture, rec)
+    rec.status = "pending"
+    local variants
+    if srgb == true then
+        variants = { { "file", ".png", J.formatSrgb, "RTF_RGBA8_SRGB" } }
+    elseif srgb == false then
+        variants = { { "file", ".png", J.formatLinear, "RTF_RGBA8" } }
+    else
+        variants = { { "file", ".srgb.png", J.formatSrgb, "RTF_RGBA8_SRGB" },
+            { "file_linear", ".linear.png", J.formatLinear, "RTF_RGBA8" } }
+    end
+    rec.rt_format = srgb == nil and "both" or variants[1][4]
+    for _, variant in ipairs(variants) do
+        local base = T.texDir .. safeName(rec.name)
+        local file, n = base .. variant[2], 1
+        while T.fileNames[file] do
+            n = n + 1
+            file = base .. "_" .. n .. variant[2]
+        end
+        T.fileNames[file] = true
+        rec[variant[1]] = file
+        T.queue[#T.queue + 1] = { rec = rec, object = texture, field = variant[1], file = file, format = variant[3], due = due }
+    end
+end
+
+-- Collection and the export queue. A texture in T.known (exported earlier this
+-- session) is not queued: rec.source points at the record that exported it.
+local function texCollect(T, comps)
+    for _, c in ipairs(comps or {}) do
         local comp = { component = c.name, mesh = c.rec.asset and c.rec.asset.name, slots = {} }
         for _, m in ipairs(c.mats or {}) do
             local ok, slot = pcall(slotIndex, T, c, m)
@@ -1630,52 +1707,64 @@ local function texSetup(P, R)
         T.index[#T.index + 1] = comp
     end
     local due = nowMs() + cfg.MipWaitMs
+    T.new, T.shared = 0, 0
     for _, rec in ipairs(T.list) do
         rec.uses = arr(rec.uses)
-        local texture = T.objects[rec.path]
-        local srgb = U.prepareMips(texture, rec)
-        rec.status = "pending"
-        local variants
-        if srgb == true then
-            variants = { { "file", ".png", J.formatSrgb, "RTF_RGBA8_SRGB" } }
-        elseif srgb == false then
-            variants = { { "file", ".png", J.formatLinear, "RTF_RGBA8" } }
+        local known = T.known and T.known[rec.path] or nil
+        if known ~= nil then
+            T.shared = T.shared + 1
+            rec.source, rec.shared = known, true
         else
-            variants = { { "file", ".srgb.png", J.formatSrgb, "RTF_RGBA8_SRGB" },
-                { "file_linear", ".linear.png", J.formatLinear, "RTF_RGBA8" } }
-        end
-        rec.rt_format = srgb == nil and "both" or variants[1][4]
-        for _, variant in ipairs(variants) do
-            local base = "textures/" .. safeName(rec.name)
-            local file, n = base .. variant[2], 1
-            while T.fileNames[file] do
-                n = n + 1
-                file = base .. "_" .. n .. variant[2]
+            T.new = T.new + 1
+            if T.known ~= nil then
+                T.known[rec.path] = rec
             end
-            T.fileNames[file] = true
-            rec[variant[1]] = file
-            T.queue[#T.queue + 1] = { rec = rec, object = texture, field = variant[1], file = file, format = variant[3], due = due }
+            if T.noExport then
+                rec.status = "not exported"
+            else
+                texQueue(T, rec, due)
+            end
         end
     end
+end
+
+local function texSetup(P, R)
+    local out = {}
+    R.textures = out
+    local ctx, ctxVia = P.actor, "actor"
+    if ctx == nil and type(GetContextObject) == "function" then
+        local ok, value = pcall(GetContextObject)
+        ctx, ctxVia = ok and value or nil, "GetContextObject"
+    end
+    local J, err = texJob(ctx)
+    if J == nil then
+        out.error = err
+        return false
+    end
+    out.context = ctxVia .. " " .. tostring(objectName(ctx))
+    local T = texState(J, R.actor_class)
+    P.tex = T
+    texCollect(T, P.comps)
     out.unique, out.queued, out.json, out.index = #T.list, #T.queue, "textures.json", "materials_index.json"
     texturesJson(T)
     return true
 end
 
--- The first export checks that ExportRenderTarget created textures/; if not,
+-- The first export checks that ExportRenderTarget created the folder; if not,
 -- files are named "textures+x.png" (ModelExport.ps1 restores the folder).
 local function texExport(T, rt, file)
+    local share = T.share
     local function run()
-        local name = T.flatNames and (file:gsub("/", "+")) or file
+        local name = share.flatNames and (file:gsub("/", "+")) or file
         local result = U.exportTarget(T.job, rt, S.dir, S.prefix .. name, fileExists)
         result.name = name
         return result
     end
     local result = run()
-    if not T.folderChecked and result.call == "ok" and result.exists ~= nil then
-        T.folderChecked = true
+    if not share.folderChecked and result.call == "ok" and result.exists ~= nil then
+        share.folderChecked = true
         if result.exists == false then
-            T.flatNames = true
+            share.flatNames = true
             result = run()
         end
     end
@@ -1701,19 +1790,25 @@ local function texExportOne(T, entry)
         rec.status = "fail"
         rec.error = (rec.error and rec.error .. "; " or "") .. entry.field .. ": " .. clip(err)
     end
+    -- A wardrobe capture finishing after the costume changed: the texture may be gone.
+    if objectPath(texture) == nil then
+        rec.status = "stale"
+        return
+    end
     local w, h = textureSize(texture)
     rec.w, rec.h = w, h
     if w == nil then
         return fail("no size")
     end
     local bytes = w * h * 4
-    if T.files + 1 > K.TEX_FILES_MAX or (T.bytes + bytes) / 1048576 > K.TEX_MB_MAX then
+    local total = T.total
+    if total.files + 1 > T.maxFiles or (total.bytes + bytes) / 1048576 > T.maxMB then
         T.limited = true
         if rec.status == "pending" then
             rec.status = "skipped: limit"
         end
-        warn("[AbsruModel] limit files=" .. T.files .. " mb=" .. U.mb(T.bytes) .. " max_files=" .. K.TEX_FILES_MAX
-            .. " max_mb=" .. K.TEX_MB_MAX)
+        warn("[AbsruModel] limit files=" .. total.files .. " mb=" .. U.mb(total.bytes) .. " max_files=" .. T.maxFiles
+            .. " max_mb=" .. T.maxMB)
         return
     end
     if rec.streamed == nil then
@@ -1754,6 +1849,9 @@ local function texExportOne(T, entry)
         return fail("export: " .. tostring(result.call))
     end
     T.files, T.bytes = T.files + 1, T.bytes + bytes
+    if total ~= T then
+        total.files, total.bytes = total.files + 1, total.bytes + bytes
+    end
     rec[entry.field] = result.name
     rec.exists = result.exists
     if rec.status ~= "fail" then
@@ -1761,17 +1859,21 @@ local function texExportOne(T, entry)
     end
 end
 
-local function texFinish(P, R, T)
+-- Releases the render targets, counts the records, rewrites the JSON files.
+local function texSummary(T)
     for index = T.qi, #T.queue do
         local rec = T.queue[index].rec
         if rec.status == "pending" then
             rec.status = "skipped: limit"
         end
     end
-    for _, rt in ipairs(T.job.targets) do
-        pcall(T.job.lib.ReleaseRenderTarget2D, rt)
+    if T.job ~= nil then
+        for _, rt in ipairs(T.job.targets) do
+            pcall(T.job.lib.ReleaseRenderTarget2D, rt)
+        end
+        T.job.targets = {}
     end
-    T.job.targets = {}
+    texRefresh(T)
     local sum = { done = 0, failed = 0, flat = 0, streamed_unknown = 0, skipped = 0 }
     for _, rec in ipairs(T.list) do
         if rec.status == "ok" then
@@ -1788,17 +1890,47 @@ local function texFinish(P, R, T)
             sum.streamed_unknown = sum.streamed_unknown + 1
         end
     end
-    sum.files, sum.mb, sum.limited, sum.flat_names = T.files, U.mb(T.bytes), T.limited == true, T.flatNames == true
+    sum.files, sum.mb, sum.limited, sum.flat_names = T.files, U.mb(T.bytes), T.limited == true, T.share.flatNames == true
     T.summary = sum
+    texturesJson(T)
+    return sum
+end
+
+local function texFinish(P, R, T)
+    local sum = texSummary(T)
     for key, value in pairs(sum) do
         R.textures[key] = value
     end
     R.textures.current = nil
-    texturesJson(T)
     warn("[AbsruModel] textures done=" .. sum.done .. " failed=" .. sum.failed .. " flat=" .. sum.flat
         .. " streamed_unknown=" .. sum.streamed_unknown .. " mb=" .. tostring(sum.mb)
         .. " json=" .. tostring(S.dir) .. tostring(S.prefix) .. "textures.json")
     return sum.done > 0 or #T.list == 0
+end
+
+-- One queue item: "done" (queue empty or limit), "wait" (mips) or "again".
+-- before(entry) runs just before the export (the probe file shows a crash site).
+local function texStep(T, stage, before)
+    local entry = not T.limited and T.queue[T.qi] or nil
+    if entry == nil then
+        return "done"
+    end
+    if entry.due > nowMs() then
+        return "wait"
+    end
+    T.qi = T.qi + 1
+    if before ~= nil then
+        before(entry)
+    end
+    local ok, err = pcall(texExportOne, T, entry)
+    if not ok then
+        entry.rec.status, entry.rec.error = "fail", clip(err)
+        noteError(stage, err)
+    end
+    if T.qi % K.TEX_SAVE_EVERY == 0 then
+        texturesJson(T)
+    end
+    return "again"
 end
 
 local TEXTURES_STAGE = { "textures", function(P, R)
@@ -1806,24 +1938,13 @@ local TEXTURES_STAGE = { "textures", function(P, R)
     if T == nil then
         return texSetup(P, R) and "again" or false
     end
-    local entry = not T.limited and T.queue[T.qi] or nil
-    if entry == nil then
+    local state = texStep(T, "textures", function(entry)
+        R.textures.current = entry.file
+        R.textures.exported = T.files
+        writeProbe()
+    end)
+    if state == "done" then
         return texFinish(P, R, T)
-    end
-    if entry.due > nowMs() then
-        return "again"
-    end
-    T.qi = T.qi + 1
-    R.textures.current = entry.file
-    R.textures.exported = T.files
-    writeProbe()
-    local ok, err = pcall(texExportOne, T, entry)
-    if not ok then
-        entry.rec.status, entry.rec.error = "fail", clip(err)
-        noteError("textures", err)
-    end
-    if T.qi % K.TEX_SAVE_EVERY == 0 then
-        texturesJson(T)
     end
     return "again"
 end }
@@ -1831,6 +1952,529 @@ end }
 STAGES[#STAGES + 1] = { "done", function()
     return true
 end }
+
+-- Wardrobe (TASK-052) --------------------------------------------------------------
+-- ModelExport.Wardrobe = true replaces the one-shot probe. While a WardrobePanels
+-- panel is open, a scan every ScanSec finds actors with a skeletal mesh under
+-- /Game/Arts/Character/, signs each costume (mesh paths + top MI paths, a MID counts
+-- as its parent) and captures every signature that stays StableSec on the active
+-- actor: components + material/texture collection at once (object references are
+-- kept), PNG exports one by one afterwards. Output in wardrobe/: scan.json (first
+-- scan), <costume>/{components,materials_index,textures}.json, textures/*.png (once
+-- per session), skeleton.json (once), index.json (after every capture).
+
+K.WARD_DIR = "wardrobe/"
+K.WARD_CLASSES = { "Character", "SkeletalMeshActor", "Pawn" }
+K.WARD_ASSET_ROOT = "/Game/Arts/Character/"
+K.WARD_ACTORS_MAX = 400       -- actors examined per scan
+K.WARD_CANDIDATES_MAX = 32
+K.WARD_RENDER_SEC = 0.2       -- WasRecentlyRendered tolerance
+K.WARD_OPEN_MAX_SEC = 3600    -- no working close check: stop scanning after an hour
+K.WARD_RECHECK_SCANS = 10     -- an actor without a character mesh is signed again after this many scans
+K.SKEL_ASSET_FIELDS = { "SkeletalMesh", "SkinnedAsset", "SkeletalMeshAsset" }
+K.SKEL_ASSET_METHODS = { "GetSkeletalMeshAsset", "GetSkinnedAsset" }
+
+local function componentUid(component)
+    local uid = nil
+    pcall(function() uid = component.uid or component.UID or component.__cname end)
+    return tostring(uid or "?")
+end
+
+local function componentsOf(actor, className)
+    local lib = importSafe(className)
+    if lib == nil then
+        return {}
+    end
+    local results = pack(pcall(function() return actor:K2_GetComponentsByClass(lib) end))
+    return listOf(results[1] and pickArray(results) or nil, K.COMPONENTS_MAX)
+end
+
+local function topMaterialPath(material)
+    if tostring(className(material) or ""):find("Dynamic", 1, true) then
+        local parent = get(material, "Parent")
+        if objectPath(parent) ~= nil then
+            return objectPath(parent)
+        end
+    end
+    return objectPath(material) or "-"
+end
+
+-- Costume signature of an actor: sorted "mesh|MI,MI" of visible mesh components.
+-- Returns signature, part count, leader component (character skeletal mesh without
+-- a leader pose, most slots) and whether a /Game/Arts/Character/ skeletal mesh exists.
+local function wardSign(actor)
+    local parts, leader, best, character = {}, nil, -1, false
+    for _, class in ipairs({ "SkeletalMeshComponent", "StaticMeshComponent" }) do
+        for _, component in ipairs(componentsOf(actor, class)) do
+            local okVisible, visible = callMethod(component, "IsVisible")
+            local asset
+            if class == "SkeletalMeshComponent" then
+                asset = firstValue(component, K.SKEL_ASSET_FIELDS, K.SKEL_ASSET_METHODS)
+            else
+                asset = firstValue(component, { "StaticMesh" }, { "GetStaticMesh" })
+            end
+            local path = objectPath(asset)
+            if path ~= nil and not (okVisible and visible == false) then
+                local okNum, num = callMethod(component, "GetNumMaterials")
+                num = okNum and tonumber(num) or 0
+                local mats = {}
+                for index = 0, math.min(num, 64) - 1 do
+                    local okMat, material = callMethod(component, "GetMaterial", index)
+                    mats[#mats + 1] = okMat and topMaterialPath(material) or "-"
+                end
+                parts[#parts + 1] = path .. "|" .. table.concat(mats, ",")
+                if class == "SkeletalMeshComponent" and path:sub(1, #K.WARD_ASSET_ROOT) == K.WARD_ASSET_ROOT then
+                    character = true
+                    local led = weakName(get(component, "LeaderPoseComponent")) or weakName(get(component, "MasterPoseComponent"))
+                    if led == nil and num > best then
+                        leader, best = component, num
+                    end
+                end
+            end
+        end
+    end
+    table.sort(parts)
+    return table.concat(parts, ";"), #parts, leader, character
+end
+
+local function actorsOfClass(W, statics, name, tried, consider)
+    local class = importSafe(name)
+    if class == nil then
+        tried[#tried + 1] = name .. ": no class"
+        return
+    end
+    local array, err = nil, nil
+    for _, extra in ipairs({ {}, { {} } }) do
+        local results = pack(pcall(statics.GetAllActorsOfClass, W.ctx, class, unpack(extra)))
+        if results[1] then
+            array = pickArray(results)
+            if array ~= nil then
+                break
+            end
+        else
+            err = results[2]
+        end
+    end
+    tried[#tried + 1] = name .. ": " .. (array ~= nil and tostring(count(array)) or clip(err or "no array"))
+    for _, actor in ipairs(listOf(array, K.WARD_ACTORS_MAX)) do
+        consider(actor, "GetAllActorsOfClass(" .. name .. ")")
+    end
+end
+
+-- Candidates: the player character, then GetAllActorsOfClass. "Actor" only on the
+-- first scan and only when nothing but the player was found.
+local function wardCandidates(W, first)
+    local statics = importSafe("GameplayStatics")
+    local list, seen, tried, examined = {}, {}, {}, 0
+    local t0 = nowMs()
+    local function consider(actor, via)
+        if actor == nil or #list >= K.WARD_CANDIDATES_MAX or examined >= K.WARD_ACTORS_MAX then
+            return
+        end
+        local path = objectPath(actor)
+        if path == nil or seen[path] then
+            return
+        end
+        seen[path] = true
+        -- Known candidates are signed every scan; rejected actors are rechecked every
+        -- WARD_RECHECK_SCANS scans; other new actors wait for the next scan past FrameBudgetMs.
+        if W.actors[path] == nil then
+            local rejected = W.rejected[path]
+            if rejected ~= nil and W.scans - rejected < K.WARD_RECHECK_SCANS then
+                return
+            end
+            if not first and nowMs() - t0 > cfg.FrameBudgetMs then
+                W.budgetSkips = (W.budgetSkips or 0) + 1
+                return
+            end
+        end
+        examined = examined + 1
+        local sig, parts, leader, character = wardSign(actor)
+        if character then
+            list[#list + 1] = { actor = actor, path = path, class = className(actor), via = via, sig = sig,
+                parts = parts, leader = leader }
+        else
+            W.rejected[path] = W.scans
+        end
+    end
+    local okPlayer, player = pcall(function() return statics.GetPlayerCharacter(W.ctx, 0) end)
+    player = okPlayer and player or nil
+    W.player = objectPath(player)
+    consider(player, "GetPlayerCharacter")
+    for _, name in ipairs(K.WARD_CLASSES) do
+        actorsOfClass(W, statics, name, tried, consider)
+    end
+    local others = 0
+    for _, c in ipairs(list) do
+        if c.path ~= W.player then
+            others = others + 1
+        end
+    end
+    if first and others == 0 then
+        local t0 = nowMs()
+        actorsOfClass(W, statics, "Actor", tried, consider)
+        W.actorScanMs = nowMs() - t0
+    end
+    return list, tried, examined
+end
+
+local function cameraLocation(W)
+    local statics = importSafe("GameplayStatics")
+    local ok, location = pcall(function()
+        return statics.GetPlayerCameraManager(W.ctx, 0):GetCameraLocation()
+    end)
+    return ok and vec3(location) or nil
+end
+
+local function wardDetails(W, c)
+    local okLevel, level = callMethod(c.actor, "GetLevel")
+    c.level = okLevel and objectPath(level) or c.path:match("^(.-%.PersistentLevel)")
+    local okLoc, location = callMethod(c.actor, "K2_GetActorLocation")
+    c.location = okLoc and vec3(location) or nil
+    if c.location ~= nil and W.camera ~= nil then
+        local a, b = c.location, W.camera
+        c.camera_dist = math.floor(math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2) + 0.5)
+    end
+    local okR, rendered = callMethod(c.leader, "WasRecentlyRendered", K.WARD_RENDER_SEC)
+    if not okR or type(rendered) ~= "boolean" then
+        okR, rendered = callMethod(c.actor, "WasRecentlyRendered", K.WARD_RENDER_SEC)
+    end
+    if okR and type(rendered) == "boolean" then
+        c.rendered = rendered
+    else
+        c.rendered = "unknown"
+    end
+    c.player = c.path == W.player
+end
+
+-- The active actor: the last whose signature changed; before any change the
+-- recently rendered one nearest to the camera, a non-player one on a tie.
+local function wardChoose(W, list)
+    local best = nil
+    for _, c in ipairs(list) do
+        local st = W.actors[c.path]
+        if st.changedMs ~= nil and (best == nil or st.changedMs > W.actors[best.path].changedMs) then
+            best = c
+        end
+    end
+    if best ~= nil then
+        return best, "signature changed"
+    end
+    local function rank(c)
+        return (c.rendered == true and 0 or (c.rendered == "unknown" and 1 or 2)), c.camera_dist or math.huge,
+            c.player and 1 or 0
+    end
+    for _, c in ipairs(list) do
+        if best == nil then
+            best = c
+        else
+            local r1, d1, p1 = rank(c)
+            local r2, d2, p2 = rank(best)
+            if r1 < r2 or (r1 == r2 and (d1 < d2 or (d1 == d2 and p1 < p2))) then
+                best = c
+            end
+        end
+    end
+    if best == nil then
+        return nil, "no candidates"
+    end
+    return best, #list == 1 and "only candidate" or "rendered, nearest to camera"
+end
+
+local function wardIndex(W)
+    local views = {}
+    for _, costume in ipairs(W.costumes) do
+        local view = {}
+        for key, value in pairs(costume) do
+            if key ~= "T" and key ~= "startedMs" then
+                view[key] = value
+            end
+        end
+        views[#views + 1] = view
+    end
+    writeJson(K.WARD_DIR .. "index.json", {
+        started = W.started, panels = W.panels, opens = W.opens, open = W.open, scans = W.scans,
+        open_check = W.openCheck, close_reason = W.closeReason, player = W.player, active = W.active,
+        skeleton = W.skeleton, scan_ms = W.scanMs, budget_skips = W.budgetSkips,
+        totals = { files = W.total.files, mb = U.mb(W.total.bytes), limited = W.limited == true,
+            max_files = cfg.MaxFiles, max_mb = cfg.MaxMB, flat_names = W.share.flatNames == true },
+        costumes = arr(views),
+    })
+end
+
+local function wardFinish(W, costume)
+    local T = costume.T
+    if T ~= nil then
+        local sum = texSummary(T)
+        costume.textures, costume.textures_done, costume.textures_failed = #T.list, sum.done, sum.failed
+        costume.textures_flat, costume.files, costume.mb = sum.flat, sum.files, sum.mb
+        local stale = 0
+        for _, rec in ipairs(T.list) do
+            if rec.status == "stale" then
+                stale = stale + 1
+            end
+        end
+        costume.stale = stale
+        W.limited = W.limited or T.limited
+    end
+    costume.status = "done"
+    costume.ms = math.floor(nowMs() - costume.startedMs + 0.5)
+    warn("[AbsruModel] costume #" .. costume.n .. " name=" .. costume.name .. " comps=" .. costume.comps
+        .. " textures new=" .. tostring(costume.textures_new or 0) .. " shared=" .. tostring(costume.textures_shared or 0)
+        .. " ms=" .. costume.ms)
+    wardIndex(W)
+end
+
+local function wardMaybeClose(W)
+    if not W.closing or W.exporting then
+        return
+    end
+    W.closing = false
+    warn("[AbsruModel] wardrobe close costumes=" .. #W.costumes .. " textures=" .. W.total.files
+        .. " mb=" .. tostring(U.mb(W.total.bytes)))
+    wardIndex(W)
+end
+
+local wardStep
+
+-- PNG exports of the queued captures, one texture per step, one capture at a time.
+wardStep = function()
+    local W = S.W
+    local costume = W.queue[1]
+    if costume == nil or S.disabled then
+        W.exporting = false
+        wardMaybeClose(W)
+        return
+    end
+    local T = costume.T
+    local state = "done"
+    if T ~= nil and not T.noExport then
+        costume.status = "exporting"
+        state = texStep(T, "wardrobe_textures")
+    end
+    if state == "done" then
+        local ok, err = pcall(wardFinish, W, costume)
+        if not ok then
+            costume.status = "error: " .. clip(err)
+            noteError("wardrobe_finish", err)
+        end
+        table.remove(W.queue, 1)
+        if W.queue[1] == nil then
+            W.exporting = false
+            wardMaybeClose(W)
+            return
+        end
+    end
+    if not schedule(K.STEP_SEC, wardStep) then
+        W.exporting = false
+    end
+end
+
+local function wardKick(W)
+    if W.exporting or W.queue[1] == nil then
+        return
+    end
+    W.exporting = schedule(K.STEP_SEC, wardStep)
+end
+
+-- Components, skeleton (once), material index and texture queue of the active actor now.
+local function wardCapture(W, c, reason)
+    local t0 = nowMs()
+    W.bySig[c.sig] = true
+    local queries = {}
+    local comps, records = gatherComponents({ c.actor }, queries, false)
+    local leader = nil
+    for _, comp in ipairs(comps) do
+        if comp.kind == "skeletal" and comp.rec.leader == nil
+            and (leader == nil or (comp.rec.material_count or 0) > (leader.rec.material_count or 0)) then
+            leader = comp
+        end
+    end
+    local base = safeName(leader and (leader.rec.asset and leader.rec.asset.name or leader.name) or c.class or "costume")
+    local name, n = base, 1
+    while W.names[name] do
+        n = n + 1
+        name = base .. "_" .. n
+    end
+    W.names[name] = true
+    local dir = K.WARD_DIR .. name .. "/"
+    local costume = {
+        n = #W.costumes + 1, name = name, signature = c.sig, actor = c.class, actor_path = c.path,
+        player = c.player, reason = reason, t = stamp("%Y-%m-%d %H:%M:%S"), status = "queued", comps = #comps,
+        leader = leader and leader.name or nil, dir = dir, startedMs = t0,
+        bones = leader and leader.rec.bones or nil,
+        skeleton = leader and leader.rec.asset and leader.rec.asset.skeleton or nil,
+    }
+    W.costumes[#W.costumes + 1] = costume
+    if W.skeleton == nil then
+        local okS, sLeader, num, skeleton = pcall(writeSkeleton, comps, K.WARD_DIR .. "skeleton.json")
+        if okS and sLeader ~= nil then
+            W.skeleton = { leader = sLeader.name, bones = num, skeleton = skeleton, costume = name }
+        elseif not okS then
+            noteError("wardrobe_skeleton", sLeader)
+        end
+    end
+    writeJson(dir .. "components.json", {
+        actor = c.class, actor_path = c.path, costume = name, signature = c.sig, leader = costume.leader,
+        bones = costume.bones, skeleton = costume.skeleton, queries = arr(queries), components = arr(records),
+    })
+    local J, err = nil, "Textures = false"
+    if cfg.Textures then
+        J, err = texJob(c.actor)
+    end
+    local T = texState(J, c.class, dir)
+    T.texDir, T.maxFiles, T.maxMB = K.WARD_DIR .. "textures/", cfg.MaxFiles, cfg.MaxMB
+    T.total, T.share, T.fileNames, T.known = W.total, W.share, W.fileNames, W.known
+    if J == nil then
+        T.noExport, costume.textures_note = true, err
+        T.known = nil
+    end
+    texCollect(T, comps)
+    texturesJson(T)
+    costume.T = T
+    costume.textures, costume.textures_new, costume.textures_shared = #T.list, T.new, T.shared
+    costume.collect_ms = math.floor(nowMs() - t0 + 0.5)
+    W.queue[#W.queue + 1] = costume
+    wardIndex(W)
+    wardKick(W)
+end
+
+local function candidateView(W, c)
+    local st = W.actors[c.path] or {}
+    return {
+        class = c.class, path = c.path, via = c.via, level = c.level, camera_dist = c.camera_dist,
+        rendered = c.rendered, player = c.player, parts = c.parts, leader = objectName(c.leader),
+        signature = c.sig, changes = st.changes, location = c.location,
+    }
+end
+
+local function wardScan(W, first)
+    local t0 = nowMs()
+    W.scans = W.scans + 1
+    local list, tried, examined = wardCandidates(W, first)
+    W.camera = cameraLocation(W)
+    local now = nowMs()
+    for _, c in ipairs(list) do
+        wardDetails(W, c)
+        local st = W.actors[c.path]
+        if st == nil then
+            W.actors[c.path] = { sig = c.sig, sinceMs = now, changes = 0 }
+        elseif st.sig ~= c.sig then
+            st.sig, st.sinceMs, st.changedMs, st.changes = c.sig, now, now, st.changes + 1
+        end
+    end
+    local active, via = wardChoose(W, list)
+    W.scanMs = math.floor(nowMs() - t0 + 0.5)
+    if first then
+        local views = {}
+        for _, c in ipairs(list) do
+            views[#views + 1] = candidateView(W, c)
+        end
+        writeJson(K.WARD_DIR .. "scan.json", {
+            t = stamp("%Y-%m-%d %H:%M:%S"), ms = W.scanMs, actor_scan_ms = W.actorScanMs, examined = examined,
+            panel = W.uid, player = W.player, camera = W.camera, queries = arr(tried), candidates = arr(views),
+            active = active and active.path or nil, active_via = via,
+        })
+    end
+    if active ~= nil then
+        if W.activePath ~= active.path then
+            if W.activePath ~= nil then
+                warn("[AbsruModel] wardrobe active=" .. tostring(active.class) .. " via=" .. tostring(via))
+            end
+            W.activePath = active.path
+        end
+        W.active = { class = active.class, path = active.path, via = via, player = active.player }
+        local st = W.actors[active.path]
+        if now - st.sinceMs >= cfg.StableSec * 1000 and not W.bySig[st.sig] then
+            local ok, err = pcall(wardCapture, W, active, via)
+            if not ok then
+                W.bySig[st.sig] = true
+                noteError("wardrobe_capture", err)
+            end
+        end
+    end
+    return list, active, via
+end
+
+-- Whether the panel is still open: userWidget IsInViewport / IsVisible (false from any closes it).
+local function panelOpen(W)
+    local widget = get(W.panel, "userWidget") or get(W.panel, "widget")
+    if widget == nil then
+        return nil, "no userWidget"
+    end
+    local open, via = nil, {}
+    for _, method in ipairs({ "IsInViewport", "IsVisible" }) do
+        local ok, value = callMethod(widget, method)
+        if ok and type(value) == "boolean" then
+            via[#via + 1] = method .. "=" .. tostring(value)
+            if value == false then
+                open = false
+            elseif open == nil then
+                open = true
+            end
+        end
+    end
+    return open, #via > 0 and table.concat(via, " ") or "no check"
+end
+
+local function wardClose(W, reason)
+    W.open, W.closing, W.closeReason = false, true, reason
+    wardMaybeClose(W)
+end
+
+local wardTick
+
+wardTick = function()
+    local W = S.W
+    if W == nil or not W.open or S.disabled then
+        return
+    end
+    local open, via = panelOpen(W)
+    W.openCheck = via
+    if open == false then
+        wardClose(W, via)
+        return
+    end
+    if open == nil and nowMs() - W.openedMs > K.WARD_OPEN_MAX_SEC * 1000 then
+        wardClose(W, "timeout (" .. tostring(via) .. ")")
+        return
+    end
+    local ok, err = pcall(wardScan, W, false)
+    if not ok then
+        noteError("wardrobe_scan", err)
+    end
+    schedule(cfg.ScanSec, wardTick)
+end
+
+-- Child components open first and share the panel uid: the root's userWidget is named uid.
+local function wardPanel(component)
+    local W = S.W
+    local uid = componentUid(component)
+    if not cfg.PanelSet[uid] then
+        return
+    end
+    local root = objectName(get(component, "userWidget") or get(component, "widget")) == uid
+    if W.open then
+        if root then
+            W.panel = component
+        end
+        return
+    end
+    W.panel, W.uid, W.open, W.closing, W.closeReason = component, uid, true, false, nil
+    W.opens = W.opens + 1
+    W.openedMs = nowMs()
+    if W.ctx == nil and type(GetContextObject) == "function" then
+        local ok, value = pcall(GetContextObject)
+        W.ctx = ok and value or nil
+    end
+    local list, active, via = wardScan(W, true)
+    warn("[AbsruModel] wardrobe open candidates=" .. #list .. " active=" .. tostring(active and active.class or "nil")
+        .. " via=" .. tostring(via))
+    wardIndex(W)
+    if not schedule(cfg.ScanSec, wardTick) then
+        W.open = false
+    end
+end
 
 -- Driver -----------------------------------------------------------------------
 
@@ -1933,27 +2577,39 @@ local function arm(by)
     if S.armed or S.disabled or P == nil or P.done then
         return false
     end
-    if not schedule(K.WAIT_SEC, waitPlayer, true) then
+    -- Wardrobe mode: the timer only proves that timers (and Log) work; no one-shot probe.
+    if not schedule(K.WAIT_SEC, S.W ~= nil and function() end or waitPlayer, true) then
         return false
     end
     S.armed = true
     local R = P.result
-    R.status, R.armed_by, R.armed_at = "waiting for player", by, stamp("%Y-%m-%d %H:%M:%S")
+    R.status = S.W ~= nil and "waiting for wardrobe panel" or "waiting for player"
+    R.armed_by, R.armed_at = by, stamp("%Y-%m-%d %H:%M:%S")
     writeProbe()
     warn("[AbsruModel] ready armed_by=" .. tostring(by) .. " dir=" .. S.dir .. S.prefix
         .. " delay=" .. tostring(cfg.DelaySec) .. " meshes=" .. tostring(cfg.GeometryMeshes)
-        .. " textures=" .. tostring(cfg.Textures))
+        .. " textures=" .. tostring(cfg.Textures)
+        .. (S.W ~= nil and (" wardrobe=true panels=" .. table.concat(S.W.panels, ",")) or ""))
     return true
 end
 
--- Called from the UIComponent.Open hook in Init.lua; cheap after the first arming.
+-- Called from the UIComponent.Open hook in Init.lua; cheap after the first arming
+-- unless the wardrobe mode watches for its panels.
 function M.OnPanelOpen(component)
-    if S.armed or not S.started or S.disabled then
+    if not S.started or S.disabled then
         return
     end
-    local ok, err = pcall(arm, "panel")
-    if not ok then
-        noteError("arm", err)
+    if not S.armed then
+        local ok, err = pcall(arm, "panel")
+        if not ok then
+            noteError("arm", err)
+        end
+    end
+    if S.W ~= nil and S.armed and component ~= nil then
+        local ok, err = pcall(wardPanel, component)
+        if not ok then
+            noteError("wardrobe_open", err)
+        end
     end
 end
 
@@ -1977,6 +2633,20 @@ function M.Start(loader, runtimeFixes, version, diag)
     cfg.Mode = flags.Probe == false and "full (not implemented, probe runs)" or "probe"
     cfg.Textures = flags.Textures == true
     cfg.MipWaitMs = tonumber(flags.MipWaitMs) or cfg.MipWaitMs
+    cfg.Wardrobe = flags.Wardrobe == true
+    if cfg.Wardrobe then
+        local panels = {}
+        cfg.PanelSet = {}
+        for _, uid in ipairs(type(flags.WardrobePanels) == "table" and flags.WardrobePanels or cfg.WardrobePanels) do
+            panels[#panels + 1] = tostring(uid)
+            cfg.PanelSet[tostring(uid)] = true
+        end
+        cfg.WardrobePanels = panels
+        cfg.ScanSec = math.max(0.25, tonumber(flags.ScanSec) or cfg.ScanSec)
+        cfg.StableSec = math.max(0, tonumber(flags.StableSec) or cfg.StableSec)
+        cfg.MaxFiles = tonumber(flags.MaxFiles) or cfg.MaxFiles
+        cfg.MaxMB = tonumber(flags.MaxMB) or cfg.MaxMB
+    end
     if cfg.Textures then
         for index, stage in ipairs(STAGES) do
             if stage[1] == "geometry" then
@@ -2028,6 +2698,16 @@ function M.Start(loader, runtimeFixes, version, diag)
                 Textures = cfg.Textures, MipWaitMs = cfg.MipWaitMs },
         },
     }
+    if cfg.Wardrobe then
+        local config = S.P.result.config
+        config.Wardrobe, config.WardrobePanels, config.ScanSec = true, arr(cfg.WardrobePanels), cfg.ScanSec
+        config.StableSec, config.MaxFiles, config.MaxMB = cfg.StableSec, cfg.MaxFiles, cfg.MaxMB
+        S.W = {
+            started = stamp("%Y-%m-%d %H:%M:%S"), panels = cfg.WardrobePanels, opens = 0, open = false, scans = 0,
+            actors = {}, rejected = {}, costumes = {}, bySig = {}, names = {}, queue = {}, known = {}, fileNames = {},
+            total = { files = 0, bytes = 0 }, share = {},
+        }
+    end
     writeProbe()
     -- No timer yet is the normal case at load: OnPanelOpen arms it later.
     arm("start")

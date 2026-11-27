@@ -13,6 +13,10 @@
 #              README.md (компонент → меш → слоты → текстуры, flat, не прогруженные мипы,
 #              каналы масок, проверка normal map; для «сырого» BC5 с B ≈ 0 — копия *.rebuilt.png).
 # -FromRaw <папка>  пересборка из готовой raw-копии, без игры.
+# -Wardrobe    режим ModelExport.Wardrobe (TASK-052): копия в raw/<дата>/ (с wardrobe\), сборка
+#              wardrobe/<костюм>/ (как выше, по костюму), wardrobe/index.md (все костюмы, общие
+#              текстуры) и реестр wardrobe/costumes.json: повторный сбор не дублирует костюмы с той же
+#              подписью, а дописывает новые. Сочетается с -FromRaw; с -ProbeOnly — только копия.
 #
 # Примеры:
 #   powershell -ExecutionPolicy Bypass -File tools\ModelExport.ps1
@@ -23,7 +27,8 @@ param(
     [string]$GameDir,
     [string]$Out,                  # по умолчанию reference/model_export
     [switch]$ProbeOnly,
-    [string]$FromRaw
+    [string]$FromRaw,
+    [switch]$Wardrobe
 )
 
 $ErrorActionPreference = 'Stop'
@@ -157,7 +162,8 @@ if (Test-Path -LiteralPath $flagsFile) { Copy-Item -LiteralPath $flagsFile -Dest
 Write-Host "Скопировано из игры: $($sources.Count) файлов, строк [AbsruModel]: $($logLines.Count) -> $raw"
 }
 
-# 2. Сводка пробы ---------------------------------------------------------------------------------
+# 2. Сводка пробы (не для -Wardrobe) ---------------------------------------------------------------
+if (-not $Wardrobe) {
 $report = New-Object System.Collections.Generic.List[string]
 $report.Add('# Проба моделей персонажа (TASK-050)')
 $report.Add('')
@@ -365,15 +371,11 @@ $summary = Join-Path $raw 'probe_summary.md'
 Write-Text $summary (($report -join "`n") + "`n")
 Write-Host "Сводка: $summary"
 
+}
+
 if ($ProbeOnly) { return }
 
 # 3. Сборка текстур костюма (TASK-051) ------------------------------------------------------------
-$texJson = Read-Json (Join-Path $raw 'textures.json')
-if ($null -eq $texJson) {
-    Write-Warning "В '$raw' нет textures.json: проба шла без ModelExport.Textures = true. Собрана только сводка."
-    return
-}
-
 # Статистика PNG и пересборка Z normal map — на C#: циклы по пикселям в PowerShell слишком медленные.
 Add-Type -AssemblyName System.Drawing
 if (-not ('AbsruPng' -as [type])) {
@@ -469,16 +471,26 @@ function Get-ParamKind([string]$param) {
     return 'other'
 }
 
-$componentsJson = Read-Json (Join-Path $raw 'components.json')
-$skeletonJson = Read-Json (Join-Path $raw 'skeleton.json')
-$indexJson = Read-Json (Join-Path $raw 'materials_index.json')
-$compList = @(Get-List (Get-V $componentsJson 'components'))
-$leader = Get-V $skeletonJson 'leader'
-$leaderComp = @($compList | Where-Object { (Get-V $_ 'name') -eq $leader }) | Select-Object -First 1
-if ($null -eq $leaderComp) { $leaderComp = @($compList | Where-Object { (Get-V $_ 'kind') -eq 'skeletal' }) | Select-Object -First 1 }
-$meshName = Get-V (Get-V $leaderComp 'asset') 'name'
-if (-not $meshName) { $meshName = 'unknown_mesh' }
-$costume = Join-Path $Out (Get-SafeName $meshName)
+function Format-Stats($stats) {
+    if ($null -eq $stats) { return '—' }
+    $parts = foreach ($c in 0..3) {
+        $label = 'RGBA'[$c]
+        $mean, $sd = $stats[$c * 4], $stats[$c * 4 + 1]
+        if ($sd -lt 2) { '{0}: const {1:0}' -f $label, $mean } else { '{0}: {1:0}±{2:0} [{3:0}..{4:0}]' -f $label, $mean, $sd, $stats[$c * 4 + 2], $stats[$c * 4 + 3] }
+    }
+    return ($parts -join '; ')
+}
+function Format-Link([string]$relPath) {
+    if (-not $relPath) { return '—' }
+    return "[$((Split-Path $relPath -Leaf))]($relPath)"
+}
+
+# Сборка одного костюма: JSON из $src, PNG по путям textures.json относительно $raw,
+# результат в $costume (textures/<компонент>/, textures/_shared/, README.md).
+# $intro — строки README после заголовка. Возвращает число текстур и текстур с проблемами.
+function Build-Costume([string]$src, [string]$costume, [string]$meshName, [string]$leader, [string[]]$intro) {
+$texJson = Read-Json (Join-Path $src 'textures.json')
+$indexJson = Read-Json (Join-Path $src 'materials_index.json')
 Assert-OutsideGame $costume
 if (Test-Path -LiteralPath (Join-Path $costume 'textures')) {
     # Пересборка: старые PNG этой сборки заменяются (папка в reference/, не в игре).
@@ -548,30 +560,19 @@ foreach ($rec in $texList) {
 }
 
 foreach ($name in 'components.json', 'skeleton.json', 'textures.json', 'materials_index.json') {
-    $source = Join-Path $raw $name
+    $source = Join-Path $src $name
     if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $costume $name) -Force }
 }
 
 # README.md ---------------------------------------------------------------------------------------
-function Format-Stats($stats) {
-    if ($null -eq $stats) { return '—' }
-    $parts = foreach ($c in 0..3) {
-        $label = 'RGBA'[$c]
-        $mean, $sd = $stats[$c * 4], $stats[$c * 4 + 1]
-        if ($sd -lt 2) { '{0}: const {1:0}' -f $label, $mean } else { '{0}: {1:0}±{2:0} [{3:0}..{4:0}]' -f $label, $mean, $sd, $stats[$c * 4 + 2], $stats[$c * 4 + 3] }
-    }
-    return ($parts -join '; ')
-}
-function Format-Link([string]$relPath) {
-    if (-not $relPath) { return '—' }
-    return "[$((Split-Path $relPath -Leaf))]($relPath)"
-}
 $readme = New-Object System.Collections.Generic.List[string]
 $sumView = Get-V $texJson 'summary'
 $readme.Add("# Текстуры костюма $meshName")
 $readme.Add('')
 $readme.Add("Актёр: ``$(Format-Cell (Get-V $texJson 'actor'))``, ведущий компонент: ``$(Format-Cell $leader)``. Источник: ``$raw``.")
 $readme.Add('')
+foreach ($line in $intro) { $readme.Add($line) }
+if ($intro.Count) { $readme.Add('') }
 $readme.Add("Итог в игре: $(Format-Cell $sumView)")
 $readme.Add('')
 $readme.Add('Текстуры одного компонента лежат в `textures/<компонент>/`, общие для нескольких — в `textures/_shared/`. Описание каждой текстуры — в `textures.json`, параметры материалов по слотам — в `materials_index.json`.')
@@ -642,3 +643,147 @@ foreach ($row in $rows | Where-Object { @($_.params | Where-Object { (Get-ParamK
 Write-Text (Join-Path $costume 'README.md') (($readme -join "`n") + "`n")
 $problemCount = @($rows | Where-Object { $_.problems.Count -gt 0 }).Count
 Write-Host "Сборка: $costume (текстур: $($rows.Count), с проблемами: $problemCount)"
+return [pscustomobject]@{ textures = $rows.Count; problems = $problemCount }
+}
+
+if (-not $Wardrobe) {
+    $texJson = Read-Json (Join-Path $raw 'textures.json')
+    if ($null -eq $texJson) {
+        Write-Warning "В '$raw' нет textures.json: проба шла без ModelExport.Textures = true. Собрана только сводка."
+        return
+    }
+    $componentsJson = Read-Json (Join-Path $raw 'components.json')
+    $skeletonJson = Read-Json (Join-Path $raw 'skeleton.json')
+    $compList = @(Get-List (Get-V $componentsJson 'components'))
+    $leader = Get-V $skeletonJson 'leader'
+    $leaderComp = @($compList | Where-Object { (Get-V $_ 'name') -eq $leader }) | Select-Object -First 1
+    if ($null -eq $leaderComp) { $leaderComp = @($compList | Where-Object { (Get-V $_ 'kind') -eq 'skeletal' }) | Select-Object -First 1 }
+    $meshName = Get-V (Get-V $leaderComp 'asset') 'name'
+    if (-not $meshName) { $meshName = 'unknown_mesh' }
+    Build-Costume $raw (Join-Path $Out (Get-SafeName $meshName)) $meshName $leader @() | Out-Null
+    return
+}
+
+# 4. Гардероб (TASK-052) --------------------------------------------------------------------------
+# Каждый костюм raw/<дата>/wardrobe/<имя>/ -> <Out>/wardrobe/<папка>/. Реестр wardrobe/costumes.json
+# хранит подпись -> папку: костюм с уже собранной подписью из другой raw-копии пропускается, из той же
+# копии — пересобирается в ту же папку; новый получает имя, при занятом имени — суффикс _2, _3.
+$wardRaw = Join-Path $raw 'wardrobe'
+if (-not (Test-Path -LiteralPath $wardRaw)) {
+    throw "В '$raw' нет wardrobe\: режим ModelExport.Wardrobe не запускался или гардероб не открывали. Проверьте строки [AbsruModel] wardrobe в C7.log."
+}
+$wardOut = Join-Path $Out 'wardrobe'
+Assert-OutsideGame $wardOut
+$registryFile = Join-Path $wardOut 'costumes.json'
+$registry = New-Object System.Collections.ArrayList
+foreach ($entry in Get-List (Read-Json $registryFile)) { [void]$registry.Add($entry) }
+$session = Read-Json (Join-Path $wardRaw 'index.json')
+$statusByName = @{}
+$order = @{}
+foreach ($c in Get-List (Get-V $session 'costumes')) {
+    $statusByName[[string](Get-V $c 'name')] = $c
+    $order[[string](Get-V $c 'name')] = [int](Get-V $c 'n')
+}
+$built = 0; $skipped = 0
+$folders = @(Get-ChildItem -LiteralPath $wardRaw -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'components.json') } |
+    Sort-Object @{ Expression = { if ($order.ContainsKey($_.Name)) { $order[$_.Name] } else { 100000 } } }, Name)
+foreach ($dir in $folders) {
+    $comp = Read-Json (Join-Path $dir.FullName 'components.json')
+    $signature = [string](Get-V $comp 'signature')
+    if (-not $signature) { $signature = 'folder:' + $dir.Name }
+    $entry = @($registry | Where-Object { (Get-V $_ 'signature') -eq $signature }) | Select-Object -First 1
+    if ($null -ne $entry -and (Get-V $entry 'raw') -ne $raw) {
+        Write-Host "Уже собран: $($dir.Name) -> wardrobe\$(Get-V $entry 'folder') (подпись совпадает)"
+        $skipped++
+        continue
+    }
+    if ($null -eq $entry) {
+        $base = Get-SafeName $dir.Name
+        $folder, $n = $base, 1
+        while (@($registry | Where-Object { (Get-V $_ 'folder') -eq $folder }).Count -gt 0) { $n++; $folder = "${base}_$n" }
+        $entry = @{ signature = $signature; folder = $folder }
+        [void]$registry.Add($entry)
+    }
+    $state = $statusByName[$dir.Name]
+    $compCount = @(Get-List (Get-V $comp 'components')).Count
+    $intro = @(
+        "Гардероб: костюм ``$($dir.Name)``, актёр ``$(Format-Cell (Get-V $comp 'actor'))`` (``$(Format-Cell (Get-V $comp 'actor_path'))``), компонентов: $compCount, кости: $(Format-Cell (Get-V $comp 'bones')), скелет: ``$(Format-Cell (Get-V $comp 'skeleton'))``.",
+        "Статус захвата: $(Format-Cell (Get-V $state 'status')); текстур новых $(Format-Cell (Get-V $state 'textures_new')), общих с прежними костюмами $(Format-Cell (Get-V $state 'textures_shared')), stale $(Format-Cell (Get-V $state 'stale')). Скелет — ``../skeleton.json``.",
+        "Подпись: ``$signature``"
+    )
+    $target = Join-Path $wardOut $entry.folder
+    $result = $null
+    if (Test-Path -LiteralPath (Join-Path $dir.FullName 'textures.json')) {
+        $result = Build-Costume $dir.FullName $target $dir.Name ([string](Get-V $comp 'leader')) $intro
+    } else {
+        Assert-OutsideGame $target
+        New-Item -ItemType Directory -Force $target | Out-Null
+        Copy-Item -LiteralPath (Join-Path $dir.FullName 'components.json') -Destination (Join-Path $target 'components.json') -Force
+        Write-Text (Join-Path $target 'README.md') ((@("# Костюм $($dir.Name)", '') + $intro + @('', 'textures.json нет: захват не дошёл до материалов.') -join "`n") + "`n")
+    }
+    $entry['raw'] = $raw
+    $entry['name'] = $dir.Name
+    $entry['actor'] = Get-V $comp 'actor'
+    $leaderRec = @(Get-List (Get-V $comp 'components') | Where-Object { (Get-V $_ 'name') -eq (Get-V $comp 'leader') }) | Select-Object -First 1
+    $entry['leader_mesh'] = Get-V (Get-V $leaderRec 'asset') 'name'
+    $entry['comps'] = $compCount
+    $entry['textures'] = if ($null -ne $result) { $result.textures } else { 0 }
+    $entry['problems'] = if ($null -ne $result) { $result.problems } else { 0 }
+    $entry['status'] = Get-V $state 'status'
+    $entry['built'] = (Get-Date -Format 'yyyy-MM-dd HH:mm')
+    $built++
+}
+$skeletonSrc = Join-Path $wardRaw 'skeleton.json'
+if ((Test-Path -LiteralPath $skeletonSrc) -and -not (Test-Path -LiteralPath (Join-Path $wardOut 'skeleton.json'))) {
+    Copy-Item -LiteralPath $skeletonSrc -Destination (Join-Path $wardOut 'skeleton.json')
+}
+foreach ($name in 'index.json', 'scan.json') {
+    $source = Join-Path $wardRaw $name
+    if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $wardOut ("last_" + $name)) -Force }
+}
+# Значения из PowerShell обёрнуты в PSObject: JavaScriptSerializer видит в них циклы.
+$plain = foreach ($e in $registry) {
+    $h = @{}
+    foreach ($k in @($e.Keys)) { $v = $e[$k]; if ($null -ne $v) { $v = $v.PSObject.BaseObject }; $h[[string]$k] = $v }
+    $h
+}
+Write-Text $registryFile ($json.Serialize(@($plain)))
+
+# index.md: все костюмы реестра и текстуры, общие для нескольких костюмов.
+$md = New-Object System.Collections.Generic.List[string]
+$md.Add('# Костюмы из гардероба (TASK-052)')
+$md.Add('')
+$md.Add("Собрано костюмов: $($registry.Count). Последний сбор: ``$raw`` (новых или пересобранных: $built, пропущено как уже собранные: $skipped).")
+$md.Add('')
+$md.Add('Каждая папка — один костюм: `README.md` (компоненты → слоты → текстуры), `components.json`, `materials_index.json`, `textures.json`, `textures/<компонент>/`. Скелет общий: `skeleton.json`.')
+$md.Add('')
+$md.Add('| # | Костюм (ведущий меш) | Актёр | Частей | Текстур | С проблемами | Статус | Собран |')
+$md.Add('|---|---|---|---|---|---|---|---|')
+$usedBy = @{}
+$i = 0
+foreach ($entry in $registry) {
+    $i++
+    $folder = [string](Get-V $entry 'folder')
+    $md.Add("| $i | [$folder]($folder/README.md) | $(Format-Cell (Get-V $entry 'actor')) | $(Format-Cell (Get-V $entry 'comps')) | $(Format-Cell (Get-V $entry 'textures')) | $(Format-Cell (Get-V $entry 'problems')) | $(Format-Cell (Get-V $entry 'status')) | $(Format-Cell (Get-V $entry 'built')) |")
+    $tex = Read-Json (Join-Path (Join-Path $wardOut $folder) 'textures.json')
+    foreach ($rec in Get-List (Get-V $tex 'textures')) {
+        $key = [string](Get-V $rec 'name')
+        if (-not $usedBy.ContainsKey($key)) { $usedBy[$key] = New-Object System.Collections.Generic.List[string] }
+        if (-not $usedBy[$key].Contains($folder)) { $usedBy[$key].Add($folder) }
+    }
+}
+$md.Add('')
+$md.Add('## Общие текстуры')
+$md.Add('')
+$shared = @($usedBy.Keys | Where-Object { $usedBy[$_].Count -gt 1 } | Sort-Object @{ Expression = { -$usedBy[$_].Count } }, @{ Expression = { $_ } })
+if ($shared.Count -eq 0) { $md.Add('Нет: каждая текстура встречается в одном костюме.') } else {
+    $md.Add('| Текстура | Костюмов | Где |')
+    $md.Add('|---|---|---|')
+    foreach ($key in $shared) { $md.Add("| $key | $($usedBy[$key].Count) | $(($usedBy[$key] -join ', ')) |") }
+}
+$md.Add('')
+$md.Add('## C7.log')
+$md.Add('')
+foreach ($line in $logLines) { $md.Add('    ' + ($line -replace '^.*?\[AbsruModel\]', '[AbsruModel]')) }
+Write-Text (Join-Path $wardOut 'index.md') (($md -join "`n") + "`n")
+Write-Host "Гардероб: $wardOut (в реестре $($registry.Count), собрано сейчас $built, пропущено $skipped)"
