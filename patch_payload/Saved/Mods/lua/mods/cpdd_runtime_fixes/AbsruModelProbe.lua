@@ -124,7 +124,9 @@ K.BODY_WORDS = { "body", "shen", "torso" }
 local cfg = {
     DelaySec = 10, GeometryMeshes = 1, FrameBudgetMs = 4, Textures = false, MipWaitMs = 3000,
     -- Wardrobe mode (TASK-052)
-    Wardrobe = false, WardrobePanels = { "Fashion_Main_Panel" }, ScanSec = 1, StableSec = 2, MaxFiles = 3000, MaxMB = 4000,
+    Wardrobe = false, WardrobePanels = { "Fashion_Main_Panel" }, ScanSec = 1, StableSec = 2,
+    -- TASK-054: MaxMB counts uncompressed RGBA (w*h*4); real PNG on disk is ~half of it
+    MaxFiles = 10000, MaxMB = 16000,
     -- TASK-053: the wardrobe preview actor classes (one "preview slot")
     PreviewClasses = { "BP_LocalCharacter_C" },
 }

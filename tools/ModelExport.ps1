@@ -485,17 +485,72 @@ function Format-Link([string]$relPath) {
     return "[$((Split-Path $relPath -Leaf))]($relPath)"
 }
 
-# Сборка одного костюма: JSON из $src, PNG по путям textures.json относительно $raw,
+# TASK-054: где искать PNG из textures.json. Сначала текущая raw-копия, затем другие raw-копии из
+# реестра гардероба (общая текстура выгружается один раз за сессию), затем уже собранные папки
+# wardrobe/<костюм>/textures/ (по имени файла) и прежние PNG пересобираемого костюма.
+$script:texRoots = @()
+$script:builtTex = @{}
+function Find-RawFile([string]$rel) {
+    $relWin = $rel.Replace('+', '/').Replace('/', '\')
+    foreach ($root in @($raw) + $script:texRoots) {
+        $path = Join-Path $root $relWin
+        if (Test-Path -LiteralPath $path) { return $path }
+    }
+    $leaf = Split-Path $relWin -Leaf
+    if ($script:builtTex.ContainsKey($leaf) -and (Test-Path -LiteralPath $script:builtTex[$leaf])) { return $script:builtTex[$leaf] }
+    return $null
+}
+function Add-BuiltTextures([string]$dir) {
+    if (-not (Test-Path -LiteralPath $dir)) { return }
+    foreach ($file in Get-ChildItem -LiteralPath $dir -Recurse -File -Filter '*.png') {
+        if ($file.Name -like '*.rebuilt.png') { continue }
+        $known = $script:builtTex[$file.Name]
+        if ($null -eq $known -or -not (Test-Path -LiteralPath $known)) { $script:builtTex[$file.Name] = $file.FullName }
+    }
+}
+# Неполные текстуры: в textures.json есть путь PNG (или статус skipped: limit), а файла нет нигде.
+function Get-Incomplete($texJson) {
+    $count = 0
+    foreach ($rec in Get-List (Get-V $texJson 'textures')) {
+        $rels = @('file', 'file_linear' | ForEach-Object { Get-V $rec $_ } | Where-Object { $_ })
+        $missing = @($rels | Where-Object { $null -eq (Find-RawFile $_) }).Count -gt 0
+        if ($missing -or ($rels.Count -eq 0 -and [string](Get-V $rec 'status') -like 'skipped: limit*')) { $count++ }
+    }
+    return $count
+}
+# Неполные в уже собранной папке (записи реестра до TASK-054, без поля incomplete).
+function Get-BuiltIncomplete([string]$dir) {
+    $tex = Read-Json (Join-Path $dir 'textures.json')
+    if ($null -eq $tex) { return 0 }
+    $have = @{}
+    if (Test-Path -LiteralPath (Join-Path $dir 'textures')) {
+        foreach ($file in Get-ChildItem -LiteralPath (Join-Path $dir 'textures') -Recurse -File) { $have[$file.Name] = $true }
+    }
+    $count = 0
+    foreach ($rec in Get-List (Get-V $tex 'textures')) {
+        $rel = Get-V $rec 'file'
+        if ($rel) { if (-not $have.ContainsKey((Split-Path $rel.Replace('+', '/') -Leaf))) { $count++ } }
+        elseif ([string](Get-V $rec 'status') -like 'skipped: limit*') { $count++ }
+    }
+    return $count
+}
+
+# Сборка одного костюма: JSON из $src, PNG по путям textures.json (Find-RawFile),
 # результат в $costume (textures/<компонент>/, textures/_shared/, README.md).
-# $intro — строки README после заголовка. Возвращает число текстур и текстур с проблемами.
+# $intro — строки README после заголовка. Возвращает число текстур, текстур с проблемами и неполных.
 function Build-Costume([string]$src, [string]$costume, [string]$meshName, [string]$leader, [string[]]$intro) {
 $texJson = Read-Json (Join-Path $src 'textures.json')
 $indexJson = Read-Json (Join-Path $src 'materials_index.json')
 Assert-OutsideGame $costume
+$prevTextures = Join-Path $costume 'textures_prev'
 if (Test-Path -LiteralPath (Join-Path $costume 'textures')) {
-    # Пересборка: старые PNG этой сборки заменяются (папка в reference/, не в игре).
-    Remove-Item -LiteralPath (Join-Path $costume 'textures') -Recurse -Force
+    # Пересборка: старые PNG этой сборки заменяются (папка в reference/, не в игре). До конца сборки
+    # они лежат в textures_prev/: новая raw-копия может не содержать общую текстуру (TASK-054).
+    if (Test-Path -LiteralPath $prevTextures) { Remove-Item -LiteralPath $prevTextures -Recurse -Force }
+    Rename-Item -LiteralPath (Join-Path $costume 'textures') -NewName 'textures_prev'
+    Add-BuiltTextures $prevTextures
 }
+$incomplete = 0
 
 $texList = @(Get-List (Get-V $texJson 'textures'))
 $rows = @()            # одна запись на текстуру: куда скопирована и что проверено
@@ -510,12 +565,14 @@ foreach ($rec in $texList) {
         w = Get-V $rec 'w'; h = Get-V $rec 'h'; status = Get-V $rec 'status'; files = @(); problems = @()
         normal = (Test-NormalTexture $rec); stats = $null; normal_verdict = $null
     }
+    $missing = ($null -eq (Get-V $rec 'file') -and [string]$row.status -like 'skipped: limit*')
     foreach ($field in 'file', 'file_linear') {
         $rel = Get-V $rec $field
         if (-not $rel) { continue }
-        $source = Join-Path $raw ($rel.Replace('+', '/').Replace('/', '\'))
-        if (-not (Test-Path -LiteralPath $source)) {
+        $source = Find-RawFile $rel
+        if ($null -eq $source) {
             $row.problems += "$field нет в raw ($rel)"
+            $missing = $true
             continue
         }
         $leaf = Split-Path $source -Leaf
@@ -556,8 +613,11 @@ foreach ($rec in $texList) {
             $row.normal_verdict = 'не похоже ни на normal map, ни на сырой BC5 — проверить вручную'
         }
     }
+    if ($missing) { $incomplete++ }
     $rows += [pscustomobject]$row
 }
+if (Test-Path -LiteralPath $prevTextures) { Remove-Item -LiteralPath $prevTextures -Recurse -Force }
+Add-BuiltTextures (Join-Path $costume 'textures')
 
 foreach ($name in 'components.json', 'skeleton.json', 'textures.json', 'materials_index.json') {
     $source = Join-Path $src $name
@@ -575,6 +635,11 @@ foreach ($line in $intro) { $readme.Add($line) }
 if ($intro.Count) { $readme.Add('') }
 $readme.Add("Итог в игре: $(Format-Cell $sumView)")
 $readme.Add('')
+if ($incomplete -gt 0) {
+    # TASK-054: PNG нет ни в одной raw-копии (обычно skipped: limit) — костюм стоит снять ещё раз.
+    $readme.Add("**Неполный:** у $incomplete текстур нет PNG (лимит MaxFiles/MaxMB или файл не скопирован). Повторный захват этого костюма в новой сессии пересоберёт папку.")
+    $readme.Add('')
+}
 $readme.Add('Текстуры одного компонента лежат в `textures/<компонент>/`, общие для нескольких — в `textures/_shared/`. Описание каждой текстуры — в `textures.json`, параметры материалов по слотам — в `materials_index.json`.')
 $readme.Add('')
 $readme.Add('## Компоненты и слоты')
@@ -645,8 +710,8 @@ foreach ($row in $rows | Where-Object { @($_.params | Where-Object { (Get-ParamK
 }
 Write-Text (Join-Path $costume 'README.md') (($readme -join "`n") + "`n")
 $problemCount = @($rows | Where-Object { $_.problems.Count -gt 0 }).Count
-Write-Host "Сборка: $costume (текстур: $($rows.Count), с проблемами: $problemCount)"
-return [pscustomobject]@{ textures = $rows.Count; problems = $problemCount }
+Write-Host "Сборка: $costume (текстур: $($rows.Count), с проблемами: $problemCount, неполных: $incomplete)"
+return [pscustomobject]@{ textures = $rows.Count; problems = $problemCount; incomplete = $incomplete }
 }
 
 if (-not $Wardrobe) {
@@ -671,6 +736,9 @@ if (-not $Wardrobe) {
 # Каждый костюм raw/<дата>/wardrobe/<имя>/ -> <Out>/wardrobe/<папка>/. Реестр wardrobe/costumes.json
 # хранит подпись -> папку: костюм с уже собранной подписью из другой raw-копии пропускается, из той же
 # копии — пересобирается в ту же папку; новый получает имя, при занятом имени — суффикс _2, _3.
+# TASK-054: запись хранит incomplete (текстур без PNG). Неполный костюм из другой raw-копии
+# пересобирается в ту же папку, если в новой копии неполных меньше. Костюмы актёров не из классов
+# превью (NPC) не собираются, а уже собранные переносятся в wardrobe/_npc_<raw>/ и уходят из реестра.
 $wardRaw = Join-Path $raw 'wardrobe'
 if (-not (Test-Path -LiteralPath $wardRaw)) {
     throw "В '$raw' нет wardrobe\: режим ModelExport.Wardrobe не запускался или гардероб не открывали. Проверьте строки [AbsruModel] wardrobe в C7.log."
@@ -687,18 +755,65 @@ foreach ($c in Get-List (Get-V $session 'costumes')) {
     $statusByName[[string](Get-V $c 'name')] = $c
     $order[[string](Get-V $c 'name')] = [int](Get-V $c 'n')
 }
-$built = 0; $skipped = 0
+$built = 0; $skipped = 0; $rebuiltIncomplete = 0; $npcSkipped = 0; $npcMoved = 0
+# Классы превью сессии (TASK-053); NPC — актёр не из них и не персонаж игрока.
+$previewSet = @(Get-List (Get-V $session 'preview_classes') | ForEach-Object { [string]$_ })
+if ($previewSet.Count -eq 0) { $previewSet = @('BP_LocalCharacter_C') }
+function Test-Npc([string]$actor, $player) { return ($actor -and $previewSet -notcontains $actor -and $player -ne $true) }
+
+# Уборка: уже собранные костюмы NPC -> wardrobe/_npc_<имя raw-копии>/ (ничего не удаляется).
+foreach ($entry in @($registry)) {
+    if (-not (Test-Npc ([string](Get-V $entry 'actor')) (Get-V $entry 'player'))) { continue }
+    $folder = [string](Get-V $entry 'folder')
+    $source = Join-Path $wardOut $folder
+    $rawName = if (Get-V $entry 'raw') { Split-Path ([string](Get-V $entry 'raw')) -Leaf } else { 'unknown' }
+    $npcDir = Join-Path $wardOut "_npc_$rawName"
+    if (Test-Path -LiteralPath $source) {
+        Assert-OutsideGame $npcDir
+        New-Item -ItemType Directory -Force $npcDir | Out-Null
+        $dest, $n = (Join-Path $npcDir $folder), 1
+        while (Test-Path -LiteralPath $dest) { $n++; $dest = Join-Path $npcDir "${folder}_$n" }
+        Move-Item -LiteralPath $source -Destination $dest
+        Write-Host "NPC перенесён: wardrobe\$folder -> $(Split-Path $npcDir -Leaf)\$(Split-Path $dest -Leaf) (актёр $(Get-V $entry 'actor'))"
+    }
+    $registry.Remove($entry)
+    $npcMoved++
+}
+
+# Источники PNG для Find-RawFile: другие raw-копии реестра и собранные папки.
+$script:texRoots = @($registry | ForEach-Object { [string](Get-V $_ 'raw') } | Where-Object { $_ -and $_ -ne $raw -and (Test-Path -LiteralPath $_) } | Sort-Object -Unique -Descending)
+foreach ($entry in $registry) { Add-BuiltTextures (Join-Path (Join-Path $wardOut ([string](Get-V $entry 'folder'))) 'textures') }
+
 $folders = @(Get-ChildItem -LiteralPath $wardRaw -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'components.json') } |
     Sort-Object @{ Expression = { if ($order.ContainsKey($_.Name)) { $order[$_.Name] } else { 100000 } } }, Name)
 foreach ($dir in $folders) {
     $comp = Read-Json (Join-Path $dir.FullName 'components.json')
+    $state = $statusByName[$dir.Name]
+    if (Test-Npc ([string](Get-V $comp 'actor')) (Get-V $state 'player')) {
+        Write-Host "NPC пропущен: $($dir.Name) (актёр $(Get-V $comp 'actor') не из классов превью $($previewSet -join ', '))"
+        $npcSkipped++
+        continue
+    }
     $signature = [string](Get-V $comp 'signature')
     if (-not $signature) { $signature = 'folder:' + $dir.Name }
     $entry = @($registry | Where-Object { (Get-V $_ 'signature') -eq $signature }) | Select-Object -First 1
+    $recapture = $false
     if ($null -ne $entry -and (Get-V $entry 'raw') -ne $raw) {
-        Write-Host "Уже собран: $($dir.Name) -> wardrobe\$(Get-V $entry 'folder') (подпись совпадает)"
-        $skipped++
-        continue
+        $prev = Get-V $entry 'incomplete'
+        if ($null -eq $prev) { $prev = Get-BuiltIncomplete (Join-Path $wardOut ([string](Get-V $entry 'folder'))) }
+        $now = $null
+        if ([int]$prev -gt 0) {
+            $newTex = Read-Json (Join-Path $dir.FullName 'textures.json')
+            if ($null -ne $newTex) { $now = Get-Incomplete $newTex }
+        }
+        if ($null -eq $now -or $now -ge [int]$prev) {
+            $why = if ([int]$prev -gt 0) { "неполный: $prev, в новой копии: $(Format-Cell $now)" } else { 'подпись совпадает' }
+            Write-Host "Уже собран: $($dir.Name) -> wardrobe\$(Get-V $entry 'folder') ($why)"
+            $skipped++
+            continue
+        }
+        Write-Host "Пересборка неполного: $($dir.Name) -> wardrobe\$(Get-V $entry 'folder') (неполных было $prev, стало $now)"
+        $recapture = $true
     }
     if ($null -eq $entry) {
         $base = Get-SafeName $dir.Name
@@ -707,8 +822,7 @@ foreach ($dir in $folders) {
         $entry = @{ signature = $signature; folder = $folder }
         [void]$registry.Add($entry)
     }
-    $state = $statusByName[$dir.Name]
-    $compCount = @(Get-List (Get-V $comp 'components')).Count
+    $compCount =@(Get-List (Get-V $comp 'components')).Count
     $intro = @(
         "Гардероб: костюм ``$($dir.Name)``, актёр ``$(Format-Cell (Get-V $comp 'actor'))`` (``$(Format-Cell (Get-V $comp 'actor_path'))``), компонентов: $compCount, кости: $(Format-Cell (Get-V $comp 'bones')), скелет: ``$(Format-Cell (Get-V $comp 'skeleton'))``.",
         "Статус захвата: $(Format-Cell (Get-V $state 'status')); текстур новых $(Format-Cell (Get-V $state 'textures_new')), общих с прежними костюмами $(Format-Cell (Get-V $state 'textures_shared')), stale $(Format-Cell (Get-V $state 'stale')). Скелет — ``../skeleton.json``.",
@@ -732,9 +846,12 @@ foreach ($dir in $folders) {
     $entry['comps'] = $compCount
     $entry['textures'] = if ($null -ne $result) { $result.textures } else { 0 }
     $entry['problems'] = if ($null -ne $result) { $result.problems } else { 0 }
+    $entry['incomplete'] = if ($null -ne $result) { $result.incomplete } else { 0 }
+    $entry['player'] = (Get-V $state 'player') -eq $true
     $entry['status'] = Get-V $state 'status'
     $entry['built'] = (Get-Date -Format 'yyyy-MM-dd HH:mm')
     $built++
+    if ($recapture) { $rebuiltIncomplete++ }
 }
 $skeletonSrc = Join-Path $wardRaw 'skeleton.json'
 if ((Test-Path -LiteralPath $skeletonSrc) -and -not (Test-Path -LiteralPath (Join-Path $wardOut 'skeleton.json'))) {
@@ -754,20 +871,25 @@ Write-Text $registryFile ($json.Serialize(@($plain)))
 
 # index.md: все костюмы реестра и текстуры, общие для нескольких костюмов.
 $md = New-Object System.Collections.Generic.List[string]
-$md.Add('# Костюмы из гардероба (TASK-052, TASK-053)')
+$md.Add('# Костюмы из гардероба (TASK-052, TASK-053, TASK-054)')
 $md.Add('')
-$md.Add("Собрано костюмов: $($registry.Count). Последний сбор: ``$raw`` (новых или пересобранных: $built, пропущено как уже собранные: $skipped).")
+$md.Add("Собрано костюмов: $($registry.Count). Последний сбор: ``$raw`` (новых или пересобранных: $built, из них пересобрано как неполные: $rebuiltIncomplete; пропущено как уже собранные: $skipped; NPC пропущено: $npcSkipped, перенесено в ``_npc_*``: $npcMoved).")
 $md.Add('')
 $md.Add('Каждая папка — один костюм: `README.md` (компоненты → слоты → текстуры), `components.json`, `materials_index.json`, `textures.json`, `textures/<компонент>/`. Скелет общий: `skeleton.json`.')
 $md.Add('')
-$md.Add('| # | Костюм (ведущий меш) | Актёр | Частей | Текстур | С проблемами | Статус | Собран |')
-$md.Add('|---|---|---|---|---|---|---|---|')
+$incompleteList = @($registry | Where-Object { [int](Get-V $_ 'incomplete') -gt 0 } | ForEach-Object { [string](Get-V $_ 'name') })
+$md.Add("Неполные (снять ещё раз): $(if ($incompleteList.Count) { $incompleteList -join ', ' } else { 'нет' }).")
+$md.Add('')
+$md.Add('| # | Костюм (ведущий меш) | Актёр | Частей | Текстур | С проблемами | Неполных | Статус | Собран | Заметка |')
+$md.Add('|---|---|---|---|---|---|---|---|---|---|')
 $usedBy = @{}
 $i = 0
 foreach ($entry in $registry) {
     $i++
     $folder = [string](Get-V $entry 'folder')
-    $md.Add("| $i | [$folder]($folder/README.md) | $(Format-Cell (Get-V $entry 'actor')) | $(Format-Cell (Get-V $entry 'comps')) | $(Format-Cell (Get-V $entry 'textures')) | $(Format-Cell (Get-V $entry 'problems')) | $(Format-Cell (Get-V $entry 'status')) | $(Format-Cell (Get-V $entry 'built')) |")
+    # Меньше 6 частей — часто кадр посреди смены костюма (например, *_2 без верха).
+    $note = if ($null -ne (Get-V $entry 'comps') -and [int](Get-V $entry 'comps') -lt 6) { 'возможно промежуточный' } else { '' }
+    $md.Add("| $i | [$folder]($folder/README.md) | $(Format-Cell (Get-V $entry 'actor')) | $(Format-Cell (Get-V $entry 'comps')) | $(Format-Cell (Get-V $entry 'textures')) | $(Format-Cell (Get-V $entry 'problems')) | $(Format-Cell (Get-V $entry 'incomplete')) | $(Format-Cell (Get-V $entry 'status')) | $(Format-Cell (Get-V $entry 'built')) | $(Format-Cell $note) |")
     $tex = Read-Json (Join-Path (Join-Path $wardOut $folder) 'textures.json')
     foreach ($rec in Get-List (Get-V $tex 'textures')) {
         $key = [string](Get-V $rec 'name')
@@ -801,4 +923,4 @@ $md.Add('## C7.log')
 $md.Add('')
 foreach ($line in $logLines) { $md.Add('    ' + ($line -replace '^.*?\[AbsruModel\]', '[AbsruModel]')) }
 Write-Text (Join-Path $wardOut 'index.md') (($md -join "`n") + "`n")
-Write-Host "Гардероб: $wardOut (в реестре $($registry.Count), собрано сейчас $built, пропущено $skipped)"
+Write-Host "Гардероб: $wardOut (в реестре $($registry.Count), собрано сейчас $built, из них неполных пересобрано $rebuiltIncomplete, пропущено $skipped, NPC пропущено $npcSkipped, перенесено $npcMoved, неполных в реестре $($incompleteList.Count))"
