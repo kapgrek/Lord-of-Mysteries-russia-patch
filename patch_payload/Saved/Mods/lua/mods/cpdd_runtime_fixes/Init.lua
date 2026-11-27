@@ -1464,6 +1464,19 @@ if Loader.DevFlags then
             report("model probe unavailable: " .. tostring(modelErr))
         end
     end
+    -- TASK-055: KeyProbe = true in absoluteru_dev.lua. Dev-only ffi capability probe (log only).
+    if Loader.DevFlags.KeyProbe then
+        local okKey, keyProbe = pcall(require, "mods.cpdd_runtime_fixes.AbsruKeyProbe")
+        local keyStarted, keyErr = false, keyProbe
+        if okKey and type(keyProbe) == "table" then
+            keyStarted, keyErr = pcall(keyProbe.Start, Loader, runtimeFixes, VERSION, runtimeFixes.Diag)
+        end
+        if keyStarted and keyErr == true then
+            runtimeFixes.KeyProbe = keyProbe
+        else
+            report("key probe unavailable: " .. tostring(keyErr))
+        end
+    end
 end
 
 -- Release logs keep failures and one startup summary. Routine install,
@@ -12710,6 +12723,7 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.Diag then runtimeFixes.Diag.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.AssetExport then runtimeFixes.AssetExport.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.ModelProbe then runtimeFixes.ModelProbe.OnPanelOpen(self) end
+                if methodName == "Open" and runtimeFixes.KeyProbe then runtimeFixes.KeyProbe.OnPanelOpen(self) end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end
