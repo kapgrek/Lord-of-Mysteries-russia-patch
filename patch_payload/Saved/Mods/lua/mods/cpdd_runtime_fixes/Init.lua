@@ -1465,12 +1465,30 @@ if Loader.DevFlags then
         end
     end
     -- TASK-055: KeyProbe = true in absoluteru_dev.lua. Dev-only ffi capability probe (log only).
+    -- TASK-055 diag (temporary): in-game the loader emitted no [AbsruKey] line and no
+    -- "key probe unavailable" even with KeyProbe=true in the file, which can only happen if
+    -- Loader.DevFlags.KeyProbe is falsy here. Dump the live view to see the runtime value.
+    do
+        local df = Loader.DevFlags
+        local present, value, keycount = "n/a", "n/a", 0
+        if type(df) == "table" then
+            present = (df.KeyProbe ~= nil) and "yes" or "no"
+            value = tostring(df.KeyProbe)
+            for _ in pairs(df) do keycount = keycount + 1 end
+        end
+        report("keyprobe diag devflags=" .. type(df) .. " KeyProbe_present=" .. present
+            .. " KeyProbe_value=" .. value .. " Enabled="
+            .. tostring(type(df) == "table" and df.Enabled) .. " keycount=" .. keycount)
+    end
     if Loader.DevFlags.KeyProbe then
+        report("keyprobe entering loader")
         local okKey, keyProbe = pcall(require, "mods.cpdd_runtime_fixes.AbsruKeyProbe")
+        report("keyprobe require ok=" .. tostring(okKey) .. " type=" .. type(keyProbe))
         local keyStarted, keyErr = false, keyProbe
         if okKey and type(keyProbe) == "table" then
             keyStarted, keyErr = pcall(keyProbe.Start, Loader, runtimeFixes, VERSION, runtimeFixes.Diag)
         end
+        report("keyprobe start ok=" .. tostring(keyStarted) .. " ret=" .. tostring(keyErr))
         if keyStarted and keyErr == true then
             runtimeFixes.KeyProbe = keyProbe
         else
