@@ -335,7 +335,7 @@ ModelExport = { Probe = true, DelaySec = 10, GeometryMeshes = 1 },
 - `model-state.txt` — проверка записи при старте.
 
 ### Строки C7.log
-- `[AbsruModel] ready dir=<папка> delay=<с> meshes=<n>` — модуль запущен, ждёт игрока.
+- `[AbsruModel] ready armed_by=start|panel dir=<папка> delay=<с> meshes=<n>` — таймер ожидания игрока взведён. Во время загрузки Init.lua таймера (`Game.NewUIManager`) ещё нет, поэтому обычно взвод происходит при первой открытой панели (`armed_by=panel`). До этого в `probe_model.json` стоит `status = "waiting for timer"`.
 - `[AbsruModel] probe actor=<класс|nil> via=<способ> comps=<n> skel=<костей> leader=<имя|nil> gs=<ok|missing> copy=<способ:вершины|fail> obj=<файл|none> json=<путь>` — итог.
 - `[AbsruModel] error stage=<стадия>: …` (первые 3 на стадию; после 200 ошибок — `[AbsruModel] disabled: …`); `[CPDDRuntimeFix] model probe unavailable: …` — модуль не запустился.
 

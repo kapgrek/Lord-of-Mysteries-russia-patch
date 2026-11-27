@@ -12709,6 +12709,7 @@ local function installEventDrivenPanelRepair(value, environment)
                 end
                 if methodName == "Open" and runtimeFixes.Diag then runtimeFixes.Diag.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.AssetExport then runtimeFixes.AssetExport.OnPanelOpen(self) end
+                if methodName == "Open" and runtimeFixes.ModelProbe then runtimeFixes.ModelProbe.OnPanelOpen(self) end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end

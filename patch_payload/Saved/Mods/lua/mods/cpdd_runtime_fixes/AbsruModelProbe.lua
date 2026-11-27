@@ -182,7 +182,8 @@ end
 
 -- Engine helpers ----------------------------------------------------------------
 
-local function schedule(delay, step)
+-- quiet: do not count a failure (Game.NewUIManager does not exist yet while Init.lua loads).
+local function schedule(delay, step, quiet)
     local manager = nil
     pcall(function() manager = Game and Game.NewUIManager end)
     local addTimer = get(manager, "AddTimerWithFunction")
@@ -196,7 +197,9 @@ local function schedule(delay, step)
         end)
     end
     if not ok or result == false then
-        noteError("timer", result)
+        if not quiet then
+            noteError("timer", result)
+        end
         return false
     end
     return true
@@ -1558,6 +1561,36 @@ waitPlayer = function()
     schedule(K.WAIT_SEC, waitPlayer)
 end
 
+-- Arms the player wait once a timer exists: at Start ("start") or at the first
+-- UIComponent.Open ("panel"). The ready line is written here, when Log already works.
+local function arm(by)
+    local P = S.P
+    if S.armed or S.disabled or P == nil or P.done then
+        return false
+    end
+    if not schedule(K.WAIT_SEC, waitPlayer, true) then
+        return false
+    end
+    S.armed = true
+    local R = P.result
+    R.status, R.armed_by, R.armed_at = "waiting for player", by, stamp("%Y-%m-%d %H:%M:%S")
+    writeProbe()
+    warn("[AbsruModel] ready armed_by=" .. tostring(by) .. " dir=" .. S.dir .. S.prefix
+        .. " delay=" .. tostring(cfg.DelaySec) .. " meshes=" .. tostring(cfg.GeometryMeshes))
+    return true
+end
+
+-- Called from the UIComponent.Open hook in Init.lua; cheap after the first arming.
+function M.OnPanelOpen(component)
+    if S.armed or not S.started or S.disabled then
+        return
+    end
+    local ok, err = pcall(arm, "panel")
+    if not ok then
+        noteError("arm", err)
+    end
+end
+
 -- diag: the started AbsruDiagnostics module (EncodeJson, JsonArray).
 function M.Start(loader, runtimeFixes, version, diag)
     if S.started then
@@ -1614,16 +1647,13 @@ function M.Start(loader, runtimeFixes, version, diag)
         index = 1, waits = 0, lib = {}, comps = {}, owners = {},
         result = {
             version = tostring(version), started = stamp("%Y-%m-%d %H:%M:%S"), mode = cfg.Mode,
-            dir = S.dir, prefix = S.prefix, status = "waiting for player", stages = {},
+            dir = S.dir, prefix = S.prefix, status = "waiting for timer", stages = {},
             config = { DelaySec = cfg.DelaySec, GeometryMeshes = cfg.GeometryMeshes, FrameBudgetMs = cfg.FrameBudgetMs },
         },
     }
     writeProbe()
-    if not schedule(K.WAIT_SEC, waitPlayer) then
-        return disable("timer unavailable")
-    end
-    warn("[AbsruModel] ready dir=" .. S.dir .. S.prefix .. " delay=" .. tostring(cfg.DelaySec)
-        .. " meshes=" .. tostring(cfg.GeometryMeshes))
+    -- No timer yet is the normal case at load: OnPanelOpen arms it later.
+    arm("start")
     return true
 end
 
