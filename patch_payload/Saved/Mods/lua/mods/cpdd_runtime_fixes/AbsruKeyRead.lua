@@ -14,8 +14,19 @@
 -- (the container key's fingerprint, docs/TEXTURE_GUIDE.md). A match is the key
 -- (false-positive ~2^-128). The scan is frame-budgeted and resumable: it runs a few
 -- milliseconds per tick, saves a cursor, and continues on the next tick. Region order:
--- MEM_IMAGE writable first (static globals), then MEM_PRIVATE RW (the heap), then
--- MEM_MAPPED readable last.
+-- MEM_PRIVATE RW first (the heap, where the decrypted key almost certainly lives), then
+-- MEM_IMAGE writable, then MEM_MAPPED readable last.
+--
+-- SAFE READS (fix after the first in-game run crashed, 2026-11-28): the region list is
+-- snapshotted once at setup but the scan runs for minutes, so by read time a region may
+-- have been freed or reprotected (this crashed on a system-DLL image page at 0x7ffb...).
+-- Dereferencing a candidate pointer directly then raises a hardware access violation, and
+-- LuaJIT pcall does NOT catch SEH exceptions, so one bad read kills the whole process. So
+-- we never dereference live memory: each region is copied in page-sized chunks into a
+-- stable buffer via ReadProcessMemory(GetCurrentProcess(), ...), which RETURNS FALSE on an
+-- inaccessible page instead of faulting; the oracle only ever reads the copied buffer, and
+-- unreadable pages are skipped. GetCurrentProcess is the pseudo-handle (-1): this is still
+-- entirely in-process (own memory, like TASK-055), no external access, ACE untouched.
 --
 -- Output goes to <Saved>/Mods/logs/key/ via LuaFunctionLibrary.SaveStringContentToFile
 -- (proven to work at load time, when C7.log is not up yet -- TASK-055/TASK-007):
@@ -52,6 +63,8 @@ local CHECK_EVERY = 1024    -- candidates between wall-clock checks inside a qua
 local QUANTUM_MAX = 4000000 -- hard per-tick candidate cap (belt-and-braces vs. a bad clock)
 local PROGRESS_MS = 1500    -- min wall time between key_scan_progress.txt rewrites
 local FIRST_DELAY = 1       -- timer delay (s) before the first setup tick
+local PAGE   = 4096         -- read granularity; a failed page is skipped, not the whole region
+local BUFCAP = 16 * PAGE    -- stable copy buffer (a multiple of PAGE)
 
 -- Container key fingerprint: AES-256-ECB(key, 16 zero bytes) == these 16 bytes.
 -- Held in S.fp (a 16-entry byte table) so the scan is data-driven; the smoke test
@@ -227,8 +240,11 @@ local function enumRegions(ffi, k32)
         end
         addr = nextAddr
     end
+    -- MEM_PRIVATE RW first (the decrypted key almost certainly lives on the heap), then
+    -- MEM_IMAGE writable, then MEM_MAPPED last. Every page is read through RPM, so a region
+    -- that is freed/reprotected by read time is skipped, not faulted on.
     local ordered = {}
-    for _, list in ipairs({ image, private, mapped }) do
+    for _, list in ipairs({ private, image, mapped }) do
         for _, entry in ipairs(list) do
             ordered[#ordered + 1] = entry
         end
@@ -341,51 +357,103 @@ end
 
 -- Scans within the frame budget starting from the cursor (S.ri, S.off). Returns
 -- "found", "done" or "yield". On "found"/"done" the final file is already written.
-local function scanQuantum()
+-- Copies consecutive readable pages of region `base` starting at the page-aligned region
+-- offset `startOff` into S.buf, never dereferencing live memory directly. Returns
+-- (runBytes, reason): runBytes is always a multiple of PAGE; reason is "cap" (buffer full),
+-- "end" (region end reached) or "gap" (a page could not be read -- it is NOT included).
+-- RPM returning FALSE on an unmapped/reprotected page is exactly what keeps the process
+-- alive where a raw read would raise an access violation that pcall cannot catch.
+local function fillRun(base, startOff, rsize)
     local cast = S.ffi.cast
+    local rpm, proc, buf, readN = S.rpm, S.proc, S.buf, S.readN
+    local filled = 0
+    local pos = startOff
+    while filled < BUFCAP and pos < rsize do
+        local want = rsize - pos
+        if want > PAGE then want = PAGE end
+        if want > BUFCAP - filled then want = BUFCAP - filled end
+        local ok = rpm(proc, cast("const void*", base + pos), cast("void*", buf + filled), want, readN)
+        if ok ~= 0 and tonumber(readN[0]) == want then
+            filled = filled + want
+            pos = pos + want
+        else
+            return filled, "gap"  -- this page is skipped by the caller
+        end
+    end
+    if filled >= BUFCAP then
+        return filled, "cap"
+    end
+    return filled, "end"
+end
+
+local function scanQuantum()
     local test = S.test
+    local buf = S.buf
     local regions = S.regions
     local stride = S.stride
     local deadline = nowMs() + S.budgetMs
     local ri, off = S.ri, S.off
     local sinceCheck, tickTotal = 0, 0
-    while ri <= #regions do
-        local entry = regions[ri]
-        local base = entry.base
-        local limit = entry.size - 32
-        while off <= limit do
-            local ptr = cast("uint8_t*", base + off)
-            if test(ptr) then
-                S.ri, S.off = ri, off
-                S.candTotal = S.candTotal + sinceCheck + 1
-                S.bytesTotal = S.bytesTotal + (sinceCheck + 1) * stride
-                writeFound(entry, off, ptr)
-                writeProgress("found")
-                return "found"
-            end
-            off = off + stride
-            sinceCheck = sinceCheck + 1
-            if sinceCheck >= CHECK_EVERY then
-                S.candTotal = S.candTotal + sinceCheck
-                S.bytesTotal = S.bytesTotal + sinceCheck * stride
-                tickTotal = tickTotal + sinceCheck
-                sinceCheck = 0
-                if nowMs() >= deadline or tickTotal >= QUANTUM_MAX then
-                    S.ri, S.off = ri, off
-                    if (nowMs() - S.lastProgMs) > PROGRESS_MS then
-                        writeProgress("scanning")
-                    end
-                    return "yield"
-                end
-            end
-        end
-        -- region exhausted: fold the tail and move to the next region
+    local function flushCounters()
         S.candTotal = S.candTotal + sinceCheck
         S.bytesTotal = S.bytesTotal + sinceCheck * stride
         tickTotal = tickTotal + sinceCheck
         sinceCheck = 0
-        ri = ri + 1
-        off = 0
+    end
+    while ri <= #regions do
+        local entry = regions[ri]
+        local base, rsize = entry.base, entry.size
+        if off + 32 > rsize then
+            ri = ri + 1
+            off = 0
+        else
+            local pageBase = off - (off % PAGE)
+            local runBytes, reason = fillRun(base, pageBase, rsize)
+            if runBytes == 0 then
+                -- the page holding `off` is unreadable: skip exactly that page and retry
+                off = pageBase + PAGE
+            else
+                local runEnd = pageBase + runBytes       -- region offset just past the copy
+                while off + 32 <= runEnd do
+                    local idx = off - pageBase
+                    if test(buf + idx) then
+                        S.ri, S.off = ri, off
+                        S.candTotal = S.candTotal + sinceCheck + 1
+                        S.bytesTotal = S.bytesTotal + (sinceCheck + 1) * stride
+                        writeFound(entry, off, buf + idx)
+                        writeProgress("found")
+                        return "found"
+                    end
+                    off = off + stride
+                    sinceCheck = sinceCheck + 1
+                    if sinceCheck >= CHECK_EVERY then
+                        flushCounters()
+                        if nowMs() >= deadline or tickTotal >= QUANTUM_MAX then
+                            S.ri, S.off = ri, off
+                            if (nowMs() - S.lastProgMs) > PROGRESS_MS then
+                                writeProgress("scanning")
+                            end
+                            return "yield"
+                        end
+                    end
+                end
+                flushCounters()
+                -- A candidate straddling the run end was not tested; re-anchor the next run
+                -- at its page. On "gap", step past the unreadable page so we cannot loop.
+                if reason == "gap" then
+                    off = runEnd + PAGE  -- runEnd is page-aligned; skip the failed page
+                end
+                -- "cap"/"end": leave off as is; the outer loop re-reads from off's page
+                -- (<=1 page of overlap) or advances to the next region.
+            end
+            if nowMs() >= deadline then
+                S.ri, S.off = ri, off
+                if (nowMs() - S.lastProgMs) > PROGRESS_MS then
+                    writeProgress("scanning")
+                end
+                return "yield"
+            end
+        end
     end
     S.ri, S.off = ri, off
     writeDone()
@@ -431,6 +499,8 @@ local function ensureSetup()
             uint32_t Type;
         } AbsruKRMBI;
         size_t VirtualQuery(const void* addr, AbsruKRMBI* buf, size_t len);
+        void* GetCurrentProcess(void);
+        int ReadProcessMemory(void* proc, const void* base, void* buf, size_t size, size_t* read);
         int BCryptOpenAlgorithmProvider(void** ph, const wchar_t* algId, const wchar_t* impl, uint32_t flags);
         int BCryptSetProperty(void* h, const wchar_t* prop, uint8_t* input, uint32_t cbInput, uint32_t flags);
         int BCryptGetProperty(void* h, const wchar_t* prop, uint8_t* output, uint32_t cbOutput, uint32_t* res, uint32_t flags);
@@ -449,6 +519,12 @@ local function ensureSetup()
     if not okK32 or k32 == nil then
         k32 = ffi.C
     end
+    -- Safe-read plumbing: pseudo-handle (-1) for this process, RPM, and one reusable buffer.
+    S.rpm = k32.ReadProcessMemory
+    local okProc, proc = pcall(k32.GetCurrentProcess)
+    S.proc = okProc and proc or ffi.cast("void*", -1)
+    S.buf = ffi.new("uint8_t[?]", BUFCAP)
+    S.readN = ffi.new("size_t[1]")
     local okReg, regions, nImage, nPrivate, nMapped = pcall(enumRegions, ffi, k32)
     if not okReg or type(regions) ~= "table" or #regions == 0 then
         return false, "regions: " .. tostring(regions)
