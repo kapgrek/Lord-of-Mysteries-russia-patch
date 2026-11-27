@@ -1508,6 +1508,40 @@ if Loader.DevFlags then
             end
         end)
     end
+    -- TASK-056: KeyRead = true in absoluteru_dev.lua. Dev-only key reader -- scans this
+    -- process's own memory for the container AES key via ffi + bcrypt oracle, frame-budgeted,
+    -- output to logs/key/. Independent of Log/UI (file output; arms its own timer). As with
+    -- KeyProbe, Log is not up at this point in Init.lua, so the load outcome is written to a file.
+    do
+        local df = Loader.DevFlags
+        local flag = type(df) == "table" and df.KeyRead
+        if flag then
+            local okRead, keyRead = pcall(require, "mods.cpdd_runtime_fixes.AbsruKeyRead")
+            local readStarted, readErr = false, keyRead
+            if okRead and type(keyRead) == "table" then
+                readStarted, readErr = pcall(keyRead.Start, Loader, runtimeFixes, VERSION, runtimeFixes.Diag)
+            end
+            runtimeFixes.keyReadLoad = "flag=" .. tostring(flag)
+                .. " requireOk=" .. tostring(okRead) .. " type=" .. type(keyRead)
+                .. " startOk=" .. tostring(readStarted) .. " ret=" .. tostring(readErr)
+            if readStarted and readErr == true then
+                runtimeFixes.KeyRead = keyRead
+            else
+                runtimeFixes.keyReadLoad = runtimeFixes.keyReadLoad .. " (unavailable)"
+            end
+            pcall(function()
+                local root = type(Loader) == "table" and Loader.Root or nil
+                local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
+                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                    and type(root) == "string" and root ~= "" then
+                    local base = (root:gsub("(.)//+", "%1/"))
+                    pcall(lib.SaveStringContentToFile,
+                        "[AbsruKeyRead] keyread load " .. tostring(runtimeFixes.keyReadLoad) .. "\n",
+                        base .. "logs/key/keyread_load.txt")
+                end
+            end)
+        end
+    end
 end
 
 -- Release logs keep failures and one startup summary. Routine install,
@@ -12755,6 +12789,7 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.AssetExport then runtimeFixes.AssetExport.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.ModelProbe then runtimeFixes.ModelProbe.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.KeyProbe then runtimeFixes.KeyProbe.OnPanelOpen(self) end
+                if methodName == "Open" and runtimeFixes.KeyRead then runtimeFixes.KeyRead.OnPanelOpen(self) end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end
