@@ -1465,34 +1465,33 @@ if Loader.DevFlags then
         end
     end
     -- TASK-055: KeyProbe = true in absoluteru_dev.lua. Dev-only ffi capability probe (log only).
-    -- TASK-055 diag (temporary): in-game the loader emitted no [AbsruKey] line and no
-    -- "key probe unavailable" even with KeyProbe=true in the file, which can only happen if
-    -- Loader.DevFlags.KeyProbe is falsy here. Dump the live view to see the runtime value.
+    -- NOTE: at this point in Init.lua top-level the engine global Log is not ready yet, so
+    -- report()/warn() here reach no sink. That is why earlier dev-block diagnostics (and the
+    -- "key probe unavailable" error) never showed in C7.log even though this block runs. So we
+    -- capture the load outcome into runtimeFixes.keyProbeLoad and flush it from the Open hook
+    -- below, where Log is live (TASK-055 follow-up).
     do
         local df = Loader.DevFlags
-        local present, value, keycount = "n/a", "n/a", 0
-        if type(df) == "table" then
-            present = (df.KeyProbe ~= nil) and "yes" or "no"
-            value = tostring(df.KeyProbe)
-            for _ in pairs(df) do keycount = keycount + 1 end
-        end
-        report("keyprobe diag devflags=" .. type(df) .. " KeyProbe_present=" .. present
-            .. " KeyProbe_value=" .. value .. " Enabled="
-            .. tostring(type(df) == "table" and df.Enabled) .. " keycount=" .. keycount)
-    end
-    if Loader.DevFlags.KeyProbe then
-        report("keyprobe entering loader")
-        local okKey, keyProbe = pcall(require, "mods.cpdd_runtime_fixes.AbsruKeyProbe")
-        report("keyprobe require ok=" .. tostring(okKey) .. " type=" .. type(keyProbe))
-        local keyStarted, keyErr = false, keyProbe
-        if okKey and type(keyProbe) == "table" then
-            keyStarted, keyErr = pcall(keyProbe.Start, Loader, runtimeFixes, VERSION, runtimeFixes.Diag)
-        end
-        report("keyprobe start ok=" .. tostring(keyStarted) .. " ret=" .. tostring(keyErr))
-        if keyStarted and keyErr == true then
-            runtimeFixes.KeyProbe = keyProbe
+        local flag = type(df) == "table" and df.KeyProbe
+        local keycount = 0
+        if type(df) == "table" then for _ in pairs(df) do keycount = keycount + 1 end end
+        if flag then
+            local okKey, keyProbe = pcall(require, "mods.cpdd_runtime_fixes.AbsruKeyProbe")
+            local keyStarted, keyErr = false, keyProbe
+            if okKey and type(keyProbe) == "table" then
+                keyStarted, keyErr = pcall(keyProbe.Start, Loader, runtimeFixes, VERSION, runtimeFixes.Diag)
+            end
+            runtimeFixes.keyProbeLoad = "flag=" .. tostring(flag)
+                .. " requireOk=" .. tostring(okKey) .. " type=" .. type(keyProbe)
+                .. " startOk=" .. tostring(keyStarted) .. " ret=" .. tostring(keyErr)
+            if keyStarted and keyErr == true then
+                runtimeFixes.KeyProbe = keyProbe
+            else
+                runtimeFixes.keyProbeLoad = runtimeFixes.keyProbeLoad .. " (unavailable)"
+            end
         else
-            report("key probe unavailable: " .. tostring(keyErr))
+            runtimeFixes.keyProbeLoad = "flag_falsy value=" .. tostring(flag)
+                .. " devflags=" .. type(df) .. " keycount=" .. keycount
         end
     end
 end
@@ -12742,6 +12741,12 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.AssetExport then runtimeFixes.AssetExport.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.ModelProbe then runtimeFixes.ModelProbe.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.KeyProbe then runtimeFixes.KeyProbe.OnPanelOpen(self) end
+                -- TASK-055 diag (temporary): flush the captured KeyProbe load result once, here
+                -- where Log is live (the dev block at ~L1471 runs before Log exists).
+                if methodName == "Open" and runtimeFixes.keyProbeLoad and not runtimeFixes.keyProbeLoadShown then
+                    runtimeFixes.keyProbeLoadShown = true
+                    report("keyprobe load " .. tostring(runtimeFixes.keyProbeLoad))
+                end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end
