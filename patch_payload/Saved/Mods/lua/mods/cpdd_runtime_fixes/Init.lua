@@ -1493,6 +1493,20 @@ if Loader.DevFlags then
             runtimeFixes.keyProbeLoad = "flag_falsy value=" .. tostring(flag)
                 .. " devflags=" .. type(df) .. " keycount=" .. keycount
         end
+        -- C7.log is not up at module-load time (TASK-007), so also write the load outcome to a
+        -- file via the same engine API the export modules use (it works at load time). This
+        -- covers the case where AbsruKeyProbe failed to require/Start and cannot write itself.
+        pcall(function()
+            local root = type(Loader) == "table" and Loader.Root or nil
+            local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
+            if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                and type(root) == "string" and root ~= "" then
+                local base = (root:gsub("(.)//+", "%1/"))
+                pcall(lib.SaveStringContentToFile,
+                    "[AbsruKey] keyprobe load " .. tostring(runtimeFixes.keyProbeLoad) .. "\n",
+                    base .. "logs/key/keyprobe_load.txt")
+            end
+        end)
     end
 end
 
@@ -12741,12 +12755,6 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.AssetExport then runtimeFixes.AssetExport.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.ModelProbe then runtimeFixes.ModelProbe.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.KeyProbe then runtimeFixes.KeyProbe.OnPanelOpen(self) end
-                -- TASK-055 diag (temporary): flush the captured KeyProbe load result once, here
-                -- where Log is live (the dev block at ~L1471 runs before Log exists).
-                if methodName == "Open" and runtimeFixes.keyProbeLoad and not runtimeFixes.keyProbeLoadShown then
-                    runtimeFixes.keyProbeLoadShown = true
-                    report("keyprobe load " .. tostring(runtimeFixes.keyProbeLoad))
-                end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end

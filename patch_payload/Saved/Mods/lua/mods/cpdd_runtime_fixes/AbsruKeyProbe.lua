@@ -22,10 +22,10 @@
 -- engine/ffi call is wrapped in pcall, and the module stays silent unless KeyProbe = true.
 
 local U = require("mods.cpdd_runtime_fixes.AbsruExportUtil")
-local warn, get, nowMs = U.warn, U.get, U.nowMs
+local warn, get, nowMs, importSafe, stamp = U.warn, U.get, U.nowMs, U.importSafe, U.stamp
 
 local M = {}
-local S = { started = false, disabled = false, armed = false, done = false, pending = false }
+local S = { started = false, disabled = false, done = false, lines = {} }
 
 -- Windows memory constants.
 local MEM_COMMIT  = 0x1000
@@ -37,8 +37,24 @@ local WRITABLE_BITS = 0xCC  -- READWRITE|WRITECOPY|EXECUTE_READWRITE|EXECUTE_WRI
 local REGION_MAX = 300000   -- hard cap on VirtualQuery iterations
 local REGION_MS  = 250      -- wall-clock budget for the region walk
 
+-- Every line goes to an in-memory buffer (flushed to a text file via the engine file API,
+-- which works at mod-load time when C7.log does not -- TASK-007) and, as a secondary
+-- channel, to C7.log via warn() for when the logger happens to be up.
 local function logline(message)
-    warn("[AbsruKey] " .. message)
+    local line = "[AbsruKey] " .. message
+    S.lines[#S.lines + 1] = line
+    warn(line)
+end
+
+-- Proven file sink: LuaFunctionLibrary.SaveStringContentToFile, exactly as AbsruModelProbe
+-- (which writes files successfully at load time). Writes the whole buffer so far.
+local function flushFile(name)
+    if type(S.save) ~= "function" or type(S.dir) ~= "string" then
+        return false
+    end
+    local content = table.concat(S.lines, "\n") .. "\n"
+    local ok, result = pcall(S.save, content, S.dir .. name)
+    return ok and result ~= false
 end
 
 -- "cdata<void *>: 0x00007FF6..." -> "0x00007ff6..."
@@ -248,24 +264,7 @@ local function probe()
     local function yn(v) return v and "y" or "n" end
     logline("probe done ffi=" .. yn(out.ffi) .. " selfread=" .. yn(out.selfread)
         .. " bcrypt=" .. yn(out.bcrypt) .. " regions=" .. yn(out.regions))
-end
-
--- Minimal one-shot timer via the UI manager (same source ModelProbe uses). quiet: no
--- warning if timers are not up yet (OnPanelOpen retries on the next panel).
-local function schedule(delay, step)
-    local manager = nil
-    pcall(function() manager = Game and Game.NewUIManager end)
-    local addTimer = get(manager, "AddTimerWithFunction")
-    if type(addTimer) ~= "function" then
-        return false
-    end
-    local ok, result = pcall(addTimer, manager, delay, 1, function()
-        local stepOk, err = pcall(step)
-        if not stepOk then
-            logline("error tick: " .. tostring(err))
-        end
-    end)
-    return ok and result ~= false
+    flushFile("key_probe.txt")
 end
 
 function M.Start(loader, runtimeFixes, version, diag)
@@ -279,25 +278,34 @@ function M.Start(loader, runtimeFixes, version, diag)
         return false
     end
     S.version = tostring(version)
+
+    -- Resolve the proven file sink (works at load time, unlike C7.log -- TASK-007). Same
+    -- recipe as AbsruModelProbe: <Saved>/Mods/logs/key/ via SaveStringContentToFile.
+    local library = importSafe("LuaFunctionLibrary")
+    if library ~= nil and type(library.SaveStringContentToFile) == "function" then
+        S.save = library.SaveStringContentToFile
+        local root = type(loader) == "table" and loader.Root or nil
+        if type(root) == "string" and root ~= "" then
+            S.dir = (root:gsub("(.)//+", "%1/")) .. "logs/key/"
+        end
+    end
+    logline("start version=" .. S.version .. " save=" .. tostring(S.save ~= nil)
+        .. " dir=" .. tostring(S.dir) .. " at=" .. tostring(stamp("%Y-%m-%d %H:%M:%S") or nowMs()))
+    flushFile("key_start.txt")
+
+    -- The capability probe needs only ffi and this process's own memory -- no UI -- so run it
+    -- now; the engine file API is already up at load time. OnPanelOpen is a late fallback.
+    pcall(probe)
     return true
 end
 
--- Armed on the first UIComponent.Open (world/UI up): schedule the one-shot probe once.
--- During loading/menu screens Game.NewUIManager is not ready yet, so schedule() quietly
--- fails and we retry on the next panel. The first such miss logs one breadcrumb so the
--- log proves the module is alive instead of staying silent (TASK-055 follow-up).
+-- Fallback only: Start already runs the probe at load time. If that was somehow too early
+-- for a step, retry once a panel is open (probe is guarded by S.done so it never runs twice).
 function M.OnPanelOpen(component)
-    if not S.started or S.disabled or S.armed then
+    if not S.started or S.disabled or S.done then
         return
     end
-    if schedule(3, probe) then
-        S.armed = true
-        logline("armed version=" .. tostring(S.version or "") .. " (probe in 3s)")
-    elseif not S.pending then
-        S.pending = true
-        logline("loaded version=" .. tostring(S.version or "")
-            .. "; UI timer not ready yet (enter the world / open an in-game panel to arm)")
-    end
+    pcall(probe)
 end
 
 M.State = S
