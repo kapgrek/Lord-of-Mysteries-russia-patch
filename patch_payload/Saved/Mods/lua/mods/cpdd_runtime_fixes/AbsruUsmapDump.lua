@@ -1764,7 +1764,15 @@ local function enumPairs(v, cap)
         local c, sm = 0, {}
         for k, val in pairs(v) do
             c = c + 1
-            if c <= (cap or 20) then sm[#sm + 1] = tostring(k) .. "=" .. type(val) end
+            if c <= (cap or 20) then
+                -- include a short value preview, not just the Lua type -- so a property descriptor's
+                -- tostring (which may carry the UE field/type name) is visible in this one pass.
+                local preview = ""
+                if type(val) ~= "function" then
+                    preview = ":" .. (tostring(val):gsub("[\r\n\t]", " "):sub(1, 60))
+                end
+                sm[#sm + 1] = tostring(k) .. "=" .. type(val) .. preview
+            end
         end
         return c, sm
     end)
