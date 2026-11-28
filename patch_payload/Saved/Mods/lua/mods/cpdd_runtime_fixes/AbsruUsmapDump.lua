@@ -293,24 +293,62 @@ end
 
 -- FFI reflection ---------------------------------------------------------------
 
--- Pull the raw C++ address out of an slua UObject. slua-unreal's __tostring prints
--- "<Name>: 0x...." so tostring() exposes the pointer; validated by the caller.
-local function rawAddr(obj)
-    local ok, text = pcall(tostring, obj)
-    if not ok or type(text) ~= "string" then
+-- Pull the raw C++ address out of an slua UObject. Builds of slua-unreal differ in how
+-- the pointer is exposed: some print "<Name>: 0x...." from __tostring, others print only
+-- the object path (no address) and offer an accessor instead. Try tostring parsing first,
+-- then any address-like method, and REPORT which path worked (addr, via, rawText) so a
+-- build where none work can be calibrated from usmap_probe.txt (the TASK-055->056 loop).
+local ADDR_METHODS = {
+    "GetAddress", "GetAddr", "GetCppPtr", "GetCPPAddress", "GetObjectAddress",
+    "GetPtr", "ToPtr", "GetHandle", "GetCPtr", "Address",
+}
+
+local function parseHex(text)
+    if type(text) ~= "string" then
         return nil
     end
     local hex = text:match("0[xX](%x+)")
-    if hex == nil or #hex < 8 then
+    if hex == nil or #hex < 6 then
         return nil
     end
-    local ok2, value = pcall(function()
+    local ok, value = pcall(function()
         return S.ffi.cast("uintptr_t", S.ffi.cast("void*", tonumber("0x" .. hex)))
     end)
-    if ok2 and value ~= nil then
+    if ok and value ~= nil and tonumber(value) ~= 0 then
         return value
     end
     return nil
+end
+
+-- Returns addr(uintptr_t|nil), via(string), rawText(string|nil). rawText is the tostring
+-- result (trimmed by the caller) so the probe can show the build's actual format.
+local function rawAddr(obj)
+    local okTs, text = pcall(tostring, obj)
+    text = (okTs and type(text) == "string") and text or nil
+    local addr = parseHex(text)
+    if addr ~= nil then
+        return addr, "tostring", text
+    end
+    for _, name in ipairs(ADDR_METHODS) do
+        local method = get(obj, name)
+        if type(method) == "function" then
+            local okc, res = pcall(method, obj)
+            if okc and res ~= nil then
+                if type(res) == "number" then
+                    local okv, v = pcall(function() return S.ffi.cast("uintptr_t", res) end)
+                    if okv and v ~= nil and tonumber(v) ~= 0 then
+                        return v, name, text
+                    end
+                else
+                    local p = parseHex(tostring(res))
+                    if p ~= nil then
+                        return p, name, text
+                    end
+                end
+            end
+        end
+    end
+    return nil, "none", text
 end
 
 -- Safe read of `len` bytes at absolute address `addr` into S.buf. Returns true on success;
@@ -399,18 +437,56 @@ end
 -- the UObject/FName offsets by matching a decoded name to slua's GetName().
 local SEEDS = { "Object", "Actor", "Class", "Vector", "Rotator", "Transform", "LinearColor" }
 
+-- One-line, single-line-safe clip for raw slua text in the probe.
+local function clip120(text)
+    if text == nil then
+        return "nil"
+    end
+    text = tostring(text):gsub("[\r\n\t]", " ")
+    if #text > 120 then
+        return text:sub(1, 120) .. "..."
+    end
+    return text
+end
+
+-- Resolves the seed classes, records per-seed diagnostics (written to usmap_probe.txt even
+-- when nothing resolves), and -- for the first class -- captures its slua metatable keys and
+-- a default-object (CDO) address attempt, so a build where tostring carries no pointer can be
+-- calibrated: the probe then shows the real tostring format and any address-like accessor.
 local function gatherSeeds()
     local seeds = {}
+    local diag = {}
     for _, name in ipairs(SEEDS) do
         local cls = importSafe(name)
+        local rec = { name = name, imported = type(cls) }
         if cls ~= nil then
-            local addr = rawAddr(cls)
+            local addr, via, text = rawAddr(cls)
             local known = objectName(cls)
+            rec.raw = clip120(text)
+            rec.via = via
+            rec.addr = addr ~= nil and string.format("0x%X", tonumber(addr) or 0) or "nil"
+            rec.gname = type(known) == "string" and known or "nil"
             if addr ~= nil and type(known) == "string" and known ~= "" then
                 seeds[#seeds + 1] = { addr = addr, name = known, comp = nil }
             end
+            if S.anchorMeta == nil then
+                local okm, keys = pcall(U.metaKeys, cls)
+                if okm and type(keys) == "table" then
+                    S.anchorMeta = keys
+                end
+                -- A UClass may print no address while its CDO (a real UObject) does.
+                local okc, cdo = U.callMethod(cls, "GetDefaultObject")
+                if okc and cdo ~= nil then
+                    local caddr, cvia, ctext = rawAddr(cdo)
+                    rec.cdo = "via=" .. tostring(cvia) .. " addr="
+                        .. (caddr ~= nil and string.format("0x%X", tonumber(caddr) or 0) or "nil")
+                        .. " raw=" .. clip120(ctext)
+                end
+            end
         end
+        diag[#diag + 1] = rec
     end
+    S.seedDiag = diag
     return seeds
 end
 
@@ -699,11 +775,37 @@ local function writeProbe()
         "ffi=" .. tostring(S.ffi ~= nil),
         "seeds=" .. tostring(S.seeds and #S.seeds or 0),
     }
-    if S.seeds ~= nil then
-        for _, seed in ipairs(S.seeds) do
-            lines[#lines + 1] = "  seed " .. tostring(seed.name)
-                .. " addr=" .. string.format("0x%X", tonumber(seed.addr) or 0)
+    -- Per-seed detail (written even when seeds=0) -- shows this build's real tostring format,
+    -- the parsed address and how it was obtained, so a failing anchor can be calibrated.
+    if S.seedDiag ~= nil then
+        for _, rec in ipairs(S.seedDiag) do
+            lines[#lines + 1] = "  seed " .. tostring(rec.name)
+                .. " import=" .. tostring(rec.imported)
+                .. " via=" .. tostring(rec.via)
+                .. " addr=" .. tostring(rec.addr)
+                .. " gname=" .. tostring(rec.gname)
+            lines[#lines + 1] = "    tostring=" .. tostring(rec.raw)
+            if rec.cdo ~= nil then
+                lines[#lines + 1] = "    cdo " .. tostring(rec.cdo)
+            end
         end
+    end
+    -- Address-like accessors slua exposes on the first class (candidates for rawAddr).
+    if S.anchorMeta ~= nil then
+        local hits = {}
+        for _, key in ipairs(S.anchorMeta) do
+            local lk = tostring(key):lower()
+            if lk:find("addr") or lk:find("ptr") or lk:find("pointer")
+                or lk:find("cpp") or lk:find("handle") then
+                hits[#hits + 1] = key
+            end
+        end
+        lines[#lines + 1] = "anchor_meta_keys=" .. tostring(#S.anchorMeta)
+            .. " address_like=" .. (#hits > 0 and table.concat(hits, ",") or "none")
+        -- Full key list (clipped) so the right accessor is visible if the heuristic missed it.
+        local all = table.concat(S.anchorMeta, ",")
+        if #all > 1500 then all = all:sub(1, 1500) .. "..." end
+        lines[#lines + 1] = "  anchor_meta_all=" .. all
     end
     lines[#lines + 1] = "gnames=" .. (S.gnames ~= nil and string.format("0x%X", tonumber(S.gnames)) or "nil")
         .. " blocks_off=" .. string.format("0x%X", off.Name_Blocks)
