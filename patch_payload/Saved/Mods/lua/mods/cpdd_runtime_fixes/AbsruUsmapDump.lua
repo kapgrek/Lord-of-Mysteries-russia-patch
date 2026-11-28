@@ -447,6 +447,76 @@ local function decodeName(fnameAddr)
     return bytes
 end
 
+-- Struct-free FName decode, used ONLY for calibration diagnostics: reads the entry directly at
+-- blockPtr + within*stride, so a name whose block base we already know can be checked without
+-- having located the FNamePool struct. Returns (string|nil, reason).
+local function decodeAtBlock(blockPtr, within, stride, shift)
+    if blockPtr == nil then
+        return nil, "block_nil"
+    end
+    local entryAddr = blockPtr + within * stride
+    local header = readU16(entryAddr)
+    if header == nil then
+        return nil, "hdr_unread"
+    end
+    if header % 2 == 1 then
+        return nil, "wide"
+    end
+    local len = floor(header / (2 ^ shift))
+    if len <= 0 or len > K.NAME_MAX then
+        return nil, "len=" .. len
+    end
+    if not readMem(entryAddr + 2, len) then
+        return nil, "str_unread"
+    end
+    return S.ffi.string(S.buf, len), "ok"
+end
+
+-- After the anchor's name entry is found, derive Blocks[anchorBlock] (= entry - within*stride),
+-- pick the stride for which the anchor itself decodes to its known name, then try to decode every
+-- UClass seed from that same block base. A block-0 seed needs no pool struct, so the probe can show
+-- per-anchor comp/block/within/blockPtr/header/decoded and reveal exactly where a 2nd/3rd anchor
+-- fails (wrong stride/shift, or simply a higher block that only the located pool struct can reach).
+local function calibrateAnchors()
+    local hit = S.nameHits and S.nameHits[1]
+    if hit == nil or S.anchorComp == nil then
+        return
+    end
+    local bb = K.BLOCKBITS
+    local anchorBlock = floor(S.anchorComp / (2 ^ bb))
+    local anchorWithin = S.anchorComp % (2 ^ bb)
+    local stride, blocks0
+    for _, st in ipairs(K.STRIDE_VARIANTS) do
+        local b0 = hit.entry - anchorWithin * st
+        if decodeAtBlock(b0, anchorWithin, st, hit.shift) == S.anchorName then
+            stride, blocks0 = st, b0
+            break
+        end
+    end
+    S.anchorStride, S.anchorShift, S.anchorBlock0 = stride, hit.shift, blocks0
+    local lines = {}
+    for _, seed in ipairs(S.seeds) do
+        local comp = readU32(seed.addr + S.off.Obj_Name)
+        local rec = "  anchor " .. tostring(seed.name) .. " comp=" .. tostring(comp)
+        if comp ~= nil then
+            local block = floor(comp / (2 ^ bb))
+            local within = comp % (2 ^ bb)
+            rec = rec .. " block=" .. block .. " within=" .. within
+            if stride ~= nil and blocks0 ~= nil and block == anchorBlock then
+                local header = readU16(blocks0 + within * stride)
+                local decoded, reason = decodeAtBlock(blocks0, within, stride, hit.shift)
+                rec = rec .. " blockPtr=" .. string.format("0x%X", tonumber(blocks0))
+                    .. " header=" .. (header ~= nil and string.format("0x%X", header) or "nil")
+                    .. " decoded=" .. (decoded ~= nil and decoded or ("nil:" .. tostring(reason)))
+            else
+                rec = rec .. " (other block -> needs pool struct)"
+            end
+        end
+        lines[#lines + 1] = rec
+    end
+    S.anchorDecode = lines
+end
+
 local function objName(objAddr)
     return decodeName(objAddr + S.off.Obj_Name)
 end
@@ -650,10 +720,18 @@ local function scanPool()
             end
         end
         S.poolTargets = targets
+        -- Scan the exe image first (the FNamePool struct is usually a global there), then private
+        -- memory: some builds place the pool / its Blocks array on the heap, so the Blocks[block]
+        -- pointer only appears in private regions. Image-only would then find stray copies of
+        -- Blocks[0] that decode just the block-0 anchor (ok<2) and miss the real struct.
+        local combined = {}
+        for _, e in ipairs(S.imgRegions) do combined[#combined + 1] = e end
+        for _, e in ipairs(S.privRegions) do combined[#combined + 1] = e end
+        S.poolRegions = combined
         S.pRi, S.pPos = 1, 0
     end
     local targets = S.poolTargets
-    local regions = S.imgRegions
+    local regions = S.poolRegions
     local deadline = nowMs() + S.scanBudgetMs
     local ri, pos = S.pRi, S.pPos
     while ri <= #regions do
@@ -713,6 +791,7 @@ local function scanGNames()
         end
         S.gstep = "pool"
         S.poolTargets = nil
+        pcall(calibrateAnchors) -- fills S.anchorDecode / S.anchorBlock0 for the probe (diagnostic only)
         return "more"
     end
     return scanPool()
@@ -1001,6 +1080,18 @@ local function writeProbe()
             .. " comp=" .. tostring(S.anchorComp)
             .. " gstep=" .. tostring(S.gstep)
             .. " name_hits=" .. tostring(S.nameHits and #S.nameHits or 0)
+    end
+    -- Per-anchor decode breakdown from the anchor's own block base (no pool struct needed for
+    -- block-0 names): shows where a 2nd/3rd anchor stops decoding, so a miss points at the cause.
+    if S.anchorStride ~= nil or S.anchorBlock0 ~= nil then
+        lines[#lines + 1] = "anchor_calib stride=" .. tostring(S.anchorStride)
+            .. " shift=" .. tostring(S.anchorShift)
+            .. " blocks0=" .. (S.anchorBlock0 ~= nil and string.format("0x%X", tonumber(S.anchorBlock0)) or "nil")
+    end
+    if S.anchorDecode ~= nil then
+        for _, l in ipairs(S.anchorDecode) do
+            lines[#lines + 1] = l
+        end
     end
     if S.gLayout ~= nil then
         local g = S.gLayout
@@ -1390,7 +1481,9 @@ function M._SelfTestScan()
         gnamesOk = gnamesOk, gLayout = S.gLayout,
         objOk = objOk, objNum = S.objArray and S.objArray.num,
         itemSize = S.objArray and S.objArray.itemSize,
-        decoded = decoded, _keep = keep,
+        decoded = decoded,
+        anchorStride = S.anchorStride, anchorShift = S.anchorShift,
+        anchorDecode = S.anchorDecode, _keep = keep,
     }
 end
 
