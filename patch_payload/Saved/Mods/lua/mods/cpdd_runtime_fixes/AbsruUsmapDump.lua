@@ -1737,6 +1737,134 @@ local function calibrateStructs()
     S.calib = { structs = accepted, enum = enumDumped, names = S.calibNames }
 end
 
+-- slua-unreal reflection probe (PRIORITY PATH) ---------------------------------
+-- slua-unreal exists to expose UObject/UStruct reflection to Lua, so BEFORE walking raw memory we
+-- probe what the Lua-level API already gives us for an import()-ed struct/class value: its Lua type,
+-- metatable + __index keys, pairs() enumeration, and the result of every known reflection accessor.
+-- If any of them yields a property list (name+type) straight from the engine, we can build the usmap
+-- with no offset-guessing. Pure introspection (type/getmetatable/pairs/pcall'd method calls), no
+-- memory scan, no side effects. Findings go to usmap_slua.txt; the FFI walk remains the fallback.
+
+local SLUA_METHODS = {
+    "GetName", "GetFName", "GetClass", "GetSuperStruct", "GetSuper", "GetOuter", "GetDefaultObject",
+    "GetCppForm", "GetStructureSize", "GetPropertiesSize", "GetStructSize", "GetSize",
+    "GetFieldCount", "NumProperties", "GetProperties", "GetPropertyList", "PropertyList", "Properties",
+    "GetFields", "Fields", "GetChildProperties", "EnumerateProperties", "GetProperty", "GetFieldNames",
+    "GetParent", "ToTable", "Dump",
+}
+local SLUA_GLOBALS = {
+    "slua", "sluaUE", "sluaunreal", "SLUA", "UE", "UE4", "GameLua", "unreal", "Unreal",
+    "import", "Import", "GObjects", "GUObjectArray", "FName", "UClass", "UStruct", "reflection",
+}
+
+-- Enumerate a table/userdata via pairs(), returning (ok, count, sampleLines). pcall'd because pairs
+-- over a userdata without __pairs raises.
+local function enumPairs(v, cap)
+    return pcall(function()
+        local c, sm = 0, {}
+        for k, val in pairs(v) do
+            c = c + 1
+            if c <= (cap or 20) then sm[#sm + 1] = tostring(k) .. "=" .. type(val) end
+        end
+        return c, sm
+    end)
+end
+
+local function probeValue(lines, label, v)
+    lines[#lines + 1] = "=== " .. label .. " ==="
+    lines[#lines + 1] = "type=" .. type(v)
+    if v == nil then
+        lines[#lines + 1] = "(import returned nil)"
+        lines[#lines + 1] = ""
+        return
+    end
+    local okts, ts = pcall(tostring, v)
+    lines[#lines + 1] = "tostring=" .. (okts and clip120(ts) or "<err>")
+
+    local mt
+    pcall(function() mt = getmetatable(v) end)
+    if type(mt) == "table" then
+        local keys = {}
+        for k, mv in pairs(mt) do keys[#keys + 1] = tostring(k) .. "(" .. type(mv) .. ")" end
+        table.sort(keys)
+        lines[#lines + 1] = "metatable keys (" .. #keys .. "): " .. table.concat(keys, ", ")
+        local idx = rawget(mt, "__index")
+        lines[#lines + 1] = "__index type=" .. type(idx)
+        if type(idx) == "table" then
+            local ik = {}
+            for k, iv in pairs(idx) do ik[#ik + 1] = tostring(k) .. "(" .. type(iv) .. ")" end
+            table.sort(ik)
+            local s = table.concat(ik, ", ")
+            if #s > 2000 then s = s:sub(1, 2000) .. "..." end
+            lines[#lines + 1] = "__index keys (" .. #ik .. "): " .. s
+        end
+    else
+        lines[#lines + 1] = "metatable=" .. type(mt)
+    end
+
+    local okp, cnt, sample = enumPairs(v, 24)
+    if okp then
+        lines[#lines + 1] = "pairs() count=" .. tostring(cnt) .. "  sample: " .. table.concat(sample or {}, ", ")
+    else
+        lines[#lines + 1] = "pairs() error: " .. clip120(tostring(cnt))
+    end
+
+    for _, m in ipairs(SLUA_METHODS) do
+        local fn
+        pcall(function() fn = v[m] end)
+        if type(fn) == "function" then
+            local okc, res = pcall(fn, v)
+            if okc then
+                lines[#lines + 1] = "  ." .. m .. "() -> " .. type(res) .. ": " .. clip120(tostring(res))
+                if type(res) == "table" or type(res) == "userdata" then
+                    local oke, c2, sm2 = enumPairs(res, 16)
+                    if oke then
+                        lines[#lines + 1] = "      enumerate -> count=" .. tostring(c2)
+                            .. "  " .. table.concat(sm2 or {}, ", ")
+                    end
+                end
+            else
+                lines[#lines + 1] = "  ." .. m .. "() ERROR " .. clip120(tostring(res))
+            end
+        end
+    end
+    lines[#lines + 1] = ""
+end
+
+local function probeSlua()
+    local lines = {
+        "[AbsruUsmapDump] slua-unreal reflection probe @ " .. stampNow(),
+        "goal: does the Lua API expose a struct's property list (name+type) with no raw offsets?",
+        "",
+    }
+    -- Reachable reflection globals / entry points.
+    lines[#lines + 1] = "-- reflection globals --"
+    for _, g in ipairs(SLUA_GLOBALS) do
+        local okg, gv = pcall(function() return _G[g] end)
+        if okg and gv ~= nil then
+            lines[#lines + 1] = "global " .. g .. " = " .. type(gv)
+            if type(gv) == "table" then
+                local _, c, sm = enumPairs(gv, 30)
+                lines[#lines + 1] = "    keys(" .. tostring(c) .. "): " .. table.concat(sm or {}, ", ")
+            end
+        end
+    end
+    lines[#lines + 1] = ""
+
+    -- The two anchors the peer asked for: a UScriptStruct (Vector) and a UClass (Actor).
+    probeValue(lines, "import('Vector')", importSafe("Vector"))
+    local actor = importSafe("Actor")
+    probeValue(lines, "import('Actor')", actor)
+    -- A UClass may route reflection through its CDO.
+    if actor ~= nil then
+        local okc, cdo = U.callMethod(actor, "GetDefaultObject")
+        if okc and cdo ~= nil then probeValue(lines, "import('Actor'):GetDefaultObject()", cdo) end
+    end
+
+    pcall(writeFile, "usmap_slua.txt", table.concat(lines, "\n"))
+    S.sluaProbed = true
+end
+
 -- Progress / probe files -------------------------------------------------------
 
 local function writeProbe()
@@ -2133,8 +2261,9 @@ local function tick()
         pcall(calibrateOffsets)
         writeProbe()
         pcall(writeCalib)
+        pcall(probeSlua) -- PRIORITY PATH: slua's own reflection (tiny, no memory scan) -> usmap_slua.txt
         if not S.scanEnabled then
-            writeProgress("calibrated (UsmapScan not set -> stopped before pool scan; see usmap_calib.txt)")
+            writeProgress("calibrated + slua probed (UsmapScan not set -> stopped; see usmap_calib.txt, usmap_slua.txt)")
             S.done = true
             return
         end
@@ -2327,6 +2456,9 @@ function M._SelfTestScan()
     local calibOk = pcall(calibrateStructs)
     S.calibResolver = nil
 
+    -- slua reflection probe: offline there is no slua, so it just must not throw (import -> nil path).
+    local sluaOk = pcall(probeSlua)
+
     local decoded = decodeName(A(SO1) + off.Obj_Name)
     return {
         sampled = S.sampled,
@@ -2338,7 +2470,7 @@ function M._SelfTestScan()
         objFixed = arr and arr.fixed,
         objIdx0 = arr and arr.idx0,
         objBase = arr and arr.items and (arr.items == arrayBase),
-        calibOk = calibOk, calib = S.calib,
+        calibOk = calibOk, calib = S.calib, sluaOk = sluaOk,
         decoded = decoded,
         anchorStride = S.anchorStride, anchorShift = S.anchorShift,
         anchorDecode = S.anchorDecode, lastDump = S.lastDump, dumpErr = S.dumpErr,
