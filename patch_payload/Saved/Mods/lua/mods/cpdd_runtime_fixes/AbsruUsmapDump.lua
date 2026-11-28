@@ -518,9 +518,10 @@ local function calibrateAnchors()
     S.anchorDecode = lines
 end
 
--- Candidate UObject field offsets to probe on the anchors (0x08..0x40, step 4).
+-- Candidate UObject field offsets to probe on the anchors (0x08..0x48, step 4).
 local OFF_CANDS = {
     0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40,
+    0x44, 0x48,
 }
 
 -- Calibrate the UObject layout on the three UClass anchors BEFORE the pool search. A wrong
@@ -1611,9 +1612,9 @@ function M._SelfTestScan()
     wptr(FP, off.Name_Blocks, A(NB))
     -- Seed UObjects: Obj_Name = comparison index (at 0x18, Number at 0x1C stays 0 from zero-fill),
     -- Obj_InternalIndex at 0x0C for the GUObjectArray walk. Three anchors so calibrateOffsets runs.
-    local SO1 = alloc(0x40); wu32(SO1, off.Obj_Name, 4); wu32(SO1, off.Obj_InternalIndex, 7)
-    local SO2 = alloc(0x40); wu32(SO2, off.Obj_Name, 12)
-    local SO3 = alloc(0x40); wu32(SO3, off.Obj_Name, 20)
+    local SO1 = alloc(0x60); wu32(SO1, off.Obj_Name, 4); wu32(SO1, off.Obj_InternalIndex, 7)
+    local SO2 = alloc(0x60); wu32(SO2, off.Obj_Name, 12)
+    local SO3 = alloc(0x60); wu32(SO3, off.Obj_Name, 20)
 
     S.seeds = {
         { addr = A(SO1), name = "Object" },
