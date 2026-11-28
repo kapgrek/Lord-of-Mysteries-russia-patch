@@ -1645,9 +1645,9 @@ local function followCalibNode(lines, addr, depth, visited)
     visited[a] = true
     visited.n = visited.n + 1
     local pad = string.rep("  ", math.min(depth, 10))
-    -- The struct root carries the field-list heads (Children/ChildProperties) further out than an
-    -- FField node, so scan the full header at depth 0 and a tighter window deeper.
-    local span = (depth == 0) and 0x90 or 0x38
+    -- STEP1f: the FField-chain walk passes an explicit span (nodes are ~0x40); otherwise the struct root
+    -- (depth 0) needs the full header window to reach the field-list heads, deeper nodes a tighter one.
+    local span = visited.span or ((depth == 0) and 0x90 or 0x38)
     lines[#lines + 1] = string.format("%snode 0x%X depth=%d region=%s", pad, a, depth, regionOf(a))
     lines[#lines + 1] = hexDump(a, span + 8)
     for o = 0, span, 8 do
@@ -1684,6 +1684,12 @@ end
 -- correctly; everything (SuperStruct, ChildProperties, chain) must be walked from realAddr, not wrapper.
 local WRAP_REAL_OFF = 0x10
 
+-- STEP1f: UStruct offsets LOCKED from the real-object headers (Vector/Vector2D/Rotator/LinearColor all
+-- agree): ClassPrivate +0x10, NamePrivate +0x18, Outer +0x20, UField::Next +0x28, SuperStruct +0x40,
+-- Children (UField*) +0x48, ChildProperties (FField*) +0x50, PropertiesSize (int32) +0x58. The property
+-- walk must start at real+0x50 (NOT real, whose +0x10 is ClassPrivate -> the UScriptStruct metaclass).
+local OFF_SUPER, OFF_CHILDREN, OFF_CHILDPROPS, OFF_PROPSIZE = 0x40, 0x48, 0x50, 0x58
+
 local function realFromWrapper(wrapperAddr)
     local p = readPtr(wrapperAddr + WRAP_REAL_OFF)
     return (p ~= nil) and tonumber(p) or nil
@@ -1717,9 +1723,53 @@ local function resolveValidated(name)
     return lastReal, lastName, false, lastWrap, (lastReal ~= nil and decodeName(lastReal + S.off.Obj_Name) or nil)
 end
 
--- STEP1e class dump: loadClass gives the WRAPPER; deref wrapper+0x10 to the real UClass, validate its
--- +0x18 decode == GetName(), then dump the real header + SuperStruct (1 level, named) + ChildProperties
--- chain. Everything walks from realAddr; the wrapper is only the box we unwrap.
+-- STEP1f: walk the FField property chain from real+0x50 (ChildProperties head), NOT the struct root.
+-- The head and every node is an FField; followCalibNode decodes the FName at each 8-slot (pins FField
+-- NamePrivate), resolves each module-ptr to its +0x18 name (pins FField ClassPrivate -> type name) and
+-- recurses heap ptrs (chases Next + inner-type refs). real is pre-seeded visited so a node's Owner
+-- back-ptr is not re-walked. Node span 0x40 (one FField).
+local function walkProps(pLines, real, cap, visited)
+    visited = visited or { n = 0, cap = cap or 24, span = 0x40 }
+    visited[real] = true
+    local head = readPtr(real + OFF_CHILDPROPS)
+    local hn = head ~= nil and tonumber(head) or nil
+    pLines[#pLines + 1] = string.format("  ChildProperties @ real+0x%X = %s  (PropertiesSize@+0x%X=%s)",
+        OFF_CHILDPROPS, hn and string.format("0x%X", hn) or "nil", OFF_PROPSIZE,
+        tostring(readU32(real + OFF_PROPSIZE)))
+    if looksPtr(hn) and regionOf(hn) ~= nil and regionOf(hn) ~= "IMAGE" then
+        followCalibNode(pLines, hn, 0, visited)
+    end
+    return visited
+end
+
+-- Class property list: walk ChildProperties at each level, then climb SuperStruct (+0x40) to collect
+-- inherited properties up to the root (null super). One shared visited table caps total nodes + guards
+-- cycles across the whole inheritance chain.
+local function walkClassProps(pLines, real, cap)
+    local visited = { n = 0, cap = cap or 120, span = 0x40 }
+    local cur, guard = real, 0
+    while cur ~= nil and regionOf(cur) ~= nil and guard < 40 and visited.n < visited.cap do
+        visited[cur] = true -- do not let a property's Owner back-ptr re-walk the owning struct
+        local nm = decodeName(cur + S.off.Obj_Name)
+        local head = readPtr(cur + OFF_CHILDPROPS)
+        local hn = head ~= nil and tonumber(head) or nil
+        pLines[#pLines + 1] = string.format("  [lvl %d] %s real 0x%X  ChildProps@+0x50=%s PropSize@+0x58=%s",
+            guard, tostring(nm), cur, hn and string.format("0x%X", hn) or "nil",
+            tostring(readU32(cur + OFF_PROPSIZE)))
+        if looksPtr(hn) and regionOf(hn) ~= nil and regionOf(hn) ~= "IMAGE" then
+            followCalibNode(pLines, hn, 0, visited)
+        end
+        local sup = readPtr(cur + OFF_SUPER)
+        local sn = sup ~= nil and tonumber(sup) or nil
+        cur = (looksPtr(sn) and regionOf(sn) ~= nil and regionOf(sn) ~= "IMAGE") and sn or nil
+        guard = guard + 1
+    end
+    return visited
+end
+
+-- STEP1e/f class dump: loadClass gives the WRAPPER; deref wrapper+0x10 to the real UClass, validate its
+-- +0x18 decode == GetName(), dump the real header, then walk its property list from +0x50 climbing the
+-- SuperStruct chain. Everything walks from realAddr; the wrapper is only the box we unwrap.
 local function dumpTargetClass(sLines, pLines, lc, path)
     local ok, cls = pcall(lc, path)
     if not ok or cls == nil then
@@ -1742,20 +1792,23 @@ local function dumpTargetClass(sLines, pLines, lc, path)
         accepted and "ACCEPT" or "CHECK")
     if real == nil then return false end
     dumpCalibHeader(sLines, "UClass " .. tostring(gname) .. "  (" .. path .. ")  real", real, 0, 0xA0)
-    -- SuperStruct (1 level): a header heap slot whose target's +0x18 decodes to a plausible base name.
-    for o = 0, 0x80, 8 do
-        local w = readPtr(real + o)
-        local n = w ~= nil and tonumber(w) or nil
-        if looksPtr(n) and regionOf(n) ~= nil and regionOf(n) ~= "IMAGE" then
-            local sn = decodeName(n + S.off.Obj_Name)
-            if sn ~= nil and #sn >= 2 and #sn <= 64 and sn:match("^[%w_]+$") then
-                sLines[#sLines + 1] = string.format("    super? +%02X -> 0x%X name@+18=%s", o, n, sn)
-            end
+    -- SuperStruct chain via the LOCKED +0x40 offset, named at each level (inheritance).
+    local sc, sguard = real, 0
+    while sc ~= nil and regionOf(sc) ~= nil and sguard < 12 do
+        local sup = readPtr(sc + OFF_SUPER)
+        local sn = sup ~= nil and tonumber(sup) or nil
+        if looksPtr(sn) and regionOf(sn) ~= nil and regionOf(sn) ~= "IMAGE" then
+            sLines[#sLines + 1] = string.format("    super[+0x40] lvl%d -> 0x%X name@+18=%s", sguard + 1, sn,
+                tostring(decodeName(sn + S.off.Obj_Name)))
+            sc = sn
+        else
+            sc = nil
         end
+        sguard = sguard + 1
     end
     sLines[#sLines + 1] = ""
     pLines[#pLines + 1] = string.format("=== %s  %s  real 0x%X (wrapper 0x%X) ===", tostring(gname), path, real, wrapper)
-    followCalibNode(pLines, real, 0, { n = 0, cap = 90 })
+    walkClassProps(pLines, real, 120)
     pLines[#pLines + 1] = ""
     return true
 end
@@ -1817,17 +1870,19 @@ local function calibrateStructs()
         -- not a bad anchor, so we keep the data and let the chain's field names confirm correctness.
         if real ~= nil then
             if ok then accepted = accepted + 1 end
+            if type(dec) == "string" and S.calibNames ~= nil then S.calibNames[dec] = true end
             sLines[#sLines + 1] = "    FName diag @ real+0x18: " .. fnameDiag(real + S.off.Obj_Name)
             sLines[#sLines + 1] = ""
             dumpCalibHeader(sLines, "UScriptStruct " .. spec.name .. " fields={" .. table.concat(spec.fields, ",")
                 .. "} size=" .. spec.size .. "  real", real, 0, 0x90)
-            local sc = sizeCandidates(real, spec.size, 0x90)
+            local scn = sizeCandidates(real, spec.size, 0x90)
             sLines[#sLines + 1] = "  PropertiesSize? int32==" .. spec.size .. " at: "
-                .. (#sc > 0 and table.concat(sc, " ") or "none")
+                .. (#scn > 0 and table.concat(scn, " ") or "none") .. "  (locked +0x58="
+                .. tostring(readU32(real + OFF_PROPSIZE)) .. ")"
             sLines[#sLines + 1] = ""
-            pLines[#pLines + 1] = string.format("=== %s real 0x%X  expect fields %s ===", spec.name, real,
-                table.concat(spec.fields, ","))
-            followCalibNode(pLines, real, 0, { n = 0, cap = 24 })
+            pLines[#pLines + 1] = string.format("=== %s real 0x%X  expect fields %s (walk +0x50 chain) ===",
+                spec.name, real, table.concat(spec.fields, ","))
+            walkProps(pLines, real, 24)
             pLines[#pLines + 1] = ""
         end
     end
