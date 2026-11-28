@@ -126,6 +126,7 @@ K.OFF = {
 -- Windows memory constants (same as AbsruKeyProbe/AbsruKeyRead).
 K.MEM_COMMIT = 0x1000
 K.MEM_PRIVATE = 0x20000
+K.MEM_MAPPED = 0x40000
 K.MEM_IMAGE = 0x1000000
 K.PAGE_GUARD = 0x100
 K.READABLE_BITS = 0xEE
@@ -1093,119 +1094,64 @@ local function regionCoverage(regions)
 end
 
 local OA_STRIDES = { 0x18, 0x10 }   -- FUObjectItem size candidates (UE5 default 0x18)
-local OA_WIN = 0x2000               -- bytes of chunk0 scanned for the exact anchor addr (~256-341 cells)
-local OA_MIN_NUM = 1000             -- NumElements plausible range (tens-hundreds of thousands)
-local OA_MAX_NUM = 5000000
-local OA_MAX_CHUNKS = 4096          -- NumChunks plausible range (chunk = 64K items -> <4096 is >>enough)
 
--- Given a block base and the byte offset where anchor Object's address was found (= idxObject*stride),
--- pick the stride whose neighbour cells are also live items (so off is a true cell boundary).
-local function deriveStride(base, off)
+-- The slot at `cell` holds the anchor's address as an FUObjectItem.Object field. Confirm it is a true
+-- item boundary and return the stride: both the cell and its neighbours (one stride away) must be live
+-- items. A coincidental appearance of the address elsewhere has no such live-item lattice around it.
+local function strideAt(cell)
+    if liveItemObj(cell) == nil then return nil end
     for _, s in ipairs(OA_STRIDES) do
-        if off % s == 0 then
-            local prevOk = off < s or liveItemObj(base + off - s) ~= nil
-            local nextOk = liveItemObj(base + off + s) ~= nil
-            if prevOk and nextOk then return s end
-        end
+        if liveItemObj(cell - s) ~= nil and liveItemObj(cell + s) ~= nil then return s end
     end
-    if off % 0x18 == 0 then return 0x18 end   -- fall back to UE5 default alignment
-    if off % 0x10 == 0 then return 0x10 end
-    return nil
-end
-
--- A confirmed candidate: count how many anchor addresses also appear in the (bounded) first-chunk
--- window, then package the array descriptor. Runs only on a real hit, so the extra scans are cheap.
-local function finalizeCand(slotAddr, v, block0, fixed, num, stride, idx0, chunks)
-    local confirms, matches = 0, {}
-    for _, s in ipairs(S.seeds) do
-        local a = tonumber(s.addr)
-        if a ~= nil then
-            local o = findAddrInBlock(block0, OA_WIN, a)
-            if o ~= nil and o % stride == 0 then
-                confirms = confirms + 1
-                matches[s.name] = o
-            end
-        end
-    end
-    return { objects = v, items = block0, fixed = fixed, itemSize = stride, num = num,
-        base = slotAddr, confirms = confirms, matches = matches, idx0 = idx0, chunks = chunks }
-end
-
--- Treat an image word v (value at slotAddr) as GUObjectArray.Objects. CHEAP pre-check first: the struct
--- fields around slotAddr must read as in-range NumElements/NumChunks (so a random image word is rejected
--- in 1-3 reads, never scanning chunks). Only a passing candidate's FIRST chunk is scanned for the exact
--- anchor address, bounded to OA_WIN. Covers chunked (NumElements@+0x14, NumChunks@+0x1C, v=Objects**->
--- chunk0) and fixed/FFixedUObjectArray (NumElements@+0xC, MaxElements@+0x8, v=Objects*=item[0]).
-local function tryObjectsField(slotAddr, v)
-    if v < K.PTR_MIN or v > K.PTR_MAX or v % 8 ~= 0 then return nil end
-    -- chunked candidate
-    local numC = readU32(slotAddr + 0x14)
-    if numC ~= nil and numC >= OA_MIN_NUM and numC <= OA_MAX_NUM then
-        local nch = readU32(slotAddr + 0x1C)
-        if nch ~= nil and nch >= 1 and nch < OA_MAX_CHUNKS then
-            local c0 = readPtr(v)                       -- Objects** -> chunk table; [0] = chunk0
-            if c0 ~= nil then
-                local chunk0 = tonumber(c0)
-                if chunk0 >= K.PTR_MIN and chunk0 <= K.PTR_MAX and chunk0 % 8 == 0 then
-                    local off0 = findAddrInBlock(chunk0, OA_WIN, S.anchorObjAddr)
-                    if off0 ~= nil then
-                        local stride = deriveStride(chunk0, off0)
-                        if stride ~= nil and numC > floor(off0 / stride) then
-                            return finalizeCand(slotAddr, v, chunk0, false, numC, stride,
-                                floor(off0 / stride), nch)
-                        end
-                    end
-                end
-            end
-        end
-    end
-    -- fixed candidate (FFixedUObjectArray)
-    local numF = readU32(slotAddr + 0xC)
-    if numF ~= nil and numF >= OA_MIN_NUM and numF <= OA_MAX_NUM then
-        local maxF = readU32(slotAddr + 0x8)
-        if maxF ~= nil and maxF >= numF and maxF <= OA_MAX_NUM and liveItemObj(v) ~= nil then
-            local off0 = findAddrInBlock(v, OA_WIN, S.anchorObjAddr)
-            if off0 ~= nil then
-                local stride = deriveStride(v, off0)
-                if stride ~= nil and numF > floor(off0 / stride) then
-                    return finalizeCand(slotAddr, v, v, true, numF, stride, floor(off0 / stride), 1)
-                end
-            end
-        end
+    for _, s in ipairs(OA_STRIDES) do            -- cell may be chunk[0] (no live prev): accept 2 fwd
+        if liveItemObj(cell + s) ~= nil and liveItemObj(cell + 2 * s) ~= nil then return s end
     end
     return nil
 end
 
--- Full image-region coverage report (count, range, largest, and -- via the exe base -- how many image
--- regions fall inside the exe module's span, i.e. whether its writable .data was enumerated). Written at
--- the START of the objarray phase, before the scan, so coverage is visible even if nothing is found.
+-- Region-coverage report, tagged by class (IMAGE/PRIVATE/MAPPED), with per-class totals and -- the key
+-- diagnostic -- which region each anchor address falls in (so a missing heap region is obvious). Written
+-- at the START of the objarray phase, before the scan, so coverage is visible even on a miss.
 local function regionsReport()
-    local regs = S.imgRegions or {}
-    local exeBase = S.exeBase
-    local inExe, lines = 0, {}
+    local regs = S.scanRegions or {}
+    local a1 = S.anchorObjAddr
+    local a2 = S.seeds[2] and tonumber(S.seeds[2].addr) or nil
+    local cnt, tot = {}, {}
+    local a1reg, a2reg = "NOT IN SET", "NOT IN SET"
+    local sorted = {}
     for _, e in ipairs(regs) do
-        local b, sz = tonumber(e.base), tonumber(e.size)
-        local within = exeBase ~= nil and b >= exeBase and b < exeBase + 0x8000000
-        if within then inExe = inExe + 1 end
-        lines[#lines + 1] = string.format("  0x%X  %d%s", b, sz, within and "  <exe-span>" or "")
+        local b, sz, cls = tonumber(e.base), tonumber(e.size), e.cls or "?"
+        cnt[cls] = (cnt[cls] or 0) + 1
+        tot[cls] = (tot[cls] or 0) + sz
+        if a1 ~= nil and a1 >= b and a1 < b + sz then a1reg = string.format("0x%X..0x%X %s", b, b + sz, cls) end
+        if a2 ~= nil and a2 >= b and a2 < b + sz then a2reg = string.format("0x%X..0x%X %s", b, b + sz, cls) end
+        sorted[#sorted + 1] = { b = b, s = sz, c = cls }
     end
+    table.sort(sorted, function(x, y) return x.s > y.s end)
+    local top = {}
+    for i = 1, math.min(16, #sorted) do
+        top[#top + 1] = string.format("    0x%X  %.2f MB  %s", sorted[i].b, sorted[i].s / 1048576, sorted[i].c)
+    end
+    local function cls(c) return string.format("%s regions=%d total=%.2f MB", c, cnt[c] or 0, (tot[c] or 0) / 1048576) end
     return table.concat({
-        "[AbsruUsmapDump] image region coverage @ " .. stampNow(),
-        "anchor Object addr = " .. (S.anchorObjAddr ~= nil and string.format("0x%X", S.anchorObjAddr) or "nil"),
-        "anchor[2] addr = " .. (S.seeds[2] and string.format("0x%X", tonumber(S.seeds[2].addr) or 0) or "nil"),
-        "exe_base = " .. (exeBase ~= nil and string.format("0x%X", exeBase) or "unknown"),
-        "regions_in_exe_span (base in [exe_base, exe_base+128MB)) = " .. inExe,
-        regionCoverage(regs),
-        "",
-        "all image regions (base size):",
-        table.concat(lines, "\n"),
+        "[AbsruUsmapDump] region coverage @ " .. stampNow(),
+        "anchor Object addr = " .. (a1 ~= nil and string.format("0x%X", a1) or "nil") .. "  region: " .. a1reg,
+        "anchor[2] addr     = " .. (a2 ~= nil and string.format("0x%X", a2) or "nil") .. "  region: " .. a2reg,
+        "exe_base = " .. (S.exeBase ~= nil and string.format("0x%X", S.exeBase) or "unknown"),
+        "total regions = " .. #regs,
+        cls("IMAGE"), cls("PRIVATE"), cls("MAPPED"),
+        "largest regions:",
+        table.concat(top, "\n"),
         "",
     }, "\n")
 end
 
--- Locate GUObjectArray by scanning ONLY the image regions (it is a global, not on the heap) for the
--- exact anchor-object address, with a cheap per-candidate pre-check and a bounded first-chunk window.
--- Resumable via S.oRi/S.oPos/S.oSlot. Region coverage is dumped up front; a miss is reported, not looped.
+-- Locate GUObjectArray by scanning ALL committed readable+writable regions (IMAGE + PRIVATE + MAPPED --
+-- the array, its FUObjectItem chunks and the UObjects live on the HEAP, not in the exe image) for the
+-- EXACT anchor-object address. The predicate is a bare 8-byte compare; only on an exact hit does it
+-- verify the slot is a real item boundary (strideAt), so the pass is cheap and non-lagging. On the first
+-- confirmed cell it walks the local chunk to a base and a bounded live-item count, for dump/sampling.
+-- Resumable via S.oRi/S.oPos/S.oSlot; region coverage is dumped up front.
 local function scanObjArray()
     if #S.seeds < 1 then return "none" end
     if S.anchorObjAddr == nil then
@@ -1214,19 +1160,44 @@ local function scanObjArray()
     end
     if S.oaStep == nil then
         S.oaStep, S.oRi, S.oPos, S.oSlot, S.oScanned = "scan", 1, 0, 0, 0
-        pcall(writeFile, "usmap_regions.txt", regionsReport()) -- peer #1: coverage before the heavy scan
+        pcall(writeFile, "usmap_regions.txt", regionsReport()) -- peer #1/#5: coverage before the scan
     end
     if S.oaStep == "scan" then
-        local r = scanSlots(function(v, slot)
-            return tryObjectsField(slot, v)
-        end, S.imgRegions)
-        if r == "more" then return "more" end
-        if type(r) ~= "table" then
+        local target = S.anchorObjAddr
+        local hit = scanSlots(function(v, slot)
+            if v ~= target then return nil end       -- cheap: bare address compare, no deref
+            local stride = strideAt(slot)             -- only on an exact match: confirm a real cell
+            if stride == nil then return nil end       -- coincidental address elsewhere -> keep scanning
+            return { cell = slot, stride = stride }
+        end, S.scanRegions)
+        if hit == "more" then return "more" end
+        if type(hit) ~= "table" then
             S.oaMiss = true
             return "none"
         end
-        r.cell = tonumber(r.items) + r.idx0 * r.itemSize
-        S.objArray = r
+        local cell, stride = hit.cell, hit.stride
+        -- walk backward to the chunk/array base (bounded to one chunk), then count live items forward.
+        local base = cell
+        for _ = 1, K.CHUNK_ELEMS do
+            local prev = base - stride
+            if liveItemObj(prev) ~= nil then base = prev else break end
+        end
+        local num = 0
+        for i = 0, K.CHUNK_ELEMS - 1 do
+            if liveItemObj(base + i * stride) ~= nil then num = i + 1 else break end
+        end
+        -- confirm: how many anchor addresses sit in this local chunk (anchor1 always does).
+        local confirms, matches = 0, {}
+        for _, s in ipairs(S.seeds) do
+            local a = tonumber(s.addr)
+            if a ~= nil then
+                local o = findAddrInBlock(base, num * stride + stride, a)
+                if o ~= nil and o % stride == 0 then confirms = confirms + 1; matches[s.name] = o end
+            end
+        end
+        S.objArray = { items = base, objects = base, fixed = true, itemSize = stride, num = num,
+            base = cell, cell = cell, confirms = confirms, matches = matches,
+            idx0 = floor((cell - base) / stride), chunks = 1 }
         return "found"
     end
     return "none"
@@ -1420,14 +1391,6 @@ local function hexDump(addr, len)
     return table.concat(lines, "\n")
 end
 
-local function u32line(addr, label)
-    local parts = {}
-    for o = 0, 0x1C, 4 do
-        parts[#parts + 1] = string.format("+%02X=%s", o, tostring(readU32(addr + o)))
-    end
-    return label .. " " .. table.concat(parts, " ")
-end
-
 -- One-pass raw dump of everything needed to calibrate the remaining offsets (objarray stride/base,
 -- UStruct layout, FField/FProperty layout), written unconditionally. Nothing has to parse: the peer
 -- derives the offsets offline from the hex plus whatever already decodes via the located pool.
@@ -1435,35 +1398,34 @@ local function sampleDump()
     local off = S.off
     local arr = S.objArray
 
-    -- 1) GUObjectArray raw material.
+    -- 1) The FUObjectItem array located on the heap by exact anchor address. Dump the slot address, the
+    --    derived stride, the reconstructed chunk base/num, the exact anchor cell offsets, and 256 bytes
+    --    of hex around both the matched cell and the chunk base (peer #4).
     do
-        local items = tonumber(arr.items)                 -- item[0] block base (chunk0 or direct array)
-        local ct0 = arr.objects                            -- image Objects field value
-        local chunk0 = arr.fixed and items or (readPtr(ct0) ~= nil and tonumber(readPtr(ct0)) or nil)
+        local cell = tonumber(arr.cell)
+        local base = tonumber(arr.items)
+        local stride = arr.itemSize
         local lines = {
-            "[AbsruUsmapDump] objarray raw @ " .. stampNow(),
-            string.format("layout=%s struct=0x%X objects=0x%X items(block0)=0x%X itemSize=0x%X num=%s chunks=%s",
-                arr.fixed and "fixed" or "chunked", tonumber(arr.base), tonumber(ct0), items,
-                arr.itemSize, tostring(arr.num), tostring(arr.chunks)),
+            "[AbsruUsmapDump] objarray raw (heap, exact-address) @ " .. stampNow(),
+            string.format("cell(slot)=0x%X stride=0x%X idx0=%s", cell, stride, tostring(arr.idx0)),
+            string.format("chunk base=0x%X live num=%s", base, tostring(arr.num)),
             string.format("anchor Object addr=0x%X  anchor[2] addr=%s", S.anchorObjAddr or 0,
                 (S.seeds[2] and string.format("0x%X", tonumber(S.seeds[2].addr) or 0)) or "nil"),
-            "exact anchor matches in block = " .. tostring(arr.confirms) .. "  (",
+            "exact anchor matches in chunk = " .. tostring(arr.confirms) .. "  (",
         }
         for _, s in ipairs(S.seeds) do
             lines[#lines + 1] = string.format("    %-12s 0x%X  cell_off=%s", s.name, tonumber(s.addr) or 0,
                 arr.matches and arr.matches[s.name] and string.format("0x%X", arr.matches[s.name]) or "-")
         end
         lines[#lines + 1] = ")"
-        lines[#lines + 1] = "cell_stride used = 0x" .. string.format("%X", arr.itemSize) .. " (idx0=" .. tostring(arr.idx0) .. ")"
-        lines[#lines + 1] = u32line(tonumber(arr.base), "struct u32[0x00..0x1C]:")
-        lines[#lines + 1] = "  (chunked: +0x10 MaxElements +0x14 NumElements +0x18 MaxChunks +0x1C NumChunks;"
-            .. " fixed: +0x08 MaxElements +0x0C NumElements)"
         lines[#lines + 1] = ""
-        lines[#lines + 1] = "objects field (CT0/Objects) 256 bytes:"
-        lines[#lines + 1] = hexDump(tonumber(ct0), 256)
+        local winBefore = cell - 0x80
+        if winBefore < base then winBefore = base end
+        lines[#lines + 1] = string.format("256 bytes around cell (from 0x%X):", winBefore)
+        lines[#lines + 1] = hexDump(winBefore, 256)
         lines[#lines + 1] = ""
-        lines[#lines + 1] = "block0 " .. (chunk0 ~= nil and string.format("0x%X", chunk0) or "nil") .. " 256 bytes:"
-        lines[#lines + 1] = chunk0 ~= nil and hexDump(chunk0, 256) or "  <nil>"
+        lines[#lines + 1] = string.format("chunk base 0x%X 256 bytes:", base)
+        lines[#lines + 1] = hexDump(base, 256)
         lines[#lines + 1] = ""
         pcall(writeFile, "usmap_arr.txt", table.concat(lines, "\n"))
     end
@@ -1619,7 +1581,10 @@ local function writeProbe()
         .. " blocks_off=" .. string.format("0x%X", off.Name_Blocks)
     lines[#lines + 1] = "obj_find step=" .. tostring(S.oaStep)
         .. " anchor_obj=" .. (S.anchorObjAddr ~= nil and string.format("0x%X", S.anchorObjAddr) or "nil")
-        .. " img_regions=" .. tostring(S.imgRegions and #S.imgRegions or 0)
+        .. " scan_regions=" .. tostring(S.scanRegions and #S.scanRegions or 0)
+        .. " (img=" .. tostring(S.imgRegions and #S.imgRegions or 0)
+        .. " priv=" .. tostring(S.privRegions and #S.privRegions or 0)
+        .. " map=" .. tostring(S.mappedRegions and #S.mappedRegions or 0) .. ")"
         .. " exe_base=" .. (S.exeBase ~= nil and string.format("0x%X", S.exeBase) or "nil")
         .. " candidates=" .. tostring(S.oScanned or 0)
         .. " scan_ri=" .. tostring(S.oRi) .. " scan_pos=" .. tostring(S.oPos)
@@ -1735,7 +1700,7 @@ local function enumScanRegions(ffi, k32)
     local mbi = ffi.new("AbsruUDMBI")
     local size = ffi.sizeof(mbi)
     local addr = ffi.new("uintptr_t", 0)
-    local image, private = {}, {}
+    local image, private, mapped = {}, {}, {}
     local iters = 0
     while iters < 300000 do
         iters = iters + 1
@@ -1750,12 +1715,17 @@ local function enumScanRegions(ffi, k32)
             local protect = mbi.Protect
             local readable = band(protect, K.PAGE_GUARD) == 0 and band(protect, K.READABLE_BITS) ~= 0
             local writable = band(protect, K.WRITABLE_BITS) ~= 0
+            -- GUObjectArray and its FUObjectItem chunks live on the HEAP (MEM_PRIVATE RW), and the
+            -- UObjects they point at too -- not in the exe image. So collect every writable committed
+            -- region: IMAGE (.data globals / pool), PRIVATE (heap) and MAPPED (shared/section heaps).
             if readable and writable and region >= 16 then
                 local entry = { base = ffi.cast("uintptr_t", mbi.BaseAddress), size = region }
                 if mbi.Type == K.MEM_IMAGE then
-                    image[#image + 1] = entry
+                    entry.cls = "IMAGE"; image[#image + 1] = entry
                 elseif mbi.Type == K.MEM_PRIVATE then
-                    private[#private + 1] = entry
+                    entry.cls = "PRIVATE"; private[#private + 1] = entry
+                elseif mbi.Type == K.MEM_MAPPED then
+                    entry.cls = "MAPPED"; mapped[#mapped + 1] = entry
                 end
             end
         end
@@ -1765,9 +1735,7 @@ local function enumScanRegions(ffi, k32)
         end
         addr = nextAddr
     end
-    -- The FNamePool struct and GUObjectArray are globals in the exe image; the name blocks
-    -- and UObjects live on the heap. Returned split so each phase scans the right memory.
-    return image, private
+    return image, private, mapped
 end
 
 local function ensureSetup()
@@ -1823,13 +1791,13 @@ local function ensureSetup()
         end
     end
 
-    local okReg, image, private = pcall(enumScanRegions, ffi, k32)
+    local okReg, image, private, mapped = pcall(enumScanRegions, ffi, k32)
     if not okReg or type(image) ~= "table" then
         return false, "regions: " .. tostring(image)
     end
-    S.imgRegions, S.privRegions = image, private
+    S.imgRegions, S.privRegions, S.mappedRegions = image, private, mapped or {}
     local combined = {}
-    for _, list in ipairs({ image, private }) do
+    for _, list in ipairs({ image, private, S.mappedRegions }) do
         for _, entry in ipairs(list) do
             combined[#combined + 1] = entry
         end
@@ -1963,19 +1931,22 @@ local function tick()
             -- with the anchor addresses and how many candidates were examined, then stop (no heavy loop).
             -- usmap_regions.txt was already written at the start of the phase.
             pcall(writeFile, "usmap_arr.txt", table.concat({
-                "[AbsruUsmapDump] objarray NOT FOUND in image @ " .. stampNow(),
+                "[AbsruUsmapDump] objarray NOT FOUND in heap set @ " .. stampNow(),
                 "anchor Object addr = " .. (S.anchorObjAddr ~= nil and string.format("0x%X", S.anchorObjAddr) or "nil"),
                 "anchor[2] addr = " .. (S.seeds[2] and string.format("0x%X", tonumber(S.seeds[2].addr) or 0) or "nil"),
-                "candidates examined = " .. tostring(S.oScanned or 0),
+                "words compared = " .. tostring(S.oScanned or 0),
                 "exact hits = 0",
-                "exe_base = " .. (S.exeBase ~= nil and string.format("0x%X", S.exeBase) or "unknown"),
-                "=> GUObjectArray not found by exact anchor address in any writable image region.",
-                "   See usmap_regions.txt for region coverage (check regions_in_exe_span).",
+                "scan regions = " .. tostring(S.scanRegions and #S.scanRegions or 0)
+                    .. " (img=" .. tostring(S.imgRegions and #S.imgRegions or 0)
+                    .. " priv=" .. tostring(S.privRegions and #S.privRegions or 0)
+                    .. " map=" .. tostring(S.mappedRegions and #S.mappedRegions or 0) .. ")",
+                "=> anchor address not seen as an 8-byte word in any committed R/W region.",
+                "   See usmap_regions.txt: confirm the anchor addresses fall inside an enumerated region.",
                 "",
             }, "\n"))
             writeProbe()
-            writeError("objarray", "GUObjectArray not located: 0 exact anchor hits in image ("
-                .. tostring(S.oScanned or 0) .. " candidates)")
+            writeError("objarray", "GUObjectArray not located: 0 exact anchor hits across heap set ("
+                .. tostring(S.oScanned or 0) .. " words)")
             return
         end
         schedule(K.STEP_SEC, tick)
@@ -2088,57 +2059,45 @@ function M._SelfTestScan()
     end
     local gnamesOk = (r == "found" and S.gnames ~= nil)
 
-    -- GUObjectArray located by EXACT anchor ADDRESS (fix #14): a block of FUObjectItem (stride 0x18)
-    -- whose Object* fields point at the anchors/fillers. The anchor "Object" address sits at item[2]
-    -- (off 0x30). Two image structs exercise both layouts: GA (chunked: +0 = Objects** -> CT[0] ->
-    -- block; NumElements at +0x14) and GA2 (fixed: +0 = Objects* -> block directly; NumElements +0xC).
+    -- GUObjectArray located on the HEAP by EXACT anchor ADDRESS (fix #16): a block of FUObjectItem
+    -- (stride 0x18) whose Object* fields point at the anchors/fillers, with a zero guard item before
+    -- item[0] and after item[11] so the backward base-walk and forward live-count stop at the real
+    -- boundaries. The anchor "Object" address lands at item[2]. The scan finds the exact address as an
+    -- 8-byte word, confirms the cell via strideAt, and reconstructs base/num -- no struct, no chunk table.
     local ITEM = 0x18
     local OBJF = alloc(0x60); wptr(OBJF, off.Obj_Class, A(CLS)) -- filler live object (name decodes "None")
-    local BIG = alloc(0x600)                                   -- item[0..11] from offset 0
-    local arrayBase = A(BIG)
+    local BIG = alloc(0x600)                                   -- [0..0x18) zero guard; items from 0x18
+    local arrayBase = A(BIG) + ITEM                            -- item[0] base (guard item sits before it)
     for kk = 0, 11 do
         local obj = (kk == 2 and SO1) or (kk == 5 and SO2) or (kk == 9 and SO3) or OBJF
-        wptr(BIG, kk * ITEM, A(obj))                           -- anchor Object addr lands at off 0x30
+        wptr(BIG, ITEM + kk * ITEM, A(obj))                    -- anchor Object addr lands at item[2]
     end
-    local CTB = alloc(0x40); wptr(CTB, 0, arrayBase)           -- CT[0] = arrayBase (chunk0)
-    local ct0addr = A(CTB)
-    -- chunked struct: Objects**=&CT[0], MaxElements/NumElements/MaxChunks/NumChunks all in range.
-    local GA = alloc(0x40); wptr(GA, 0, ct0addr)
-    wu32(GA, 0x10, 65536); wu32(GA, 0x14, 50000); wu32(GA, 0x18, 1); wu32(GA, 0x1C, 1)
+    -- item[12] (arrayBase + 12*0x18) stays zero (ffi.new zero-inits) -> forward live-count stops at 12.
 
-    local function runObjScan(imgBase, imgSize)
-        S.imgRegions = { { base = imgBase, size = imgSize } }
-        S.oaStep, S.objArray, S.oaMiss, S.anchorObjAddr = nil, nil, nil, nil
-        S.oRi, S.oPos, S.oSlot = 1, 0, 0
-        local rr, g2 = "more", 0
-        while rr == "more" and g2 < 100000 do
-            rr = scanObjArray(); g2 = g2 + 1
-        end
-        return rr == "found" and S.objArray ~= nil
+    S.scanRegions = { { base = A(BIG), size = 0x600, cls = "PRIVATE" } }
+    S.oaStep, S.objArray, S.oaMiss, S.anchorObjAddr = nil, nil, nil, nil
+    S.oRi, S.oPos, S.oSlot = 1, 0, 0
+    local rr, g2 = "more", 0
+    while rr == "more" and g2 < 100000 do
+        rr = scanObjArray(); g2 = g2 + 1
     end
-
-    local objOk = runObjScan(A(GA), 0x40)
+    local objOk = rr == "found" and S.objArray ~= nil
+    local arr = S.objArray
 
     -- fix #12: exercise the one-pass raw dump (writes are no-ops offline; S.sampled is populated).
     if objOk then pcall(sampleDump) end
-    local chunkedArr = S.objArray
-
-    -- Fixed-layout (FFixedUObjectArray) variant: Objects*=item[0], MaxElements@+0x8, NumElements@+0xC.
-    local GA2 = alloc(0x40); wptr(GA2, 0, arrayBase); wu32(GA2, 0x8, 60000); wu32(GA2, 0xC, 40000)
-    local fixedOk = runObjScan(A(GA2), 0x40)
-    local fixedArr = S.objArray
 
     local decoded = decodeName(A(SO1) + off.Obj_Name)
     return {
         sampled = S.sampled,
         gnamesOk = gnamesOk, gLayout = S.gLayout,
-        objOk = objOk, objNum = chunkedArr and chunkedArr.num,
-        itemSize = chunkedArr and chunkedArr.itemSize,
-        objConfirms = chunkedArr and chunkedArr.confirms,
-        objChunks = chunkedArr and chunkedArr.chunks,
-        objFixed = chunkedArr and chunkedArr.fixed,
-        fixedOk = fixedOk, fixedLayout = fixedArr and fixedArr.fixed,
-        fixedNum = fixedArr and fixedArr.num,
+        objOk = objOk, objNum = arr and arr.num,
+        itemSize = arr and arr.itemSize,
+        objConfirms = arr and arr.confirms,
+        objChunks = arr and arr.chunks,
+        objFixed = arr and arr.fixed,
+        objIdx0 = arr and arr.idx0,
+        objBase = arr and arr.items and (arr.items == arrayBase),
         decoded = decoded,
         anchorStride = S.anchorStride, anchorShift = S.anchorShift,
         anchorDecode = S.anchorDecode, lastDump = S.lastDump, dumpErr = S.dumpErr,
