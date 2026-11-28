@@ -547,6 +547,7 @@ local function calibrateOffsets()
     -- table (ptr? / idx?) -- many offsets look plausible there, so auto-picking would be a worse
     -- guess than the defaults; adjust them via UsmapOffsets from the table if the defaults look off.
     local nameOff
+    local idxCands = {} -- offsets whose 3 anchors read small, nonzero, distinct, non-pointer: InternalIndex?
     local body = {}
     for _, off in ipairs(OFF_CANDS) do
         local c1 = readU32(seeds[1].addr + off)
@@ -566,11 +567,14 @@ local function calibrateOffsets()
             return p ~= nil and tonumber(p) >= K.PTR_MIN and tonumber(p) <= K.PTR_MAX
         end
         local isPtr = okPtr(p1) and okPtr(p2) and okPtr(p3)
+        -- InternalIndex: small, nonzero, DISTINCT across the three anchors, and not a pointer.
+        -- Distinctness is the key discriminator (object indices differ; shared values like 1/1/24
+        -- are rejected). Obj_Name is excluded afterwards so its slot is not mistaken for the index.
+        local idxLike = nonZero and distinct and not isPtr
+            and c1 < K.OBJ_MAX and c2 < K.OBJ_MAX and c3 < K.OBJ_MAX
         local tags = {}
         if small and distinct and numZero then tags[#tags + 1] = "NAME?" end
-        if nonZero and (c1 < K.OBJ_MAX and c2 < K.OBJ_MAX and c3 < K.OBJ_MAX) and not isPtr then
-            tags[#tags + 1] = "idx?"
-        end
+        if idxLike then tags[#tags + 1] = "IDX?" end
         if isPtr then tags[#tags + 1] = "ptr?" end
         body[#body + 1] = string.format("  off=0x%02X O=%s A=%s C=%s num0=%s ptr=%s %s", off,
             tostring(c1), tostring(c2), tostring(c3), tostring(numZero), tostring(isPtr),
@@ -578,17 +582,32 @@ local function calibrateOffsets()
         if small and distinct and numZero and (nameOff == nil or off == 0x18) then
             nameOff = off
         end
+        if idxLike then idxCands[#idxCands + 1] = off end
     end
     -- A pinned Obj_Name (UsmapOffsets in absoluteru_dev.lua) wins: keep the user's choice, still
     -- print the table so it can be re-checked. Otherwise apply the auto-detected NAME? offset.
     local pinned = S.offOverride ~= nil and type(S.offOverride.Obj_Name) == "number"
     if nameOff ~= nil and not pinned then S.off.Obj_Name = nameOff end
+    -- Obj_InternalIndex: auto-apply the first IDX? offset that is not the Obj_Name slot. A pinned
+    -- UsmapOffsets.Obj_InternalIndex wins (so the operator can set it from the table without a build).
+    local idxOff
+    for _, off in ipairs(idxCands) do
+        if off ~= S.off.Obj_Name then idxOff = off; break end
+    end
+    local pinnedIdx = S.offOverride ~= nil and type(S.offOverride.Obj_InternalIndex) == "number"
+    if pinnedIdx then
+        S.off.Obj_InternalIndex = S.offOverride.Obj_InternalIndex
+    elseif idxOff ~= nil then
+        S.off.Obj_InternalIndex = idxOff
+    end
     table.insert(body, 1, "offtable Obj_Name=" .. string.format("0x%X", S.off.Obj_Name)
         .. (pinned and " (pinned via UsmapOffsets)"
             or (nameOff == nil and " (NOT calibrated -> default; inspect NAME? rows)" or " (auto-calibrated)"))
-        .. " | defaults Obj_Class=" .. string.format("0x%X", S.off.Obj_Class)
-        .. " Obj_InternalIndex=" .. string.format("0x%X", S.off.Obj_InternalIndex)
-        .. " (confirm vs ptr?/idx? rows)")
+        .. " | Obj_InternalIndex=" .. string.format("0x%X", S.off.Obj_InternalIndex)
+        .. (pinnedIdx and " (pinned via UsmapOffsets)"
+            or (idxOff ~= nil and " (auto-calibrated)" or " (NOT calibrated -> default; inspect IDX? rows)"))
+        .. " | Obj_Class=" .. string.format("0x%X", S.off.Obj_Class)
+        .. " (confirm vs ptr?/IDX? rows)")
     S.offTable = body
 end
 
@@ -944,21 +963,44 @@ local function scanGNames()
     return scanPool()
 end
 
--- Confirms a GUObjectArray candidate: structAddr holds objectsPtr (its Objects field at +0);
--- Num at +0x14 (fallback +0x0C); Objects[chunk][within].Object must be the seed object.
-local function tryObjArray(structAddr, objectsPtr, chunk, within, idx, seedAddr)
+-- FChunkedFixedUObjectArray: Objects[idx] = Chunks[idx/CHUNK][idx%CHUNK], each item itemSize bytes
+-- with the UObject* at +0. Returns that UObject* for a given index and item size (nil on a bad read).
+local function objItemPtr(objectsPtr, idx, itemSize)
+    local chunkPtr = readPtr(objectsPtr + floor(idx / K.CHUNK_ELEMS) * 8)
+    if chunkPtr == nil then
+        return nil
+    end
+    return readPtr(chunkPtr + (idx % K.CHUNK_ELEMS) * itemSize)
+end
+
+-- Confirms a GUObjectArray candidate: structAddr holds objectsPtr (Objects field at +0); Num at
+-- +0x14 (fallback +0x0C). The seed's InternalIndex must round-trip to the seed's address, and -- so
+-- a stray pointer table does not pass -- at least one MORE anchor's InternalIndex must round-trip to
+-- its own address (2+ anchors), unless only one anchor carries a usable index.
+local function tryObjArray(structAddr, objectsPtr, idx, seedAddr)
     local num = readU32(structAddr + 0x14) or readU32(structAddr + 0x0C)
     if num == nil or num <= idx or num > K.OBJ_MAX then
         return nil
     end
-    local chunkPtr = readPtr(objectsPtr + chunk * 8)
-    if chunkPtr == nil then
-        return nil
-    end
     for _, itemSize in ipairs({ 24, 16, 32 }) do
-        local objPtr = readPtr(chunkPtr + within * itemSize)
+        local objPtr = objItemPtr(objectsPtr, idx, itemSize)
         if objPtr ~= nil and tonumber(objPtr) == tonumber(seedAddr) then
-            return { base = structAddr, objects = objectsPtr, num = num, itemSize = itemSize }
+            -- Cross-check further anchors: each one's own InternalIndex -> its own address.
+            local confirms, eligible = 1, 0
+            for s = 2, #S.seeds do
+                local sidx = readU32(S.seeds[s].addr + S.off.Obj_InternalIndex)
+                if sidx ~= nil and sidx > 0 and sidx < num then
+                    eligible = eligible + 1
+                    local p = objItemPtr(objectsPtr, sidx, itemSize)
+                    if p ~= nil and tonumber(p) == tonumber(S.seeds[s].addr) then
+                        confirms = confirms + 1
+                    end
+                end
+            end
+            if confirms >= 2 or eligible == 0 then
+                return { base = structAddr, objects = objectsPtr, num = num, itemSize = itemSize,
+                    idx = idx, confirms = confirms }
+            end
         end
     end
     return nil
@@ -972,11 +1014,9 @@ local function scanObjArray()
         S.objIdx = readU32(seed.addr + S.off.Obj_InternalIndex)
     end
     local idx = S.objIdx
-    if idx == nil then
+    if idx == nil or idx <= 0 then
         return "none"
     end
-    local chunk = floor(idx / K.CHUNK_ELEMS)
-    local within = idx % K.CHUNK_ELEMS
     local regions = S.scanRegions
     local deadline = nowMs() + S.scanBudgetMs
     local ri, pos = S.oRi, S.oPos
@@ -994,7 +1034,7 @@ local function scanObjArray()
                 for i = 0, slots - 1 do
                     local v = tonumber(arr[i])
                     if v ~= nil and v >= K.PTR_MIN and v <= K.PTR_MAX and (v % 8) == 0 then
-                        local hit = tryObjArray(chunkAddr + i * 8, arr[i], chunk, within, idx, seed.addr)
+                        local hit = tryObjArray(chunkAddr + i * 8, arr[i], idx, seed.addr)
                         if hit ~= nil then
                             S.objArray = hit
                             S.oRi, S.oPos = ri, pos
@@ -1268,9 +1308,12 @@ local function writeProbe()
     end
     lines[#lines + 1] = "gnames=" .. (S.gnames ~= nil and string.format("0x%X", tonumber(S.gnames)) or "nil")
         .. " blocks_off=" .. string.format("0x%X", off.Name_Blocks)
+    lines[#lines + 1] = "obj_internalindex_off=" .. string.format("0x%X", off.Obj_InternalIndex)
+        .. " seed_idx=" .. tostring(S.objIdx)
     if S.objArray ~= nil then
         lines[#lines + 1] = "objarray=" .. string.format("0x%X", tonumber(S.objArray.base))
             .. " num=" .. tostring(S.objArray.num) .. " item_size=" .. tostring(S.objArray.itemSize)
+            .. " idx=" .. tostring(S.objArray.idx) .. " confirms=" .. tostring(S.objArray.confirms)
     else
         lines[#lines + 1] = "objarray=nil"
     end
@@ -1670,9 +1713,11 @@ function M._SelfTestScan()
     wptr(FP, off.Name_Blocks, A(NB))
     -- Seed UObjects: Obj_Name = comparison index (at 0x18, Number at 0x1C stays 0 from zero-fill),
     -- Obj_InternalIndex at 0x0C for the GUObjectArray walk. Three anchors so calibrateOffsets runs.
+    -- Each anchor gets a distinct InternalIndex (so calibrateOffsets auto-picks the offset and the
+    -- 2+-anchor GUObjectArray confirmation has data to cross-check).
     local SO1 = alloc(0x60); wu32(SO1, off.Obj_Name, within.Object); wu32(SO1, off.Obj_InternalIndex, 7)
-    local SO2 = alloc(0x60); wu32(SO2, off.Obj_Name, within.Actor)
-    local SO3 = alloc(0x60); wu32(SO3, off.Obj_Name, within.Class)
+    local SO2 = alloc(0x60); wu32(SO2, off.Obj_Name, within.Actor); wu32(SO2, off.Obj_InternalIndex, 11)
+    local SO3 = alloc(0x60); wu32(SO3, off.Obj_Name, within.Class); wu32(SO3, off.Obj_InternalIndex, 24)
 
     S.seeds = {
         { addr = A(SO1), name = "Object" },
@@ -1694,7 +1739,9 @@ function M._SelfTestScan()
     local gnamesOk = (r == "found" and S.gnames ~= nil)
 
     -- GUObjectArray: GA.Objects -> chunk table -> chunk -> FUObjectItem[idx].Object == seed.
-    local IA = alloc(0x400); wptr(IA, 7 * 24, A(SO1))  -- itemSize 24, within 7
+    -- All three anchors placed at their own InternalIndex so the 2+-anchor confirm path is exercised.
+    local IA = alloc(0x400)                              -- itemSize 24
+    wptr(IA, 7 * 24, A(SO1)); wptr(IA, 11 * 24, A(SO2)); wptr(IA, 24 * 24, A(SO3))
     local CT = alloc(0x40); wptr(CT, 0, A(IA))          -- chunk table: chunk0 -> IA
     local GA = alloc(0x40); wptr(GA, 0, A(CT)); wu32(GA, 0x14, 100)
     S.scanRegions = { { base = A(GA), size = 0x40 } }
@@ -1711,6 +1758,8 @@ function M._SelfTestScan()
         gnamesOk = gnamesOk, gLayout = S.gLayout,
         objOk = objOk, objNum = S.objArray and S.objArray.num,
         itemSize = S.objArray and S.objArray.itemSize,
+        objConfirms = S.objArray and S.objArray.confirms, objIdx = S.objIdx,
+        internalIdxOff = S.off.Obj_InternalIndex,
         decoded = decoded,
         anchorStride = S.anchorStride, anchorShift = S.anchorShift,
         anchorDecode = S.anchorDecode, lastDump = S.lastDump, dumpErr = S.dumpErr,
