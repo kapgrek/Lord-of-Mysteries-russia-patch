@@ -1542,6 +1542,40 @@ if Loader.DevFlags then
             end)
         end
     end
+    -- TASK-057: UsmapDump = true in absoluteru_dev.lua. Dev-only .usmap generator -- walks
+    -- UObject reflection (slua + ffi safe-reads, like KeyRead) and writes a UE5 mappings file
+    -- to logs/usmap/, to unblock offline mesh/texture export in c7extract. Armed later than the
+    -- key (reflection needs a live UObject world), frame-budgeted. Log not up here -> file output.
+    do
+        local df = Loader.DevFlags
+        local flag = type(df) == "table" and df.UsmapDump
+        if flag then
+            local okDump, usmap = pcall(require, "mods.cpdd_runtime_fixes.AbsruUsmapDump")
+            local dumpStarted, dumpErr = false, usmap
+            if okDump and type(usmap) == "table" then
+                dumpStarted, dumpErr = pcall(usmap.Start, Loader, runtimeFixes, VERSION, runtimeFixes.Diag)
+            end
+            runtimeFixes.usmapDumpLoad = "flag=" .. tostring(flag)
+                .. " requireOk=" .. tostring(okDump) .. " type=" .. type(usmap)
+                .. " startOk=" .. tostring(dumpStarted) .. " ret=" .. tostring(dumpErr)
+            if dumpStarted and dumpErr == true then
+                runtimeFixes.UsmapDump = usmap
+            else
+                runtimeFixes.usmapDumpLoad = runtimeFixes.usmapDumpLoad .. " (unavailable)"
+            end
+            pcall(function()
+                local root = type(Loader) == "table" and Loader.Root or nil
+                local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
+                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                    and type(root) == "string" and root ~= "" then
+                    local base = (root:gsub("(.)//+", "%1/"))
+                    pcall(lib.SaveStringContentToFile,
+                        "[AbsruUsmapDump] usmap load " .. tostring(runtimeFixes.usmapDumpLoad) .. "\n",
+                        base .. "logs/usmap/usmap_load_init.txt")
+                end
+            end)
+        end
+    end
 end
 
 -- Release logs keep failures and one startup summary. Routine install,
@@ -12790,6 +12824,7 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.ModelProbe then runtimeFixes.ModelProbe.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.KeyProbe then runtimeFixes.KeyProbe.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.KeyRead then runtimeFixes.KeyRead.OnPanelOpen(self) end
+                if methodName == "Open" and runtimeFixes.UsmapDump then runtimeFixes.UsmapDump.OnPanelOpen(self) end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end

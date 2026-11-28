@@ -106,6 +106,7 @@ AbsoluteRU/
 │                   ├── AbsruExportUtil.lua  # Общие хелперы dev-выгрузок и RT-конвейер (TASK-050/051)
 │                   ├── AbsruKeyProbe.lua    # FFI-проба доступа к своей памяти (dev-флаг KeyProbe, TASK-055)
 │                   ├── AbsruKeyRead.lua     # Ридер AES-ключа контейнеров (dev-флаг KeyRead, TASK-056)
+│                   ├── AbsruUsmapDump.lua   # Генератор .usmap из UObject-рефлексии (dev-флаг UsmapDump, TASK-057)
 │                   ├── DesktopChat.lua      # Адаптация окна чата для ПК
 │                   ├── Dlss5.lua            # Разблокировка DLSS 5 (Dlss5Unlock, TASK-049)
 │                   ├── DpsMeter.lua         # Встроенный счетчик урона
