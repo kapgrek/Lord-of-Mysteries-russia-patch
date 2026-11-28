@@ -64,14 +64,24 @@ local K = {
     WAIT_TRIES = 450,         -- ~15 min without a live world -> give up
     STEP_SEC = 0,             -- yield-and-continue between frame quanta
     PROGRESS_MS = 1500,       -- min wall time between usmap_progress.txt rewrites
-    CHECK_EVERY = 256,        -- objects between wall-clock checks inside a quantum
+    CHECK_EVERY = 64,         -- objects between wall-clock checks inside a quantum
     PAGE = 4096,
-    SCAN_MS = 400,            -- wall budget for one GNames/GUObjectArray scan quantum
+    SCAN_BUDGET_MS = 6,       -- HARD wall budget per scan quantum; checked every chunk (no lag)
+    SCAN_CHUNK = 65536,       -- bytes read per RPM while page-scanning (one syscall per 64 KB)
+    SCAN_OVERLAP = 64,        -- re-read tail so a name/header on a chunk boundary is not missed
     USMAP_VERSION = 4,        -- EUsmapVersion.ExplicitEnumValues (CUE4Parse Latest = 5)
     NAME_MAX = 1024,          -- sanity cap on a decoded FName length
     OBJ_MAX = 4000000,        -- sanity cap on GUObjectArray NumElements
     CHUNK_ELEMS = 65536,      -- FChunkedFixedUObjectArray elements per chunk
     PROP_DEPTH = 8,           -- max recursion for nested property types
+    MAX_NAME_HITS = 64,       -- cap on candidate FNameEntry anchors before the pool search
+    BLOCKBITS = 16,           -- FNameEntryId: comp >> 16 = block, comp & 0xFFFF = offset
+    PTR_MIN = 0x10000,        -- plausible user-space heap/image pointer range (prefilter)
+    PTR_MAX = 0x7FFFFFFFFFFF,
+    -- Calibrated during the GNames search; these are the candidate sets tried on the anchors.
+    NAME_BLOCKS_VARIANTS = { 0x10, 0x08, 0x00, 0x18, 0x20, 0x30 },
+    STRIDE_VARIANTS = { 2, 4 },
+    HDR_SHIFTS = { 6, 4, 0 },
 }
 
 -- EPropertyType byte values (CUE4Parse MappingsProvider/Usmap/EPropertyType.cs). The
@@ -507,121 +517,282 @@ local function gatherSeeds()
     return seeds
 end
 
--- Scan readable image/private regions for the FNamePool: for each 8-aligned candidate,
--- try to decode the first seed's FName and require it to equal the known name, then confirm
--- with a second seed. One quantum is wall-clock bounded; returns "found"/"more"/"none".
-local function scanGNames()
-    local seeds = S.seeds
-    if #seeds < 2 then
+-- Reads up to `want` bytes at `addr` into the dedicated scan buffer S.scanBuf. RPM copies
+-- up to the first unmapped page and returns a partial count, so a hole yields a prefix, not
+-- a fault. Returns the byte count actually read (0 on an unreadable first page).
+local function readChunk(addr, want)
+    if want > S.scanCap then
+        want = S.scanCap
+    end
+    S.rpm(S.proc, S.ffi.cast("const void*", addr), S.ffi.cast("void*", S.scanBuf), want, S.readN)
+    return tonumber(S.readN[0]) or 0
+end
+
+-- Step 1 of GNames: page-scan the heap (private RW) for the anchor seed's name string,
+-- preceded by a valid FNameEntry length header. A hit gives the entry's address AND
+-- calibrates the header shift (how Len is packed), with no guess about where GNames is.
+local function scanNames()
+    local anchor = S.seeds[1]
+    if S.anchorComp == nil then
+        S.anchorComp = readU32(anchor.addr + S.off.Obj_Name)
+        S.anchorName = anchor.name
+    end
+    local needle = S.anchorName
+    if S.anchorComp == nil or type(needle) ~= "string" or #needle < 3 then
         return "none"
     end
-    -- Read each seed's ComparisonIndex once (from its UObject.Name FName).
-    for _, seed in ipairs(seeds) do
-        if seed.comp == nil then
-            seed.comp = readU32(seed.addr + S.off.Obj_Name)
-        end
-    end
-    if seeds[1].comp == nil or seeds[2].comp == nil then
-        return "none"
-    end
-    local off = S.off
-    local regions = S.scanRegions
-    local deadline = nowMs() + K.SCAN_MS
-    local ri, pos = S.scanRi, S.scanPos
-    local function tryCandidate(cand)
-        for _, bo in ipairs({ off.Name_Blocks, 0x00, 0x08, 0x10, 0x30, 0x38 }) do
-            local saved = off.Name_Blocks
-            off.Name_Blocks = bo
-            S.gnames = cand
-            local d1 = decodeName(seeds[1].addr + off.Obj_Name)
-            if d1 == seeds[1].name then
-                local d2 = decodeName(seeds[2].addr + off.Obj_Name)
-                if d2 == seeds[2].name then
-                    return true
-                end
-            end
-            off.Name_Blocks = saved
-            S.gnames = nil
-        end
-        return false
-    end
+    local need = #needle
+    local regions = S.privRegions
+    local deadline = nowMs() + S.scanBudgetMs
+    local ri, pos = S.nRi, S.nPos
     while ri <= #regions do
         local region = regions[ri]
         local base, size = region.base, region.size
-        while pos + 8 <= size do
-            if tryCandidate(base + pos) then
-                S.scanRi, S.scanPos = ri, pos
-                return "found"
+        while pos < size do
+            local chunkAddr = base + pos
+            local want = K.SCAN_CHUNK
+            if pos + want > size then want = size - pos end
+            local got = readChunk(chunkAddr, want)
+            if got >= need + 2 then
+                local s = S.ffi.string(S.scanBuf, got)
+                local from = 1
+                while true do
+                    local p = s:find(needle, from, true)
+                    if p == nil then
+                        break
+                    end
+                    if p >= 3 then
+                        local h = s:byte(p - 2) + s:byte(p - 1) * 256
+                        if (h % 2) == 0 then
+                            for _, shift in ipairs(K.HDR_SHIFTS) do
+                                if floor(h / (2 ^ shift)) == need then
+                                    local entryBase = chunkAddr + (p - 1) - 2
+                                    local key = tonumber(entryBase)
+                                    if not S.seenHit[key] then
+                                        S.seenHit[key] = true
+                                        S.nameHits[#S.nameHits + 1] = { entry = entryBase, shift = shift }
+                                    end
+                                    break
+                                end
+                            end
+                        end
+                    end
+                    from = p + 1
+                    if #S.nameHits >= K.MAX_NAME_HITS then
+                        break
+                    end
+                end
             end
-            pos = pos + 8
-            if (pos % 8192) == 0 and nowMs() >= deadline then
-                S.scanRi, S.scanPos = ri, pos
+            if got < want then
+                pos = pos + (got > 0 and got or 0) + K.PAGE
+            elseif pos + got >= size then
+                pos = size
+            else
+                pos = pos + got - K.SCAN_OVERLAP
+            end
+            if #S.nameHits >= K.MAX_NAME_HITS then
+                S.nRi, S.nPos = ri, pos
+                return "ready"
+            end
+            if nowMs() >= deadline then
+                S.nRi, S.nPos = ri, pos
                 return "more"
             end
         end
         ri = ri + 1
         pos = 0
     end
-    S.scanRi, S.scanPos = ri, pos
+    S.nRi, S.nPos = ri, pos
+    return #S.nameHits > 0 and "ready" or "none"
+end
+
+-- Validates a candidate FNamePool: A is the image address holding what should be the
+-- Blocks[block] pointer for the anchor name. For each Blocks-offset variant, derive the
+-- FNamePool base, set the layout, and require >=2 seeds to decode to their known names.
+local function tryPool(A, info)
+    for _, nb in ipairs(K.NAME_BLOCKS_VARIANTS) do
+        S.gnames = A - nb - info.block * 8
+        S.off.Name_Blocks = nb
+        S.off.Name_Stride = info.stride
+        S.off.Name_HdrShift = info.shift
+        S.off.Name_BlockBits = K.BLOCKBITS
+        local ok = 0
+        for _, seed in ipairs(S.seeds) do
+            if decodeName(seed.addr + S.off.Obj_Name) == seed.name then
+                ok = ok + 1
+            end
+        end
+        if ok >= 2 then
+            S.gLayout = { Name_Blocks = nb, Name_Stride = info.stride, Name_HdrShift = info.shift,
+                Name_BlockBits = K.BLOCKBITS, gnames = string.format("0x%X", tonumber(S.gnames)),
+                validated = ok, via_entry = string.format("0x%X", tonumber(info.entry)) }
+            return true
+        end
+    end
+    S.gnames = nil
+    return false
+end
+
+-- Step 2 of GNames: the FNamePool struct is a global in the exe image, and Blocks[block]
+-- points at the name block we found. For each name hit and stride, the expected Blocks[block]
+-- pointer value is entry - offset*stride; page-scan image memory for that exact pointer value
+-- (O(1) set lookup per 8-byte slot), then validate the whole layout on the seeds.
+local function scanPool()
+    if S.poolTargets == nil then
+        local targets = {}
+        local block = floor(S.anchorComp / (2 ^ K.BLOCKBITS))
+        local within = S.anchorComp % (2 ^ K.BLOCKBITS)
+        for _, hit in ipairs(S.nameHits) do
+            for _, stride in ipairs(K.STRIDE_VARIANTS) do
+                local target = hit.entry - within * stride
+                targets[tonumber(target)] = { entry = hit.entry, shift = hit.shift,
+                    stride = stride, block = block, within = within }
+            end
+        end
+        S.poolTargets = targets
+        S.pRi, S.pPos = 1, 0
+    end
+    local targets = S.poolTargets
+    local regions = S.imgRegions
+    local deadline = nowMs() + S.scanBudgetMs
+    local ri, pos = S.pRi, S.pPos
+    while ri <= #regions do
+        local region = regions[ri]
+        local base, size = region.base, region.size
+        while pos < size do
+            local chunkAddr = base + pos
+            local want = K.SCAN_CHUNK
+            if pos + want > size then want = size - pos end
+            local got = readChunk(chunkAddr, want)
+            local slots = floor(got / 8)
+            if slots > 0 then
+                local arr = S.ffi.cast("uint64_t*", S.scanBuf)
+                for i = 0, slots - 1 do
+                    local info = targets[tonumber(arr[i])]
+                    if info ~= nil and tryPool(chunkAddr + i * 8, info) then
+                        S.pRi, S.pPos = ri, pos
+                        return "found"
+                    end
+                end
+            end
+            if got < want then
+                pos = pos + (got > 0 and got or 0) + K.PAGE
+            elseif pos + got >= size then
+                pos = size
+            else
+                pos = pos + got - 8
+            end
+            if nowMs() >= deadline then
+                S.pRi, S.pPos = ri, pos
+                return "more"
+            end
+        end
+        ri = ri + 1
+        pos = 0
+    end
+    S.pRi, S.pPos = ri, pos
     return "none"
 end
 
--- Scan for GUObjectArray (FChunkedFixedUObjectArray): a candidate whose chunk table yields
--- our first seed object at its InternalIndex, with a plausible NumElements. One quantum.
+-- Drives the two GNames sub-steps (names -> pool). Returns "found"/"more"/"none".
+local function scanGNames()
+    if #S.seeds < 2 then
+        return "none"
+    end
+    if S.gstep == nil then
+        S.gstep = "names"
+        S.nRi, S.nPos = 1, 0
+    end
+    if S.gstep == "names" then
+        local r = scanNames()
+        if r == "more" then
+            return "more"
+        end
+        if r == "none" then
+            return "none"
+        end
+        S.gstep = "pool"
+        S.poolTargets = nil
+        return "more"
+    end
+    return scanPool()
+end
+
+-- Confirms a GUObjectArray candidate: structAddr holds objectsPtr (its Objects field at +0);
+-- Num at +0x14 (fallback +0x0C); Objects[chunk][within].Object must be the seed object.
+local function tryObjArray(structAddr, objectsPtr, chunk, within, idx, seedAddr)
+    local num = readU32(structAddr + 0x14) or readU32(structAddr + 0x0C)
+    if num == nil or num <= idx or num > K.OBJ_MAX then
+        return nil
+    end
+    local chunkPtr = readPtr(objectsPtr + chunk * 8)
+    if chunkPtr == nil then
+        return nil
+    end
+    for _, itemSize in ipairs({ 24, 16, 32 }) do
+        local objPtr = readPtr(chunkPtr + within * itemSize)
+        if objPtr ~= nil and tonumber(objPtr) == tonumber(seedAddr) then
+            return { base = structAddr, objects = objectsPtr, num = num, itemSize = itemSize }
+        end
+    end
+    return nil
+end
+
+-- Page-scan image (then heap) for GUObjectArray: a plausible pointer slot is a candidate
+-- Objects field; tryObjArray confirms it leads to the seed object. Strictly budgeted.
 local function scanObjArray()
     local seed = S.seeds[1]
-    local idx = readU32(seed.addr + S.off.Obj_InternalIndex)
+    if S.objIdx == nil then
+        S.objIdx = readU32(seed.addr + S.off.Obj_InternalIndex)
+    end
+    local idx = S.objIdx
     if idx == nil then
         return "none"
     end
     local chunk = floor(idx / K.CHUNK_ELEMS)
     local within = idx % K.CHUNK_ELEMS
     local regions = S.scanRegions
-    local deadline = nowMs() + K.SCAN_MS
-    local ri, pos = S.objRi, S.objPos
-    local function matches(cand)
-        -- FChunkedFixedUObjectArray: { FUObjectItem** Objects; FUObjectItem* PreAllocated;
-        --   int32 Max; int32 Num; ... }. Objects[chunk] -> FUObjectItem[]; item.Object at +0.
-        local objectsPtr = readPtr(cand)
-        if objectsPtr == nil then
-            return nil
-        end
-        local num = readU32(cand + 0x14) or readU32(cand + 0x0C)
-        if num == nil or num < idx or num > K.OBJ_MAX then
-            return nil
-        end
-        local chunkPtr = readPtr(objectsPtr + chunk * 8)
-        if chunkPtr == nil then
-            return nil
-        end
-        for _, itemSize in ipairs({ 24, 16, 32 }) do
-            local objPtr = readPtr(chunkPtr + within * itemSize)
-            if objPtr == seed.addr then
-                return { base = cand, objects = objectsPtr, num = num, itemSize = itemSize }
-            end
-        end
-        return nil
-    end
+    local deadline = nowMs() + S.scanBudgetMs
+    local ri, pos = S.oRi, S.oPos
     while ri <= #regions do
         local region = regions[ri]
         local base, size = region.base, region.size
-        while pos + 8 <= size do
-            local hit = matches(base + pos)
-            if hit ~= nil then
-                S.objArray = hit
-                S.objRi, S.objPos = ri, pos
-                return "found"
+        while pos < size do
+            local chunkAddr = base + pos
+            local want = K.SCAN_CHUNK
+            if pos + want > size then want = size - pos end
+            local got = readChunk(chunkAddr, want)
+            local slots = floor(got / 8)
+            if slots > 0 then
+                local arr = S.ffi.cast("uint64_t*", S.scanBuf)
+                for i = 0, slots - 1 do
+                    local v = tonumber(arr[i])
+                    if v ~= nil and v >= K.PTR_MIN and v <= K.PTR_MAX and (v % 8) == 0 then
+                        local hit = tryObjArray(chunkAddr + i * 8, arr[i], chunk, within, idx, seed.addr)
+                        if hit ~= nil then
+                            S.objArray = hit
+                            S.oRi, S.oPos = ri, pos
+                            return "found"
+                        end
+                    end
+                end
             end
-            pos = pos + 8
-            if (pos % 8192) == 0 and nowMs() >= deadline then
-                S.objRi, S.objPos = ri, pos
+            if got < want then
+                pos = pos + (got > 0 and got or 0) + K.PAGE
+            elseif pos + got >= size then
+                pos = size
+            else
+                pos = pos + got - 8
+            end
+            if nowMs() >= deadline then
+                S.oRi, S.oPos = ri, pos
                 return "more"
             end
         end
         ri = ri + 1
         pos = 0
     end
-    S.objRi, S.objPos = ri, pos
+    S.oRi, S.oPos = ri, pos
     return "none"
 end
 
@@ -739,7 +910,7 @@ local ENUM_CLASSES = { Enum = true, UserDefinedEnum = true }
 local function walkQuantum()
     local off = S.off
     local arr = S.objArray
-    local deadline = nowMs() + S.budgetMs
+    local deadline = nowMs() + S.scanBudgetMs
     local i = S.cursor
     local sinceCheck = 0
     while i < arr.num do
@@ -824,6 +995,23 @@ local function writeProbe()
         if #all > 1500 then all = all:sub(1, 1500) .. "..." end
         lines[#lines + 1] = "  anchor_meta_all=" .. all
     end
+    -- GNames calibration state: which sub-step, how many name anchors, resolved layout.
+    if S.anchorComp ~= nil then
+        lines[#lines + 1] = "anchor=" .. tostring(S.anchorName)
+            .. " comp=" .. tostring(S.anchorComp)
+            .. " gstep=" .. tostring(S.gstep)
+            .. " name_hits=" .. tostring(S.nameHits and #S.nameHits or 0)
+    end
+    if S.gLayout ~= nil then
+        local g = S.gLayout
+        lines[#lines + 1] = "gLayout gnames=" .. tostring(g.gnames)
+            .. " Name_Blocks=" .. string.format("0x%X", g.Name_Blocks)
+            .. " Stride=" .. tostring(g.Name_Stride)
+            .. " HdrShift=" .. tostring(g.Name_HdrShift)
+            .. " BlockBits=" .. tostring(g.Name_BlockBits)
+            .. " seeds_ok=" .. tostring(g.validated)
+            .. " via_entry=" .. tostring(g.via_entry)
+    end
     lines[#lines + 1] = "gnames=" .. (S.gnames ~= nil and string.format("0x%X", tonumber(S.gnames)) or "nil")
         .. " blocks_off=" .. string.format("0x%X", off.Name_Blocks)
     if S.objArray ~= nil then
@@ -851,6 +1039,14 @@ local function writeProgress(status)
     }, "\n")
     pcall(writeFile, "usmap_progress.txt", content)
     S.lastProgMs = nowMs()
+end
+
+-- Rate-limited progress write: at most once per PROGRESS_MS, so page-scan quanta (which fire
+-- roughly every frame) never turn into a file write every frame.
+local function maybeProgress(status)
+    if (nowMs() - (S.lastProgMs or 0)) > K.PROGRESS_MS then
+        writeProgress(status)
+    end
 end
 
 local function finish()
@@ -914,14 +1110,9 @@ local function enumScanRegions(ffi, k32)
         end
         addr = nextAddr
     end
-    -- GNames/GUObjectArray are globals in the exe image; scan image regions first.
-    local ordered = {}
-    for _, list in ipairs({ image, private }) do
-        for _, entry in ipairs(list) do
-            ordered[#ordered + 1] = entry
-        end
-    end
-    return ordered
+    -- The FNamePool struct and GUObjectArray are globals in the exe image; the name blocks
+    -- and UObjects live on the heap. Returned split so each phase scans the right memory.
+    return image, private
 end
 
 local function ensureSetup()
@@ -955,6 +1146,10 @@ local function ensureSetup()
     S.bufCap = 16 * K.PAGE
     S.buf = ffi.new("uint8_t[?]", S.bufCap)
     S.readN = ffi.new("size_t[1]")
+    -- Separate buffer for page-scanning, so a scan read never clobbers a decode read.
+    S.scanCap = K.SCAN_CHUNK
+    S.scanBuf = ffi.new("uint8_t[?]", S.scanCap)
+    S.scanBudgetMs = math.min(tonumber(S.budgetMs) or 10, K.SCAN_BUDGET_MS)
 
     -- Offsets: start from K.OFF, overlay UsmapOffsets from absoluteru_dev.lua.
     S.off = {}
@@ -969,14 +1164,26 @@ local function ensureSetup()
         end
     end
 
-    local okReg, regions = pcall(enumScanRegions, ffi, k32)
-    if not okReg or type(regions) ~= "table" or #regions == 0 then
-        return false, "regions: " .. tostring(regions)
+    local okReg, image, private = pcall(enumScanRegions, ffi, k32)
+    if not okReg or type(image) ~= "table" then
+        return false, "regions: " .. tostring(image)
     end
-    S.scanRegions = regions
+    S.imgRegions, S.privRegions = image, private
+    local combined = {}
+    for _, list in ipairs({ image, private }) do
+        for _, entry in ipairs(list) do
+            combined[#combined + 1] = entry
+        end
+    end
+    S.scanRegions = combined
+    if #combined == 0 then
+        return false, "no committed readable+writable regions"
+    end
     S.seeds = gatherSeeds()
-    S.scanRi, S.scanPos = 1, 0
-    S.objRi, S.objPos = 1, 0
+    S.nameHits, S.seenHit = {}, {}
+    S.nRi, S.nPos = 1, 0
+    S.pRi, S.pPos = 1, 0
+    S.oRi, S.oPos = 1, 0
     S.seenStruct, S.seenEnum = {}, {}
     S.structList, S.enumList = {}, {}
     S.setupDone = true
@@ -1050,9 +1257,12 @@ local function tick()
             S.phase = "objarray"
             writeProbe()
         elseif r == "more" then
-            writeProgress("scanning GNames")
+            maybeProgress("gnames " .. tostring(S.gstep)
+                .. " hits=" .. tostring(S.nameHits and #S.nameHits or 0))
         else
-            writeError("gnames", "FNamePool not located/validated against seed names")
+            writeProbe()
+            writeError("gnames", "FNamePool not located: name_hits="
+                .. tostring(S.nameHits and #S.nameHits or 0) .. " gstep=" .. tostring(S.gstep))
             return
         end
         schedule(K.STEP_SEC, tick)
@@ -1064,8 +1274,9 @@ local function tick()
             S.phase = "walk"
             writeProbe()
         elseif r == "more" then
-            writeProgress("scanning GUObjectArray")
+            maybeProgress("scanning GUObjectArray")
         else
+            writeProbe()
             writeError("objarray", "GUObjectArray not located/validated against seed object")
             return
         end
@@ -1074,9 +1285,7 @@ local function tick()
     end
     if S.phase == "walk" then
         local r = walkQuantum()
-        if (nowMs() - (S.lastProgMs or 0)) > K.PROGRESS_MS then
-            writeProgress("walking")
-        end
+        maybeProgress("walking")
         if r == "done" then
             finish()
             S.done = true
@@ -1104,6 +1313,85 @@ local function arm(by, quiet)
         "",
     }, "\n"))
     return true
+end
+
+-- Offline self-test of the whole GNames + GUObjectArray calibration pipeline (not used
+-- in-game; run from the LuaJIT smoke). It reuses ensureSetup (real ffi + RPM over this
+-- process), then builds a synthetic FNamePool, name block, FUObjectItem array and two seed
+-- objects IN ffi buffers at their real addresses and runs scanGNames/scanObjArray/decodeName
+-- against them. RPM(GetCurrentProcess) reads our own buffers, so the exact in-game read path
+-- is exercised; a pass proves the scan logic is correct and an in-game miss is a wrong offset,
+-- not a logic bug. Returns a result table (assertions live in the smoke script).
+function M._SelfTestScan()
+    local ok, err = ensureSetup()
+    if not ok then
+        return { setupErr = tostring(err) }
+    end
+    local ffi = S.ffi
+    local off = S.off
+    S.scanBudgetMs = 1000 -- no frame budget offline; run each sub-step to completion
+    local keep = {}
+    local function alloc(n)
+        local b = ffi.new("uint8_t[?]", n)
+        keep[#keep + 1] = b
+        return b
+    end
+    local function A(b) return tonumber(ffi.cast("uintptr_t", b)) end
+    local function wptr(b, o, val)
+        ffi.cast("uintptr_t*", ffi.cast("uint8_t*", b) + o)[0] = ffi.cast("uintptr_t", val)
+    end
+    local function wu32(b, o, val) ffi.cast("uint32_t*", ffi.cast("uint8_t*", b) + o)[0] = val end
+    local function wu16(b, o, val) ffi.cast("uint16_t*", ffi.cast("uint8_t*", b) + o)[0] = val end
+    local function wstr(b, o, s)
+        for i = 1, #s do (ffi.cast("uint8_t*", b) + o + i - 1)[0] = s:byte(i) end
+    end
+
+    -- Name block: FNameEntry = u16 header (Len<<6, bIsWide=0) then the ANSI name.
+    local NB = alloc(256)
+    wu16(NB, 0, 4 * 64); wstr(NB, 2, "None")    -- within=2 (comp=2) -- unused filler entry
+    wu16(NB, 8, 6 * 64); wstr(NB, 10, "Object")  -- entry at +8  -> within=4  (comp=4)
+    wu16(NB, 24, 5 * 64); wstr(NB, 26, "Actor")  -- entry at +24 -> within=12 (comp=12)
+    -- FNamePool: Blocks[0] -> the name block.
+    local FP = alloc(0x100)
+    wptr(FP, off.Name_Blocks, A(NB))
+    -- Seed UObjects: Obj_Name = comparison index, Obj_InternalIndex for the GUObjectArray walk.
+    local SO1 = alloc(0x40); wu32(SO1, off.Obj_Name, 4); wu32(SO1, off.Obj_InternalIndex, 7)
+    local SO2 = alloc(0x40); wu32(SO2, off.Obj_Name, 12)
+
+    S.seeds = { { addr = A(SO1), name = "Object" }, { addr = A(SO2), name = "Actor" } }
+    S.privRegions = { { base = A(NB), size = 256 } }
+    S.imgRegions = { { base = A(FP), size = 0x100 } }
+    S.gstep, S.anchorComp, S.anchorName = nil, nil, nil
+    S.gnames, S.poolTargets, S.gLayout = nil, nil, nil
+    S.nameHits, S.seenHit = {}, {}
+    S.nRi, S.nPos, S.pRi, S.pPos = 1, 0, 1, 0
+
+    local r, guard = "more", 0
+    while r == "more" and guard < 100000 do
+        r = scanGNames(); guard = guard + 1
+    end
+    local gnamesOk = (r == "found" and S.gnames ~= nil)
+
+    -- GUObjectArray: GA.Objects -> chunk table -> chunk -> FUObjectItem[idx].Object == seed.
+    local IA = alloc(0x400); wptr(IA, 7 * 24, A(SO1))  -- itemSize 24, within 7
+    local CT = alloc(0x40); wptr(CT, 0, A(IA))          -- chunk table: chunk0 -> IA
+    local GA = alloc(0x40); wptr(GA, 0, A(CT)); wu32(GA, 0x14, 100)
+    S.scanRegions = { { base = A(GA), size = 0x40 } }
+    S.objIdx, S.objArray = nil, nil
+    S.oRi, S.oPos = 1, 0
+    r, guard = "more", 0
+    while r == "more" and guard < 100000 do
+        r = scanObjArray(); guard = guard + 1
+    end
+    local objOk = (r == "found" and S.objArray ~= nil)
+
+    local decoded = decodeName(A(SO1) + off.Obj_Name)
+    return {
+        gnamesOk = gnamesOk, gLayout = S.gLayout,
+        objOk = objOk, objNum = S.objArray and S.objArray.num,
+        itemSize = S.objArray and S.objArray.itemSize,
+        decoded = decoded, _keep = keep,
+    }
 end
 
 function M.Start(loader, runtimeFixes, version, diag)
