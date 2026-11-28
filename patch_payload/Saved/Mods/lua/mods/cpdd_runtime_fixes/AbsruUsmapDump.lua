@@ -1676,40 +1676,50 @@ local function followCalibNode(lines, addr, depth, visited)
     end
 end
 
--- Import an anchor by name, parse its address (hardened), then GATE (STEP1d). GetName() works on a
--- UClass but is nil on a UScriptStruct userdata (import('Vector') has no __index), so a GetName-only
--- gate (STEP1c) wrongly REJECTED every ground-truth struct. Dual gate:
---   * CLASS  -> accept when GetName() == expected name (engine oracle).
---   * STRUCT -> GetName() is nil, so accept when import succeeded AND tostring is "UScriptStruct: <hex>"
---     (the same literal the hardened parser takes the 16-hex pointer from). The dump then proceeds
---     UNCONDITIONALLY; correctness is verified by the known field names appearing in the walked chain.
--- Retries import up to 3x. Returns addr, label, accepted(bool). A test hook (S.calibResolver) injects.
+-- STEP1e: the slua tostring/loadClass address is a BOXED WRAPPER, not the engine UObject. Proof from
+-- usmap_class.txt: wrapper+0x00 is not a vtable, wrapper+0x18 is a constant 0x43 (not an FName), and the
+-- ASCII "UClass: <addr>" literal sits at wrapper+0x38. The real UObject pointer is stored at wrapper+0x10
+-- -- dereffing it gave the six class names that decoded CLEANLY via GNames (the STEP1d "super? +10"
+-- lines). So: realAddr = *(u64*)(wrapper+0x10); the real object's NamePrivate is at +0x18 and decodes
+-- correctly; everything (SuperStruct, ChildProperties, chain) must be walked from realAddr, not wrapper.
+local WRAP_REAL_OFF = 0x10
+
+local function realFromWrapper(wrapperAddr)
+    local p = readPtr(wrapperAddr + WRAP_REAL_OFF)
+    return (p ~= nil) and tonumber(p) or nil
+end
+
+-- Resolve an anchor by name, deref the wrapper to the real UObject, and GATE by decoding real+0x18 via
+-- GNames and asserting it equals GetName()/the expected name. Retries import up to 3x. Returns
+-- realAddr, label, accepted(bool), wrapperAddr, decodedName. A test hook (S.calibResolver) injects.
 local function resolveValidated(name)
     if S.calibResolver ~= nil then return S.calibResolver(name) end
-    local lastAddr, lastName
+    local lastReal, lastName, lastWrap
     for _ = 1, 3 do
         local cls = importSafe(name)
         if cls ~= nil then
-            local a = rawAddr(cls)
-            local gname = objectName(cls) -- slua GetName(): a string for UClass, nil for UScriptStruct
-            local okts, text = pcall(tostring, cls)
-            text = (okts and type(text) == "string") and text or ""
-            if a ~= nil then lastAddr = tonumber(a) end
-            if type(gname) == "string" then lastName = gname end
-            if a ~= nil then
-                if gname == name then return tonumber(a), gname, true end        -- class oracle
-                if text:match("^%s*UScriptStruct") then                           -- struct tostring gate
-                    return tonumber(a), gname or ("UScriptStruct(" .. text:gsub("%s+", " "):sub(1, 32) .. ")"), true
+            local wa = rawAddr(cls)
+            local gname = objectName(cls) -- GetName(): string for UClass, nil for UScriptStruct wrapper
+            if wa ~= nil then
+                local wrapper = tonumber(wa)
+                local real = realFromWrapper(wrapper)
+                lastWrap = wrapper
+                if real ~= nil then lastReal = real end
+                if type(gname) == "string" then lastName = gname end
+                local expect = (type(gname) == "string") and gname or name
+                local dec = (real ~= nil) and decodeName(real + S.off.Obj_Name) or nil
+                if real ~= nil and dec == expect then
+                    return real, gname or dec, true, wrapper, dec
                 end
             end
         end
     end
-    return lastAddr, lastName, false
+    return lastReal, lastName, false, lastWrap, (lastReal ~= nil and decodeName(lastReal + S.off.Obj_Name) or nil)
 end
 
--- STEP1d class dump: resolve a real target by path via slua.loadClass (GetName works on the UClass),
--- then dump the SAME header + field chain as a struct, plus call out the SuperStruct heap slots so the
--- inheritance is visible. Walks the ChildProperties chain under a larger node cap (classes are big).
+-- STEP1e class dump: loadClass gives the WRAPPER; deref wrapper+0x10 to the real UClass, validate its
+-- +0x18 decode == GetName(), then dump the real header + SuperStruct (1 level, named) + ChildProperties
+-- chain. Everything walks from realAddr; the wrapper is only the box we unwrap.
 local function dumpTargetClass(sLines, pLines, lc, path)
     local ok, cls = pcall(lc, path)
     if not ok or cls == nil then
@@ -1717,17 +1727,24 @@ local function dumpTargetClass(sLines, pLines, lc, path)
             ok and "nil" or ("ERR " .. tostring(cls):gsub("%s+", " "):sub(1, 100)))
         return false
     end
-    local addr = rawAddr(cls)
+    local wrapper = rawAddr(cls)
     local gname = objectName(cls)
-    sLines[#sLines + 1] = string.format("  %-44s loadClass OK GetName=%s addr=%s", path, tostring(gname),
-        addr ~= nil and string.format("0x%X", tonumber(addr)) or "nil")
-    if addr == nil then return false end
-    addr = tonumber(addr)
-    dumpCalibHeader(sLines, "UClass " .. tostring(gname) .. "  (" .. path .. ")", addr, 0, 0xA0)
-    -- SuperStruct: at depth 0 a header heap slot pointing at another UStruct; name it (1 level) so the
-    -- inheritance chain is readable. Any heap slot whose target has a decodable +0x18 name qualifies.
+    if wrapper == nil then
+        sLines[#sLines + 1] = string.format("  %-44s loadClass OK GetName=%s wrapper=nil", path, tostring(gname))
+        return false
+    end
+    wrapper = tonumber(wrapper)
+    local real = realFromWrapper(wrapper)
+    local dec = (real ~= nil) and decodeName(real + S.off.Obj_Name) or nil
+    local accepted = (real ~= nil) and (dec == gname)
+    sLines[#sLines + 1] = string.format("  %-44s GetName=%s wrapper=0x%X real=%s decoded@+18=%s  %s", path,
+        tostring(gname), wrapper, real ~= nil and string.format("0x%X", real) or "nil", tostring(dec),
+        accepted and "ACCEPT" or "CHECK")
+    if real == nil then return false end
+    dumpCalibHeader(sLines, "UClass " .. tostring(gname) .. "  (" .. path .. ")  real", real, 0, 0xA0)
+    -- SuperStruct (1 level): a header heap slot whose target's +0x18 decodes to a plausible base name.
     for o = 0, 0x80, 8 do
-        local w = readPtr(addr + o)
+        local w = readPtr(real + o)
         local n = w ~= nil and tonumber(w) or nil
         if looksPtr(n) and regionOf(n) ~= nil and regionOf(n) ~= "IMAGE" then
             local sn = decodeName(n + S.off.Obj_Name)
@@ -1737,8 +1754,8 @@ local function dumpTargetClass(sLines, pLines, lc, path)
         end
     end
     sLines[#sLines + 1] = ""
-    pLines[#pLines + 1] = string.format("=== %s  %s  0x%X ===", tostring(gname), path, addr)
-    followCalibNode(pLines, addr, 0, { n = 0, cap = 90 })
+    pLines[#pLines + 1] = string.format("=== %s  %s  real 0x%X (wrapper 0x%X) ===", tostring(gname), path, real, wrapper)
+    followCalibNode(pLines, real, 0, { n = 0, cap = 90 })
     pLines[#pLines + 1] = ""
     return true
 end
@@ -1778,45 +1795,48 @@ local function calibrateStructs()
     S.regIdx = nil
     S.calibNames = {}
     local sLines = {
-        "[AbsruUsmapDump] STEP1b UStruct/UEnum calibration @ " .. stampNow(),
+        "[AbsruUsmapDump] STEP1e real-UObject UStruct/UEnum calibration @ " .. stampNow(),
         "regions=" .. tostring(S.scanRegions and #S.scanRegions or 0)
             .. "  gnames=" .. (S.gnames ~= nil and string.format("0x%X", tonumber(S.gnames)) or "nil"),
+        "realAddr = *(u64*)(wrapper+0x10); header dumped from real, +0x18=NamePrivate",
         "word format: +off  <8-byte hex>  (ptr->module | ptr->heap | ptr->(not-in-set) | int)",
         "anchor verdicts:",
     }
-    local pLines = { "[AbsruUsmapDump] STEP1b followed FField/property chains @ " .. stampNow(),
+    local pLines = { "[AbsruUsmapDump] STEP1e followed FField/property chains (from real UObject) @ " .. stampNow(),
         "each node: raw 0x40, FName decoded at every 8-aligned slot, module-ptr resolved to its +0x18 type name",
         "", }
 
     local accepted = 0
     for _, spec in ipairs(CALIB_STRUCTS) do
-        local addr, gname, ok = resolveValidated(spec.name)
-        -- Gate on GetName() (engine oracle); the FFI +0x18 decode is printed as pure diagnostic below.
-        sLines[#sLines + 1] = string.format("  %-12s addr=%s GetName=%s  %s", spec.name,
-            addr ~= nil and string.format("0x%X", addr) or "nil", tostring(gname),
-            ok and "ACCEPT" or "REJECT")
-        if ok and addr ~= nil then
-            accepted = accepted + 1
-            sLines[#sLines + 1] = "    FFI +0x18 diag (NOT a gate): " .. fnameDiag(addr + S.off.Obj_Name)
+        local real, gname, ok, wrapper, dec = resolveValidated(spec.name)
+        sLines[#sLines + 1] = string.format("  %-12s wrapper=%s real=%s decoded@+18=%s GetName=%s  %s", spec.name,
+            wrapper ~= nil and string.format("0x%X", wrapper) or "nil",
+            real ~= nil and string.format("0x%X", real) or "nil", tostring(dec), tostring(gname),
+            ok and "ACCEPT" or "CHECK")
+        -- Dump whenever the real object resolved -- a decode mismatch may be the multi-block GNames bug,
+        -- not a bad anchor, so we keep the data and let the chain's field names confirm correctness.
+        if real ~= nil then
+            if ok then accepted = accepted + 1 end
+            sLines[#sLines + 1] = "    FName diag @ real+0x18: " .. fnameDiag(real + S.off.Obj_Name)
             sLines[#sLines + 1] = ""
             dumpCalibHeader(sLines, "UScriptStruct " .. spec.name .. " fields={" .. table.concat(spec.fields, ",")
-                .. "} size=" .. spec.size, addr, 0, 0x90)
-            local sc = sizeCandidates(addr, spec.size, 0x90)
+                .. "} size=" .. spec.size .. "  real", real, 0, 0x90)
+            local sc = sizeCandidates(real, spec.size, 0x90)
             sLines[#sLines + 1] = "  PropertiesSize? int32==" .. spec.size .. " at: "
                 .. (#sc > 0 and table.concat(sc, " ") or "none")
             sLines[#sLines + 1] = ""
-            pLines[#pLines + 1] = string.format("=== %s 0x%X  expect fields %s ===", spec.name, addr,
+            pLines[#pLines + 1] = string.format("=== %s real 0x%X  expect fields %s ===", spec.name, real,
                 table.concat(spec.fields, ","))
-            followCalibNode(pLines, addr, 0, { n = 0, cap = 24 })
+            followCalibNode(pLines, real, 0, { n = 0, cap = 24 })
             pLines[#pLines + 1] = ""
         end
     end
 
     -- STEP1d: real target classes via loadClass -> header + SuperStruct + ChildProperties chain. Same
     -- run calibrates offsets AND starts mapping the types we need offline. -> usmap_class.txt.
-    local cHdr = { "[AbsruUsmapDump] STEP1d target UClass headers @ " .. stampNow(),
+    local cHdr = { "[AbsruUsmapDump] STEP1e target UClass headers (real = *(u64*)(wrapper+0x10)) @ " .. stampNow(),
         "word format: +off  <8-byte hex>  (ptr->module | ptr->heap | ptr->(not-in-set) | int)", "" }
-    local cChain = { "[AbsruUsmapDump] STEP1d target UClass ChildProperties chains @ " .. stampNow(),
+    local cChain = { "[AbsruUsmapDump] STEP1e target UClass ChildProperties chains (from real UObject) @ " .. stampNow(),
         "each node: raw 0x40, FName at every 8-aligned slot, module-ptr resolved to its +0x18 type name", "" }
     local classesDumped = 0
     local lc, lcw = findSluaFn("loadClass")
@@ -1835,9 +1855,10 @@ local function calibrateStructs()
     for _, en in ipairs(CALIB_ENUMS) do
         local cls = importSafe(en)
         if cls ~= nil then
-            local addr = rawAddr(cls)
+            local wa = rawAddr(cls)
+            local addr = wa ~= nil and realFromWrapper(tonumber(wa)) or nil -- deref wrapper+0x10 to real UEnum
             if addr ~= nil then
-                dumpEnum(sLines, en, tonumber(addr))
+                dumpEnum(sLines, en, addr)
                 enumDumped = en
                 break
             end
@@ -2634,9 +2655,14 @@ function M._SelfTestScan()
         { base = A(VEC), size = 0x90, cls = "PRIVATE" }, { base = A(PX), size = 0x40, cls = "PRIVATE" },
         { base = A(PY), size = 0x40, cls = "PRIVATE" }, { base = A(PZ), size = 0x40, cls = "PRIVATE" },
     }
+    -- STEP1e: the resolver injects the REAL object directly (VEC is already the real UScriptStruct here,
+    -- no wrapper box); returns realAddr, label, accepted, wrapperAddr(=real for the test), decoded.
     S.calibResolver = function(name)
-        if name == "Vector" then return A(VEC), decodeName(A(VEC) + off.Obj_Name), true end
-        return nil, nil, false
+        if name == "Vector" then
+            local dec = decodeName(A(VEC) + off.Obj_Name)
+            return A(VEC), dec, true, A(VEC), dec
+        end
+        return nil, nil, false, nil, nil
     end
     local calibOk = pcall(calibrateStructs)
     S.calibResolver = nil
