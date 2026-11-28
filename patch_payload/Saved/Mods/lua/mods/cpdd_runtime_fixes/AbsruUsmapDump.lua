@@ -788,6 +788,29 @@ local function tryPool(A, info)
                 rows[#rows + 1] = "    " .. tostring(seed.name) .. " -> " .. (d ~= nil and d or "nil")
             end
             S.poolDecode = rows
+            -- Raw block dump (no decode required): 512 bytes from the candidate Blocks[block]
+            -- pointer, 16/line with offset + ASCII, so the real FNameEntry layout can be read off.
+            local bp = readPtr(A) -- the matched slot holds the Blocks[block] pointer value
+            if bp ~= nil then
+                local got = readChunk(bp, 512)
+                local dl = { "block dump bp=" .. string.format("0x%X", tonumber(bp))
+                    .. " got=" .. tostring(got) .. " (anchor comp=" .. tostring(S.anchorComp) .. ")" }
+                local s = S.ffi.string(S.scanBuf, got)
+                for o = 0, got - 1, 16 do
+                    local hexp, asc = {}, {}
+                    for j = 0, 15 do
+                        if o + j < got then
+                            local b = s:byte(o + j + 1)
+                            hexp[#hexp + 1] = string.format("%02X", b)
+                            asc[#asc + 1] = (b >= 32 and b < 127) and string.char(b) or "."
+                        end
+                    end
+                    dl[#dl + 1] = string.format("  +%03X  %-47s  %s", o,
+                        table.concat(hexp, " "), table.concat(asc))
+                end
+                dl[#dl + 1] = ""
+                pcall(writeFile, "usmap_block.txt", table.concat(dl, "\n"))
+            end
         end
         if ok >= 2 then
             S.gLayout = { Name_Blocks = nb, Name_Stride = info.stride, Name_HdrShift = info.shift,
