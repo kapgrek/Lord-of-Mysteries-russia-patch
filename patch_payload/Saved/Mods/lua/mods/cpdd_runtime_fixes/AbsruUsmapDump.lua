@@ -761,63 +761,91 @@ local function scanNames()
     return #S.nameHits > 0 and "ready" or "none"
 end
 
--- Validates a candidate FNamePool: A is the image address holding what should be the
--- Blocks[block] pointer for the anchor name. For each Blocks-offset variant, derive the
--- FNamePool base, set the layout, and require >=2 seeds to decode to their known names.
+-- Known core FNames expected near the start of the first pool block.
+local KNOWN_NAMES = {
+    None = true, Object = true, Actor = true, Class = true, ByteProperty = true,
+    IntProperty = true, BoolProperty = true, FloatProperty = true, NameProperty = true,
+    StructProperty = true, ObjectProperty = true, Function = true, Package = true,
+}
+
+-- Sequentially walk an FName block from bp, decoding consecutive FNameEntry records with the
+-- calibrated stride/shift: header=readU16(p); len=header>>shift; wide=header&1; name follows the
+-- 2-byte header; advance by 2 + (wide? len*2 : len), aligned up to stride. Returns the collected
+-- names, the count of plausible ASCII names (len 1..64) and how many are known core names.
+local function walkBlock(bp, maxN, stride, shift)
+    local names, valid, known = {}, 0, 0
+    local p = bp
+    for _ = 1, maxN do
+        local header = readU16(p)
+        if header == nil then break end
+        local wide = header % 2
+        local len = floor(header / (2 ^ shift))
+        if len <= 0 or len > K.NAME_MAX then break end
+        local nm
+        if wide == 0 then
+            if not readMem(p + 2, len) then break end
+            nm = S.ffi.string(S.buf, len)
+            if len >= 1 and len <= 64 then valid = valid + 1 end
+            if KNOWN_NAMES[nm] then known = known + 1 end
+        else
+            nm = "<wide len=" .. len .. ">"
+        end
+        names[#names + 1] = nm
+        local step = 2 + (wide == 1 and len * 2 or len)
+        step = step + ((stride - step % stride) % stride) -- align up to stride
+        p = p + step
+    end
+    return names, valid, known
+end
+
+-- Validates a candidate FNamePool by walking its block (the anchor comp is unstable across runs,
+-- so it cannot index entries reliably). A is the image slot holding the Blocks[block] pointer.
 local function tryPool(A, info)
     local bb = (S.offOverride and tonumber(S.offOverride.Name_BlockBits)) or K.BLOCKBITS
-    for _, nb in ipairs(variantsFor("Name_Blocks", K.NAME_BLOCKS_VARIANTS)) do
-        S.gnames = A - nb - info.block * 8
-        S.off.Name_Blocks = nb
-        S.off.Name_Stride = info.stride
-        S.off.Name_HdrShift = info.shift
-        S.off.Name_BlockBits = bb
-        local ok = 0
-        for _, seed in ipairs(S.seeds) do
-            if decodeName(seed.addr + S.off.Obj_Name) == seed.name then
-                ok = ok + 1
-            end
-        end
-        -- Record the first pool candidate's per-seed decode so the probe shows block-level results
-        -- (name/block/within/decoded) even if validation fails -- point at the next calibration step.
-        if S.poolDecode == nil then
-            local rows = { "pool candidate A=" .. string.format("0x%X", tonumber(A))
-                .. " nb=" .. string.format("0x%X", nb) .. " gnames=" .. string.format("0x%X", tonumber(S.gnames)) }
-            for _, seed in ipairs(S.seeds) do
-                local d = decodeName(seed.addr + S.off.Obj_Name)
-                rows[#rows + 1] = "    " .. tostring(seed.name) .. " -> " .. (d ~= nil and d or "nil")
-            end
-            S.poolDecode = rows
-            -- Raw block dump (no decode required): 512 bytes from the candidate Blocks[block]
-            -- pointer, 16/line with offset + ASCII, so the real FNameEntry layout can be read off.
-            local bp = readPtr(A) -- the matched slot holds the Blocks[block] pointer value
-            if bp ~= nil then
-                local got = readChunk(bp, 512)
-                local dl = { "block dump bp=" .. string.format("0x%X", tonumber(bp))
-                    .. " got=" .. tostring(got) .. " (anchor comp=" .. tostring(S.anchorComp) .. ")" }
-                local s = S.ffi.string(S.scanBuf, got)
-                for o = 0, got - 1, 16 do
-                    local hexp, asc = {}, {}
-                    for j = 0, 15 do
-                        if o + j < got then
-                            local b = s:byte(o + j + 1)
-                            hexp[#hexp + 1] = string.format("%02X", b)
-                            asc[#asc + 1] = (b >= 32 and b < 127) and string.char(b) or "."
-                        end
-                    end
-                    dl[#dl + 1] = string.format("  +%03X  %-47s  %s", o,
-                        table.concat(hexp, " "), table.concat(asc))
+    local nb = variantsFor("Name_Blocks", K.NAME_BLOCKS_VARIANTS)[1]
+    local stride, shift = info.stride, info.shift
+    S.off.Name_Blocks, S.off.Name_Stride, S.off.Name_HdrShift, S.off.Name_BlockBits =
+        nb, stride, shift, bb
+    S.gnames = A - nb - info.block * 8
+    local bp = readPtr(A)
+    if bp == nil then
+        S.gnames = nil
+        return false
+    end
+    local names, valid, known = walkBlock(bp, 40, stride, shift)
+    if S.poolDecode == nil then
+        -- First candidate: dump 512 raw bytes (hex+ASCII) and the walked names, for offline review.
+        S.poolDecode = { "pool candidate A=" .. string.format("0x%X", tonumber(A))
+            .. " bp=" .. string.format("0x%X", tonumber(bp))
+            .. " gnames=" .. string.format("0x%X", tonumber(S.gnames))
+            .. " walked=" .. #names .. " valid=" .. valid .. " known=" .. known }
+        local got = readChunk(bp, 512)
+        local hs = S.ffi.string(S.scanBuf, got)
+        local dl = { "block dump bp=" .. string.format("0x%X", tonumber(bp)) .. " got=" .. tostring(got) }
+        for o = 0, got - 1, 16 do
+            local hexp, asc = {}, {}
+            for j = 0, 15 do
+                if o + j < got then
+                    local b = hs:byte(o + j + 1)
+                    hexp[#hexp + 1] = string.format("%02X", b)
+                    asc[#asc + 1] = (b >= 32 and b < 127) and string.char(b) or "."
                 end
-                dl[#dl + 1] = ""
-                pcall(writeFile, "usmap_block.txt", table.concat(dl, "\n"))
             end
+            dl[#dl + 1] = string.format("  +%03X  %-47s  %s", o, table.concat(hexp, " "), table.concat(asc))
         end
-        if ok >= 2 then
-            S.gLayout = { Name_Blocks = nb, Name_Stride = info.stride, Name_HdrShift = info.shift,
-                Name_BlockBits = bb, gnames = string.format("0x%X", tonumber(S.gnames)),
-                validated = ok, via_entry = string.format("0x%X", tonumber(info.entry)) }
-            return true
-        end
+        dl[#dl + 1] = ""
+        pcall(writeFile, "usmap_block.txt", table.concat(dl, "\n"))
+        pcall(writeFile, "usmap_names.txt",
+            "first " .. #names .. " names from bp=" .. string.format("0x%X", tonumber(bp))
+            .. " (valid=" .. valid .. " known=" .. known .. ")\n  " .. table.concat(names, "\n  ") .. "\n")
+    end
+    -- Confirmed when the block reads as a dense run of plausible names, or any core name appears.
+    if valid >= 20 or known >= 1 then
+        S.gLayout = { Name_Blocks = nb, Name_Stride = stride, Name_HdrShift = shift,
+            Name_BlockBits = bb, gnames = string.format("0x%X", tonumber(S.gnames)),
+            validated = "walk valid=" .. valid .. " known=" .. known,
+            via_entry = string.format("0x%X", tonumber(info.entry)) }
+        return true
     end
     S.gnames = nil
     return false
