@@ -1584,11 +1584,34 @@ local function sizeCandidates(base, want, hi)
     return hits
 end
 
--- Follow a candidate node (FField / FProperty / FFieldClass / sub-UStruct): dump raw 0x40, decode an
--- FName at every 8-aligned slot (NamePrivate shows up as X/Y/Z on a property chain), and for each
--- pointer slot: if it targets module, resolve the target's +0x18 name (= the property TYPE, e.g.
--- FloatProperty -> pins ClassPrivate); if it targets heap, recurse (chases Next / ChildProperties).
--- Bounded by depth, a visited set (cycles) and CALIB_VISIT_CAP. Decoded names accumulate in S.calibNames.
+-- Raw FFI FName decode breakdown at fnameAddr -- DIAGNOSTIC ONLY, never gates a dump (STEP1c). Shows
+-- the comparison index, which NamePool block it lands in, the within-block offset, the entry pointer
+-- and header, and the decode result (or "?"), so a multi-block GNames decode bug is fixable offline.
+local function fnameDiag(fnameAddr)
+    local comp = readU32(fnameAddr)
+    if comp == nil then return "comp=<unread>" end
+    local off = S.off
+    local bb = off.Name_BlockBits or 16
+    local block = floor(comp / (2 ^ bb))
+    local within = comp % (2 ^ bb)
+    local blockPtr = S.gnames ~= nil and readPtr(S.gnames + off.Name_Blocks + block * 8) or nil
+    local entryAddr = blockPtr ~= nil and (tonumber(blockPtr) + within * off.Name_Stride) or nil
+    local hdr = entryAddr ~= nil and readU16(entryAddr) or nil
+    local len = hdr ~= nil and floor(hdr / (2 ^ off.Name_HdrShift)) or nil
+    return string.format("comp=0x%X blk=%d within=0x%X blockPtr=%s entry=%s hdr=%s len=%s decode=%s",
+        comp, block, within,
+        blockPtr ~= nil and string.format("0x%X", tonumber(blockPtr)) or "nil",
+        entryAddr ~= nil and string.format("0x%X", entryAddr) or "nil",
+        hdr ~= nil and string.format("0x%X", hdr) or "nil",
+        tostring(len), tostring(decodeName(fnameAddr)))
+end
+
+-- Follow a candidate node (FField / FProperty / FFieldClass / sub-UStruct): dump raw 0x40, print a
+-- per-slot FName DIAGNOSTIC at every 8-aligned slot whose dword reads as a plausible comparison index
+-- (NamePrivate shows up as X/Y/Z on a property chain; a "?" decode is still printed with its raw
+-- breakdown), and for each pointer slot: if it targets module, resolve the target's +0x18 name (= the
+-- property TYPE, FloatProperty -> pins ClassPrivate); if it targets heap, recurse (chases Next /
+-- ChildProperties). Bounded by depth, a visited set (cycles) and CALIB_VISIT_CAP.
 local function followCalibNode(lines, addr, depth, visited)
     local a = tonumber(addr)
     if a == nil or depth > 6 or visited[a] or regionOf(a) == nil then return end
@@ -1601,16 +1624,15 @@ local function followCalibNode(lines, addr, depth, visited)
     local span = (depth == 0) and 0x90 or 0x38
     lines[#lines + 1] = string.format("%snode 0x%X depth=%d region=%s", pad, a, depth, regionOf(a))
     lines[#lines + 1] = hexDump(a, span + 8)
-    local names = {}
     for o = 0, span, 8 do
-        local nm = decodeName(a + o)
-        if nm ~= nil and #nm >= 1 and #nm <= 64 and nm:match("^[%w_]+$") then
-            names[#names + 1] = string.format("+%02X=%s", o, nm)
-            if S.calibNames ~= nil then S.calibNames[nm] = true end
+        local comp = readU32(a + o)
+        if comp ~= nil and comp > 0 and comp < 0x4000000 then
+            lines[#lines + 1] = string.format("%s  name? +%02X %s", pad, o, fnameDiag(a + o))
+            local dec = decodeName(a + o)
+            if dec ~= nil and #dec >= 1 and #dec <= 64 and dec:match("^[%w_]+$") and S.calibNames ~= nil then
+                S.calibNames[dec] = true
+            end
         end
-    end
-    if #names > 0 then
-        lines[#lines + 1] = pad .. "  FName slots: " .. table.concat(names, " ")
     end
     for o = 0, span, 8 do
         local w = readPtr(a + o)
@@ -1628,25 +1650,24 @@ local function followCalibNode(lines, addr, depth, visited)
     end
 end
 
--- Import an anchor by name, parse its address (hardened), and GATE on decoding its NamePrivate(+0x18)
--- to the expected name via the working GNames walk. Retries import up to 3x. Returns addr, decoded,
--- accepted(bool). A test hook (S.calibResolver) injects synthetic anchors offline.
+-- Import an anchor by name, parse its address (hardened), and GATE on slua's engine-side identity
+-- oracle GetName() (objectName), NOT the FFI +0x18 decode -- the FFI decode intermittently fails for
+-- these names (multi-block NamePool) and must never silently kill the dump (STEP1c). Retries import
+-- up to 3x. Returns addr, getName, accepted(bool). A test hook (S.calibResolver) injects anchors.
 local function resolveValidated(name)
     if S.calibResolver ~= nil then return S.calibResolver(name) end
-    local lastAddr, lastDecoded
+    local lastAddr, lastName
     for _ = 1, 3 do
         local cls = importSafe(name)
         if cls ~= nil then
             local a = rawAddr(cls)
-            if a ~= nil then
-                local n = tonumber(a)
-                lastAddr = n
-                lastDecoded = decodeName(n + S.off.Obj_Name)
-                if lastDecoded == name then return n, name, true end
-            end
+            local gname = objectName(cls) -- slua GetName() -- reliable engine-side identity
+            if a ~= nil then lastAddr = tonumber(a) end
+            if type(gname) == "string" then lastName = gname end
+            if a ~= nil and gname == name then return tonumber(a), gname, true end
         end
     end
-    return lastAddr, lastDecoded, false
+    return lastAddr, lastName, false
 end
 
 -- UEnum dump: header [0x00..0x80], then locate the Names TArray (a heap ptr with a plausible count 8
@@ -1696,12 +1717,14 @@ local function calibrateStructs()
 
     local accepted = 0
     for _, spec in ipairs(CALIB_STRUCTS) do
-        local addr, decoded, ok = resolveValidated(spec.name)
-        sLines[#sLines + 1] = string.format("  %-12s addr=%s decoded@+18=%s  %s", spec.name,
-            addr ~= nil and string.format("0x%X", addr) or "nil", tostring(decoded),
+        local addr, gname, ok = resolveValidated(spec.name)
+        -- Gate on GetName() (engine oracle); the FFI +0x18 decode is printed as pure diagnostic below.
+        sLines[#sLines + 1] = string.format("  %-12s addr=%s GetName=%s  %s", spec.name,
+            addr ~= nil and string.format("0x%X", addr) or "nil", tostring(gname),
             ok and "ACCEPT" or "REJECT")
         if ok and addr ~= nil then
             accepted = accepted + 1
+            sLines[#sLines + 1] = "    FFI +0x18 diag (NOT a gate): " .. fnameDiag(addr + S.off.Obj_Name)
             sLines[#sLines + 1] = ""
             dumpCalibHeader(sLines, "UScriptStruct " .. spec.name .. " fields={" .. table.concat(spec.fields, ",")
                 .. "} size=" .. spec.size, addr, 0, 0x90)
@@ -1871,6 +1894,83 @@ local function probeSlua()
 
     pcall(writeFile, "usmap_slua.txt", table.concat(lines, "\n"))
     S.sluaProbed = true
+end
+
+-- slua object-enumeration API probe (STEP1c) -----------------------------------
+-- Tests whether the sanctioned slua API hands us the full object list and resolves types by path,
+-- which would bypass the encrypted GUObjectArray entirely. Pure pcall'd calls; findings -> usmap_dump.txt.
+
+local DUMP_API_HOLDERS = { "slua", "sluaUE", "sluaunreal", "SLUA", "UE", "UE4", "GameLua", "unreal" }
+
+local function findSluaFn(fnName)
+    local okg, g = pcall(function() return _G[fnName] end)
+    if okg and type(g) == "function" then return g, "_G." .. fnName end
+    for _, h in ipairs(DUMP_API_HOLDERS) do
+        local okh, holder = pcall(function() return _G[h] end)
+        if okh and type(holder) == "table" then
+            local f
+            pcall(function() f = holder[fnName] end)
+            if type(f) == "function" then return f, h .. "." .. fnName end
+        end
+    end
+    return nil
+end
+
+local function probeDumpApi()
+    local lines = { "[AbsruUsmapDump] slua object-enumeration / loadClass probe @ " .. stampNow(), "" }
+
+    local fn, where = findSluaFn("dumpUObjects")
+    if fn ~= nil then
+        lines[#lines + 1] = "dumpUObjects found at " .. where
+        local ok, res = pcall(fn)
+        lines[#lines + 1] = "  call ok=" .. tostring(ok) .. "  ret type=" .. type(res)
+        if ok and type(res) == "table" then
+            local c, sm, first = 0, {}, nil
+            for k, v in pairs(res) do
+                c = c + 1
+                if first == nil then first = v end
+                if c <= 20 then
+                    sm[#sm + 1] = tostring(k) .. "=" .. type(v) .. ":"
+                        .. (tostring(v):gsub("[\r\n\t]", " "):sub(1, 50))
+                end
+            end
+            lines[#lines + 1] = "  count=" .. c
+            for _, s in ipairs(sm) do lines[#lines + 1] = "    " .. s end
+            if first ~= nil then
+                lines[#lines + 1] = "  first entry GetName=" .. tostring(objectName(first))
+                    .. " GetClass=" .. tostring(className(first))
+            end
+        elseif ok then
+            lines[#lines + 1] = "  ret=" .. (tostring(res):gsub("[\r\n\t]", " "):sub(1, 200))
+            lines[#lines + 1] = "  (non-table -> it may have written to a file/log; check Saved/Logs/C7.log)"
+        else
+            lines[#lines + 1] = "  error: " .. tostring(res):sub(1, 200)
+        end
+    else
+        lines[#lines + 1] = "dumpUObjects: not found on " .. table.concat(DUMP_API_HOLDERS, "/") .. " or _G"
+    end
+    lines[#lines + 1] = ""
+
+    local lc, lcw = findSluaFn("loadClass")
+    if lc ~= nil then
+        lines[#lines + 1] = "loadClass found at " .. lcw
+        for _, path in ipairs({ "/Script/Engine.SkeletalMesh", "/Script/Engine.Texture2D",
+            "/Script/Engine.MaterialInstanceConstant" }) do
+            local ok, cls = pcall(lc, path)
+            if ok and cls ~= nil then
+                lines[#lines + 1] = string.format("  loadClass('%s') -> %s GetName=%s GetClass=%s", path,
+                    type(cls), tostring(objectName(cls)), tostring(className(cls)))
+            else
+                lines[#lines + 1] = string.format("  loadClass('%s') -> %s", path,
+                    ok and "nil" or ("ERR " .. tostring(cls):sub(1, 120)))
+            end
+        end
+    else
+        lines[#lines + 1] = "loadClass: not found"
+    end
+
+    pcall(writeFile, "usmap_dump.txt", table.concat(lines, "\n"))
+    S.dumpApiProbed = true
 end
 
 -- Progress / probe files -------------------------------------------------------
@@ -2269,9 +2369,10 @@ local function tick()
         pcall(calibrateOffsets)
         writeProbe()
         pcall(writeCalib)
-        pcall(probeSlua) -- PRIORITY PATH: slua's own reflection (tiny, no memory scan) -> usmap_slua.txt
+        pcall(probeSlua)   -- PRIORITY PATH: slua reflection (tiny, no memory scan) -> usmap_slua.txt
+        pcall(probeDumpApi) -- STEP1c: slua dumpUObjects()/loadClass() probe -> usmap_dump.txt
         if not S.scanEnabled then
-            writeProgress("calibrated + slua probed (UsmapScan not set -> stopped; see usmap_calib.txt, usmap_slua.txt)")
+            writeProgress("calibrated + slua probed (UsmapScan not set -> stopped; see usmap_slua.txt, usmap_dump.txt)")
             S.done = true
             return
         end
@@ -2464,8 +2565,9 @@ function M._SelfTestScan()
     local calibOk = pcall(calibrateStructs)
     S.calibResolver = nil
 
-    -- slua reflection probe: offline there is no slua, so it just must not throw (import -> nil path).
+    -- slua probes: offline there is no slua, so they just must not throw (import/API -> nil path).
     local sluaOk = pcall(probeSlua)
+    local dumpApiOk = pcall(probeDumpApi)
 
     local decoded = decodeName(A(SO1) + off.Obj_Name)
     return {
@@ -2478,7 +2580,7 @@ function M._SelfTestScan()
         objFixed = arr and arr.fixed,
         objIdx0 = arr and arr.idx0,
         objBase = arr and arr.items and (arr.items == arrayBase),
-        calibOk = calibOk, calib = S.calib, sluaOk = sluaOk,
+        calibOk = calibOk, calib = S.calib, sluaOk = sluaOk, dumpApiOk = dumpApiOk,
         decoded = decoded,
         anchorStride = S.anchorStride, anchorShift = S.anchorShift,
         anchorDecode = S.anchorDecode, lastDump = S.lastDump, dumpErr = S.dumpErr,
