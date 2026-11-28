@@ -303,12 +303,8 @@ local ADDR_METHODS = {
     "GetPtr", "ToPtr", "GetHandle", "GetCPtr", "Address",
 }
 
-local function parseHex(text)
-    if type(text) ~= "string" then
-        return nil
-    end
-    local hex = text:match("0[xX](%x+)")
-    if hex == nil or #hex < 6 then
+local function castHex(hex)
+    if hex == nil then
         return nil
     end
     local ok, value = pcall(function()
@@ -316,6 +312,27 @@ local function parseHex(text)
     end)
     if ok and value ~= nil and tonumber(value) ~= 0 then
         return value
+    end
+    return nil
+end
+
+-- Extract a pointer from slua text. This build's __tostring prints "<Type>: <16 hex>"
+-- with NO 0x prefix (e.g. "UClass: 00000000275D13D8"), so match the hex after the colon;
+-- the explicit-0x form is kept as a fallback for other builds.
+local function parseHex(text)
+    if type(text) ~= "string" then
+        return nil
+    end
+    local hex = text:match("0[xX](%x+)")
+    if hex ~= nil and #hex >= 6 then
+        local v = castHex(hex)
+        if v ~= nil then
+            return v
+        end
+    end
+    hex = text:match(":%s*(%x+)")
+    if hex ~= nil and #hex >= 8 and #hex <= 16 then
+        return castHex(hex)
     end
     return nil
 end
