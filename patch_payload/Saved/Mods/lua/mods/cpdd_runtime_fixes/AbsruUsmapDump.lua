@@ -693,6 +693,36 @@ local function readChunk(addr, want)
     return tonumber(S.readN[0]) or 0
 end
 
+-- Like readChunk but into the SEPARATE block buffer S.blkBuf, so an inner block scan can run while
+-- an outer scanSlots pass still holds valid words in S.scanBuf.
+local function readBlock(addr, want)
+    if want > S.scanCap then
+        want = S.scanCap
+    end
+    S.rpm(S.proc, S.ffi.cast("const void*", addr), S.ffi.cast("void*", S.blkBuf), want, S.readN)
+    return tonumber(S.readN[0]) or 0
+end
+
+-- Scan a bounded heap block [base, base+maxBytes) for the first 8-byte word equal to `target`,
+-- returning its byte offset, or nil. Reads in SCAN_CHUNK pieces into S.blkBuf; a hole ends the scan.
+local function findAddrInBlock(base, maxBytes, target)
+    local pos = 0
+    while pos < maxBytes do
+        local want = K.SCAN_CHUNK
+        if pos + want > maxBytes then want = maxBytes - pos end
+        local got = readBlock(base + pos, want)
+        if got < 8 then return nil end
+        local slots = floor(got / 8)
+        local arr = S.ffi.cast("uint64_t*", S.blkBuf)
+        for i = 0, slots - 1 do
+            if tonumber(arr[i]) == target then return pos + i * 8 end
+        end
+        if got < want then return nil end
+        pos = pos + got
+    end
+    return nil
+end
+
 -- When the user pinned a layout value via UsmapOffsets (absoluteru_dev.lua), the calibration tries
 -- only that value; otherwise it sweeps the default candidate list. Lets the peer fix Name_Stride /
 -- Name_HdrShift / Name_BlockBits from the offset table without a code change.
@@ -964,32 +994,25 @@ local function scanGNames()
     return scanPool()
 end
 
--- fix #13: GUObjectArray is a GLOBAL in the exe IMAGE (not the heap), so we scan ONLY the small image
--- regions for a word that behaves as FChunkedFixedUObjectArray.Objects (the chunk table, Objects**),
--- self-validating each candidate through the located pool -- no anchor-address search over all memory
--- (that was a slow dead end). An FUObjectItem is { UObject* Object; int32 Flags, ClusterRootIndex,
--- SerialNumber } (itemSize 0x18 or 0x10).
+-- fix #14: name-decode validation found nothing across all 1041 image regions (wrong stride, wrong
+-- indirection, or a non-chunked layout). Stop guessing: we hold the EXACT address of a live anchor
+-- UObject (gatherSeeds -> its +0x18 decodes "Object"), so locate GUObjectArray by the exact appearance
+-- of that address as an item.Object field, deriving the stride from the find. An FUObjectItem is
+-- { UObject* Object; int32 Flags, ClusterRootIndex, SerialNumber } (itemSize 0x18 or 0x10).
 
--- A live FUObjectItem: Object* (+0) is a heap UObject whose Obj_Class slot is a heap pointer and whose
--- Obj_Name decodes via the located pool to a short printable name. This is the sole candidate test.
-local function validNamedItem(itemBase)
+-- An item looks live when its Object field (+0) is a heap UObject whose Obj_Class slot is itself a heap
+-- pointer. Returns that Object pointer (number) or nil. Name-independent -- used only to gate the
+-- expensive exact-address block scan and to verify stride neighbours, never as the match criterion.
+local function liveItemObj(itemBase)
     local o = readPtr(itemBase)
-    if o == nil then return false end
+    if o == nil then return nil end
     local on = tonumber(o)
-    if on < K.PTR_MIN or on > K.PTR_MAX then return false end
+    if on < K.PTR_MIN or on > K.PTR_MAX or on % 4 ~= 0 then return nil end
     local cls = readPtr(on + S.off.Obj_Class)
-    if cls == nil then return false end
+    if cls == nil then return nil end
     local cn = tonumber(cls)
-    if cn < K.PTR_MIN or cn > K.PTR_MAX then return false end
-    local nm = objName(on)
-    if type(nm) ~= "string" then return false end
-    local ln = #nm
-    if ln < 1 or ln > 128 then return false end
-    for i = 1, ln do
-        local b = nm:byte(i)
-        if b < 32 or b >= 127 then return false end
-    end
-    return true
+    if cn < K.PTR_MIN or cn > K.PTR_MAX then return nil end
+    return on
 end
 
 -- Budgeted, resumable scan of `regions` for an 8-byte slot where pred(value, slotAddr) is truthy.
@@ -1038,40 +1061,112 @@ local function scanSlots(pred, regions)
     return "done"
 end
 
-local OA_STRIDES = { 0x18, 0x10 } -- FUObjectItem size candidates (UE5 default 0x18)
-local OA_PROBE = 16               -- how many leading items to test per candidate chunk0
-local OA_GOOD = 10                -- >=10 consecutive valid-named items confirms GUObjectArray
-local OA_MIN_NUM = 1000           -- NumElements range: tens-hundreds of thousands in a real game
+-- One-line-per summary of a region list: count, total MB, the covered address range, and the largest
+-- few regions -- so a probe miss shows whether the exe's writable .data region was actually enumerated.
+local function regionCoverage(regions)
+    local n = #regions
+    local total, lo, hi = 0, nil, nil
+    local sorted = {}
+    for _, e in ipairs(regions) do
+        local b, s = tonumber(e.base), tonumber(e.size)
+        total = total + s
+        if lo == nil or b < lo then lo = b end
+        if hi == nil or b + s > hi then hi = b + s end
+        sorted[#sorted + 1] = { b = b, s = s }
+    end
+    table.sort(sorted, function(a, c) return a.s > c.s end)
+    local top = {}
+    for i = 1, math.min(8, #sorted) do
+        top[#top + 1] = string.format("    0x%X (%.2f MB)", sorted[i].b, sorted[i].s / 1048576)
+    end
+    return string.format("regions=%d total=%.2f MB range=0x%X..0x%X\n  largest:\n%s",
+        n, total / 1048576, lo or 0, hi or 0, table.concat(top, "\n"))
+end
 
--- Treat an image word v as a candidate FChunkedFixedUObjectArray.Objects (chunk table, Objects**):
--- read chunk0 = v[0] and require OA_GOOD consecutive valid-named FUObjectItems from it (stride 0x18
--- then 0x10). NumElements sits at +0x14 of the struct (Objects is field +0), so it is read from the
--- slot address and range-checked. Returns the resolved array table or nil.
+local OA_STRIDES = { 0x18, 0x10 }   -- FUObjectItem size candidates (UE5 default 0x18)
+local OA_WINDOW = 0x40000           -- bytes of an item block scanned for an exact anchor-addr match
+local OA_GATE = 0x40                -- bytes at a block base probed (8-byte step) for a live item
+
+-- The block starting at `base` plausibly holds FUObjectItems when one of its first OA_GATE/8 words is a
+-- live item.Object. Cheap gate so the OA_WINDOW exact-address scan only runs on real array blocks.
+local function blockGate(base)
+    for o = 0, OA_GATE - 8, 8 do
+        if liveItemObj(base + o) ~= nil then return true end
+    end
+    return false
+end
+
+-- Given a block base and the byte offset where anchor Object's address was found (= idxObject*stride),
+-- pick the stride whose neighbour cells are also live items (so off is a true cell boundary).
+local function deriveStride(base, off)
+    for _, s in ipairs(OA_STRIDES) do
+        if off % s == 0 then
+            local prevOk = off < s or liveItemObj(base + off - s) ~= nil
+            local nextOk = liveItemObj(base + off + s) ~= nil
+            if prevOk and nextOk then return s end
+        end
+    end
+    if off % 0x18 == 0 then return 0x18 end   -- fall back to UE5 default alignment
+    if off % 0x10 == 0 then return 0x10 end
+    return nil
+end
+
+-- Treat an image word v (value at slotAddr) as GUObjectArray.Objects and look for the exact anchor
+-- address inside the item block. Covers both layouts: chunked (v = Objects**, block0 = v[0] = chunk0,
+-- NumElements at slot+0x14) and fixed (v = Objects* = item[0], NumElements at slot+0xC). Returns the
+-- resolved array table (with .fixed/.items for the direct layout) or nil.
 local function tryObjectsField(slotAddr, v)
     if v < K.PTR_MIN or v > K.PTR_MAX or v % 8 ~= 0 then return nil end
+    local tries = {}
     local c0 = readPtr(v)
-    if c0 == nil then return nil end
-    local chunk0 = tonumber(c0)
-    if chunk0 < K.PTR_MIN or chunk0 > K.PTR_MAX then return nil end
-    for _, stride in ipairs(OA_STRIDES) do
-        local good = 0
-        for k = 0, OA_PROBE - 1 do
-            if validNamedItem(chunk0 + k * stride) then good = good + 1 else break end
+    if c0 ~= nil then
+        local n = tonumber(c0)
+        if n >= K.PTR_MIN and n <= K.PTR_MAX and n % 8 == 0 and blockGate(n) then
+            tries[#tries + 1] = { base = n, fixed = false, numOff = 0x14 } -- chunked: scan chunk0
         end
-        if good >= OA_GOOD then
-            local num = readU32(slotAddr + 0x14)
-            if num ~= nil and num > OA_MIN_NUM and num <= K.OBJ_MAX then
-                return { objects = v, itemSize = stride, num = num, base = slotAddr, good = good }
+    end
+    if blockGate(v) then
+        tries[#tries + 1] = { base = v, fixed = true, numOff = 0xC }       -- fixed: scan item array
+    end
+    for _, t in ipairs(tries) do
+        local off0 = findAddrInBlock(t.base, OA_WINDOW, S.anchorObjAddr)
+        if off0 ~= nil then
+            local stride = deriveStride(t.base, off0)
+            if stride ~= nil then
+                local idx0 = floor(off0 / stride)
+                local num = readU32(slotAddr + t.numOff)
+                if num ~= nil and num > idx0 and num <= K.OBJ_MAX then
+                    -- confirm by counting how many anchor addresses appear exactly in this block.
+                    local confirms, matches = 0, {}
+                    for _, s in ipairs(S.seeds) do
+                        local a = tonumber(s.addr)
+                        if a ~= nil then
+                            local o = findAddrInBlock(t.base, OA_WINDOW, a)
+                            if o ~= nil and o % stride == 0 then
+                                confirms = confirms + 1
+                                matches[s.name] = o
+                            end
+                        end
+                    end
+                    return { objects = v, items = t.base, fixed = t.fixed, itemSize = stride,
+                        num = num, base = slotAddr, confirms = confirms, matches = matches,
+                        idx0 = idx0 }
+                end
             end
         end
     end
     return nil
 end
 
--- Locate GUObjectArray by scanning ONLY the image regions (it is a global, not on the heap). Each
--- pointer-sized word is tested as Objects**; the first that yields OA_GOOD validly-named items and an
--- in-range NumElements is GUObjectArray. Resumable via the shared S.oRi/S.oPos cursor.
+-- Locate GUObjectArray by scanning ONLY the image regions (it is a global, not on the heap) for the
+-- exact anchor-object address. Resumable via the shared S.oRi/S.oPos cursor. On a full pass without a
+-- hit, records image-region coverage (count, bytes, range) so a missing exe .data region is visible.
 local function scanObjArray()
+    if #S.seeds < 1 then return "none" end
+    if S.anchorObjAddr == nil then
+        S.anchorObjAddr = tonumber(S.seeds[1].addr)
+        if S.anchorObjAddr == nil then return "none" end
+    end
     if S.oaStep == nil then
         S.oaStep, S.oRi, S.oPos = "scan", 1, 0
     end
@@ -1080,19 +1175,25 @@ local function scanObjArray()
             return tryObjectsField(slot, v)
         end, S.imgRegions)
         if r == "more" then return "more" end
-        if type(r) ~= "table" then return "none" end
-        -- forward-count chunks: each chunk base must start a valid item.
-        local chunks = 0
-        for c = 0, K.MAX_CHUNKS - 1 do
-            local cb = readPtr(r.objects + c * 8)
-            if cb == nil then break end
-            local n = tonumber(cb)
-            if n < K.PTR_MIN or n > K.PTR_MAX or not validNamedItem(n) then break end
-            chunks = chunks + 1
+        if type(r) ~= "table" then
+            S.oaNoCoverage = regionCoverage(S.imgRegions)
+            return "none"
+        end
+        -- chunks: chunked -> count chunk-table entries that start a live item; fixed -> single block.
+        local chunks = 1
+        if not r.fixed then
+            chunks = 0
+            for c = 0, K.MAX_CHUNKS - 1 do
+                local cb = readPtr(r.objects + c * 8)
+                if cb == nil then break end
+                local n = tonumber(cb)
+                if n < K.PTR_MIN or n > K.PTR_MAX or liveItemObj(n) == nil then break end
+                chunks = chunks + 1
+            end
+            if chunks == 0 then chunks = 1 end
         end
         r.chunks = chunks
-        r.confirms = r.good
-        r.cell = r.base
+        r.cell = tonumber(r.items) + r.idx0 * r.itemSize
         S.objArray = r
         return "found"
     end
@@ -1101,6 +1202,10 @@ end
 
 local function objectAt(index)
     local arr = S.objArray
+    if arr.fixed then
+        -- FFixedUObjectArray: Objects points straight at item[0]; no chunk indirection.
+        return readPtr(arr.items + index * arr.itemSize)
+    end
     local chunk = floor(index / K.CHUNK_ELEMS)
     local within = index % K.CHUNK_ELEMS
     local chunkPtr = readPtr(arr.objects + chunk * 8)
@@ -1300,22 +1405,34 @@ local function sampleDump()
 
     -- 1) GUObjectArray raw material.
     do
-        local ct0 = arr.objects
-        local chunk0 = readPtr(ct0)
+        local items = tonumber(arr.items)                 -- item[0] block base (chunk0 or direct array)
+        local ct0 = arr.objects                            -- image Objects field value
+        local chunk0 = arr.fixed and items or (readPtr(ct0) ~= nil and tonumber(readPtr(ct0)) or nil)
         local lines = {
             "[AbsruUsmapDump] objarray raw @ " .. stampNow(),
-            string.format("struct=0x%X objects(CT0)=0x%X itemSize=0x%X num=%s chunks=%s confirms=%s",
-                tonumber(arr.base), tonumber(ct0), arr.itemSize, tostring(arr.num),
-                tostring(arr.chunks), tostring(arr.confirms)),
-            "cell_stride candidates: try 0x10 and 0x18 (this run used 0x" .. string.format("%X", arr.itemSize) .. ")",
-            u32line(tonumber(arr.base), "struct u32[0x00..0x1C]:"),
-            "  (FChunkedFixedUObjectArray: +0x10 MaxElements, +0x14 NumElements, +0x18 MaxChunks, +0x1C NumChunks)",
-            "", "chunk-table base (CT0) 256 bytes:",
-            hexDump(tonumber(ct0), 256),
-            "", "chunk[0] " .. (chunk0 ~= nil and string.format("0x%X", tonumber(chunk0)) or "nil") .. " 256 bytes:",
-            chunk0 ~= nil and hexDump(tonumber(chunk0), 256) or "  <nil>",
-            "",
+            string.format("layout=%s struct=0x%X objects=0x%X items(block0)=0x%X itemSize=0x%X num=%s chunks=%s",
+                arr.fixed and "fixed" or "chunked", tonumber(arr.base), tonumber(ct0), items,
+                arr.itemSize, tostring(arr.num), tostring(arr.chunks)),
+            string.format("anchor Object addr=0x%X  anchor[2] addr=%s", S.anchorObjAddr or 0,
+                (S.seeds[2] and string.format("0x%X", tonumber(S.seeds[2].addr) or 0)) or "nil"),
+            "exact anchor matches in block = " .. tostring(arr.confirms) .. "  (",
         }
+        for _, s in ipairs(S.seeds) do
+            lines[#lines + 1] = string.format("    %-12s 0x%X  cell_off=%s", s.name, tonumber(s.addr) or 0,
+                arr.matches and arr.matches[s.name] and string.format("0x%X", arr.matches[s.name]) or "-")
+        end
+        lines[#lines + 1] = ")"
+        lines[#lines + 1] = "cell_stride used = 0x" .. string.format("%X", arr.itemSize) .. " (idx0=" .. tostring(arr.idx0) .. ")"
+        lines[#lines + 1] = u32line(tonumber(arr.base), "struct u32[0x00..0x1C]:")
+        lines[#lines + 1] = "  (chunked: +0x10 MaxElements +0x14 NumElements +0x18 MaxChunks +0x1C NumChunks;"
+            .. " fixed: +0x08 MaxElements +0x0C NumElements)"
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = "objects field (CT0/Objects) 256 bytes:"
+        lines[#lines + 1] = hexDump(tonumber(ct0), 256)
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = "block0 " .. (chunk0 ~= nil and string.format("0x%X", chunk0) or "nil") .. " 256 bytes:"
+        lines[#lines + 1] = chunk0 ~= nil and hexDump(chunk0, 256) or "  <nil>"
+        lines[#lines + 1] = ""
         pcall(writeFile, "usmap_arr.txt", table.concat(lines, "\n"))
     end
 
@@ -1469,11 +1586,17 @@ local function writeProbe()
     lines[#lines + 1] = "gnames=" .. (S.gnames ~= nil and string.format("0x%X", tonumber(S.gnames)) or "nil")
         .. " blocks_off=" .. string.format("0x%X", off.Name_Blocks)
     lines[#lines + 1] = "obj_find step=" .. tostring(S.oaStep)
+        .. " anchor_obj=" .. (S.anchorObjAddr ~= nil and string.format("0x%X", S.anchorObjAddr) or "nil")
         .. " img_regions=" .. tostring(S.imgRegions and #S.imgRegions or 0)
         .. " scan_ri=" .. tostring(S.oRi) .. " scan_pos=" .. tostring(S.oPos)
+    if S.oaNoCoverage ~= nil then
+        lines[#lines + 1] = "img_coverage " .. S.oaNoCoverage .. " (see usmap_regions.txt)"
+    end
     if S.objArray ~= nil then
         local a = S.objArray
-        lines[#lines + 1] = "objarray objects=" .. string.format("0x%X", tonumber(a.objects))
+        lines[#lines + 1] = "objarray layout=" .. (a.fixed and "fixed" or "chunked")
+            .. " objects=" .. string.format("0x%X", tonumber(a.objects))
+            .. " items=" .. string.format("0x%X", tonumber(a.items))
             .. " struct=" .. string.format("0x%X", tonumber(a.base))
             .. " num=" .. tostring(a.num) .. " item_size=" .. string.format("0x%X", a.itemSize)
             .. " chunks=" .. tostring(a.chunks) .. " confirms=" .. tostring(a.confirms)
@@ -1649,6 +1772,7 @@ local function ensureSetup()
     -- Separate buffer for page-scanning, so a scan read never clobbers a decode read.
     S.scanCap = K.SCAN_CHUNK
     S.scanBuf = ffi.new("uint8_t[?]", S.scanCap)
+    S.blkBuf = ffi.new("uint8_t[?]", S.scanCap) -- inner block scan (findAddrInBlock), separate from scanBuf
     S.scanBudgetMs = math.min(tonumber(S.budgetMs) or 10, K.SCAN_BUDGET_MS)
 
     -- Offsets: start from K.OFF, overlay UsmapOffsets from absoluteru_dev.lua.
@@ -1800,8 +1924,27 @@ local function tick()
         elseif r == "more" then
             maybeProgress("scanning GUObjectArray")
         else
+            -- Full image pass, no exact anchor-address match: dump region coverage so a missing exe
+            -- .data region (or a filtered-out writable image section) is visible for diagnosis.
+            if S.oaNoCoverage ~= nil then
+                pcall(writeFile, "usmap_regions.txt", table.concat({
+                    "[AbsruUsmapDump] image region coverage @ " .. stampNow(),
+                    "anchor Object addr = " .. (S.anchorObjAddr ~= nil and string.format("0x%X", S.anchorObjAddr) or "nil"),
+                    "no exact anchor-address match in any image region.",
+                    S.oaNoCoverage, "",
+                    "all image regions (base size):",
+                    (function()
+                        local t = {}
+                        for _, e in ipairs(S.imgRegions or {}) do
+                            t[#t + 1] = string.format("  0x%X  %d", tonumber(e.base), tonumber(e.size))
+                        end
+                        return table.concat(t, "\n")
+                    end)(),
+                    "",
+                }, "\n"))
+            end
             writeProbe()
-            writeError("objarray", "GUObjectArray not located/validated against seed object")
+            writeError("objarray", "GUObjectArray not located: no exact anchor-address match in image")
             return
         end
         schedule(K.STEP_SEC, tick)
@@ -1888,7 +2031,7 @@ function M._SelfTestScan()
     local FP = alloc(0x100)
     wptr(FP, off.Name_Blocks, A(NB))
     -- Seed UObjects: Obj_Name = comparison index (at 0x18), Obj_Class (0x10) a pointer to a UClass --
-    -- so validNamedItem() accepts them as live, pool-named objects during the GUObjectArray scan.
+    -- so liveItemObj() accepts them during the exact-address GUObjectArray scan and their names decode.
     local CLS = alloc(0x40) -- a fake UClass the anchors/fillers point at via Obj_Class
     wu32(CLS, off.Obj_Name, within.Class) -- its name decodes to "Class" so the sampleDump struct path runs
     local SO1 = alloc(0x60); wu32(SO1, off.Obj_Name, within.Object); wptr(SO1, off.Obj_Class, A(CLS))
@@ -1914,41 +2057,55 @@ function M._SelfTestScan()
     end
     local gnamesOk = (r == "found" and S.gnames ~= nil)
 
-    -- GUObjectArray located IMAGE-ONLY (fix #13): a chunk of FUObjectItem (itemSize 0x18) whose Object*
-    -- fields point at the anchors/fillers (each decodes a pool name); a chunk table (Objects**) at CT[0];
-    -- and an image struct whose field +0 == Objects** and NumElements (+0x14) is in range. The scan reads
-    -- the image struct's words, finds >=10 valid-named items from chunk0, and resolves the array.
+    -- GUObjectArray located by EXACT anchor ADDRESS (fix #14): a block of FUObjectItem (stride 0x18)
+    -- whose Object* fields point at the anchors/fillers. The anchor "Object" address sits at item[2]
+    -- (off 0x30). Two image structs exercise both layouts: GA (chunked: +0 = Objects** -> CT[0] ->
+    -- block; NumElements at +0x14) and GA2 (fixed: +0 = Objects* -> block directly; NumElements +0xC).
     local ITEM = 0x18
     local OBJF = alloc(0x60); wptr(OBJF, off.Obj_Class, A(CLS)) -- filler live object (name decodes "None")
     local BIG = alloc(0x600)                                   -- item[0..11] from offset 0
     local arrayBase = A(BIG)
     for kk = 0, 11 do
         local obj = (kk == 2 and SO1) or (kk == 5 and SO2) or (kk == 9 and SO3) or OBJF
-        wptr(BIG, kk * ITEM, A(obj))
+        wptr(BIG, kk * ITEM, A(obj))                           -- anchor Object addr lands at off 0x30
     end
     local CTB = alloc(0x40); wptr(CTB, 0, arrayBase)           -- CT[0] = arrayBase (chunk0)
     local ct0addr = A(CTB)
-    local GA = alloc(0x40); wptr(GA, 0, ct0addr); wu32(GA, 0x14, 50000) -- Objects**=&CT[0], NumElements
-    S.imgRegions = { { base = A(GA), size = 0x40 } }
-    S.oaStep, S.objArray = nil, nil
-    S.oRi, S.oPos = 1, 0
-    r, guard = "more", 0
-    while r == "more" and guard < 100000 do
-        r = scanObjArray(); guard = guard + 1
+    local GA = alloc(0x40); wptr(GA, 0, ct0addr); wu32(GA, 0x14, 50000) -- chunked: Objects**=&CT[0]
+
+    local function runObjScan(imgBase, imgSize)
+        S.imgRegions = { { base = imgBase, size = imgSize } }
+        S.oaStep, S.objArray, S.oaNoCoverage, S.anchorObjAddr = nil, nil, nil, nil
+        S.oRi, S.oPos = 1, 0
+        local rr, g2 = "more", 0
+        while rr == "more" and g2 < 100000 do
+            rr = scanObjArray(); g2 = g2 + 1
+        end
+        return rr == "found" and S.objArray ~= nil
     end
-    local objOk = (r == "found" and S.objArray ~= nil)
+
+    local objOk = runObjScan(A(GA), 0x40)
 
     -- fix #12: exercise the one-pass raw dump (writes are no-ops offline; S.sampled is populated).
     if objOk then pcall(sampleDump) end
+    local chunkedArr = S.objArray
+
+    -- Fixed-layout (FFixedUObjectArray) variant: Objects points straight at the item array.
+    local GA2 = alloc(0x40); wptr(GA2, 0, arrayBase); wu32(GA2, 0xC, 40000)
+    local fixedOk = runObjScan(A(GA2), 0x40)
+    local fixedArr = S.objArray
 
     local decoded = decodeName(A(SO1) + off.Obj_Name)
     return {
         sampled = S.sampled,
         gnamesOk = gnamesOk, gLayout = S.gLayout,
-        objOk = objOk, objNum = S.objArray and S.objArray.num,
-        itemSize = S.objArray and S.objArray.itemSize,
-        objConfirms = S.objArray and S.objArray.confirms,
-        objChunks = S.objArray and S.objArray.chunks,
+        objOk = objOk, objNum = chunkedArr and chunkedArr.num,
+        itemSize = chunkedArr and chunkedArr.itemSize,
+        objConfirms = chunkedArr and chunkedArr.confirms,
+        objChunks = chunkedArr and chunkedArr.chunks,
+        objFixed = chunkedArr and chunkedArr.fixed,
+        fixedOk = fixedOk, fixedLayout = fixedArr and fixedArr.fixed,
+        fixedNum = fixedArr and fixedArr.num,
         decoded = decoded,
         anchorStride = S.anchorStride, anchorShift = S.anchorShift,
         anchorDecode = S.anchorDecode, lastDump = S.lastDump, dumpErr = S.dumpErr,
