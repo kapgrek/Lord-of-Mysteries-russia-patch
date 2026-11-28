@@ -1324,6 +1324,129 @@ local function walkQuantum()
     return "done"
 end
 
+-- Raw layout dump (fix #12) ----------------------------------------------------
+-- Format len bytes from addr as an offset/hex/ascii listing (16 per line). Reads in SCAN_CHUNK
+-- slices via RPM, so an unreadable tail just truncates the block instead of faulting.
+local function hexDump(addr, len)
+    local lines, done = {}, 0
+    while done < len do
+        local want = len - done
+        if want > K.SCAN_CHUNK then want = K.SCAN_CHUNK end
+        local got = readChunk(addr + done, want)
+        local hs = S.ffi.string(S.scanBuf, got)
+        for o = 0, got - 1, 16 do
+            local hexp, asc = {}, {}
+            for j = 0, 15 do
+                if o + j < got then
+                    local b = hs:byte(o + j + 1)
+                    hexp[#hexp + 1] = string.format("%02X", b)
+                    asc[#asc + 1] = (b >= 32 and b < 127) and string.char(b) or "."
+                end
+            end
+            lines[#lines + 1] = string.format("  +%03X  %-47s  %s", done + o,
+                table.concat(hexp, " "), table.concat(asc))
+        end
+        if got < want then break end
+        done = done + got
+    end
+    return table.concat(lines, "\n")
+end
+
+local function u32line(addr, label)
+    local parts = {}
+    for o = 0, 0x1C, 4 do
+        parts[#parts + 1] = string.format("+%02X=%s", o, tostring(readU32(addr + o)))
+    end
+    return label .. " " .. table.concat(parts, " ")
+end
+
+-- One-pass raw dump of everything needed to calibrate the remaining offsets (objarray stride/base,
+-- UStruct layout, FField/FProperty layout), written unconditionally. Nothing has to parse: the peer
+-- derives the offsets offline from the hex plus whatever already decodes via the located pool.
+local function sampleDump()
+    local off = S.off
+    local arr = S.objArray
+
+    -- 1) GUObjectArray raw material.
+    do
+        local ct0 = arr.objects
+        local chunk0 = readPtr(ct0)
+        local lines = {
+            "[AbsruUsmapDump] objarray raw @ " .. stampNow(),
+            string.format("struct=0x%X objects(CT0)=0x%X itemSize=0x%X num=%s chunks=%s confirms=%s",
+                tonumber(arr.base), tonumber(ct0), arr.itemSize, tostring(arr.num),
+                tostring(arr.chunks), tostring(arr.confirms)),
+            "cell_stride candidates: try 0x10 and 0x18 (this run used 0x" .. string.format("%X", arr.itemSize) .. ")",
+            u32line(tonumber(arr.base), "struct u32[0x00..0x1C]:"),
+            "  (FChunkedFixedUObjectArray: +0x10 MaxElements, +0x14 NumElements, +0x18 MaxChunks, +0x1C NumChunks)",
+            "", "chunk-table base (CT0) 256 bytes:",
+            hexDump(tonumber(ct0), 256),
+            "", "chunk[0] " .. (chunk0 ~= nil and string.format("0x%X", tonumber(chunk0)) or "nil") .. " 256 bytes:",
+            chunk0 ~= nil and hexDump(tonumber(chunk0), 256) or "  <nil>",
+            "",
+        }
+        pcall(writeFile, "usmap_arr.txt", table.concat(lines, "\n"))
+    end
+
+    -- 2) ~5 distinct live objects (class ptr at +0x10, name decodes via the pool).
+    local samples = {}
+    local lines2 = { "[AbsruUsmapDump] object samples @ " .. stampNow(), "" }
+    local i, scanned = 0, 0
+    while #samples < 5 and i < arr.num and scanned < 20000 do
+        local objAddr = objectAt(i)
+        scanned = scanned + 1
+        if objAddr ~= nil and tonumber(objAddr) ~= 0 then
+            local cname, classPtr = objClassName(objAddr)
+            local nm = objName(objAddr)
+            if cname ~= nil and nm ~= nil and classPtr ~= nil then
+                samples[#samples + 1] = { addr = tonumber(objAddr), name = nm, cls = cname,
+                    classPtr = tonumber(classPtr), index = i }
+                lines2[#lines2 + 1] = string.format("object[%d] addr=0x%X name=%s class=%s classPtr=0x%X",
+                    i, tonumber(objAddr), tostring(nm), tostring(cname), tonumber(classPtr))
+                lines2[#lines2 + 1] = hexDump(tonumber(objAddr), 0x80)
+                lines2[#lines2 + 1] = ""
+            end
+        end
+        i = i + 1
+    end
+    pcall(writeFile, "usmap_objsample.txt", table.concat(lines2, "\n"))
+
+    -- 3) 1-2 UStruct/UClass: raw 0x200, plus the targets of candidate Super/Children/Props pointer
+    --    slots so their offsets (and 4) a child FField/FProperty) can be read off the hex.
+    local STRUCTISH = { Class = true, ScriptStruct = true, Function = true,
+        BlueprintGeneratedClass = true, WidgetBlueprintGeneratedClass = true }
+    local lines3 = { "[AbsruUsmapDump] UStruct raw @ " .. stampNow(), "" }
+    local lines4 = { "[AbsruUsmapDump] candidate child FField/FProperty targets @ " .. stampNow(), "" }
+    local structsDumped = 0
+    for _, s in ipairs(samples) do
+        if structsDumped < 2 and (STRUCTISH[s.cls] or STRUCT_CLASSES[s.cls]) then
+            structsDumped = structsDumped + 1
+            lines3[#lines3 + 1] = string.format("UStruct addr=0x%X name=%s class=%s", s.addr, s.name, s.cls)
+            lines3[#lines3 + 1] = hexDump(s.addr, 0x200)
+            lines3[#lines3 + 1] = ""
+            -- follow every aligned pointer in 0x40..0x90 and dump 0x80 of its target (Super is a
+            -- UStruct*, Children a UField*, ChildProperties an FField* -> a FProperty).
+            for o = 0x40, 0x90, 8 do
+                local p = readPtr(s.addr + o)
+                if p ~= nil then
+                    local pn = tonumber(p)
+                    if pn >= K.PTR_MIN and pn <= K.PTR_MAX then
+                        lines4[#lines4 + 1] = string.format("from UStruct 0x%X +0x%02X -> 0x%X:", s.addr, o, pn)
+                        lines4[#lines4 + 1] = hexDump(pn, 0x80)
+                        lines4[#lines4 + 1] = ""
+                    end
+                end
+            end
+        end
+    end
+    if structsDumped == 0 then
+        lines3[#lines3 + 1] = "no UStruct/UClass among the first samples (see usmap_objsample.txt)"
+    end
+    pcall(writeFile, "usmap_struct.txt", table.concat(lines3, "\n"))
+    pcall(writeFile, "usmap_prop.txt", table.concat(lines4, "\n"))
+    S.sampled = { samples = #samples, structs = structsDumped }
+end
+
 -- Progress / probe files -------------------------------------------------------
 
 local function writeProbe()
@@ -1426,6 +1549,11 @@ local function writeProbe()
             .. " chunks=" .. tostring(a.chunks) .. " confirms=" .. tostring(a.confirms)
     else
         lines[#lines + 1] = "objarray=nil"
+    end
+    if S.sampled ~= nil then
+        lines[#lines + 1] = "sampled objects=" .. tostring(S.sampled.samples)
+            .. " structs=" .. tostring(S.sampled.structs)
+            .. " (see usmap_arr/objsample/struct/prop.txt)"
     end
     lines[#lines + 1] = "counts structs=" .. tostring(S.structs) .. " enums=" .. tostring(S.enums)
         .. " scanned=" .. tostring(S.objScanned)
@@ -1729,6 +1857,14 @@ local function tick()
     if S.phase == "objarray" then
         local r = scanObjArray()
         if r == "found" then
+            if S.sampleMode then
+                -- fix #12: one-pass raw dump of the remaining layout, then stop (no walk).
+                pcall(sampleDump)
+                writeProbe()
+                writeProgress("sampled (UsmapSample -> dumped usmap_arr/objsample/struct/prop.txt, stopped)")
+                S.done = true
+                return
+            end
             S.phase = "walk"
             writeProbe()
         elseif r == "more" then
@@ -1824,6 +1960,7 @@ function M._SelfTestScan()
     -- Seed UObjects: Obj_Name = comparison index (at 0x18), Obj_Class (0x10) a pointer to a UClass --
     -- so itemObject() accepts them as live objects during the address-based GUObjectArray search.
     local CLS = alloc(0x40) -- a fake UClass the anchors/fillers point at via Obj_Class
+    wu32(CLS, off.Obj_Name, within.Class) -- its name decodes to "Class" so the sampleDump struct path runs
     local SO1 = alloc(0x60); wu32(SO1, off.Obj_Name, within.Object); wptr(SO1, off.Obj_Class, A(CLS))
     local SO2 = alloc(0x60); wu32(SO2, off.Obj_Name, within.Actor); wptr(SO2, off.Obj_Class, A(CLS))
     local SO3 = alloc(0x60); wu32(SO3, off.Obj_Name, within.Class); wptr(SO3, off.Obj_Class, A(CLS))
@@ -1873,8 +2010,12 @@ function M._SelfTestScan()
     end
     local objOk = (r == "found" and S.objArray ~= nil)
 
+    -- fix #12: exercise the one-pass raw dump (writes are no-ops offline; S.sampled is populated).
+    if objOk then pcall(sampleDump) end
+
     local decoded = decodeName(A(SO1) + off.Obj_Name)
     return {
+        sampled = S.sampled,
         gnamesOk = gnamesOk, gLayout = S.gLayout,
         objOk = objOk, objNum = S.objArray and S.objArray.num,
         itemSize = S.objArray and S.objArray.itemSize,
@@ -1902,6 +2043,7 @@ function M.Start(loader, runtimeFixes, version, diag)
     S.offOverride = type(df.UsmapOffsets) == "table" and df.UsmapOffsets or nil
     S.scanEnabled = df.UsmapScan == true          -- off => fast calibrate-only run (prints table, stops)
     S.scanPrivatePool = df.UsmapScanPrivate == true  -- on => also scan heap for the pool (slow fallback)
+    S.sampleMode = df.UsmapSample == true          -- on => after objarray, dump raw layout material & stop
 
     local library = importSafe("LuaFunctionLibrary")
     if library ~= nil and type(library.SaveStringContentToFile) == "function" then
