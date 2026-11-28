@@ -578,9 +578,13 @@ local function calibrateOffsets()
             nameOff = off
         end
     end
-    if nameOff ~= nil then S.off.Obj_Name = nameOff end
+    -- A pinned Obj_Name (UsmapOffsets in absoluteru_dev.lua) wins: keep the user's choice, still
+    -- print the table so it can be re-checked. Otherwise apply the auto-detected NAME? offset.
+    local pinned = S.offOverride ~= nil and type(S.offOverride.Obj_Name) == "number"
+    if nameOff ~= nil and not pinned then S.off.Obj_Name = nameOff end
     table.insert(body, 1, "offtable Obj_Name=" .. string.format("0x%X", S.off.Obj_Name)
-        .. (nameOff == nil and " (NOT calibrated -> default; inspect NAME? rows)" or " (calibrated)")
+        .. (pinned and " (pinned via UsmapOffsets)"
+            or (nameOff == nil and " (NOT calibrated -> default; inspect NAME? rows)" or " (auto-calibrated)"))
         .. " | defaults Obj_Class=" .. string.format("0x%X", S.off.Obj_Class)
         .. " Obj_InternalIndex=" .. string.format("0x%X", S.off.Obj_InternalIndex)
         .. " (confirm vs ptr?/idx? rows)")
@@ -668,6 +672,16 @@ local function readChunk(addr, want)
     return tonumber(S.readN[0]) or 0
 end
 
+-- When the user pinned a layout value via UsmapOffsets (absoluteru_dev.lua), the calibration tries
+-- only that value; otherwise it sweeps the default candidate list. Lets the peer fix Name_Stride /
+-- Name_HdrShift / Name_BlockBits from the offset table without a code change.
+local function variantsFor(overrideKey, defaults)
+    if S.offOverride ~= nil and type(S.offOverride[overrideKey]) == "number" then
+        return { S.offOverride[overrideKey] }
+    end
+    return defaults
+end
+
 -- Step 1 of GNames: page-scan the heap (private RW) for the anchor seed's name string,
 -- preceded by a valid FNameEntry length header. A hit gives the entry's address AND
 -- calibrates the header shift (how Len is packed), with no guess about where GNames is.
@@ -704,7 +718,7 @@ local function scanNames()
                     if p >= 3 then
                         local h = s:byte(p - 2) + s:byte(p - 1) * 256
                         if (h % 2) == 0 then
-                            for _, shift in ipairs(K.HDR_SHIFTS) do
+                            for _, shift in ipairs(variantsFor("Name_HdrShift", K.HDR_SHIFTS)) do
                                 if floor(h / (2 ^ shift)) == need then
                                     local entryBase = chunkAddr + (p - 1) - 2
                                     local key = tonumber(entryBase)
@@ -750,21 +764,33 @@ end
 -- Blocks[block] pointer for the anchor name. For each Blocks-offset variant, derive the
 -- FNamePool base, set the layout, and require >=2 seeds to decode to their known names.
 local function tryPool(A, info)
-    for _, nb in ipairs(K.NAME_BLOCKS_VARIANTS) do
+    local bb = (S.offOverride and tonumber(S.offOverride.Name_BlockBits)) or K.BLOCKBITS
+    for _, nb in ipairs(variantsFor("Name_Blocks", K.NAME_BLOCKS_VARIANTS)) do
         S.gnames = A - nb - info.block * 8
         S.off.Name_Blocks = nb
         S.off.Name_Stride = info.stride
         S.off.Name_HdrShift = info.shift
-        S.off.Name_BlockBits = K.BLOCKBITS
+        S.off.Name_BlockBits = bb
         local ok = 0
         for _, seed in ipairs(S.seeds) do
             if decodeName(seed.addr + S.off.Obj_Name) == seed.name then
                 ok = ok + 1
             end
         end
+        -- Record the first pool candidate's per-seed decode so the probe shows block-level results
+        -- (name/block/within/decoded) even if validation fails -- point at the next calibration step.
+        if S.poolDecode == nil then
+            local rows = { "pool candidate A=" .. string.format("0x%X", tonumber(A))
+                .. " nb=" .. string.format("0x%X", nb) .. " gnames=" .. string.format("0x%X", tonumber(S.gnames)) }
+            for _, seed in ipairs(S.seeds) do
+                local d = decodeName(seed.addr + S.off.Obj_Name)
+                rows[#rows + 1] = "    " .. tostring(seed.name) .. " -> " .. (d ~= nil and d or "nil")
+            end
+            S.poolDecode = rows
+        end
         if ok >= 2 then
             S.gLayout = { Name_Blocks = nb, Name_Stride = info.stride, Name_HdrShift = info.shift,
-                Name_BlockBits = K.BLOCKBITS, gnames = string.format("0x%X", tonumber(S.gnames)),
+                Name_BlockBits = bb, gnames = string.format("0x%X", tonumber(S.gnames)),
                 validated = ok, via_entry = string.format("0x%X", tonumber(info.entry)) }
             return true
         end
@@ -780,23 +806,26 @@ end
 local function scanPool()
     if S.poolTargets == nil then
         local targets = {}
-        local block = floor(S.anchorComp / (2 ^ K.BLOCKBITS))
-        local within = S.anchorComp % (2 ^ K.BLOCKBITS)
+        local bb = (S.offOverride and tonumber(S.offOverride.Name_BlockBits)) or K.BLOCKBITS
+        local block = floor(S.anchorComp / (2 ^ bb))
+        local within = S.anchorComp % (2 ^ bb)
         for _, hit in ipairs(S.nameHits) do
-            for _, stride in ipairs(K.STRIDE_VARIANTS) do
+            for _, stride in ipairs(variantsFor("Name_Stride", K.STRIDE_VARIANTS)) do
                 local target = hit.entry - within * stride
                 targets[tonumber(target)] = { entry = hit.entry, shift = hit.shift,
                     stride = stride, block = block, within = within }
             end
         end
         S.poolTargets = targets
-        -- Scan the exe image first (the FNamePool struct is usually a global there), then private
-        -- memory: some builds place the pool / its Blocks array on the heap, so the Blocks[block]
-        -- pointer only appears in private regions. Image-only would then find stray copies of
-        -- Blocks[0] that decode just the block-0 anchor (ok<2) and miss the real struct.
+        -- The FNamePool struct is a global in the exe image, where Blocks[block] (a heap pointer)
+        -- is stored inline -- so scan IMAGE ONLY by default: fast, bounded, no whole-heap grind.
+        -- Private memory is only scanned when the user sets UsmapScanPrivate=true (fallback for a
+        -- build that heap-allocates the pool). This keeps a scan run to seconds, not minutes.
         local combined = {}
         for _, e in ipairs(S.imgRegions) do combined[#combined + 1] = e end
-        for _, e in ipairs(S.privRegions) do combined[#combined + 1] = e end
+        if S.scanPrivatePool then
+            for _, e in ipairs(S.privRegions) do combined[#combined + 1] = e end
+        end
         S.poolRegions = combined
         S.pRi, S.pPos = 1, 0
     end
@@ -1171,6 +1200,11 @@ local function writeProbe()
             lines[#lines + 1] = l
         end
     end
+    if S.poolDecode ~= nil then
+        for _, l in ipairs(S.poolDecode) do
+            lines[#lines + 1] = l
+        end
+    end
     if S.gLayout ~= nil then
         local g = S.gLayout
         lines[#lines + 1] = "gLayout gnames=" .. tostring(g.gnames)
@@ -1193,6 +1227,41 @@ local function writeProbe()
         .. " scanned=" .. tostring(S.objScanned)
     lines[#lines + 1] = ""
     pcall(writeFile, "usmap_probe.txt", table.concat(lines, "\n"))
+end
+
+-- Dedicated, immediate calibration dump: the full Obj_Name offset table plus the current offsets
+-- and exactly what to put in absoluteru_dev.lua. Written right after calibrateOffsets so the data
+-- is in a file in milliseconds -- no dependence on finishing (or even starting) the pool scan.
+local function writeCalib()
+    local off = S.off
+    local lines = {
+        "[AbsruUsmapDump] offset calibration",
+        "at=" .. stampNow(),
+        "mode=" .. (S.scanEnabled and "scan (UsmapScan=true)" or "calibrate-only (set UsmapScan=true to scan)"),
+    }
+    if S.seeds ~= nil then
+        for _, seed in ipairs(S.seeds) do
+            lines[#lines + 1] = "  seed " .. tostring(seed.name)
+                .. " addr=" .. string.format("0x%X", tonumber(seed.addr) or 0)
+        end
+    end
+    lines[#lines + 1] = "current offsets: Obj_Name=" .. string.format("0x%X", off.Obj_Name)
+        .. " Obj_Class=" .. string.format("0x%X", off.Obj_Class)
+        .. " Obj_InternalIndex=" .. string.format("0x%X", off.Obj_InternalIndex)
+        .. " Name_Blocks=" .. string.format("0x%X", off.Name_Blocks)
+        .. " Name_Stride=" .. tostring(off.Name_Stride)
+        .. " Name_HdrShift=" .. tostring(off.Name_HdrShift)
+        .. " Name_BlockBits=" .. tostring(off.Name_BlockBits)
+    if S.offTable ~= nil then
+        for _, l in ipairs(S.offTable) do
+            lines[#lines + 1] = l
+        end
+    end
+    lines[#lines + 1] = "next: pick the NAME? row as Obj_Name, then in absoluteru_dev.lua set"
+    lines[#lines + 1] = "  UsmapOffsets = { Obj_Name = 0x.., Name_Stride = 2, Name_HdrShift = 6, Name_BlockBits = 16 }"
+    lines[#lines + 1] = "  UsmapScan = true   -- (optional) UsmapScanPrivate = true to also scan heap for the pool"
+    lines[#lines + 1] = ""
+    pcall(writeFile, "usmap_calib.txt", table.concat(lines, "\n"))
 end
 
 local function writeProgress(status)
@@ -1416,6 +1485,22 @@ local function tick()
             writeError("seeds", "fewer than 2 slua anchor objects resolved (need raw addresses)")
             return
         end
+        S.phase = "calib"
+        schedule(K.STEP_SEC, tick)
+        return
+    end
+    if S.phase == "calib" then
+        -- Pure fixed-address reads on the anchors (milliseconds, no memory scan). Write the offset
+        -- table immediately, then STOP unless UsmapScan is set -- so the first run is a ~5 s probe,
+        -- not a multi-minute pool scan, and the calibration data always lands in a file.
+        pcall(calibrateOffsets)
+        writeProbe()
+        pcall(writeCalib)
+        if not S.scanEnabled then
+            writeProgress("calibrated (UsmapScan not set -> stopped before pool scan; see usmap_calib.txt)")
+            S.done = true
+            return
+        end
         S.phase = "gnames"
         schedule(K.STEP_SEC, tick)
         return
@@ -1587,6 +1672,8 @@ function M.Start(loader, runtimeFixes, version, diag)
     S.version = tostring(version)
     S.budgetMs = math.max(2, tonumber(df.UsmapBudgetMs) or 10)
     S.offOverride = type(df.UsmapOffsets) == "table" and df.UsmapOffsets or nil
+    S.scanEnabled = df.UsmapScan == true          -- off => fast calibrate-only run (prints table, stops)
+    S.scanPrivatePool = df.UsmapScanPrivate == true  -- on => also scan heap for the pool (slow fallback)
 
     local library = importSafe("LuaFunctionLibrary")
     if library ~= nil and type(library.SaveStringContentToFile) == "function" then
