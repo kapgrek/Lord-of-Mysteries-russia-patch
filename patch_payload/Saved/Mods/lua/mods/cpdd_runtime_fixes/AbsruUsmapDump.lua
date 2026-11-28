@@ -78,6 +78,7 @@ local K = {
     BLOCKBITS = 16,           -- FNameEntryId: comp >> 16 = block, comp & 0xFFFF = offset
     PTR_MIN = 0x10000,        -- plausible user-space heap/image pointer range (prefilter)
     PTR_MAX = 0x7FFFFFFFFFFF,
+    COMP_MAX = 0x200000,      -- FName index sanity cap for Obj_Name calibration (core names are small)
     -- Calibrated during the GNames search; these are the candidate sets tried on the anchors.
     NAME_BLOCKS_VARIANTS = { 0x10, 0x08, 0x00, 0x18, 0x20, 0x30 },
     STRIDE_VARIANTS = { 2, 4 },
@@ -517,6 +518,75 @@ local function calibrateAnchors()
     S.anchorDecode = lines
 end
 
+-- Candidate UObject field offsets to probe on the anchors (0x08..0x40, step 4).
+local OFF_CANDS = {
+    0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40,
+}
+
+-- Calibrate the UObject layout on the three UClass anchors BEFORE the pool search. A wrong
+-- Obj_Name makes comp (FName ComparisonIndex) read a pointer or garbage, which poisons the whole
+-- GNames search (TASK-057 fix #4 probe: comp read as 0 / a pointer / 29729-block garbage). For
+-- each candidate offset we read uint32 at +off (comp) and +off+4 (FName.Number) and a pointer at
+-- +off for Object/Actor/Class, classify the offset, and -- preferring the standard slots -- pick
+-- Obj_Name (comp small, nonzero, distinct, Number==0), Obj_Class (a plausible pointer) and
+-- Obj_InternalIndex (small, nonzero). The full table goes to usmap_probe.txt to disambiguate.
+local function calibrateOffsets()
+    if S.offCalibrated then
+        return
+    end
+    S.offCalibrated = true
+    local seeds = S.seeds
+    if seeds == nil or #seeds < 3 then
+        S.offTable = { "offtable: need 3 UClass anchors (have "
+            .. tostring(seeds and #seeds or 0) .. "), kept defaults" }
+        return
+    end
+    -- Only Obj_Name is auto-applied: its signature (small + distinct + Number==0 across all three
+    -- anchors) is a strong discriminator. Obj_Class / Obj_InternalIndex are only CLASSIFIED in the
+    -- table (ptr? / idx?) -- many offsets look plausible there, so auto-picking would be a worse
+    -- guess than the defaults; adjust them via UsmapOffsets from the table if the defaults look off.
+    local nameOff
+    local body = {}
+    for _, off in ipairs(OFF_CANDS) do
+        local c1 = readU32(seeds[1].addr + off)
+        local c2 = readU32(seeds[2].addr + off)
+        local c3 = readU32(seeds[3].addr + off)
+        local n1 = readU32(seeds[1].addr + off + 4)
+        local n2 = readU32(seeds[2].addr + off + 4)
+        local n3 = readU32(seeds[3].addr + off + 4)
+        local p1 = readPtr(seeds[1].addr + off)
+        local p2 = readPtr(seeds[2].addr + off)
+        local p3 = readPtr(seeds[3].addr + off)
+        local nonZero = c1 ~= nil and c2 ~= nil and c3 ~= nil and c1 > 0 and c2 > 0 and c3 > 0
+        local small = nonZero and c1 < K.COMP_MAX and c2 < K.COMP_MAX and c3 < K.COMP_MAX
+        local distinct = c1 ~= c2 and c2 ~= c3 and c1 ~= c3
+        local numZero = n1 == 0 and n2 == 0 and n3 == 0
+        local function okPtr(p)
+            return p ~= nil and tonumber(p) >= K.PTR_MIN and tonumber(p) <= K.PTR_MAX
+        end
+        local isPtr = okPtr(p1) and okPtr(p2) and okPtr(p3)
+        local tags = {}
+        if small and distinct and numZero then tags[#tags + 1] = "NAME?" end
+        if nonZero and (c1 < K.OBJ_MAX and c2 < K.OBJ_MAX and c3 < K.OBJ_MAX) and not isPtr then
+            tags[#tags + 1] = "idx?"
+        end
+        if isPtr then tags[#tags + 1] = "ptr?" end
+        body[#body + 1] = string.format("  off=0x%02X O=%s A=%s C=%s num0=%s ptr=%s %s", off,
+            tostring(c1), tostring(c2), tostring(c3), tostring(numZero), tostring(isPtr),
+            #tags > 0 and table.concat(tags, ",") or "-")
+        if small and distinct and numZero and (nameOff == nil or off == 0x18) then
+            nameOff = off
+        end
+    end
+    if nameOff ~= nil then S.off.Obj_Name = nameOff end
+    table.insert(body, 1, "offtable Obj_Name=" .. string.format("0x%X", S.off.Obj_Name)
+        .. (nameOff == nil and " (NOT calibrated -> default; inspect NAME? rows)" or " (calibrated)")
+        .. " | defaults Obj_Class=" .. string.format("0x%X", S.off.Obj_Class)
+        .. " Obj_InternalIndex=" .. string.format("0x%X", S.off.Obj_InternalIndex)
+        .. " (confirm vs ptr?/idx? rows)")
+    S.offTable = body
+end
+
 local function objName(objAddr)
     return decodeName(objAddr + S.off.Obj_Name)
 end
@@ -778,6 +848,7 @@ local function scanGNames()
         return "none"
     end
     if S.gstep == nil then
+        pcall(calibrateOffsets) -- fix the UObject offsets on the anchors before anything reads comp
         S.gstep = "names"
         S.nRi, S.nPos = 1, 0
     end
@@ -1073,6 +1144,13 @@ local function writeProbe()
         local all = table.concat(S.anchorMeta, ",")
         if #all > 1500 then all = all:sub(1, 1500) .. "..." end
         lines[#lines + 1] = "  anchor_meta_all=" .. all
+    end
+    -- UObject offset calibration table (fix #5): per candidate offset, the comp read on the three
+    -- anchors and whether it looks like an FName index / pointer -- this is how Obj_Name is chosen.
+    if S.offTable ~= nil then
+        for _, l in ipairs(S.offTable) do
+            lines[#lines + 1] = l
+        end
     end
     -- GNames calibration state: which sub-step, how many name anchors, resolved layout.
     if S.anchorComp ~= nil then
@@ -1439,19 +1517,27 @@ function M._SelfTestScan()
 
     -- Name block: FNameEntry = u16 header (Len<<6, bIsWide=0) then the ANSI name.
     local NB = alloc(256)
-    wu16(NB, 0, 4 * 64); wstr(NB, 2, "None")    -- within=2 (comp=2) -- unused filler entry
+    wu16(NB, 0, 4 * 64); wstr(NB, 2, "None")     -- filler entry
     wu16(NB, 8, 6 * 64); wstr(NB, 10, "Object")  -- entry at +8  -> within=4  (comp=4)
     wu16(NB, 24, 5 * 64); wstr(NB, 26, "Actor")  -- entry at +24 -> within=12 (comp=12)
+    wu16(NB, 40, 5 * 64); wstr(NB, 42, "Class")  -- entry at +40 -> within=20 (comp=20)
     -- FNamePool: Blocks[0] -> the name block.
     local FP = alloc(0x100)
     wptr(FP, off.Name_Blocks, A(NB))
-    -- Seed UObjects: Obj_Name = comparison index, Obj_InternalIndex for the GUObjectArray walk.
+    -- Seed UObjects: Obj_Name = comparison index (at 0x18, Number at 0x1C stays 0 from zero-fill),
+    -- Obj_InternalIndex at 0x0C for the GUObjectArray walk. Three anchors so calibrateOffsets runs.
     local SO1 = alloc(0x40); wu32(SO1, off.Obj_Name, 4); wu32(SO1, off.Obj_InternalIndex, 7)
     local SO2 = alloc(0x40); wu32(SO2, off.Obj_Name, 12)
+    local SO3 = alloc(0x40); wu32(SO3, off.Obj_Name, 20)
 
-    S.seeds = { { addr = A(SO1), name = "Object" }, { addr = A(SO2), name = "Actor" } }
+    S.seeds = {
+        { addr = A(SO1), name = "Object" },
+        { addr = A(SO2), name = "Actor" },
+        { addr = A(SO3), name = "Class" },
+    }
     S.privRegions = { { base = A(NB), size = 256 } }
     S.imgRegions = { { base = A(FP), size = 0x100 } }
+    S.offCalibrated = nil
     S.gstep, S.anchorComp, S.anchorName = nil, nil, nil
     S.gnames, S.poolTargets, S.gLayout = nil, nil, nil
     S.nameHits, S.seenHit = {}, {}
@@ -1483,7 +1569,8 @@ function M._SelfTestScan()
         itemSize = S.objArray and S.objArray.itemSize,
         decoded = decoded,
         anchorStride = S.anchorStride, anchorShift = S.anchorShift,
-        anchorDecode = S.anchorDecode, _keep = keep,
+        anchorDecode = S.anchorDecode,
+        objNameOff = S.off.Obj_Name, offTable = S.offTable, _keep = keep,
     }
 end
 
