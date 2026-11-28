@@ -73,6 +73,7 @@ local K = {
     NAME_MAX = 1024,          -- sanity cap on a decoded FName length
     OBJ_MAX = 4000000,        -- sanity cap on GUObjectArray NumElements
     CHUNK_ELEMS = 65536,      -- FChunkedFixedUObjectArray elements per chunk
+    MAX_CHUNKS = 65536,       -- sanity cap on chunk-table length while reconstructing it
     PROP_DEPTH = 8,           -- max recursion for nested property types
     MAX_NAME_HITS = 64,       -- cap on candidate FNameEntry anchors before the pool search
     BLOCKBITS = 16,           -- FNameEntryId: comp >> 16 = block, comp & 0xFFFF = offset
@@ -963,61 +964,50 @@ local function scanGNames()
     return scanPool()
 end
 
--- FChunkedFixedUObjectArray: Objects[idx] = Chunks[idx/CHUNK][idx%CHUNK], each item itemSize bytes
--- with the UObject* at +0. Returns that UObject* for a given index and item size (nil on a bad read).
-local function objItemPtr(objectsPtr, idx, itemSize)
-    local chunkPtr = readPtr(objectsPtr + floor(idx / K.CHUNK_ELEMS) * 8)
-    if chunkPtr == nil then
-        return nil
-    end
-    return readPtr(chunkPtr + (idx % K.CHUNK_ELEMS) * itemSize)
+-- fix #11: locate GUObjectArray by anchor ADDRESS (InternalIndex is not recoverable on these
+-- anchors -- no offset reads three small distinct values). An FUObjectItem is
+-- { UObject* Object; int32 Flags, ClusterRootIndex, SerialNumber } (itemSize 0x18, or 0x10/0x20 on
+-- other builds); the chunk table (Objects**) points at chunk blocks of these items.
+
+-- A live FUObjectItem reads a UObject* whose Obj_Class slot is itself a heap pointer. Returns that
+-- UObject* when the item looks live, else nil (empty/garbage) -- used to delimit chunk blocks.
+local function itemObject(itemBase)
+    local o = readPtr(itemBase)
+    if o == nil then return nil end
+    local on = tonumber(o)
+    if on < K.PTR_MIN or on > K.PTR_MAX then return nil end
+    local cls = readPtr(on + S.off.Obj_Class)
+    if cls == nil then return nil end
+    local cn = tonumber(cls)
+    if cn < K.PTR_MIN or cn > K.PTR_MAX then return nil end
+    return o
 end
 
--- Confirms a GUObjectArray candidate: structAddr holds objectsPtr (Objects field at +0); Num at
--- +0x14 (fallback +0x0C). The seed's InternalIndex must round-trip to the seed's address, and -- so
--- a stray pointer table does not pass -- at least one MORE anchor's InternalIndex must round-trip to
--- its own address (2+ anchors), unless only one anchor carries a usable index.
-local function tryObjArray(structAddr, objectsPtr, idx, seedAddr)
-    local num = readU32(structAddr + 0x14) or readU32(structAddr + 0x0C)
-    if num == nil or num <= idx or num > K.OBJ_MAX then
-        return nil
-    end
-    for _, itemSize in ipairs({ 24, 16, 32 }) do
-        local objPtr = objItemPtr(objectsPtr, idx, itemSize)
-        if objPtr ~= nil and tonumber(objPtr) == tonumber(seedAddr) then
-            -- Cross-check further anchors: each one's own InternalIndex -> its own address.
-            local confirms, eligible = 1, 0
-            for s = 2, #S.seeds do
-                local sidx = readU32(S.seeds[s].addr + S.off.Obj_InternalIndex)
-                if sidx ~= nil and sidx > 0 and sidx < num then
-                    eligible = eligible + 1
-                    local p = objItemPtr(objectsPtr, sidx, itemSize)
-                    if p ~= nil and tonumber(p) == tonumber(S.seeds[s].addr) then
-                        confirms = confirms + 1
-                    end
-                end
-            end
-            if confirms >= 2 or eligible == 0 then
-                return { base = structAddr, objects = objectsPtr, num = num, itemSize = itemSize,
-                    idx = idx, confirms = confirms }
-            end
-        end
-    end
-    return nil
+-- A plausible chunk base: points at two consecutive live FUObjectItems of the given item size.
+local function isChunkBase(ptr, itemSize)
+    if ptr == nil then return false end
+    local n = tonumber(ptr)
+    if n < K.PTR_MIN or n > K.PTR_MAX then return false end
+    return itemObject(n) ~= nil and itemObject(n + itemSize) ~= nil
 end
 
--- Page-scan image (then heap) for GUObjectArray: a plausible pointer slot is a candidate
--- Objects field; tryObjArray confirms it leads to the seed object. Strictly budgeted.
-local function scanObjArray()
-    local seed = S.seeds[1]
-    if S.objIdx == nil then
-        S.objIdx = readU32(seed.addr + S.off.Obj_InternalIndex)
+-- Backward-walk an FUObjectItem array from a cell to its block base (bounded by one chunk). The
+-- anchors are core UClasses registered very early, so their index is low and this is cheap.
+local function chunkBaseOf(cell, itemSize)
+    local b = cell
+    for _ = 1, K.CHUNK_ELEMS do
+        local prev = b - itemSize
+        if itemObject(prev) ~= nil then b = prev else break end
     end
-    local idx = S.objIdx
-    if idx == nil or idx <= 0 then
-        return "none"
-    end
-    local regions = S.scanRegions
+    return b
+end
+
+-- Budgeted, resumable scan of `regions` for an 8-byte slot where pred(value, slotAddr) is truthy.
+-- Returns that truthy value (caller inspects it), "more" when the frame budget is hit (resume with
+-- the saved S.oRi/S.oPos cursor), or "done" when the regions are exhausted. pred must not return the
+-- strings "more"/"done".
+local function scanSlots(pred, regions)
+    regions = regions or S.scanRegions
     local deadline = nowMs() + S.scanBudgetMs
     local ri, pos = S.oRi, S.oPos
     while ri <= #regions do
@@ -1032,14 +1022,10 @@ local function scanObjArray()
             if slots > 0 then
                 local arr = S.ffi.cast("uint64_t*", S.scanBuf)
                 for i = 0, slots - 1 do
-                    local v = tonumber(arr[i])
-                    if v ~= nil and v >= K.PTR_MIN and v <= K.PTR_MAX and (v % 8) == 0 then
-                        local hit = tryObjArray(chunkAddr + i * 8, arr[i], idx, seed.addr)
-                        if hit ~= nil then
-                            S.objArray = hit
-                            S.oRi, S.oPos = ri, pos
-                            return "found"
-                        end
+                    local res = pred(tonumber(arr[i]), chunkAddr + i * 8)
+                    if res then
+                        S.oRi, S.oPos = ri, pos
+                        return res
                     end
                 end
             end
@@ -1059,6 +1045,126 @@ local function scanObjArray()
         pos = 0
     end
     S.oRi, S.oPos = ri, pos
+    return "done"
+end
+
+local OA_ITEM_SIZES = { 0x18, 0x10, 0x20 }
+
+-- Locate GUObjectArray without InternalIndex, in resumable sub-steps:
+--   cell   -- scan all regions for each seed's address AS an Object* that sits inside an item array;
+--   base   -- backward-walk the first anchor's cell to its chunk block base;
+--   ctslot -- scan all regions for the chunk-table slot that stores that base;
+--   table  -- reconstruct the chunk table (Objects**), require a 2nd anchor in it, then
+--   struct -- find NumElements from the image-resident array struct (best-effort), and finish.
+local function scanObjArray()
+    if #S.seeds < 1 then
+        return "none"
+    end
+    local seed1 = S.seeds[1]
+    if S.oaStep == nil then
+        S.oaStep, S.oRi, S.oPos = "cell", 1, 0
+        S.oaCells = {}
+    end
+
+    if S.oaStep == "cell" then
+        local want = {}
+        for _, s in ipairs(S.seeds) do want[tonumber(s.addr)] = s end
+        local r = scanSlots(function(v, slot)
+            local s = want[v]
+            if s == nil or S.oaCells[s.name] ~= nil then return nil end
+            for _, isz in ipairs(OA_ITEM_SIZES) do
+                if (itemObject(slot + isz) ~= nil and itemObject(slot + 2 * isz) ~= nil)
+                    or (itemObject(slot - isz) ~= nil and itemObject(slot - 2 * isz) ~= nil) then
+                    S.oaCells[s.name] = { cell = slot, isz = isz }
+                    break
+                end
+            end
+            return nil -- never stop early: collect every anchor cell in this full pass
+        end)
+        if r == "more" then return "more" end
+        local c1 = S.oaCells[seed1.name]
+        if c1 == nil then return "none" end
+        S.oaCell, S.oaItemSize = c1.cell, c1.isz
+        S.oaStep, S.oaB, S.oaBackN = "base", c1.cell, 0
+    end
+
+    if S.oaStep == "base" then
+        local deadline = nowMs() + S.scanBudgetMs
+        while S.oaBackN < K.CHUNK_ELEMS do
+            local prev = S.oaB - S.oaItemSize
+            if itemObject(prev) ~= nil then
+                S.oaB, S.oaBackN = prev, S.oaBackN + 1
+            else
+                break
+            end
+            if nowMs() >= deadline then return "more" end
+        end
+        S.oaStep, S.oRi, S.oPos = "ctslot", 1, 0
+    end
+
+    if S.oaStep == "ctslot" then
+        local target = tonumber(S.oaB)
+        local r = scanSlots(function(v, slot)
+            if v == target then return { slot = slot } end
+            return nil
+        end)
+        if r == "more" then return "more" end
+        if type(r) ~= "table" then return "none" end
+        S.oaCTSlot, S.oaStep = r.slot, "table"
+    end
+
+    if S.oaStep == "table" then
+        local isz = S.oaItemSize
+        -- backward to the first chunk pointer (CT[0]), then forward to count chunks.
+        local ct0 = S.oaCTSlot
+        for _ = 1, K.MAX_CHUNKS do
+            local prev = ct0 - 8
+            if isChunkBase(readPtr(prev), isz) then ct0 = prev else break end
+        end
+        local bases, baseSet = {}, {}
+        local slot = ct0
+        for _ = 1, K.MAX_CHUNKS do
+            local pv = readPtr(slot)
+            if not isChunkBase(pv, isz) then break end
+            bases[#bases + 1] = tonumber(pv)
+            baseSet[tonumber(pv)] = true
+            slot = slot + 8
+        end
+        if #bases == 0 then return "none" end
+        -- 2+-anchor confirm: another seed's cell must sit in a chunk of this table.
+        local confirms = 1
+        for _, s in ipairs(S.seeds) do
+            if s ~= seed1 and S.oaCells[s.name] ~= nil then
+                local b = chunkBaseOf(S.oaCells[s.name].cell, S.oaCells[s.name].isz)
+                if baseSet[tonumber(b)] then confirms = confirms + 1 end
+            end
+        end
+        if confirms < 2 then return "none" end
+        S.oaCT0, S.oaBases, S.oaConfirms = tonumber(ct0), bases, confirms
+        S.oaStep, S.oRi, S.oPos = "struct", 1, 0
+    end
+
+    if S.oaStep == "struct" then
+        -- GUObjectArray.Objects (in the image-resident array struct) == CT[0] address; NumElements is
+        -- at +0x14 from it. Image-only and bounded; fall back to a chunk-count bound if not found.
+        local target = S.oaCT0
+        local r = scanSlots(function(v, slot)
+            if v == target then return { base = slot, num = readU32(slot + 0x14) } end
+            return nil
+        end, S.imgRegions)
+        if r == "more" then return "more" end
+        local numChunks = #S.oaBases
+        local num, base
+        if type(r) == "table" and r.num ~= nil and r.num > 0 and r.num <= K.OBJ_MAX then
+            num, base = r.num, r.base
+        else
+            num, base = numChunks * K.CHUNK_ELEMS, S.oaCT0
+        end
+        S.objArray = { objects = S.oaCT0, itemSize = S.oaItemSize, num = num, base = base,
+            chunks = numChunks, confirms = S.oaConfirms, cell = tonumber(S.oaCell) }
+        return "found"
+    end
+
     return "none"
 end
 
@@ -1308,12 +1414,16 @@ local function writeProbe()
     end
     lines[#lines + 1] = "gnames=" .. (S.gnames ~= nil and string.format("0x%X", tonumber(S.gnames)) or "nil")
         .. " blocks_off=" .. string.format("0x%X", off.Name_Blocks)
-    lines[#lines + 1] = "obj_internalindex_off=" .. string.format("0x%X", off.Obj_InternalIndex)
-        .. " seed_idx=" .. tostring(S.objIdx)
+    lines[#lines + 1] = "obj_find step=" .. tostring(S.oaStep)
+        .. " item_size=" .. (S.oaItemSize ~= nil and string.format("0x%X", S.oaItemSize) or "nil")
+        .. " cell=" .. (S.oaCell ~= nil and string.format("0x%X", tonumber(S.oaCell)) or "nil")
+        .. " cells=" .. tostring(S.oaCells and (function() local n = 0; for _ in pairs(S.oaCells) do n = n + 1 end; return n end)() or 0)
     if S.objArray ~= nil then
-        lines[#lines + 1] = "objarray=" .. string.format("0x%X", tonumber(S.objArray.base))
-            .. " num=" .. tostring(S.objArray.num) .. " item_size=" .. tostring(S.objArray.itemSize)
-            .. " idx=" .. tostring(S.objArray.idx) .. " confirms=" .. tostring(S.objArray.confirms)
+        local a = S.objArray
+        lines[#lines + 1] = "objarray objects=" .. string.format("0x%X", tonumber(a.objects))
+            .. " struct=" .. string.format("0x%X", tonumber(a.base))
+            .. " num=" .. tostring(a.num) .. " item_size=" .. string.format("0x%X", a.itemSize)
+            .. " chunks=" .. tostring(a.chunks) .. " confirms=" .. tostring(a.confirms)
     else
         lines[#lines + 1] = "objarray=nil"
     end
@@ -1711,13 +1821,12 @@ function M._SelfTestScan()
     -- FNamePool: Blocks[0] -> the name block.
     local FP = alloc(0x100)
     wptr(FP, off.Name_Blocks, A(NB))
-    -- Seed UObjects: Obj_Name = comparison index (at 0x18, Number at 0x1C stays 0 from zero-fill),
-    -- Obj_InternalIndex at 0x0C for the GUObjectArray walk. Three anchors so calibrateOffsets runs.
-    -- Each anchor gets a distinct InternalIndex (so calibrateOffsets auto-picks the offset and the
-    -- 2+-anchor GUObjectArray confirmation has data to cross-check).
-    local SO1 = alloc(0x60); wu32(SO1, off.Obj_Name, within.Object); wu32(SO1, off.Obj_InternalIndex, 7)
-    local SO2 = alloc(0x60); wu32(SO2, off.Obj_Name, within.Actor); wu32(SO2, off.Obj_InternalIndex, 11)
-    local SO3 = alloc(0x60); wu32(SO3, off.Obj_Name, within.Class); wu32(SO3, off.Obj_InternalIndex, 24)
+    -- Seed UObjects: Obj_Name = comparison index (at 0x18), Obj_Class (0x10) a pointer to a UClass --
+    -- so itemObject() accepts them as live objects during the address-based GUObjectArray search.
+    local CLS = alloc(0x40) -- a fake UClass the anchors/fillers point at via Obj_Class
+    local SO1 = alloc(0x60); wu32(SO1, off.Obj_Name, within.Object); wptr(SO1, off.Obj_Class, A(CLS))
+    local SO2 = alloc(0x60); wu32(SO2, off.Obj_Name, within.Actor); wptr(SO2, off.Obj_Class, A(CLS))
+    local SO3 = alloc(0x60); wu32(SO3, off.Obj_Name, within.Class); wptr(SO3, off.Obj_Class, A(CLS))
 
     S.seeds = {
         { addr = A(SO1), name = "Object" },
@@ -1738,14 +1847,25 @@ function M._SelfTestScan()
     end
     local gnamesOk = (r == "found" and S.gnames ~= nil)
 
-    -- GUObjectArray: GA.Objects -> chunk table -> chunk -> FUObjectItem[idx].Object == seed.
-    -- All three anchors placed at their own InternalIndex so the 2+-anchor confirm path is exercised.
-    local IA = alloc(0x400)                              -- itemSize 24
-    wptr(IA, 7 * 24, A(SO1)); wptr(IA, 11 * 24, A(SO2)); wptr(IA, 24 * 24, A(SO3))
-    local CT = alloc(0x40); wptr(CT, 0, A(IA))          -- chunk table: chunk0 -> IA
-    local GA = alloc(0x40); wptr(GA, 0, A(CT)); wu32(GA, 0x14, 100)
-    S.scanRegions = { { base = A(GA), size = 0x40 } }
-    S.objIdx, S.objArray = nil, nil
+    -- GUObjectArray located by ADDRESS (fix #11): a chunk block of FUObjectItem (itemSize 0x18) whose
+    -- Object* fields point at the anchors/fillers; a chunk table (Objects**) pointing at it; an image
+    -- struct holding Objects** and NumElements. A 0x18 zero guard precedes each array so the backward
+    -- walks stop at the true base.
+    local ITEM = 0x18
+    local OBJF = alloc(0x60); wptr(OBJF, off.Obj_Class, A(CLS)) -- filler live object
+    local BIG = alloc(0x600)                                   -- 0x18 guard, then item[0..11]
+    local arrayBase = A(BIG) + ITEM
+    for kk = 0, 11 do
+        local obj = (kk == 2 and SO1) or (kk == 5 and SO2) or (kk == 9 and SO3) or OBJF
+        wptr(BIG, ITEM + kk * ITEM, A(obj))
+    end
+    local CTB = alloc(0x40)                                    -- 8-byte guard, then CT[0]=arrayBase
+    wptr(CTB, 8, arrayBase)
+    local ct0addr = A(CTB) + 8
+    local GA = alloc(0x40); wptr(GA, 0, ct0addr); wu32(GA, 0x14, 12) -- Objects**=&CT[0], NumElements=12
+    S.scanRegions = { { base = A(BIG), size = 0x600 }, { base = A(CTB), size = 0x40 } }
+    S.imgRegions = { { base = A(GA), size = 0x40 } }
+    S.oaStep, S.objArray = nil, nil
     S.oRi, S.oPos = 1, 0
     r, guard = "more", 0
     while r == "more" and guard < 100000 do
@@ -1758,8 +1878,8 @@ function M._SelfTestScan()
         gnamesOk = gnamesOk, gLayout = S.gLayout,
         objOk = objOk, objNum = S.objArray and S.objArray.num,
         itemSize = S.objArray and S.objArray.itemSize,
-        objConfirms = S.objArray and S.objArray.confirms, objIdx = S.objIdx,
-        internalIdxOff = S.off.Obj_InternalIndex,
+        objConfirms = S.objArray and S.objArray.confirms,
+        objChunks = S.objArray and S.objArray.chunks,
         decoded = decoded,
         anchorStride = S.anchorStride, anchorShift = S.anchorShift,
         anchorDecode = S.anchorDecode, lastDump = S.lastDump, dumpErr = S.dumpErr,
