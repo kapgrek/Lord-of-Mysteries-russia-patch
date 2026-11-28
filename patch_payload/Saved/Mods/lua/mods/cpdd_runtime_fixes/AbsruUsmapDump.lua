@@ -329,23 +329,28 @@ local function castHex(hex)
     return nil
 end
 
--- Extract a pointer from slua text. This build's __tostring prints "<Type>: <16 hex>"
--- with NO 0x prefix (e.g. "UClass: 00000000275D13D8"), so match the hex after the colon;
--- the explicit-0x form is kept as a fallback for other builds.
+-- Extract a pointer from slua text. This build's __tostring prints "<Type>: <16 hex>" with NO 0x
+-- prefix (e.g. "UClass: 00000000275D13D8"). STEP1b hardening: take EXACTLY the 16 hex characters
+-- immediately after the ": " separator -- never hex scanned from elsewhere in the string (a loose
+-- scan intermittently grabbed a shorter run or a value embedded in a string buffer). The explicit-0x
+-- form is kept as a fallback for other builds. The decode-gate in resolveValidated is the real
+-- safety net; this just stops the parse itself from returning a bogus address.
 local function parseHex(text)
     if type(text) ~= "string" then
         return nil
     end
-    local hex = text:match("0[xX](%x+)")
-    if hex ~= nil and #hex >= 6 then
+    -- "<Type>: <16 hex>" -- exactly 16 hex right after ": ".
+    local hex = text:match(":%s(%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x)")
+    if hex ~= nil then
         local v = castHex(hex)
         if v ~= nil then
             return v
         end
     end
-    hex = text:match(":%s*(%x+)")
-    if hex ~= nil and #hex >= 8 and #hex <= 16 then
-        return castHex(hex)
+    -- explicit 0x form (other builds)
+    local hx = text:match("0[xX](%x+)")
+    if hx ~= nil and #hx >= 8 and #hx <= 16 then
+        return castHex(hx)
     end
     return nil
 end
@@ -1497,9 +1502,21 @@ end
 -- is parsed in-module yet: we dump raw bytes + per-word pointer/region flags + per-slot FName
 -- decode, and the offsets are derived offline from the output.
 
-local CALIB_TARGETS = { "Vector", "Transform", "LinearColor", "Rotator" }
-local CALIB_ENUMS = { "EObjectFlags", "ETickingGroup", "EComponentMobility", "ESlateVisibility" }
-local CALIB_VISIT_CAP = 48     -- bound on followed nodes across a chain (keeps the dump + time bounded)
+-- STEP1b ground-truth set: tiny native UScriptStructs with known fields in known order (SuperStruct
+-- ~ null, pure float/int32/byte props). Each validated one is unambiguous: the known field names must
+-- appear in the chain (pins the property-NAME offset), and an int32 == `size` pins PropertiesSize.
+local CALIB_STRUCTS = {
+    { name = "Vector2D", fields = { "X", "Y" }, size = 8 },
+    { name = "Vector", fields = { "X", "Y", "Z" }, size = 12 },
+    { name = "Rotator", fields = { "Pitch", "Yaw", "Roll" }, size = 12 },
+    { name = "Quat", fields = { "X", "Y", "Z", "W" }, size = 16 },
+    { name = "Color", fields = { "B", "G", "R", "A" }, size = 4 },
+    { name = "LinearColor", fields = { "R", "G", "B", "A" }, size = 16 },
+    { name = "IntPoint", fields = { "X", "Y" }, size = 8 },
+    { name = "Guid", fields = { "A", "B", "C", "D" }, size = 16 },
+}
+local CALIB_ENUMS = { "ETickingGroup", "EObjectFlags", "EComponentMobility", "ESlateVisibility" }
+local CALIB_VISIT_CAP = 64     -- bound on followed nodes across a chain (keeps the dump + time bounded)
 
 -- Lazily sorted region index for a cheap binary-search inRegion over the full committed set.
 local function regionIndex()
@@ -1534,95 +1551,169 @@ local function looksPtr(n)
     return n ~= nil and n >= K.PTR_MIN and n <= K.PTR_MAX and n % 4 == 0
 end
 
--- One header word: offset, raw hex, and whether it points into a committed region (and which class).
-local function calibWordLine(off, base)
-    local w = readPtr(base + off)
-    if w == nil then return string.format("  +%03X  <unread>", off) end
-    local n = tonumber(w)
-    local tag = "-"
-    if looksPtr(n) then
-        local cls = regionOf(n)
-        tag = cls and ("ptr->" .. cls) or "ptr->(not-in-set)"
-    end
-    return string.format("  +%03X  0x%016X  %s", off, n, tag)
+-- module = exe/dll image (IMAGE, high 0x7FFx), heap = PRIVATE/MAPPED. FFieldClass descriptors live in
+-- module, FProperty/FField instances and UStructs in heap -- so the tag disambiguates which slot is
+-- ClassPrivate (module) vs Next/ChildProperties (heap).
+local function ptrTag(n)
+    if not looksPtr(n) then return "int" end
+    local cls = regionOf(n)
+    if cls == nil then return "ptr->(not-in-set)" end
+    if cls == "IMAGE" then return "ptr->module" end
+    return "ptr->heap"
 end
 
-local function dumpCalibHeader(lines, label, base)
+local function dumpCalibHeader(lines, label, base, lo, hi)
     lines[#lines + 1] = string.format("%s @ 0x%X  region=%s", label, base, regionOf(base) or "none")
-    for off = 0, 0x140, 8 do
-        lines[#lines + 1] = calibWordLine(off, base)
+    for off = lo, hi, 8 do
+        local w = readPtr(base + off)
+        if w == nil then
+            lines[#lines + 1] = string.format("  +%03X  <unread>", off)
+        else
+            lines[#lines + 1] = string.format("  +%03X  0x%016X  %s", off, tonumber(w), ptrTag(tonumber(w)))
+        end
     end
     lines[#lines + 1] = ""
 end
 
--- Follow a candidate pointer node (FField / FProperty / FFieldClass / sub-UStruct): dump its raw
--- head, decode an FName at every 8-aligned slot (so NamePrivate shows up as X/Y/Z on a property
--- chain), and recurse into every pointer slot that targets a committed region -- this chases Next /
--- ChildProperties / ClassPrivate links 2-3 deep without knowing the offsets yet. Bounded by depth,
--- a visited set (cycles) and CALIB_VISIT_CAP.
+-- int32 offsets in the header whose value equals `want` (= the struct byte size) -> PropertiesSize.
+local function sizeCandidates(base, want, hi)
+    local hits = {}
+    for o = 0, hi, 4 do
+        if readU32(base + o) == want then hits[#hits + 1] = string.format("+%02X", o) end
+    end
+    return hits
+end
+
+-- Follow a candidate node (FField / FProperty / FFieldClass / sub-UStruct): dump raw 0x40, decode an
+-- FName at every 8-aligned slot (NamePrivate shows up as X/Y/Z on a property chain), and for each
+-- pointer slot: if it targets module, resolve the target's +0x18 name (= the property TYPE, e.g.
+-- FloatProperty -> pins ClassPrivate); if it targets heap, recurse (chases Next / ChildProperties).
+-- Bounded by depth, a visited set (cycles) and CALIB_VISIT_CAP. Decoded names accumulate in S.calibNames.
 local function followCalibNode(lines, addr, depth, visited)
     local a = tonumber(addr)
-    if a == nil or depth > 3 or visited[a] or regionOf(a) == nil then return end
+    if a == nil or depth > 6 or visited[a] or regionOf(a) == nil then return end
     if visited.n >= CALIB_VISIT_CAP then return end
     visited[a] = true
     visited.n = visited.n + 1
     local pad = string.rep("  ", depth)
+    -- The struct root carries the field-list heads (Children/ChildProperties) further out than an
+    -- FField node, so scan the full header at depth 0 and a tighter window deeper.
+    local span = (depth == 0) and 0x90 or 0x38
     lines[#lines + 1] = string.format("%snode 0x%X depth=%d region=%s", pad, a, depth, regionOf(a))
-    lines[#lines + 1] = hexDump(a, 0x60)
+    lines[#lines + 1] = hexDump(a, span + 8)
     local names = {}
-    for o = 0, 0x58, 8 do
+    for o = 0, span, 8 do
         local nm = decodeName(a + o)
         if nm ~= nil and #nm >= 1 and #nm <= 64 and nm:match("^[%w_]+$") then
             names[#names + 1] = string.format("+%02X=%s", o, nm)
+            if S.calibNames ~= nil then S.calibNames[nm] = true end
         end
     end
     if #names > 0 then
         lines[#lines + 1] = pad .. "  FName slots: " .. table.concat(names, " ")
     end
-    for o = 0, 0x58, 8 do
+    for o = 0, span, 8 do
         local w = readPtr(a + o)
         local n = w ~= nil and tonumber(w) or nil
-        if looksPtr(n) and regionOf(n) ~= nil then
-            lines[#lines + 1] = string.format("%s  +%02X ptr-> 0x%X", pad, o, n)
-            followCalibNode(lines, n, depth + 1, visited)
+        if looksPtr(n) then
+            local cls = regionOf(n)
+            if cls == "IMAGE" then
+                local tn = decodeName(n + S.off.Obj_Name) -- FFieldClass name at +0x18 = property type
+                lines[#lines + 1] = string.format("%s  +%02X ptr->module 0x%X type@+18=%s", pad, o, n, tostring(tn))
+            elseif cls ~= nil then
+                lines[#lines + 1] = string.format("%s  +%02X ptr->heap 0x%X", pad, o, n)
+                followCalibNode(lines, n, depth + 1, visited)
+            end
+        end
+    end
+end
+
+-- Import an anchor by name, parse its address (hardened), and GATE on decoding its NamePrivate(+0x18)
+-- to the expected name via the working GNames walk. Retries import up to 3x. Returns addr, decoded,
+-- accepted(bool). A test hook (S.calibResolver) injects synthetic anchors offline.
+local function resolveValidated(name)
+    if S.calibResolver ~= nil then return S.calibResolver(name) end
+    local lastAddr, lastDecoded
+    for _ = 1, 3 do
+        local cls = importSafe(name)
+        if cls ~= nil then
+            local a = rawAddr(cls)
+            if a ~= nil then
+                local n = tonumber(a)
+                lastAddr = n
+                lastDecoded = decodeName(n + S.off.Obj_Name)
+                if lastDecoded == name then return n, name, true end
+            end
+        end
+    end
+    return lastAddr, lastDecoded, false
+end
+
+-- UEnum dump: header [0x00..0x80], then locate the Names TArray (a heap ptr with a plausible count 8
+-- bytes later) and dump its first entries raw at both candidate strides (0x10 = FName+int64 pair,
+-- 0x08 = FName only) so the Names offset + entry stride can be read off offline.
+local function dumpEnum(lines, name, base)
+    lines[#lines + 1] = string.format("UEnum %s @ 0x%X region=%s", name, base, regionOf(base) or "none")
+    lines[#lines + 1] = hexDump(base, 0x80)
+    for o = 0, 0x78, 8 do
+        local p = readPtr(base + o)
+        local pn = p ~= nil and tonumber(p) or nil
+        if looksPtr(pn) then
+            local cls = regionOf(pn)
+            if cls ~= nil and cls ~= "IMAGE" then
+                local cnt = readU32(base + o + 8)
+                if cnt ~= nil and cnt >= 1 and cnt <= 4096 then
+                    lines[#lines + 1] = string.format("  Names? +%02X ptr=0x%X count@+%02X=%d", o, pn, o + 8, cnt)
+                    lines[#lines + 1] = hexDump(pn, 0x40)
+                    for _, stride in ipairs({ 0x10, 0x8 }) do
+                        local ents = {}
+                        for i = 0, 2 do ents[#ents + 1] = tostring(decodeName(pn + i * stride)) end
+                        lines[#lines + 1] = string.format("    stride 0x%X first3: %s", stride, table.concat(ents, " | "))
+                    end
+                end
+            end
         end
     end
     lines[#lines + 1] = ""
 end
 
--- One-pass calibration dump: pick the resolved struct-type anchors (fallback: the first seeds), dump
--- each struct's header [0x00..0x140] with word/region flags, follow its pointer fields into the
--- FField chains, and -- if a native enum imports -- dump [0x00..0x80] of one UEnum.
+-- One-pass STEP1b calibration dump: resolve each tiny ground-truth struct with the validation gate,
+-- dump every VALIDATED one's header + field chains, and dump one native UEnum's Names array. Nothing
+-- is parsed in-module; the offsets are read off the output offline.
 local function calibrateStructs()
     S.regIdx = nil
-    local byName = {}
-    for _, s in ipairs(S.seeds) do byName[s.name] = tonumber(s.addr) end
-    local targets = {}
-    for _, nm in ipairs(S.calibTargets or CALIB_TARGETS) do
-        if byName[nm] then targets[#targets + 1] = { name = nm, addr = byName[nm] } end
-    end
-    if #targets == 0 then
-        for i = 1, math.min(3, #S.seeds) do
-            targets[#targets + 1] = { name = S.seeds[i].name, addr = tonumber(S.seeds[i].addr) }
-        end
-    end
-
+    S.calibNames = {}
     local sLines = {
-        "[AbsruUsmapDump] UStruct/UEnum header calibration @ " .. stampNow(),
+        "[AbsruUsmapDump] STEP1b UStruct/UEnum calibration @ " .. stampNow(),
         "regions=" .. tostring(S.scanRegions and #S.scanRegions or 0)
             .. "  gnames=" .. (S.gnames ~= nil and string.format("0x%X", tonumber(S.gnames)) or "nil"),
-        "word format: +off  <8-byte hex>  (ptr->CLASS | ptr->(not-in-set) | -)",
-        "",
+        "word format: +off  <8-byte hex>  (ptr->module | ptr->heap | ptr->(not-in-set) | int)",
+        "anchor verdicts:",
     }
-    local pLines = { "[AbsruUsmapDump] followed FField/property chains @ " .. stampNow(),
-        "each node: raw 0x60 hex, FName decoded at every 8-aligned slot, pointer slots recursed 3 deep",
+    local pLines = { "[AbsruUsmapDump] STEP1b followed FField/property chains @ " .. stampNow(),
+        "each node: raw 0x40, FName decoded at every 8-aligned slot, module-ptr resolved to its +0x18 type name",
         "", }
 
-    for _, t in ipairs(targets) do
-        dumpCalibHeader(sLines, "UScriptStruct " .. t.name, t.addr)
-        pLines[#pLines + 1] = string.format("=== from %s 0x%X ===", t.name, t.addr)
-        followCalibNode(pLines, t.addr, 0, { n = 0 })
-        pLines[#pLines + 1] = ""
+    local accepted = 0
+    for _, spec in ipairs(CALIB_STRUCTS) do
+        local addr, decoded, ok = resolveValidated(spec.name)
+        sLines[#sLines + 1] = string.format("  %-12s addr=%s decoded@+18=%s  %s", spec.name,
+            addr ~= nil and string.format("0x%X", addr) or "nil", tostring(decoded),
+            ok and "ACCEPT" or "REJECT")
+        if ok and addr ~= nil then
+            accepted = accepted + 1
+            sLines[#sLines + 1] = ""
+            dumpCalibHeader(sLines, "UScriptStruct " .. spec.name .. " fields={" .. table.concat(spec.fields, ",")
+                .. "} size=" .. spec.size, addr, 0, 0x90)
+            local sc = sizeCandidates(addr, spec.size, 0x90)
+            sLines[#sLines + 1] = "  PropertiesSize? int32==" .. spec.size .. " at: "
+                .. (#sc > 0 and table.concat(sc, " ") or "none")
+            sLines[#sLines + 1] = ""
+            pLines[#pLines + 1] = string.format("=== %s 0x%X  expect fields %s ===", spec.name, addr,
+                table.concat(spec.fields, ","))
+            followCalibNode(pLines, addr, 0, { n = 0 })
+            pLines[#pLines + 1] = ""
+        end
     end
 
     local enumDumped = nil
@@ -1631,10 +1722,7 @@ local function calibrateStructs()
         if cls ~= nil then
             local addr = rawAddr(cls)
             if addr ~= nil then
-                sLines[#sLines + 1] = string.format("UEnum %s @ 0x%X region=%s", en,
-                    tonumber(addr), regionOf(addr) or "none")
-                sLines[#sLines + 1] = hexDump(tonumber(addr), 0x80)
-                sLines[#sLines + 1] = ""
+                dumpEnum(sLines, en, tonumber(addr))
                 enumDumped = en
                 break
             end
@@ -1646,7 +1734,7 @@ local function calibrateStructs()
 
     pcall(writeFile, "usmap_struct.txt", table.concat(sLines, "\n"))
     pcall(writeFile, "usmap_prop.txt", table.concat(pLines, "\n"))
-    S.calib = { structs = #targets, enum = enumDumped }
+    S.calib = { structs = accepted, enum = enumDumped, names = S.calibNames }
 end
 
 -- Progress / probe files -------------------------------------------------------
@@ -2147,7 +2235,7 @@ function M._SelfTestScan()
     -- Name block: a CONTIGUOUS run of FNameEntry records (u16 header = Len<<6, bIsWide=0, then the
     -- ANSI name, advanced to the next record aligned up to stride 2) -- so the pool locator's forward
     -- block-walk reads them all and the >=20-valid-name confirm path is exercised, not just a stub.
-    local NB = alloc(512)
+    local NB = alloc(1024)
     local within = {}
     local p = 0
     local function put(s)
@@ -2157,6 +2245,7 @@ function M._SelfTestScan()
         p = p + (p % 2) -- align up to stride 2
     end
     put("None"); put("Object"); put("Actor"); put("Class")
+    put("Vector"); put("X"); put("Y"); put("Z") -- STEP1b struct + property-chain names
     for i = 0, 17 do put(string.format("Filler%02d", i)) end -- >=20 total valid names
     -- FNamePool: Blocks[0] -> the name block.
     local FP = alloc(0x100)
@@ -2216,14 +2305,27 @@ function M._SelfTestScan()
     -- fix #12: exercise the one-pass raw dump (writes are no-ops offline; S.sampled is populated).
     if objOk then pcall(sampleDump) end
 
-    -- fix #17 pivot: exercise the struct/FField calibration dump. Region set covers the seed objects
-    -- and their class, so regionOf()/followCalibNode decode a 2-node chain (SO1 -> CLS, names decode).
+    -- fix #17 / STEP1b: exercise the validated struct resolver + the FField-chain follow. Build a
+    -- synthetic "Vector" UScriptStruct (+0x18 decodes "Vector") whose ChildProperties (at +0x50) heads
+    -- an FProperty Next-chain PX -> PY -> PZ (each +0x18 decodes X/Y/Z). A test hook injects it as the
+    -- validated anchor; the region set covers the chain so regionOf/followCalibNode decode X,Y,Z.
+    local VEC = alloc(0x90); wu32(VEC, off.Obj_Name, within.Vector)
+    local PX = alloc(0x40); wu32(PX, off.Obj_Name, within.X)
+    local PY = alloc(0x40); wu32(PY, off.Obj_Name, within.Y)
+    local PZ = alloc(0x40); wu32(PZ, off.Obj_Name, within.Z)
+    wptr(PX, 0, A(PY)); wptr(PY, 0, A(PZ))   -- Next chain at +0x00
+    wptr(VEC, 0x50, A(PX))                    -- ChildProperties head at +0x50
     S.regIdx = nil
     S.scanRegions = {
-        { base = A(SO1), size = 0x60, cls = "PRIVATE" }, { base = A(SO2), size = 0x60, cls = "PRIVATE" },
-        { base = A(SO3), size = 0x60, cls = "PRIVATE" }, { base = A(CLS), size = 0x40, cls = "PRIVATE" },
+        { base = A(VEC), size = 0x90, cls = "PRIVATE" }, { base = A(PX), size = 0x40, cls = "PRIVATE" },
+        { base = A(PY), size = 0x40, cls = "PRIVATE" }, { base = A(PZ), size = 0x40, cls = "PRIVATE" },
     }
+    S.calibResolver = function(name)
+        if name == "Vector" then return A(VEC), decodeName(A(VEC) + off.Obj_Name), true end
+        return nil, nil, false
+    end
     local calibOk = pcall(calibrateStructs)
+    S.calibResolver = nil
 
     local decoded = decodeName(A(SO1) + off.Obj_Name)
     return {
