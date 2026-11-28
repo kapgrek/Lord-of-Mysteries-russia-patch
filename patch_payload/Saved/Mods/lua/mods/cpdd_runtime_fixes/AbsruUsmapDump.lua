@@ -1489,6 +1489,166 @@ local function sampleDump()
     S.sampled = { samples = #samples, structs = structsDumped }
 end
 
+-- Struct/FField calibration dump (pivot) ---------------------------------------
+-- GUObjectArray entries are obfuscated (NetEase ACE) -- a raw-pointer scan finds 0 hits even though
+-- the objects and the FNamePool are plaintext. So we skip the array entirely and calibrate the
+-- UStruct / FField / UEnum layout directly from LIVE PLAINTEXT type pointers (slua import -> a
+-- UScriptStruct). Pure fixed-address reads plus bounded pointer-following, no memory scan. Nothing
+-- is parsed in-module yet: we dump raw bytes + per-word pointer/region flags + per-slot FName
+-- decode, and the offsets are derived offline from the output.
+
+local CALIB_TARGETS = { "Vector", "Transform", "LinearColor", "Rotator" }
+local CALIB_ENUMS = { "EObjectFlags", "ETickingGroup", "EComponentMobility", "ESlateVisibility" }
+local CALIB_VISIT_CAP = 48     -- bound on followed nodes across a chain (keeps the dump + time bounded)
+
+-- Lazily sorted region index for a cheap binary-search inRegion over the full committed set.
+local function regionIndex()
+    if S.regIdx ~= nil then return S.regIdx end
+    local idx = {}
+    for _, e in ipairs(S.scanRegions or {}) do
+        local b = tonumber(e.base)
+        idx[#idx + 1] = { b = b, e = b + tonumber(e.size), c = e.cls or "?" }
+    end
+    table.sort(idx, function(x, y) return x.b < y.b end)
+    S.regIdx = idx
+    return idx
+end
+
+-- The class tag of the committed region containing addr, or nil if addr is in no enumerated region.
+local function regionOf(addr)
+    local a = tonumber(addr)
+    if a == nil then return nil end
+    local idx = regionIndex()
+    local lo, hi = 1, #idx
+    while lo <= hi do
+        local mid = floor((lo + hi) / 2)
+        local r = idx[mid]
+        if a < r.b then hi = mid - 1
+        elseif a >= r.e then lo = mid + 1
+        else return r.c end
+    end
+    return nil
+end
+
+local function looksPtr(n)
+    return n ~= nil and n >= K.PTR_MIN and n <= K.PTR_MAX and n % 4 == 0
+end
+
+-- One header word: offset, raw hex, and whether it points into a committed region (and which class).
+local function calibWordLine(off, base)
+    local w = readPtr(base + off)
+    if w == nil then return string.format("  +%03X  <unread>", off) end
+    local n = tonumber(w)
+    local tag = "-"
+    if looksPtr(n) then
+        local cls = regionOf(n)
+        tag = cls and ("ptr->" .. cls) or "ptr->(not-in-set)"
+    end
+    return string.format("  +%03X  0x%016X  %s", off, n, tag)
+end
+
+local function dumpCalibHeader(lines, label, base)
+    lines[#lines + 1] = string.format("%s @ 0x%X  region=%s", label, base, regionOf(base) or "none")
+    for off = 0, 0x140, 8 do
+        lines[#lines + 1] = calibWordLine(off, base)
+    end
+    lines[#lines + 1] = ""
+end
+
+-- Follow a candidate pointer node (FField / FProperty / FFieldClass / sub-UStruct): dump its raw
+-- head, decode an FName at every 8-aligned slot (so NamePrivate shows up as X/Y/Z on a property
+-- chain), and recurse into every pointer slot that targets a committed region -- this chases Next /
+-- ChildProperties / ClassPrivate links 2-3 deep without knowing the offsets yet. Bounded by depth,
+-- a visited set (cycles) and CALIB_VISIT_CAP.
+local function followCalibNode(lines, addr, depth, visited)
+    local a = tonumber(addr)
+    if a == nil or depth > 3 or visited[a] or regionOf(a) == nil then return end
+    if visited.n >= CALIB_VISIT_CAP then return end
+    visited[a] = true
+    visited.n = visited.n + 1
+    local pad = string.rep("  ", depth)
+    lines[#lines + 1] = string.format("%snode 0x%X depth=%d region=%s", pad, a, depth, regionOf(a))
+    lines[#lines + 1] = hexDump(a, 0x60)
+    local names = {}
+    for o = 0, 0x58, 8 do
+        local nm = decodeName(a + o)
+        if nm ~= nil and #nm >= 1 and #nm <= 64 and nm:match("^[%w_]+$") then
+            names[#names + 1] = string.format("+%02X=%s", o, nm)
+        end
+    end
+    if #names > 0 then
+        lines[#lines + 1] = pad .. "  FName slots: " .. table.concat(names, " ")
+    end
+    for o = 0, 0x58, 8 do
+        local w = readPtr(a + o)
+        local n = w ~= nil and tonumber(w) or nil
+        if looksPtr(n) and regionOf(n) ~= nil then
+            lines[#lines + 1] = string.format("%s  +%02X ptr-> 0x%X", pad, o, n)
+            followCalibNode(lines, n, depth + 1, visited)
+        end
+    end
+    lines[#lines + 1] = ""
+end
+
+-- One-pass calibration dump: pick the resolved struct-type anchors (fallback: the first seeds), dump
+-- each struct's header [0x00..0x140] with word/region flags, follow its pointer fields into the
+-- FField chains, and -- if a native enum imports -- dump [0x00..0x80] of one UEnum.
+local function calibrateStructs()
+    S.regIdx = nil
+    local byName = {}
+    for _, s in ipairs(S.seeds) do byName[s.name] = tonumber(s.addr) end
+    local targets = {}
+    for _, nm in ipairs(S.calibTargets or CALIB_TARGETS) do
+        if byName[nm] then targets[#targets + 1] = { name = nm, addr = byName[nm] } end
+    end
+    if #targets == 0 then
+        for i = 1, math.min(3, #S.seeds) do
+            targets[#targets + 1] = { name = S.seeds[i].name, addr = tonumber(S.seeds[i].addr) }
+        end
+    end
+
+    local sLines = {
+        "[AbsruUsmapDump] UStruct/UEnum header calibration @ " .. stampNow(),
+        "regions=" .. tostring(S.scanRegions and #S.scanRegions or 0)
+            .. "  gnames=" .. (S.gnames ~= nil and string.format("0x%X", tonumber(S.gnames)) or "nil"),
+        "word format: +off  <8-byte hex>  (ptr->CLASS | ptr->(not-in-set) | -)",
+        "",
+    }
+    local pLines = { "[AbsruUsmapDump] followed FField/property chains @ " .. stampNow(),
+        "each node: raw 0x60 hex, FName decoded at every 8-aligned slot, pointer slots recursed 3 deep",
+        "", }
+
+    for _, t in ipairs(targets) do
+        dumpCalibHeader(sLines, "UScriptStruct " .. t.name, t.addr)
+        pLines[#pLines + 1] = string.format("=== from %s 0x%X ===", t.name, t.addr)
+        followCalibNode(pLines, t.addr, 0, { n = 0 })
+        pLines[#pLines + 1] = ""
+    end
+
+    local enumDumped = nil
+    for _, en in ipairs(CALIB_ENUMS) do
+        local cls = importSafe(en)
+        if cls ~= nil then
+            local addr = rawAddr(cls)
+            if addr ~= nil then
+                sLines[#sLines + 1] = string.format("UEnum %s @ 0x%X region=%s", en,
+                    tonumber(addr), regionOf(addr) or "none")
+                sLines[#sLines + 1] = hexDump(tonumber(addr), 0x80)
+                sLines[#sLines + 1] = ""
+                enumDumped = en
+                break
+            end
+        end
+    end
+    if enumDumped == nil then
+        sLines[#sLines + 1] = "no native UEnum imported (tried " .. table.concat(CALIB_ENUMS, ", ") .. ")"
+    end
+
+    pcall(writeFile, "usmap_struct.txt", table.concat(sLines, "\n"))
+    pcall(writeFile, "usmap_prop.txt", table.concat(pLines, "\n"))
+    S.calib = { structs = #targets, enum = enumDumped }
+end
+
 -- Progress / probe files -------------------------------------------------------
 
 local function writeProbe()
@@ -1897,7 +2057,7 @@ local function tick()
     if S.phase == "gnames" then
         local r = scanGNames()
         if r == "found" then
-            S.phase = "objarray"
+            S.phase = "structcalib"
             writeProbe()
         elseif r == "more" then
             maybeProgress("gnames " .. tostring(S.gstep)
@@ -1911,45 +2071,14 @@ local function tick()
         schedule(K.STEP_SEC, tick)
         return
     end
-    if S.phase == "objarray" then
-        local r = scanObjArray()
-        if r == "found" then
-            if S.sampleMode then
-                -- fix #12: one-pass raw dump of the remaining layout, then stop (no walk).
-                pcall(sampleDump)
-                writeProbe()
-                writeProgress("sampled (UsmapSample -> dumped usmap_arr/objsample/struct/prop.txt, stopped)")
-                S.done = true
-                return
-            end
-            S.phase = "walk"
-            writeProbe()
-        elseif r == "more" then
-            maybeProgress("scanning GUObjectArray")
-        else
-            -- Full image pass, no exact anchor-address match (peer #5): record the miss in usmap_arr.txt
-            -- with the anchor addresses and how many candidates were examined, then stop (no heavy loop).
-            -- usmap_regions.txt was already written at the start of the phase.
-            pcall(writeFile, "usmap_arr.txt", table.concat({
-                "[AbsruUsmapDump] objarray NOT FOUND in heap set @ " .. stampNow(),
-                "anchor Object addr = " .. (S.anchorObjAddr ~= nil and string.format("0x%X", S.anchorObjAddr) or "nil"),
-                "anchor[2] addr = " .. (S.seeds[2] and string.format("0x%X", tonumber(S.seeds[2].addr) or 0) or "nil"),
-                "words compared = " .. tostring(S.oScanned or 0),
-                "exact hits = 0",
-                "scan regions = " .. tostring(S.scanRegions and #S.scanRegions or 0)
-                    .. " (img=" .. tostring(S.imgRegions and #S.imgRegions or 0)
-                    .. " priv=" .. tostring(S.privRegions and #S.privRegions or 0)
-                    .. " map=" .. tostring(S.mappedRegions and #S.mappedRegions or 0) .. ")",
-                "=> anchor address not seen as an 8-byte word in any committed R/W region.",
-                "   See usmap_regions.txt: confirm the anchor addresses fall inside an enumerated region.",
-                "",
-            }, "\n"))
-            writeProbe()
-            writeError("objarray", "GUObjectArray not located: 0 exact anchor hits across heap set ("
-                .. tostring(S.oScanned or 0) .. " words)")
-            return
-        end
-        schedule(K.STEP_SEC, tick)
+    if S.phase == "structcalib" then
+        -- Pivot (fix #17): GUObjectArray entries are obfuscated (ACE) -> 0 raw-pointer hits. Skip it
+        -- and calibrate the UStruct/FField/UEnum layout directly from live plaintext type pointers.
+        -- One bounded pass (fixed reads + shallow pointer-follow), dump, then stop.
+        pcall(calibrateStructs)
+        writeProbe()
+        writeProgress("struct calibration dumped (usmap_struct.txt / usmap_prop.txt), stopped")
+        S.done = true
         return
     end
     if S.phase == "walk" then
@@ -2087,6 +2216,15 @@ function M._SelfTestScan()
     -- fix #12: exercise the one-pass raw dump (writes are no-ops offline; S.sampled is populated).
     if objOk then pcall(sampleDump) end
 
+    -- fix #17 pivot: exercise the struct/FField calibration dump. Region set covers the seed objects
+    -- and their class, so regionOf()/followCalibNode decode a 2-node chain (SO1 -> CLS, names decode).
+    S.regIdx = nil
+    S.scanRegions = {
+        { base = A(SO1), size = 0x60, cls = "PRIVATE" }, { base = A(SO2), size = 0x60, cls = "PRIVATE" },
+        { base = A(SO3), size = 0x60, cls = "PRIVATE" }, { base = A(CLS), size = 0x40, cls = "PRIVATE" },
+    }
+    local calibOk = pcall(calibrateStructs)
+
     local decoded = decodeName(A(SO1) + off.Obj_Name)
     return {
         sampled = S.sampled,
@@ -2098,6 +2236,7 @@ function M._SelfTestScan()
         objFixed = arr and arr.fixed,
         objIdx0 = arr and arr.idx0,
         objBase = arr and arr.items and (arr.items == arrayBase),
+        calibOk = calibOk, calib = S.calib,
         decoded = decoded,
         anchorStride = S.anchorStride, anchorShift = S.anchorShift,
         anchorDecode = S.anchorDecode, lastDump = S.lastDump, dumpErr = S.dumpErr,
