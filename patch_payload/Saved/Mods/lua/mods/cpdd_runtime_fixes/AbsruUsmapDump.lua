@@ -785,7 +785,7 @@ local function walkBlock(bp, maxN, stride, shift)
         if wide == 0 then
             if not readMem(p + 2, len) then break end
             nm = S.ffi.string(S.buf, len)
-            if len >= 1 and len <= 64 then valid = valid + 1 end
+            if len >= 1 and len <= 128 then valid = valid + 1 end
             if KNOWN_NAMES[nm] then known = known + 1 end
         else
             nm = "<wide len=" .. len .. ">"
@@ -798,81 +798,62 @@ local function walkBlock(bp, maxN, stride, shift)
     return names, valid, known
 end
 
--- Validates a candidate FNamePool by walking its block (the anchor comp is unstable across runs,
--- so it cannot index entries reliably). A is the image slot holding the Blocks[block] pointer.
-local function tryPool(A, info)
-    local bb = (S.offOverride and tonumber(S.offOverride.Name_BlockBits)) or K.BLOCKBITS
-    local nb = variantsFor("Name_Blocks", K.NAME_BLOCKS_VARIANTS)[1]
-    local stride, shift = info.stride, info.shift
-    S.off.Name_Blocks, S.off.Name_Stride, S.off.Name_HdrShift, S.off.Name_BlockBits =
-        nb, stride, shift, bb
-    S.gnames = A - nb - info.block * 8
-    local bp = readPtr(A)
-    if bp == nil then
-        S.gnames = nil
-        return false
-    end
-    local names, valid, known = walkBlock(bp, 40, stride, shift)
-    if S.poolDecode == nil then
-        -- First candidate: dump 512 raw bytes (hex+ASCII) and the walked names, for offline review.
-        S.poolDecode = { "pool candidate A=" .. string.format("0x%X", tonumber(A))
-            .. " bp=" .. string.format("0x%X", tonumber(bp))
-            .. " gnames=" .. string.format("0x%X", tonumber(S.gnames))
-            .. " walked=" .. #names .. " valid=" .. valid .. " known=" .. known }
-        local got = readChunk(bp, 512)
-        local hs = S.ffi.string(S.scanBuf, got)
-        local dl = { "block dump bp=" .. string.format("0x%X", tonumber(bp)) .. " got=" .. tostring(got) }
-        for o = 0, got - 1, 16 do
-            local hexp, asc = {}, {}
-            for j = 0, 15 do
-                if o + j < got then
-                    local b = hs:byte(o + j + 1)
-                    hexp[#hexp + 1] = string.format("%02X", b)
-                    asc[#asc + 1] = (b >= 32 and b < 127) and string.char(b) or "."
-                end
+-- Dump 512 raw bytes (hex+ASCII) from bp and the names walked forward from it, for offline review.
+-- Written unconditionally for the first candidate (and for a confirmed base), so the real
+-- FNameEntry layout is visible even when nothing is confirmed. Returns names, valid, known.
+local function dumpPool(bp, stride, shift)
+    local names, valid, known = walkBlock(bp, 64, stride, shift)
+    S.lastDump = { bp = tonumber(bp), valid = valid, known = known, n = #names, names = names }
+    local got = readChunk(bp, 512)
+    local hs = S.ffi.string(S.scanBuf, got)
+    local dl = { "block dump bp=" .. string.format("0x%X", tonumber(bp)) .. " got=" .. tostring(got)
+        .. " valid=" .. valid .. " known=" .. known }
+    for o = 0, got - 1, 16 do
+        local hexp, asc = {}, {}
+        for j = 0, 15 do
+            if o + j < got then
+                local b = hs:byte(o + j + 1)
+                hexp[#hexp + 1] = string.format("%02X", b)
+                asc[#asc + 1] = (b >= 32 and b < 127) and string.char(b) or "."
             end
-            dl[#dl + 1] = string.format("  +%03X  %-47s  %s", o, table.concat(hexp, " "), table.concat(asc))
         end
-        dl[#dl + 1] = ""
-        pcall(writeFile, "usmap_block.txt", table.concat(dl, "\n"))
-        pcall(writeFile, "usmap_names.txt",
-            "first " .. #names .. " names from bp=" .. string.format("0x%X", tonumber(bp))
-            .. " (valid=" .. valid .. " known=" .. known .. ")\n  " .. table.concat(names, "\n  ") .. "\n")
+        dl[#dl + 1] = string.format("  +%03X  %-47s  %s", o, table.concat(hexp, " "), table.concat(asc))
     end
-    -- Confirmed when the block reads as a dense run of plausible names, or any core name appears.
-    if valid >= 20 or known >= 1 then
-        S.gLayout = { Name_Blocks = nb, Name_Stride = stride, Name_HdrShift = shift,
-            Name_BlockBits = bb, gnames = string.format("0x%X", tonumber(S.gnames)),
-            validated = "walk valid=" .. valid .. " known=" .. known,
-            via_entry = string.format("0x%X", tonumber(info.entry)) }
-        return true
-    end
-    S.gnames = nil
-    return false
+    dl[#dl + 1] = ""
+    pcall(writeFile, "usmap_block.txt", table.concat(dl, "\n"))
+    pcall(writeFile, "usmap_names.txt",
+        #names .. " names walked from bp=" .. string.format("0x%X", tonumber(bp))
+        .. " (valid=" .. valid .. " known=" .. known .. ")\n  " .. table.concat(names, "\n  ") .. "\n")
+    return names, valid, known
 end
 
--- Step 2 of GNames: the FNamePool struct is a global in the exe image, and Blocks[block]
--- points at the name block we found. For each name hit and stride, the expected Blocks[block]
--- pointer value is entry - offset*stride; page-scan image memory for that exact pointer value
--- (O(1) set lookup per 8-byte slot), then validate the whole layout on the seeds.
+-- Step 2 of GNames: locate the FNamePool WITHOUT the anchor comparison index (unstable across runs,
+-- so it cannot index entries). A name hit is a real FNameEntry inside a pool block; the Blocks[block]
+-- pointer that addresses that block is stored inline in the exe image and holds the block BASE, which
+-- sits at or just below the hit (by within*stride <= BLOCK_SPAN). So:
+--   (1) always dump by walking forward from the first hit entry (a valid record) -- the guaranteed
+--       artifact, so usmap_block.txt / usmap_names.txt exist even if nothing is confirmed;
+--   (2) scan image (+private on request) for any 8-byte pointer value V in [hit - BLOCK_SPAN, hit],
+--       walk its block, and confirm the pool on >=20 plausible names or any core name; then pin
+--       Blocks[block]=V and gnames and stop. No comp, no target set.
+local BLOCK_SPAN = 0x20000 -- max byte offset of an entry within one FName block (0xFFFF * stride 2)
+
 local function scanPool()
-    if S.poolTargets == nil then
-        local targets = {}
-        local bb = (S.offOverride and tonumber(S.offOverride.Name_BlockBits)) or K.BLOCKBITS
-        local block = floor(S.anchorComp / (2 ^ bb))
-        local within = S.anchorComp % (2 ^ bb)
-        for _, hit in ipairs(S.nameHits) do
-            for _, stride in ipairs(variantsFor("Name_Stride", K.STRIDE_VARIANTS)) do
-                local target = hit.entry - within * stride
-                targets[tonumber(target)] = { entry = hit.entry, shift = hit.shift,
-                    stride = stride, block = block, within = within }
-            end
-        end
-        S.poolTargets = targets
-        -- The FNamePool struct is a global in the exe image, where Blocks[block] (a heap pointer)
-        -- is stored inline -- so scan IMAGE ONLY by default: fast, bounded, no whole-heap grind.
-        -- Private memory is only scanned when the user sets UsmapScanPrivate=true (fallback for a
-        -- build that heap-allocates the pool). This keeps a scan run to seconds, not minutes.
+    local hit = S.nameHits and S.nameHits[1]
+    if hit == nil then
+        return "none"
+    end
+    local bb = (S.offOverride and tonumber(S.offOverride.Name_BlockBits)) or K.BLOCKBITS
+    local nb = variantsFor("Name_Blocks", K.NAME_BLOCKS_VARIANTS)[1]
+    local stride = variantsFor("Name_Stride", K.STRIDE_VARIANTS)[1]
+    local shift = hit.shift
+    if S.poolInit == nil then
+        S.poolInit = true
+        S.off.Name_Blocks, S.off.Name_Stride, S.off.Name_HdrShift, S.off.Name_BlockBits =
+            nb, stride, shift, bb
+        -- (1) guaranteed dump: walk forward from the hit entry itself (always a valid record start)
+        local ok, e = pcall(dumpPool, hit.entry, stride, shift)
+        if not ok then S.dumpErr = tostring(e) end
         local combined = {}
         for _, e in ipairs(S.imgRegions) do combined[#combined + 1] = e end
         if S.scanPrivatePool then
@@ -881,7 +862,9 @@ local function scanPool()
         S.poolRegions = combined
         S.pRi, S.pPos = 1, 0
     end
-    local targets = S.poolTargets
+    -- (2) find the Blocks[] pointer: a value V in [hit - BLOCK_SPAN, hit] whose block walks clean.
+    local lo = tonumber(hit.entry) - BLOCK_SPAN
+    local hiv = tonumber(hit.entry)
     local regions = S.poolRegions
     local deadline = nowMs() + S.scanBudgetMs
     local ri, pos = S.pRi, S.pPos
@@ -897,10 +880,22 @@ local function scanPool()
             if slots > 0 then
                 local arr = S.ffi.cast("uint64_t*", S.scanBuf)
                 for i = 0, slots - 1 do
-                    local info = targets[tonumber(arr[i])]
-                    if info ~= nil and tryPool(chunkAddr + i * 8, info) then
-                        S.pRi, S.pPos = ri, pos
-                        return "found"
+                    local v = tonumber(arr[i])
+                    if v >= lo and v <= hiv then
+                        local names, valid, known = walkBlock(v, 40, stride, shift)
+                        if valid >= 20 or known >= 1 then
+                            local A = chunkAddr + i * 8
+                            S.gnames = A - nb -- block 0 guess (comp unknown); Blocks[0] holds the base
+                            pcall(dumpPool, v, stride, shift)
+                            S.gLayout = { Name_Blocks = nb, Name_Stride = stride, Name_HdrShift = shift,
+                                Name_BlockBits = bb, gnames = string.format("0x%X", tonumber(S.gnames)),
+                                blockBase = string.format("0x%X", v),
+                                blocksSlot = string.format("0x%X", tonumber(A)),
+                                validated = "walk valid=" .. valid .. " known=" .. known,
+                                via_entry = string.format("0x%X", tonumber(hit.entry)) }
+                            S.pRi, S.pPos = ri, pos
+                            return "found"
+                        end
                     end
                 end
             end
@@ -942,7 +937,7 @@ local function scanGNames()
             return "none"
         end
         S.gstep = "pool"
-        S.poolTargets = nil
+        S.poolInit = nil
         pcall(calibrateAnchors) -- fills S.anchorDecode / S.anchorBlock0 for the probe (diagnostic only)
         return "more"
     end
@@ -1252,10 +1247,14 @@ local function writeProbe()
             lines[#lines + 1] = l
         end
     end
-    if S.poolDecode ~= nil then
-        for _, l in ipairs(S.poolDecode) do
-            lines[#lines + 1] = l
-        end
+    if S.lastDump ~= nil then
+        local d = S.lastDump
+        lines[#lines + 1] = "pool_dump bp=" .. string.format("0x%X", d.bp)
+            .. " walked=" .. tostring(d.n) .. " valid=" .. tostring(d.valid)
+            .. " known=" .. tostring(d.known) .. " (see usmap_block.txt / usmap_names.txt)"
+    end
+    if S.dumpErr ~= nil then
+        lines[#lines + 1] = "pool_dump_err " .. tostring(S.dumpErr)
     end
     if S.gLayout ~= nil then
         local g = S.gLayout
@@ -1652,31 +1651,39 @@ function M._SelfTestScan()
         for i = 1, #s do (ffi.cast("uint8_t*", b) + o + i - 1)[0] = s:byte(i) end
     end
 
-    -- Name block: FNameEntry = u16 header (Len<<6, bIsWide=0) then the ANSI name.
-    local NB = alloc(256)
-    wu16(NB, 0, 4 * 64); wstr(NB, 2, "None")     -- filler entry
-    wu16(NB, 8, 6 * 64); wstr(NB, 10, "Object")  -- entry at +8  -> within=4  (comp=4)
-    wu16(NB, 24, 5 * 64); wstr(NB, 26, "Actor")  -- entry at +24 -> within=12 (comp=12)
-    wu16(NB, 40, 5 * 64); wstr(NB, 42, "Class")  -- entry at +40 -> within=20 (comp=20)
+    -- Name block: a CONTIGUOUS run of FNameEntry records (u16 header = Len<<6, bIsWide=0, then the
+    -- ANSI name, advanced to the next record aligned up to stride 2) -- so the pool locator's forward
+    -- block-walk reads them all and the >=20-valid-name confirm path is exercised, not just a stub.
+    local NB = alloc(512)
+    local within = {}
+    local p = 0
+    local function put(s)
+        wu16(NB, p, #s * 64); wstr(NB, p + 2, s)
+        within[s] = p / 2 -- comparison index = byte offset / stride
+        p = p + 2 + #s
+        p = p + (p % 2) -- align up to stride 2
+    end
+    put("None"); put("Object"); put("Actor"); put("Class")
+    for i = 0, 17 do put(string.format("Filler%02d", i)) end -- >=20 total valid names
     -- FNamePool: Blocks[0] -> the name block.
     local FP = alloc(0x100)
     wptr(FP, off.Name_Blocks, A(NB))
     -- Seed UObjects: Obj_Name = comparison index (at 0x18, Number at 0x1C stays 0 from zero-fill),
     -- Obj_InternalIndex at 0x0C for the GUObjectArray walk. Three anchors so calibrateOffsets runs.
-    local SO1 = alloc(0x60); wu32(SO1, off.Obj_Name, 4); wu32(SO1, off.Obj_InternalIndex, 7)
-    local SO2 = alloc(0x60); wu32(SO2, off.Obj_Name, 12)
-    local SO3 = alloc(0x60); wu32(SO3, off.Obj_Name, 20)
+    local SO1 = alloc(0x60); wu32(SO1, off.Obj_Name, within.Object); wu32(SO1, off.Obj_InternalIndex, 7)
+    local SO2 = alloc(0x60); wu32(SO2, off.Obj_Name, within.Actor)
+    local SO3 = alloc(0x60); wu32(SO3, off.Obj_Name, within.Class)
 
     S.seeds = {
         { addr = A(SO1), name = "Object" },
         { addr = A(SO2), name = "Actor" },
         { addr = A(SO3), name = "Class" },
     }
-    S.privRegions = { { base = A(NB), size = 256 } }
+    S.privRegions = { { base = A(NB), size = 512 } }
     S.imgRegions = { { base = A(FP), size = 0x100 } }
     S.offCalibrated = nil
     S.gstep, S.anchorComp, S.anchorName = nil, nil, nil
-    S.gnames, S.poolTargets, S.gLayout = nil, nil, nil
+    S.gnames, S.poolInit, S.gLayout, S.lastDump = nil, nil, nil, nil
     S.nameHits, S.seenHit = {}, {}
     S.nRi, S.nPos, S.pRi, S.pPos = 1, 0, 1, 0
 
@@ -1706,7 +1713,7 @@ function M._SelfTestScan()
         itemSize = S.objArray and S.objArray.itemSize,
         decoded = decoded,
         anchorStride = S.anchorStride, anchorShift = S.anchorShift,
-        anchorDecode = S.anchorDecode,
+        anchorDecode = S.anchorDecode, lastDump = S.lastDump, dumpErr = S.dumpErr,
         objNameOff = S.off.Obj_Name, offTable = S.offTable, _keep = keep,
     }
 end
