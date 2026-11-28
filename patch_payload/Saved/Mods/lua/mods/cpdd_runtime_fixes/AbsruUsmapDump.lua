@@ -1506,17 +1506,20 @@ end
 -- ~ null, pure float/int32/byte props). Each validated one is unambiguous: the known field names must
 -- appear in the chain (pins the property-NAME offset), and an int32 == `size` pins PropertiesSize.
 local CALIB_STRUCTS = {
-    { name = "Vector2D", fields = { "X", "Y" }, size = 8 },
     { name = "Vector", fields = { "X", "Y", "Z" }, size = 12 },
+    { name = "Vector2D", fields = { "X", "Y" }, size = 8 },
     { name = "Rotator", fields = { "Pitch", "Yaw", "Roll" }, size = 12 },
-    { name = "Quat", fields = { "X", "Y", "Z", "W" }, size = 16 },
-    { name = "Color", fields = { "B", "G", "R", "A" }, size = 4 },
     { name = "LinearColor", fields = { "R", "G", "B", "A" }, size = 16 },
-    { name = "IntPoint", fields = { "X", "Y" }, size = 8 },
-    { name = "Guid", fields = { "A", "B", "C", "D" }, size = 16 },
+}
+-- STEP1d real target classes: resolved by path via slua.loadClass (the golden resolver -- GetName works
+-- on the returned UClass). Same header + SuperStruct + ChildProperties-chain dump as the structs, so one
+-- in-game run both calibrates offsets AND starts mapping the real types we need offline. -> usmap_class.txt
+local CALIB_CLASSES = {
+    "/Script/Engine.SkeletalMesh", "/Script/Engine.Skeleton", "/Script/Engine.StaticMesh",
+    "/Script/Engine.Texture2D", "/Script/Engine.MaterialInstanceConstant", "/Script/Engine.MaterialInterface",
 }
 local CALIB_ENUMS = { "ETickingGroup", "EObjectFlags", "EComponentMobility", "ESlateVisibility" }
-local CALIB_VISIT_CAP = 64     -- bound on followed nodes across a chain (keeps the dump + time bounded)
+local CALIB_VISIT_CAP = 24     -- default bound on followed nodes across a struct chain (classes raise it)
 
 -- Lazily sorted region index for a cheap binary-search inRegion over the full committed set.
 local function regionIndex()
@@ -1560,6 +1563,25 @@ local function ptrTag(n)
     if cls == nil then return "ptr->(not-in-set)" end
     if cls == "IMAGE" then return "ptr->module" end
     return "ptr->heap"
+end
+
+-- slua global-function locator: a reflection fn (loadClass / dumpUObjects) lives either as a bare _G
+-- name or as a method on one of the slua holder tables. Defined here (above calibrateStructs) so the
+-- class dump can resolve real types by path via loadClass. All lookups pcall'd (ACE-safe).
+local DUMP_API_HOLDERS = { "slua", "sluaUE", "sluaunreal", "SLUA", "UE", "UE4", "GameLua", "unreal" }
+
+local function findSluaFn(fnName)
+    local okg, g = pcall(function() return _G[fnName] end)
+    if okg and type(g) == "function" then return g, "_G." .. fnName end
+    for _, h in ipairs(DUMP_API_HOLDERS) do
+        local okh, holder = pcall(function() return _G[h] end)
+        if okh and type(holder) == "table" then
+            local f
+            pcall(function() f = holder[fnName] end)
+            if type(f) == "function" then return f, h .. "." .. fnName end
+        end
+    end
+    return nil
 end
 
 local function dumpCalibHeader(lines, label, base, lo, hi)
@@ -1614,11 +1636,15 @@ end
 -- ChildProperties). Bounded by depth, a visited set (cycles) and CALIB_VISIT_CAP.
 local function followCalibNode(lines, addr, depth, visited)
     local a = tonumber(addr)
-    if a == nil or depth > 6 or visited[a] or regionOf(a) == nil then return end
-    if visited.n >= CALIB_VISIT_CAP then return end
+    local cap = visited.cap or CALIB_VISIT_CAP
+    -- STEP1d: depth is NOT the chain limiter -- a property Next-chain of N nodes recurses N deep, so a
+    -- shallow depth>6 cut (STEP1b) silently dropped long chains. Bound work by the node cap + visited set
+    -- instead; depth only guards against pathological recursion and caps the indentation.
+    if a == nil or depth > cap + 4 or visited[a] or regionOf(a) == nil then return end
+    if visited.n >= cap then return end
     visited[a] = true
     visited.n = visited.n + 1
-    local pad = string.rep("  ", depth)
+    local pad = string.rep("  ", math.min(depth, 10))
     -- The struct root carries the field-list heads (Children/ChildProperties) further out than an
     -- FField node, so scan the full header at depth 0 and a tighter window deeper.
     local span = (depth == 0) and 0x90 or 0x38
@@ -1650,10 +1676,14 @@ local function followCalibNode(lines, addr, depth, visited)
     end
 end
 
--- Import an anchor by name, parse its address (hardened), and GATE on slua's engine-side identity
--- oracle GetName() (objectName), NOT the FFI +0x18 decode -- the FFI decode intermittently fails for
--- these names (multi-block NamePool) and must never silently kill the dump (STEP1c). Retries import
--- up to 3x. Returns addr, getName, accepted(bool). A test hook (S.calibResolver) injects anchors.
+-- Import an anchor by name, parse its address (hardened), then GATE (STEP1d). GetName() works on a
+-- UClass but is nil on a UScriptStruct userdata (import('Vector') has no __index), so a GetName-only
+-- gate (STEP1c) wrongly REJECTED every ground-truth struct. Dual gate:
+--   * CLASS  -> accept when GetName() == expected name (engine oracle).
+--   * STRUCT -> GetName() is nil, so accept when import succeeded AND tostring is "UScriptStruct: <hex>"
+--     (the same literal the hardened parser takes the 16-hex pointer from). The dump then proceeds
+--     UNCONDITIONALLY; correctness is verified by the known field names appearing in the walked chain.
+-- Retries import up to 3x. Returns addr, label, accepted(bool). A test hook (S.calibResolver) injects.
 local function resolveValidated(name)
     if S.calibResolver ~= nil then return S.calibResolver(name) end
     local lastAddr, lastName
@@ -1661,13 +1691,56 @@ local function resolveValidated(name)
         local cls = importSafe(name)
         if cls ~= nil then
             local a = rawAddr(cls)
-            local gname = objectName(cls) -- slua GetName() -- reliable engine-side identity
+            local gname = objectName(cls) -- slua GetName(): a string for UClass, nil for UScriptStruct
+            local okts, text = pcall(tostring, cls)
+            text = (okts and type(text) == "string") and text or ""
             if a ~= nil then lastAddr = tonumber(a) end
             if type(gname) == "string" then lastName = gname end
-            if a ~= nil and gname == name then return tonumber(a), gname, true end
+            if a ~= nil then
+                if gname == name then return tonumber(a), gname, true end        -- class oracle
+                if text:match("^%s*UScriptStruct") then                           -- struct tostring gate
+                    return tonumber(a), gname or ("UScriptStruct(" .. text:gsub("%s+", " "):sub(1, 32) .. ")"), true
+                end
+            end
         end
     end
     return lastAddr, lastName, false
+end
+
+-- STEP1d class dump: resolve a real target by path via slua.loadClass (GetName works on the UClass),
+-- then dump the SAME header + field chain as a struct, plus call out the SuperStruct heap slots so the
+-- inheritance is visible. Walks the ChildProperties chain under a larger node cap (classes are big).
+local function dumpTargetClass(sLines, pLines, lc, path)
+    local ok, cls = pcall(lc, path)
+    if not ok or cls == nil then
+        sLines[#sLines + 1] = string.format("  %-44s loadClass -> %s", path,
+            ok and "nil" or ("ERR " .. tostring(cls):gsub("%s+", " "):sub(1, 100)))
+        return false
+    end
+    local addr = rawAddr(cls)
+    local gname = objectName(cls)
+    sLines[#sLines + 1] = string.format("  %-44s loadClass OK GetName=%s addr=%s", path, tostring(gname),
+        addr ~= nil and string.format("0x%X", tonumber(addr)) or "nil")
+    if addr == nil then return false end
+    addr = tonumber(addr)
+    dumpCalibHeader(sLines, "UClass " .. tostring(gname) .. "  (" .. path .. ")", addr, 0, 0xA0)
+    -- SuperStruct: at depth 0 a header heap slot pointing at another UStruct; name it (1 level) so the
+    -- inheritance chain is readable. Any heap slot whose target has a decodable +0x18 name qualifies.
+    for o = 0, 0x80, 8 do
+        local w = readPtr(addr + o)
+        local n = w ~= nil and tonumber(w) or nil
+        if looksPtr(n) and regionOf(n) ~= nil and regionOf(n) ~= "IMAGE" then
+            local sn = decodeName(n + S.off.Obj_Name)
+            if sn ~= nil and #sn >= 2 and #sn <= 64 and sn:match("^[%w_]+$") then
+                sLines[#sLines + 1] = string.format("    super? +%02X -> 0x%X name@+18=%s", o, n, sn)
+            end
+        end
+    end
+    sLines[#sLines + 1] = ""
+    pLines[#pLines + 1] = string.format("=== %s  %s  0x%X ===", tostring(gname), path, addr)
+    followCalibNode(pLines, addr, 0, { n = 0, cap = 90 })
+    pLines[#pLines + 1] = ""
+    return true
 end
 
 -- UEnum dump: header [0x00..0x80], then locate the Names TArray (a heap ptr with a plausible count 8
@@ -1734,10 +1807,29 @@ local function calibrateStructs()
             sLines[#sLines + 1] = ""
             pLines[#pLines + 1] = string.format("=== %s 0x%X  expect fields %s ===", spec.name, addr,
                 table.concat(spec.fields, ","))
-            followCalibNode(pLines, addr, 0, { n = 0 })
+            followCalibNode(pLines, addr, 0, { n = 0, cap = 24 })
             pLines[#pLines + 1] = ""
         end
     end
+
+    -- STEP1d: real target classes via loadClass -> header + SuperStruct + ChildProperties chain. Same
+    -- run calibrates offsets AND starts mapping the types we need offline. -> usmap_class.txt.
+    local cHdr = { "[AbsruUsmapDump] STEP1d target UClass headers @ " .. stampNow(),
+        "word format: +off  <8-byte hex>  (ptr->module | ptr->heap | ptr->(not-in-set) | int)", "" }
+    local cChain = { "[AbsruUsmapDump] STEP1d target UClass ChildProperties chains @ " .. stampNow(),
+        "each node: raw 0x40, FName at every 8-aligned slot, module-ptr resolved to its +0x18 type name", "" }
+    local classesDumped = 0
+    local lc, lcw = findSluaFn("loadClass")
+    if lc == nil then
+        cHdr[#cHdr + 1] = "loadClass: NOT FOUND on " .. table.concat(DUMP_API_HOLDERS, "/") .. " or _G -- cannot resolve target classes"
+    else
+        cHdr[#cHdr + 1] = "loadClass found at " .. lcw
+        cHdr[#cHdr + 1] = ""
+        for _, path in ipairs(CALIB_CLASSES) do
+            if dumpTargetClass(cHdr, cChain, lc, path) then classesDumped = classesDumped + 1 end
+        end
+    end
+    pcall(writeFile, "usmap_class.txt", table.concat(cHdr, "\n") .. "\n\n---- CHAINS ----\n" .. table.concat(cChain, "\n"))
 
     local enumDumped = nil
     for _, en in ipairs(CALIB_ENUMS) do
@@ -1757,7 +1849,7 @@ local function calibrateStructs()
 
     pcall(writeFile, "usmap_struct.txt", table.concat(sLines, "\n"))
     pcall(writeFile, "usmap_prop.txt", table.concat(pLines, "\n"))
-    S.calib = { structs = accepted, enum = enumDumped, names = S.calibNames }
+    S.calib = { structs = accepted, enum = enumDumped, names = S.calibNames, classes = classesDumped }
 end
 
 -- slua-unreal reflection probe (PRIORITY PATH) ---------------------------------
@@ -1899,22 +1991,6 @@ end
 -- slua object-enumeration API probe (STEP1c) -----------------------------------
 -- Tests whether the sanctioned slua API hands us the full object list and resolves types by path,
 -- which would bypass the encrypted GUObjectArray entirely. Pure pcall'd calls; findings -> usmap_dump.txt.
-
-local DUMP_API_HOLDERS = { "slua", "sluaUE", "sluaunreal", "SLUA", "UE", "UE4", "GameLua", "unreal" }
-
-local function findSluaFn(fnName)
-    local okg, g = pcall(function() return _G[fnName] end)
-    if okg and type(g) == "function" then return g, "_G." .. fnName end
-    for _, h in ipairs(DUMP_API_HOLDERS) do
-        local okh, holder = pcall(function() return _G[h] end)
-        if okh and type(holder) == "table" then
-            local f
-            pcall(function() f = holder[fnName] end)
-            if type(f) == "function" then return f, h .. "." .. fnName end
-        end
-    end
-    return nil
-end
 
 local function probeDumpApi()
     local lines = { "[AbsruUsmapDump] slua object-enumeration / loadClass probe @ " .. stampNow(), "" }
