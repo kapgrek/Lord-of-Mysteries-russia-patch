@@ -1579,9 +1579,11 @@ if Loader.DevFlags then
 
     -- TASK-058: TocDump = true in absoluteru_dev.lua. Dev-only IoStore-TOC (.utoc) dumper --
     -- page-scans this process's own memory (ffi safe-reads, like KeyRead/UsmapDump) for the
-    -- FIoStoreTocHeader magic and copies the contiguous .utoc image to logs/toc/, to unblock
-    -- offline mounting of pakchunk9999 (costume geometry) in c7extract. Armed at the main menu
-    -- (containers are mounted at startup), frame-budgeted. Log not up here -> file output.
+    -- FIoStoreTocHeader magic, then follows the FIoStoreTocResource TArray pointers to copy every
+    -- section buffer and re-serialise a byte-correct .utoc into logs/toc/ (strategy B: in memory
+    -- the sections are separate heap allocations, NOT the contiguous on-disk image). Unblocks
+    -- offline mounting of pakchunk9999 (costume geometry) in c7extract. Re-scans on each panel/
+    -- wardrobe open (pakchunk9999 mounts only in-world), frame-budgeted. Log not up here -> files.
     do
         local df = Loader.DevFlags
         local flag = type(df) == "table" and df.TocDump
