@@ -2,21 +2,44 @@
 
 Дорожная карта: [ROADMAP.md](ROADMAP.md). Родственное: [TASK-057](TASK-057-usmap-dumper.md) (дампер `.usmap` — тот же каркас FFI/скана памяти, переиспользуем), [TASK-056](TASK-056-key-reader.md) (AES-ключ снят), [TASK-050/051](TASK-050-model-probe.md) (ModelProbe — геометрию из рантайма не отдаёт). Внешний контекст: офлайн-пайплайн `D:\gameDev\c7extract` (`STATUS.md`).
 
-Статус: **исполнено 2026-11-29, ждёт первого (калибровочного) прогона в игре.**
-Модуль `patch_payload/.../cpdd_runtime_fixes/AbsruTocDump.lua` реализован на каркасе TASK-057
-(FFI safe-reads через `ReadProcessMemory(GetCurrentProcess())`, постраничный скан committed RW
-PRIVATE/MAPPED-регионов, бюджет кадра, вывод через `LuaFunctionLibrary.SaveStringContentToFile`);
-загрузка подключена в `Init.lua` по флагу `TocDump` (+ `OnPanelOpen`-арминг). Реализована
-**стратегия А** (непрерывный блоб): скан 16-байтной магии `-==-`, валидация `FIoStoreTocHeader`
-(TocHeaderSize=144, CompBlkEntrySize=12, MethodNameLen=32, разумный TocEntryCount), полный размер
-`.utoc` по счётчикам заголовка (секции 1–9, максимальная оценка meta=33 и обеих perfect-hash-таблиц
-⇒ дамп ≥ реального файла, DirectoryIndex не обрезается), копирование блоба по кадрам с инкрементным
-hex. `TocDumpAll` по умолчанию включён — снимает **каждый** валидный TOC за один заход (матч по
-ContainerId офлайн). Проверено: оба Lua-файла и Init.lua компилируются на LuaJIT 2.1; смоук
-`M._SmokeHeader` (сериализация заголовка → разбор → сверка всех секций и dumpSize) зелёный;
-`VerifyPatch.ps1` зелёный. Стратегия Б (реконструкция из TArray) **не реализована** — оставлена в
-запас (ACE обфусцирует указатели), первый прогон по `toc_probe.txt` подтвердит, что стратегии А
-достаточно. Версия патча не поднималась, коммиты локальные (не пушены).
+Статус: **стратегия Б реализована 2026-11-29, ждёт одного финального прогона в игре (в гардероб).**
+Модуль `patch_payload/.../cpdd_runtime_fixes/AbsruTocDump.lua` на каркасе TASK-057 (FFI safe-reads
+через `ReadProcessMemory(GetCurrentProcess())`, постраничный скан committed RW PRIVATE/MAPPED-регионов,
+бюджет кадра, вывод через `LuaFunctionLibrary.SaveStringContentToFile`); загрузка подключена в
+`Init.lua` по флагу `TocDump` (+ `OnPanelOpen`-арминг).
+
+**Калибровочный прогон (2026-11-29) опроверг стратегию А.** В памяти `FIoStoreTocResource` — это НЕ
+непрерывный образ файла `.utoc`: 144-байтный заголовок — одна аллокация, а каждая секция (ChunkIds,
+OffsetLengths, perfect-hash, CompressionBlocks, Metas, DirectoryIndex) — ОТДЕЛЬНАЯ куча, доступная
+через указатель TArray{Data,Num,Max}. Блоб от магии захватывал только Header+ChunkIds (офлайн-сверка
+дампа pakchunk0 с эталоном `pakchunk0-Windows.utoc`: прочие секции в блобе НЕ найдены, self-референсов
+указателей 0).
+
+Реализована **стратегия Б** (следование по указателям): по магии находим `FIoStoreTocHeader`
+(валидация TocHeaderSize=144, CompBlkEntrySize=12, MethodNameLen=32, разумный TocEntryCount), затем в
+PRIVATE/MAPPED ищем сам struct по сигнатуре TArray — два подряд TArray с `Num == TocEntryCount`, где
+ptr0 указывает на настоящий ChunkIds (байт типа чанка ≤15). Каждую секцию сопоставляем по её `Num`,
+копируем буфер по кадрам и пересобираем **байт-точный** `.utoc` в порядке файла. Секция методов
+восстанавливается литералом `methodCount × 32` байта `"Oodle"` (из pakchunk0; переопределяется флагом
+`TocMethods`). `metaElemSize` = 24 для version ≥ 8 (переопределяется `TocMetaElem`). DirectoryIndex
+включается, если найден TArray с `Num == dirIndexSize`; иначе в выходном заголовке зануляется
+`DirectoryIndexSize` и снимается флаг `Indexed`, чтобы CUE4Parse монтировал по ChunkId (fallback).
+
+**Указатели чисты** (как FProperty в TASK-057): ACE обфусцирует записи `GUObjectArray`, но обычные
+heap-указатели контейнеров читаются штатно — смоук это подтверждает.
+
+**НЕ однократный:** пересканирует при каждом открытии панели/гардероба (`TocRescan`, по умолчанию
+вкл.), пока не снят многосекционный (`partitions ≥ 6`) TOC класса pakchunk9999; уже снятые ContainerId
+пропускаются. `TocDumpAll` по умолчанию вкл. — снимает каждый новый валидный TOC. `toc_probe.txt`
+логирует **все** найденные TOC (валидные + отбракованные с причиной и 64-б контекстом) и разрешённые
+указатели секций.
+
+Проверено: оба смоука на LuaJIT зелёные — `M._SmokeHeader` (разбор заголовка, сверка с реальными
+фактами pakchunk0: ContainerId `81e4dd3d9595e447`, entry 5050, flags 0x0B, metaElem 24) и
+`M._SmokeStruct` (синтетический `FIoStoreTocResource` в памяти ffi → scanStruct+gatherStruct+dumpStep
+собирают `.utoc` **байт-в-байт**, 386/386). `VerifyPatch.ps1` зелёный. Версия патча не поднималась,
+коммиты локальные (не пушены). Осталось: один заход пользователя — зайти в игру, открыть гардероб,
+забрать `<ContainerId>.utoc(.hex)` из `Saved/Mods/logs/toc/`.
 
 ## Зачем
 Костюмы (детальная геометрия 66 нарядов) лежат в контейнере **pakchunk9999** (IoStore `.ucas`,
