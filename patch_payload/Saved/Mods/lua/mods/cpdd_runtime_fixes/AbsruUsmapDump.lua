@@ -284,7 +284,9 @@ local function serialize(enums, structs)
 
     local payload = table.concat(nameParts) .. table.concat(enumParts) .. table.concat(structParts)
     local size = #payload
-    local header = u16(0x30C4) .. u8(K.USMAP_VERSION) .. u8(0)  -- magic, version, HasVersioning=false
+    -- magic, version, then bHasVersioning -- CUE4Parse reads this as an INT32 (4 bytes), not a byte,
+    -- for every version >= PackageVersioning. Writing it as one byte shifts the whole stream by 3.
+    local header = u16(0x30C4) .. u8(K.USMAP_VERSION) .. u32(0)
         .. u8(0)                                                -- EUsmapCompressionMethod.None
         .. u32(size) .. u32(size)                               -- compSize == decompSize
     return header .. payload, #pool.list
@@ -2305,6 +2307,324 @@ local function maybeProgress(status)
     end
 end
 
+-- STEP2: usmap builder --------------------------------------------------------
+-- Offsets LOCKED from the real-UObject calibration (usmap_struct.txt / usmap_prop.txt):
+--   UStruct:  SuperStruct +0x40, ChildProperties(FField*) +0x50
+--   FField:   ClassPrivate(FFieldClass*) +0x08, Next +0x18, NamePrivate +0x20, ArrayDim(i32) +0x30
+--   Name of a UObject / UScriptStruct / UEnum / FFieldClass = FName at obj+0x18 (S.off.Obj_Name)
+-- Inner-type pointers (FStructProperty.Struct, FArrayProperty.Inner, FEnumProperty.Enum/UnderlyingProp,
+-- FMapProperty.Key/Value, FByteProperty.Enum) are NOT calibrated to a fixed slot, so they are
+-- AUTO-DISCOVERED: scan the property node tail [0x40..0xA0] for a pointer whose target is, by
+-- objClassName, a UScriptStruct / a UEnum, or (for container inners) another FField whose FFieldClass
+-- name is a known property type. This is order-independent and self-validating.
+local BUILD_CLASSES = {
+    "/Script/Engine.SkeletalMesh", "/Script/Engine.Skeleton",
+    "/Script/Engine.SkeletalMeshComponent", "/Script/Engine.SkinnedMeshComponent",
+    "/Script/Engine.StaticMesh", "/Script/Engine.StaticMeshComponent",
+    "/Script/Engine.PhysicsAsset", "/Script/Engine.BodySetup",
+    "/Script/Engine.Material", "/Script/Engine.MaterialInstanceConstant",
+    "/Script/Engine.MaterialInstance", "/Script/Engine.MaterialInterface",
+    "/Script/Engine.MaterialInstanceDynamic",
+    "/Script/Engine.Texture2D", "/Script/Engine.Texture",
+    "/Script/Engine.AnimSequence", "/Script/Engine.AnimSequenceBase",
+    "/Script/Engine.MorphTarget",
+}
+local B_SUPER, B_CHILDPROPS = 0x40, 0x50
+local B_FFCLASS, B_FFNEXT, B_FFNAME, B_ARRAYDIM = 0x08, 0x18, 0x20, 0x30
+
+-- Resumable BFS over struct/enum ADDRESSES rooted at BUILD_CLASSES. State lives in S so a frame-budget
+-- yield ("more") resumes cleanly next tick. On "done" S.structList/S.enumList feed serialize() in finish().
+local function buildStep()
+    local function nameOf(a) return decodeName(a + S.off.Obj_Name) end
+    -- FFieldClass is NOT a UObject: its FName Name is at +0x00 (UE5), not +0x18. Try candidates and
+    -- accept the first decode that is a known property type; cache the winning offset in S.bFFOff.
+    local FFNAME_CANDS = { 0x00, 0x08, 0x18, 0x10, 0x20 }
+    local function ffClassName(fc)
+        fc = tonumber(fc)
+        if fc == nil then return nil end
+        -- Once the FFieldClass name offset is locked (first real property), check ONLY that offset.
+        -- The multi-candidate fallback is a false-positive magnet (a random ptr decodes to some PTYPE
+        -- string at one of 5 offsets), which mis-picked container Inner slots; strict lock kills that.
+        if S.bFFOff ~= nil then
+            local nm = decodeName(fc + S.bFFOff)
+            return (nm ~= nil and K.PTYPE[nm] ~= nil) and nm or nil
+        end
+        for _, o in ipairs(FFNAME_CANDS) do
+            local nm = decodeName(fc + o)
+            if nm ~= nil and K.PTYPE[nm] ~= nil then
+                S.bFFOff = o
+                S.bDiag["FFieldClass.Name"] = string.format("name @ +0x%X", o)
+                return nm
+            end
+        end
+        return nil
+    end
+    local function fieldTypeName(node)
+        local fc = readPtr(node + B_FFCLASS)
+        if fc == nil then return nil end
+        -- one-time raw capture of the first FFieldClass, so the offset is recoverable offline if needed
+        if S.bFFRaw == nil then
+            S.bFFRaw = true
+            local parts = { string.format("FFieldClass @ 0x%X (from node 0x%X)", tonumber(fc), tonumber(node)) }
+            for o = 0, 0x28, 8 do
+                parts[#parts + 1] = string.format("    +%02X comp=%s dec=%s", o,
+                    tostring(readU32(tonumber(fc) + o)), tostring(decodeName(tonumber(fc) + o)))
+            end
+            S.bDiag["_ffclass_raw"] = table.concat(parts, "\n")
+        end
+        return ffClassName(fc)
+    end
+    -- Scan a property node's tail for a pointer satisfying pred(target). from lets Map find its 2nd inner.
+    local function scanTail(node, pred, from)
+        for o = (from or 0x40), 0xA0, 8 do
+            local p = readPtr(node + o)
+            local pn = p ~= nil and tonumber(p) or nil
+            if looksPtr(pn) and regionOf(pn) ~= nil and pred(pn) then return pn, o end
+        end
+        return nil
+    end
+    local function isStructTarget(p)
+        local cn = objClassName(p)
+        return type(cn) == "string" and cn:find("ScriptStruct") ~= nil and nameOf(p) ~= nil
+    end
+    local function isEnumTarget(p)
+        local cn = objClassName(p)
+        return cn == "Enum" and nameOf(p) ~= nil
+    end
+    local function isFieldTarget(p)
+        local fc = readPtr(p + B_FFCLASS)
+        if fc == nil or regionOf(tonumber(fc)) == nil then return false end
+        return ffClassName(fc) ~= nil
+    end
+
+    local diag = S.bDiag
+    local function note(kind, off)
+        if diag[kind] == nil and off ~= nil then
+            diag[kind] = string.format("%s inner @ +0x%X", kind, off)
+        end
+    end
+
+    local function enqueueStruct(addr)
+        local a = tonumber(addr)
+        if a == nil or S.bSeenS[a] then return end
+        if regionOf(a) == nil then return end
+        local nm = nameOf(a)
+        if nm == nil or #nm == 0 then return end
+        S.bSeenS[a] = true
+        S.bQueue[#S.bQueue + 1] = a
+    end
+    -- UEnum::Names is a TArray<TPair<FName,int64>> (stride 0x10, value at +8). Scan the UEnum tail for a
+    -- {ptr, count} where TWO consecutive 0x10-stride entries decode -- the pair-decode gate rejects the
+    -- FString CppType ptr (whose +0x10 is wide-char garbage) that sits just before Names.
+    local function enumEntriesAuto(enumAddr)
+        for o = 0x28, 0xC0, 8 do
+            local p = readPtr(enumAddr + o)
+            local pn = p ~= nil and tonumber(p) or nil
+            if looksPtr(pn) and regionOf(pn) ~= nil then
+                local cnt = readU32(enumAddr + o + 8)
+                if cnt ~= nil and cnt >= 1 and cnt <= 4096 then
+                    local e0 = decodeName(pn)
+                    local e1 = decodeName(pn + 0x10)
+                    if e0 ~= nil and #e0 >= 1 and e1 ~= nil and #e1 >= 1 then
+                        local entries = {}
+                        for i = 0, cnt - 1 do
+                            local nm = decodeName(pn + i * 0x10)
+                            if nm ~= nil and #nm >= 1 then
+                                local val = readI64(pn + i * 0x10 + 8)
+                                entries[#entries + 1] = { name = nm:gsub("^.*::", ""), value = val or i }
+                            end
+                        end
+                        if #entries >= math.floor(cnt / 2) and #entries > 0 then return entries, o end
+                    end
+                end
+            end
+        end
+        return {}, nil
+    end
+    local function enqueueEnum(addr)
+        local a = tonumber(addr)
+        if a == nil or S.bSeenE[a] then return end
+        if regionOf(a) == nil then return end
+        local nm = nameOf(a)
+        if nm == nil or #nm == 0 then return end
+        S.bSeenE[a] = true
+        if S.bEnumRaw == nil then
+            S.bEnumRaw = true
+            local parts = { string.format("UEnum %s @ 0x%X", nm, a) }
+            for o = 0, 0xC0, 8 do
+                local p = readPtr(a + o)
+                local pn = p ~= nil and tonumber(p) or nil
+                parts[#parts + 1] = string.format("    +%02X val=0x%X reg=%s cnt@+8=%s dec=%s dec+10=%s",
+                    o, pn or 0, tostring(pn and regionOf(pn) or "-"), tostring(readU32(a + o + 8)),
+                    tostring(pn and looksPtr(pn) and decodeName(pn) or nil),
+                    tostring(pn and looksPtr(pn) and decodeName(pn + 0x10) or nil))
+            end
+            S.bDiag["_enum_raw"] = table.concat(parts, "\n")
+        end
+        local okE, entries, off = pcall(enumEntriesAuto, a)
+        note("Enum.Names", off)
+        S.enumList[#S.enumList + 1] = { name = nm, entries = okE and entries or {} }
+    end
+
+    -- sizeof(FProperty): confirmed 0x70 (StructProperty.Struct, a reliably-typed UScriptStruct* match,
+    -- sits there). Inner/Key/Value/UnderlyingProp of containers are the first post-base members, so the
+    -- field-inner scans START at 0x70 -- scanning from 0x40 mis-picked a spurious FField-looking ptr @0x48.
+    local FPROP_BASE = 0x70
+    local function buildSpec(node, tname, depth)
+        local spec = { t = tname }
+        if depth > 8 then return spec end
+        if tname == "StructProperty" then
+            local sp, o = scanTail(node, isStructTarget)
+            if sp then spec.struct = nameOf(sp); note("StructProperty.Struct", o); enqueueStruct(sp) end
+        elseif tname == "EnumProperty" then
+            local ep, oe = scanTail(node, isEnumTarget)
+            if ep then spec.enum = nameOf(ep); note("EnumProperty.Enum", oe); enqueueEnum(ep) end
+            local ip = scanTail(node, isFieldTarget, FPROP_BASE)
+            spec.inner = ip and buildSpec(ip, fieldTypeName(ip), depth + 1) or { t = "ByteProperty" }
+        elseif tname == "ByteProperty" then
+            local ep, oe = scanTail(node, isEnumTarget)
+            if ep then spec.enum = nameOf(ep); note("ByteProperty.Enum", oe); enqueueEnum(ep) end
+        elseif tname == "ArrayProperty" or tname == "SetProperty" or tname == "OptionalProperty" then
+            local ip, o = scanTail(node, isFieldTarget, FPROP_BASE)
+            note(tname .. ".Inner", o)
+            spec.inner = ip and buildSpec(ip, fieldTypeName(ip), depth + 1) or { t = "StructProperty" }
+        elseif tname == "MapProperty" then
+            local ip1, o1 = scanTail(node, isFieldTarget, FPROP_BASE)
+            local ip2 = o1 and scanTail(node, isFieldTarget, o1 + 8) or nil
+            note("MapProperty.KV", o1)
+            spec.inner = ip1 and buildSpec(ip1, fieldTypeName(ip1), depth + 1) or { t = "IntProperty" }
+            spec.value = ip2 and buildSpec(ip2, fieldTypeName(ip2), depth + 1) or { t = "IntProperty" }
+        end
+        return spec
+    end
+
+    local function processStruct(addr)
+        local nm = nameOf(addr)
+        if nm == nil or #nm == 0 then return end
+        local superName
+        local sp = readPtr(addr + B_SUPER)
+        local spn = sp ~= nil and tonumber(sp) or nil
+        if looksPtr(spn) and regionOf(spn) ~= nil then
+            local snm = nameOf(spn)
+            if snm ~= nil and #snm > 0 then superName = snm; enqueueStruct(spn) end
+        end
+        local props = {}
+        local node = readPtr(addr + B_CHILDPROPS)
+        local nn = node ~= nil and tonumber(node) or nil
+        local guard = 0
+        while looksPtr(nn) and regionOf(nn) ~= nil and guard < 4000 do
+            guard = guard + 1
+            local tname = fieldTypeName(nn)
+            if tname ~= nil and K.PTYPE[tname] ~= nil then
+                local pname = decodeName(nn + B_FFNAME)
+                local adim = readU32(nn + B_ARRAYDIM)
+                if adim == nil or adim < 1 or adim > 4096 then adim = 1 end
+                if pname ~= nil and #pname > 0 then
+                    local okS, spec = pcall(buildSpec, nn, tname, 0)
+                    props[#props + 1] = { name = pname, arrayDim = adim,
+                        type = (okS and spec) or { t = tname } }
+                end
+            end
+            local nxt = readPtr(nn + B_FFNEXT)
+            nn = nxt ~= nil and tonumber(nxt) or nil
+        end
+        S.structList[#S.structList + 1] = { name = nm, super = superName, props = props }
+    end
+
+    -- One-time init: resolve roots to real UStruct addresses and seed the queue.
+    if not S.buildInit then
+        S.buildInit = true
+        S.structList, S.enumList = {}, {}
+        S.bSeenS, S.bSeenE = {}, {}
+        S.bQueue, S.bQi = {}, 1
+        S.bDiag = {}
+        diag = S.bDiag
+        local lc = findSluaFn("loadClass")
+        if type(lc) ~= "function" then
+            writeError("build", "loadClass not found -- cannot seed roots")
+            return "done"
+        end
+        local seeded, failed = {}, {}
+        for _, path in ipairs(BUILD_CLASSES) do
+            local ok, cls = pcall(lc, path)
+            if ok and cls ~= nil then
+                local wa = rawAddr(cls)
+                if wa ~= nil then
+                    local real = realFromWrapper(tonumber(wa))
+                    if real ~= nil and regionOf(real) ~= nil and decodeName(real + S.off.Obj_Name) ~= nil then
+                        enqueueStruct(real)
+                        seeded[#seeded + 1] = path
+                    else
+                        failed[#failed + 1] = path .. "(real?)"
+                    end
+                else
+                    failed[#failed + 1] = path .. "(wrap?)"
+                end
+            else
+                failed[#failed + 1] = path .. "(load?)"
+            end
+        end
+        S.bSeeded, S.bFailed = seeded, failed
+        if #S.bQueue == 0 then
+            writeError("build", "no root classes resolved: " .. table.concat(failed, ", "))
+            return "done"
+        end
+    end
+
+    local deadline = nowMs() + (S.scanBudgetMs or 10)
+    local processed = 0
+    while S.bQi <= #S.bQueue do
+        local addr = S.bQueue[S.bQi]
+        S.bQi = S.bQi + 1
+        pcall(processStruct, addr)
+        processed = processed + 1
+        if #S.structList >= 20000 then break end
+        if (processed % 4) == 0 and nowMs() >= deadline then break end
+    end
+    if S.bQi > #S.bQueue or #S.structList >= 20000 then return "done" end
+    return "more"
+end
+
+local function writeBuildDiag()
+    local d = S.bDiag or {}
+    local lines = {
+        "[AbsruUsmapDump] STEP2 usmap build @ " .. stampNow(),
+        "structs=" .. tostring(#(S.structList or {})) .. " enums=" .. tostring(#(S.enumList or {})),
+        "roots seeded=" .. tostring(S.bSeeded and #S.bSeeded or 0)
+            .. " failed=" .. tostring(S.bFailed and #S.bFailed or 0),
+    }
+    if S.bFailed and #S.bFailed > 0 then
+        lines[#lines + 1] = "  failed: " .. table.concat(S.bFailed, ", ")
+    end
+    lines[#lines + 1] = "discovered offsets:"
+    for _, k in ipairs({ "FFieldClass.Name", "StructProperty.Struct", "ArrayProperty.Inner",
+        "SetProperty.Inner", "OptionalProperty.Inner", "MapProperty.KV", "EnumProperty.Enum",
+        "ByteProperty.Enum", "Enum.Names" }) do
+        lines[#lines + 1] = "  " .. k .. ": " .. (d[k] or "not seen")
+    end
+    if d["_ffclass_raw"] ~= nil then
+        lines[#lines + 1] = "first FFieldClass raw:"
+        lines[#lines + 1] = d["_ffclass_raw"]
+    end
+    if d["_enum_raw"] ~= nil then
+        lines[#lines + 1] = "first UEnum raw:"
+        lines[#lines + 1] = d["_enum_raw"]
+    end
+    lines[#lines + 1] = "first structs:"
+    for i = 1, math.min(60, #(S.structList or {})) do
+        local st = S.structList[i]
+        lines[#lines + 1] = string.format("  %-40s super=%-28s props=%d",
+            tostring(st.name), tostring(st.super), #(st.props or {}))
+    end
+    lines[#lines + 1] = "enums:"
+    for i = 1, math.min(40, #(S.enumList or {})) do
+        local e = S.enumList[i]
+        lines[#lines + 1] = string.format("  %-40s entries=%d", tostring(e.name), #(e.entries or {}))
+    end
+    lines[#lines + 1] = ""
+    pcall(writeFile, "usmap_build.txt", table.concat(lines, "\n"))
+end
+
 local function finish()
     local okEnc, bytes, nameCount = pcall(serialize, S.enumList, S.structList)
     if not okEnc then
@@ -2535,7 +2855,7 @@ local function tick()
     if S.phase == "gnames" then
         local r = scanGNames()
         if r == "found" then
-            S.phase = "structcalib"
+            S.phase = S.buildEnabled and "build" or "structcalib"
             writeProbe()
         elseif r == "more" then
             maybeProgress("gnames " .. tostring(S.gstep)
@@ -2557,6 +2877,19 @@ local function tick()
         writeProbe()
         writeProgress("struct calibration dumped (usmap_struct.txt / usmap_prop.txt), stopped")
         S.done = true
+        return
+    end
+    if S.phase == "build" then
+        local r = buildStep()
+        maybeProgress("building structs=" .. tostring(#(S.structList or {}))
+            .. " enums=" .. tostring(#(S.enumList or {})) .. " queue=" .. tostring(#(S.bQueue or {})))
+        if r == "done" then
+            pcall(writeBuildDiag)
+            finish()
+            S.done = true
+        else
+            schedule(K.STEP_SEC, tick)
+        end
         return
     end
     if S.phase == "walk" then
@@ -2761,6 +3094,7 @@ function M.Start(loader, runtimeFixes, version, diag)
     S.scanEnabled = df.UsmapScan == true          -- off => fast calibrate-only run (prints table, stops)
     S.scanPrivatePool = df.UsmapScanPrivate == true  -- on => also scan heap for the pool (slow fallback)
     S.sampleMode = df.UsmapSample == true          -- on => after objarray, dump raw layout material & stop
+    S.buildEnabled = df.UsmapBuild == true          -- STEP2: after gnames, BFS the type graph -> C7.usmap
 
     local library = importSafe("LuaFunctionLibrary")
     if library ~= nil and type(library.SaveStringContentToFile) == "function" then
