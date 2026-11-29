@@ -1614,6 +1614,44 @@ if Loader.DevFlags then
             end)
         end
     end
+
+    -- TASK-059: MeshDump = true in absoluteru_dev.lua. Dev-only skeletal-mesh RENDER geometry
+    -- dumper -- slua hands a live USkeletalMesh (player / wardrobe-preview components), and we follow
+    -- raw heap pointers with ffi safe-reads (like UsmapDump: ReadProcessMemory(GetCurrentProcess()),
+    -- pcall does not catch SEH -> no direct deref) through FSkeletalMeshRenderData -> LODRenderData[0]
+    -- -> FPositionVertexBuffer to read the CPU-side render positions (NOT GeometryScript, which reads
+    -- the stripped source mesh -> 0 verts). Writes <MeshName>.obj/.bin + probe to logs/mesh/. Passive:
+    -- re-walks on each panel/wardrobe open, dedups by name (in-session + on disk), frame-budgeted.
+    do
+        local df = Loader.DevFlags
+        local flag = type(df) == "table" and df.MeshDump
+        if flag then
+            local okMesh, mesh = pcall(require, "mods.cpdd_runtime_fixes.AbsruMeshDump")
+            local meshStarted, meshErr = false, mesh
+            if okMesh and type(mesh) == "table" then
+                meshStarted, meshErr = pcall(mesh.Start, Loader, runtimeFixes, VERSION, runtimeFixes.Diag)
+            end
+            runtimeFixes.meshDumpLoad = "flag=" .. tostring(flag)
+                .. " requireOk=" .. tostring(okMesh) .. " type=" .. type(mesh)
+                .. " startOk=" .. tostring(meshStarted) .. " ret=" .. tostring(meshErr)
+            if meshStarted and meshErr == true then
+                runtimeFixes.MeshDump = mesh
+            else
+                runtimeFixes.meshDumpLoad = runtimeFixes.meshDumpLoad .. " (unavailable)"
+            end
+            pcall(function()
+                local root = type(Loader) == "table" and Loader.Root or nil
+                local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
+                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                    and type(root) == "string" and root ~= "" then
+                    local base = (root:gsub("(.)//+", "%1/"))
+                    pcall(lib.SaveStringContentToFile,
+                        "[AbsruMeshDump] mesh load " .. tostring(runtimeFixes.meshDumpLoad) .. "\n",
+                        base .. "logs/mesh/mesh_load_init.txt")
+                end
+            end)
+        end
+    end
 end
 
 -- Release logs keep failures and one startup summary. Routine install,
@@ -12864,6 +12902,7 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.KeyRead then runtimeFixes.KeyRead.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.UsmapDump then runtimeFixes.UsmapDump.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.TocDump then runtimeFixes.TocDump.OnPanelOpen(self) end
+                if methodName == "Open" and runtimeFixes.MeshDump then runtimeFixes.MeshDump.OnPanelOpen(self) end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end
