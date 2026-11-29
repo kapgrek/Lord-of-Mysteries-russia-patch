@@ -83,14 +83,19 @@ local K = {
     LOD_WINDOW = 0x980,       -- bytes of FSkeletalMeshLODRenderData scanned for the position-buffer sig
     MAX_LODS = 12,            -- plausible LODRenderData.Num
     POS_STRIDE = 12,          -- FPositionVertexBuffer.Stride for FVector3f positions
-    MIN_VERTS = 8,
+    MIN_VERTS = 64,           -- real position buffers are >> this; rejects stub fields (N=12 false hit, BugA)
     MAX_VERTS = 4000000,
     COORD_MAX = 1.0e6,        -- |coord| sanity (Unreal units, cm)
     BBOX_MIN = 0.05,          -- min bounding-box diagonal (cm) to reject a degenerate/zero buffer
     BBOX_MAX = 5.0e5,
+    DISTINCT_MIN = 8,         -- distinct sampled vertices required (rejects a repeating garbage pattern)
+    MAX_CANDS = 24,           -- Stride==12 candidates recorded per lod0 for calibration
     VERT_SAMPLE = 48,         -- vertices read to validate a candidate buffer
     READ_VERTS = 4096,        -- vertices per RPM while streaming the whole buffer
     MAX_MESHES = 256,         -- cap on distinct meshes tracked in one session
+    MAX_FAIL = 2,             -- re-probe an unresolved mesh at most this many times, then drop it (BugB)
+    MAX_PROBE = 80,           -- cap probe lines so the file can't explode (BugB: was 7818 lines)
+    MAX_HEX = 6,              -- cap lod0 word-dump files emitted for calibration
     -- Windows memory constants.
     MEM_COMMIT = 0x1000, MEM_PRIVATE = 0x20000, MEM_MAPPED = 0x40000, MEM_IMAGE = 0x1000000,
     PAGE_GUARD = 0x100, READABLE_BITS = 0xEE, WRITABLE_BITS = 0xCC,
@@ -186,25 +191,52 @@ local function castHex(hex)
     return nil
 end
 
--- This build's __tostring prints "<Type>: <16 hex>" with no 0x prefix (e.g. "USkeletalMesh: 00000000275D13D8").
-local function parseHex(text)
-    if type(text) ~= "string" then return nil end
-    local hex = text:match(":%s(%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x)")
-    if hex ~= nil then
-        local v = castHex(hex)
-        if v ~= nil then return v end
+-- Binary search over the sorted heap-region list (PRIVATE + MAPPED): is addr inside committed heap?
+-- A live UObject instance is heap-allocated, so an "address" landing in an IMAGE/module region
+-- (e.g. the constant 0x7FF4... class/vtable pointer seen in BugB) is NOT an instance address.
+local function inHeap(addr)
+    local list = S.heapSorted
+    if list == nil or addr == nil then return false end
+    local lo, hi = 1, #list
+    while lo <= hi do
+        local mid = floor((lo + hi) / 2)
+        local r = list[mid]
+        if addr < r.base then hi = mid - 1
+        elseif addr >= r.base + r.size then lo = mid + 1
+        else return true end
     end
-    local hx = text:match("0[xX](%x+)")
-    if hx ~= nil and #hx >= 8 and #hx <= 16 then return castHex(hx) end
-    return nil
+    return false
 end
 
--- Returns the raw C++ address (Lua number) of an slua UObject, or nil, plus how it was found.
+-- Extract a C++ address from an slua __tostring string. BugB: this build's tostring can carry BOTH
+-- the per-instance heap address AND a constant class/vtable pointer (same for every instance, image
+-- range). The old "first 16 hex after ': '" grabbed the class pointer for most meshes (one junk addr
+-- 0x7FF4DDD7CCF8 shared by 7817 meshes). Fix: scan every 8..16-hex run and PREFER the one that lands
+-- in a heap region; fall back to the first valid pointer only tagged non-heap so the caller can skip.
+-- Returns addr, kind ("heap" | "ptr") or nil.
+local function extractAddr(text)
+    if type(text) ~= "string" then return nil, nil end
+    local firstValid = nil
+    for hex in text:gmatch("%x+") do
+        if #hex >= 8 and #hex <= 16 then
+            local v = castHex(hex)
+            if v ~= nil and ptrOk(v) then
+                if inHeap(v) then return v, "heap" end
+                if firstValid == nil then firstValid = v end
+            end
+        end
+    end
+    if firstValid ~= nil then return firstValid, "ptr" end
+    return nil, nil
+end
+
+-- Returns the raw C++ address (Lua number) of an slua UObject, how it was found, the raw tostring,
+-- and whether the address is heap-resident (only heap addresses are safe to follow as instances).
 local function rawAddr(obj)
     local okTs, text = pcall(tostring, obj)
     text = (okTs and type(text) == "string") and text or nil
-    local addr = parseHex(text)
-    if addr ~= nil then return addr, "tostring", text end
+    local addr, kind = extractAddr(text)
+    if addr ~= nil then return addr, "tostring:" .. tostring(kind), text, kind == "heap" end
     for _, name in ipairs(ADDR_METHODS) do
         local method = get(obj, name)
         if type(method) == "function" then
@@ -212,15 +244,15 @@ local function rawAddr(obj)
             if okc and res ~= nil then
                 if type(res) == "number" then
                     local okv, v = pcall(function() return tonumber(S.ffi.cast("uintptr_t", res)) end)
-                    if okv and v ~= nil and v ~= 0 then return v, name, text end
+                    if okv and v ~= nil and v ~= 0 and ptrOk(v) then return v, name, text, inHeap(v) end
                 else
-                    local p = parseHex(tostring(res))
-                    if p ~= nil then return p, name, text end
+                    local p, k2 = extractAddr(tostring(res))
+                    if p ~= nil then return p, name, text, k2 == "heap" end
                 end
             end
         end
     end
-    return nil, "none", text
+    return nil, "none", text, false
 end
 
 -- Geometry resolution ----------------------------------------------------------
@@ -242,6 +274,7 @@ local function sampleVerts(dataPtr, n)
     local maxx, maxy, maxz = -math.huge, -math.huge, -math.huge
     local read = 0
     local first = {}
+    local seenV, distinct = {}, 0
     for i = 0, take - 1 do
         local base = dataPtr + i * K.POS_STRIDE
         local x = readF32At(base)
@@ -253,6 +286,8 @@ local function sampleVerts(dataPtr, n)
         if math.abs(x) > K.COORD_MAX or math.abs(y) > K.COORD_MAX or math.abs(z) > K.COORD_MAX then
             return nil
         end
+        local key = format("%.3f,%.3f,%.3f", x, y, z)
+        if not seenV[key] then seenV[key] = true; distinct = distinct + 1 end
         if x < minx then minx = x end
         if y < miny then miny = y end
         if z < minz then minz = z end
@@ -266,29 +301,39 @@ local function sampleVerts(dataPtr, n)
     local dx, dy, dz = maxx - minx, maxy - miny, maxz - minz
     local diag = math.sqrt(dx * dx + dy * dy + dz * dz)
     return {
-        read = read, diag = diag, first = first,
+        read = read, distinct = distinct, diag = diag, first = first,
         min = { minx, miny, minz }, max = { maxx, maxy, maxz },
     }
 end
 
--- Scan a FSkeletalMeshLODRenderData (at lod0) for the FPositionVertexBuffer signature:
---   ... VertexData(ptr) Data(ptr) Stride(u32==12) NumVertices(u32) ...
--- Returns a record { posData, numVerts, vertexDataPtr, dataNull, bbox } or nil. dataNull=true means
--- the Stride==12 header was found but Data is 0 (CPU copy stripped -> GPU-only).
+-- Scan a FSkeletalMeshLODRenderData (at lod0) for the real FPositionVertexBuffer. Layout:
+--   ... VertexData(FStaticMeshVertexDataInterface*) Data(uint8*) Stride(u32==12) NumVertices(u32) ...
+-- BugA: a Stride==12 word with a plausible-looking neighbour is NOT enough -- the in-game false hit at
+-- lod0+0x160 had NumVertices=12, VertexData=0 and a Data pointer into some other struct (12 repeating
+-- garbage verts). A genuine CPU-resident position buffer must have BOTH heap pointers set (VertexData
+-- is the CPU-data container, Data its allocation), a real NumVertices (>= MIN_VERTS) and sampled
+-- vertices that are finite, in a sane bbox AND mostly distinct. We pick the accepted candidate with the
+-- largest NumVertices. If no candidate is CPU-valid but one has a large NumVertices with BOTH pointers
+-- null, that is the genuine GPU-only (CPU copy stripped) case.
+-- Returns rec { posData, numVerts, vertexDataPtr, dataNull, bbox, sigOff, cands } or (nil, cands).
+-- cands lists every Stride==12 hit (offset/N/pointers/ok) for offline calibration.
 local function findPositionBuffer(lod0)
-    local best = nil
-    local headerOnly = nil
-    local o = 16  -- skip RenderSections TArray; Data pointers sit before the stride word
+    local best, gpuOnly = nil, nil
+    local cands = {}
+    local o = 16  -- skip RenderSections TArray; the two Data pointers sit before the stride word
     while o <= K.LOD_WINDOW do
         local stride = readU32At(lod0 + o)
         if stride == K.POS_STRIDE then
             local n = readU32At(lod0 + o + 4)
-            if n ~= nil and n >= K.MIN_VERTS and n <= K.MAX_VERTS then
-                local dataPtr = readPtrAt(lod0 + o - 8)
-                local vertexDataPtr = readPtrAt(lod0 + o - 16)
-                if ptrOk(dataPtr) then
+            if n ~= nil and n >= 1 and n <= K.MAX_VERTS then
+                local dataPtr = readPtrAt(lod0 + o - 8) or 0
+                local vertexDataPtr = readPtrAt(lod0 + o - 16) or 0
+                local cand = { off = o, n = n, dataPtr = dataPtr, vertexDataPtr = vertexDataPtr, ok = false }
+                if n >= K.MIN_VERTS and ptrOk(vertexDataPtr) and ptrOk(dataPtr) then
                     local bbox = sampleVerts(dataPtr, n)
-                    if bbox ~= nil and bbox.diag >= K.BBOX_MIN and bbox.diag <= K.BBOX_MAX then
+                    if bbox ~= nil and bbox.distinct >= K.DISTINCT_MIN
+                        and bbox.diag >= K.BBOX_MIN and bbox.diag <= K.BBOX_MAX then
+                        cand.ok = true; cand.diag = bbox.diag; cand.distinct = bbox.distinct
                         if best == nil or n > best.numVerts then
                             best = {
                                 posData = dataPtr, numVerts = n, vertexDataPtr = vertexDataPtr,
@@ -296,17 +341,23 @@ local function findPositionBuffer(lod0)
                             }
                         end
                     end
-                elseif (dataPtr == 0 or dataPtr == nil) and headerOnly == nil then
-                    headerOnly = {
-                        posData = 0, numVerts = n, vertexDataPtr = vertexDataPtr,
-                        dataNull = true, bbox = nil, sigOff = o,
-                    }
+                elseif n >= K.MIN_VERTS and (not ptrOk(dataPtr)) and (not ptrOk(vertexDataPtr)) then
+                    -- both pointers null but a large NumVertices => CPU copy stripped (GPU-only)
+                    if gpuOnly == nil or n > gpuOnly.numVerts then
+                        gpuOnly = {
+                            posData = 0, numVerts = n, vertexDataPtr = 0,
+                            dataNull = true, bbox = nil, sigOff = o,
+                        }
+                    end
                 end
+                if #cands < K.MAX_CANDS then cands[#cands + 1] = cand end
             end
         end
         o = o + 4
     end
-    return best or headerOnly
+    local rec = best or gpuOnly
+    if rec ~= nil then rec.cands = cands end
+    return rec, cands
 end
 
 -- Given a candidate FSkeletalMeshRenderData pointer, read LODRenderData (TArray) at some offset in
@@ -314,6 +365,7 @@ end
 -- record augmented with rdOff/lodCount/lod0, or nil.
 local function resolveRenderData(rd)
     local o = 0
+    local diag = nil
     while o <= K.RD_WINDOW do
         local dataArr = readPtrAt(rd + o)
         local num = readU32At(rd + o + 8)
@@ -322,18 +374,22 @@ local function resolveRenderData(rd)
             and maxN ~= nil and maxN >= num and maxN <= K.MAX_LODS + 4 then
             local lod0 = readPtrAt(dataArr)           -- TIndirectArray stores T* elements
             if ptrOk(lod0) then
-                local rec = findPositionBuffer(lod0)
+                local rec, cands = findPositionBuffer(lod0)
                 if rec ~= nil then
                     rec.rdOff = o
                     rec.lodCount = num
                     rec.lod0 = lod0
                     return rec
+                elseif diag == nil and cands ~= nil and #cands > 0 then
+                    -- a plausible LOD array whose lod0 has Stride==12 hits but none validated:
+                    -- keep it so beginMesh can dump the candidates + a lod0 word window for calibration
+                    diag = { isDiag = true, rdOff = o, lodCount = num, lod0 = lod0, cands = cands }
                 end
             end
         end
         o = o + 8
     end
-    return nil
+    return diag
 end
 
 -- Walk the USkeletalMesh (anchor addr) for the FSkeletalMeshRenderData pointer that leads to a valid
@@ -342,7 +398,7 @@ end
 -- stripped CPU copy is reported rather than looping.
 local function resolveMesh(anchor)
     local o = 0
-    local fallback = nil
+    local gpuFallback, diagFallback = nil, nil
     while o <= K.SMESH_WINDOW do
         local rd = readPtrAt(anchor + o)
         if ptrOk(rd) then
@@ -350,16 +406,18 @@ local function resolveMesh(anchor)
             if rec ~= nil then
                 rec.rdPtr = rd
                 rec.smeshOff = o
-                if not rec.dataNull then
-                    return rec
-                elseif fallback == nil then
-                    fallback = rec
+                if rec.isDiag then
+                    if diagFallback == nil then diagFallback = rec end
+                elseif rec.dataNull then
+                    if gpuFallback == nil then gpuFallback = rec end
+                else
+                    return rec                          -- real CPU-resident position buffer
                 end
             end
         end
         o = o + 8
     end
-    return fallback
+    return gpuFallback or diagFallback                   -- GPU-only, else a calibration diagnostic, else nil
 end
 
 -- slua: find skeletal mesh assets of the player / preview actors -----------------
@@ -467,14 +525,56 @@ local function bbLine(bbox)
         bbox.max[1], bbox.max[2], bbox.max[3], bbox.read)
 end
 
+-- Format every Stride==12 candidate of a lod0 for the probe (offline calibration of the real offset).
+local function candLines(cands)
+    if cands == nil or #cands == 0 then return "    (no Stride==12 candidates)" end
+    local parts = {}
+    for _, c in ipairs(cands) do
+        parts[#parts + 1] = format("    +0x%-4X n=%-8d data=0x%X vdata=0x%X%s",
+            c.off, c.n, c.dataPtr, c.vertexDataPtr,
+            c.ok and format("  [ACCEPTED diag=%.2f distinct=%d]", c.diag or 0, c.distinct or 0) or "")
+    end
+    return table.concat(parts, "\n")
+end
+
+-- Dump lod0 as (offset, u64, u32, u32) rows so the real FPositionVertexBuffer layout can be read off
+-- offline when the heuristic missed it. Capped (K.MAX_HEX files) to avoid spamming the log folder.
+local function dumpLodWords(name, lod0)
+    if (S.hexDumps or 0) >= K.MAX_HEX then return end
+    S.hexDumps = (S.hexDumps or 0) + 1
+    local lines = {
+        "[AbsruMeshDump] lod0 word dump  mesh=" .. tostring(name)
+            .. "  lod0=0x" .. format("%X", lod0) .. "  at=" .. stampNow(),
+        "look for Stride(12)+NumVertices and the two heap pointers just before it",
+        "offset |            u64 |       u32a       u32b",
+    }
+    local o = 0
+    while o < K.LOD_WINDOW do
+        local p = readPtrAt(lod0 + o)
+        if p == nil then break end
+        local a = readU32At(lod0 + o)
+        local b = readU32At(lod0 + o + 4)
+        lines[#lines + 1] = format("+0x%03X | 0x%013X | %10s %10s",
+            o, p, tostring(a or "?"), tostring(b or "?"))
+        o = o + 8
+    end
+    pcall(writeFile, "mesh_lod_" .. safeName(name) .. ".txt", table.concat(lines, "\n") .. "\n")
+end
+
 local function appendProbe(entry)
     S.probeLines = S.probeLines or {}
-    S.probeLines[#S.probeLines + 1] = entry
+    if #S.probeLines < K.MAX_PROBE then
+        S.probeLines[#S.probeLines + 1] = entry
+    else
+        S.probeOverflow = (S.probeOverflow or 0) + 1
+    end
+    local overflow = S.probeOverflow and ("\n\n... +" .. tostring(S.probeOverflow)
+        .. " more meshes (probe capped at " .. tostring(K.MAX_PROBE) .. ")") or ""
     pcall(writeFile, "mesh_probe.txt",
         "[AbsruMeshDump] probe  at=" .. stampNow() .. "\n"
         .. "regions=" .. tostring(S.scanRegions and #S.scanRegions or 0)
-        .. " meshes_seen=" .. tostring(#S.probeLines) .. " captured=" .. tostring(S.captured) .. "\n\n"
-        .. table.concat(S.probeLines, "\n") .. "\n")
+        .. " meshes_seen=" .. tostring(S.probedCount or 0) .. " captured=" .. tostring(S.captured) .. "\n\n"
+        .. table.concat(S.probeLines, "\n") .. overflow .. "\n")
 end
 
 -- Stream NumVertices * FVector3f from posData into an OBJ (positions only) + a raw .bin, frame-budgeted.
@@ -524,21 +624,61 @@ local function streamStep(job)
     return true
 end
 
--- Resolve one mesh's geometry and, if positions are readable, start streaming it. Records a probe
--- line in every case (success, GPU-only, or unresolved). Returns "stream" (job started), "done"
--- (nothing to stream -> move on), or a job set in S.job.
+-- Log a mesh's probe line at most once (BugB: dedup so the probe can't grow to thousands of lines).
+local function probeOnce(name, body)
+    S.probed = S.probed or {}
+    if S.probed[name] then return end
+    S.probed[name] = true
+    S.probedCount = (S.probedCount or 0) + 1
+    appendProbe(body)
+end
+
+-- A mesh that will never resolve (no heap address, GPU-only) is retired immediately; an unresolved
+-- one is retried up to MAX_FAIL times (it may load more fully later) then retired. Retiring = add to
+-- S.seen so startPass stops re-queuing it (BugB: stops the per-pass re-probe explosion).
+local function retire(name)
+    S.seen[name] = true
+end
+
+local function failRetry(name)
+    S.failCount = S.failCount or {}
+    local c = (S.failCount[name] or 0) + 1
+    S.failCount[name] = c
+    if c >= K.MAX_FAIL then retire(name) end
+end
+
+-- Resolve one mesh's geometry and, if positions are readable, start streaming it. Returns "stream"
+-- (job started, S.job set) or "done" (nothing to stream -> move on). Every outcome is probed once.
 local function beginMesh(entry)
-    local addr, via, raw = rawAddr(entry.mesh)
+    local addr, via, raw, isHeap = rawAddr(entry.mesh)
     local head = "MESH " .. tostring(entry.name) .. "  class=" .. tostring(className(entry.mesh))
         .. "  addr=" .. (addr ~= nil and format("0x%X", addr) or "nil") .. " via=" .. tostring(via)
-    if addr == nil then
-        appendProbe(head .. "\n  -> no raw address from slua (raw=" .. tostring(raw and tostring(raw):sub(1, 80)) .. ")")
+    -- BugB: skip (and retire) meshes with no heap-resident instance address. The old string parse
+    -- handed back a constant class pointer (image range) for most meshes -> thousands of wasted scans.
+    if addr == nil or not isHeap then
+        probeOnce(entry.name, head
+            .. "\n  -> no heap instance address (image-range or class pointer); skipped."
+            .. "\n     raw tostring: " .. tostring(raw and tostring(raw):sub(1, 100) or "nil"))
+        retire(entry.name)
         return "done"
     end
     local rec = resolveMesh(addr)
     if rec == nil then
-        appendProbe(head .. "\n  -> FSkeletalMeshRenderData/position buffer NOT resolved"
+        probeOnce(entry.name, head .. "\n  -> FSkeletalMeshRenderData/position buffer NOT resolved"
             .. " (scanned " .. tostring(K.SMESH_WINDOW) .. " b; offsets unknown or geometry not resident)")
+        failRetry(entry.name)
+        return "done"
+    end
+    -- Diagnostic: a plausible LOD array whose lod0 had Stride==12 hits but none validated as a real
+    -- CPU buffer. Dump the candidates + a lod0 word window so the offset can be recovered offline.
+    if rec.isDiag then
+        probeOnce(entry.name, head
+            .. format("\n  rd=0x%X(+0x%X)  lodCount=%d  lod0=0x%X  (no CPU-valid position buffer)",
+                rec.rdPtr, rec.smeshOff, rec.lodCount, rec.lod0)
+            .. "\n  Stride==12 candidates (none accepted):\n" .. candLines(rec.cands)
+            .. "\n  -> lod0 word dump written to mesh_lod_" .. safeName(entry.name) .. ".txt (calibration)")
+        dumpLodWords(entry.name, rec.lod0)
+        failRetry(entry.name)
         return "done"
     end
     local detail = format("\n  rd=0x%X(+0x%X)  lodCount=%d  lod0=0x%X  posBufSig=+0x%X"
@@ -546,13 +686,17 @@ local function beginMesh(entry)
         rec.rdPtr, rec.smeshOff, rec.lodCount, rec.lod0, rec.sigOff,
         rec.numVerts, rec.posData, rec.vertexDataPtr or 0, K.POS_STRIDE)
     if rec.dataNull then
-        appendProbe(head .. detail
-            .. "\n  -> CPU COPY STRIPPED: position Data pointer is null => GPU-only buffer."
+        probeOnce(entry.name, head .. detail
+            .. "\n  Stride==12 candidates:\n" .. candLines(rec.cands)
+            .. "\n  -> CPU COPY STRIPPED: both position pointers null => GPU-only buffer."
             .. "\n     Render-buffer positions are NOT CPU-readable for this mesh; only a GPU readback"
             .. "\n     (e.g. RenderDoc capture) could recover them.")
+        retire(entry.name)
         return "done"
     end
-    appendProbe(head .. detail .. "\n  bbox " .. bbLine(rec.bbox)
+    probeOnce(entry.name, head .. detail .. "\n  bbox " .. bbLine(rec.bbox)
+        .. format(" distinct=%d", rec.bbox.distinct or 0)
+        .. "\n  Stride==12 candidates:\n" .. candLines(rec.cands)
         .. "\n  first verts: " .. (function()
             local p = {}
             for _, v in ipairs(rec.bbox.first) do p[#p + 1] = format("(%.1f,%.1f,%.1f)", v.x, v.y, v.z) end
@@ -781,6 +925,16 @@ local function ensureSetup()
         for _, entry in ipairs(list) do combined[#combined + 1] = entry end
     end
     S.scanRegions = combined
+    -- Sorted heap (PRIVATE + MAPPED) for inHeap(): a live UObject instance is heap-allocated, so an
+    -- address outside these regions (an image/module pointer) is not an instance address (BugB).
+    local heap = {}
+    for _, list in ipairs({ private, S.mappedRegions }) do
+        for _, entry in ipairs(list) do
+            heap[#heap + 1] = { base = tonumber(entry.base), size = entry.size }
+        end
+    end
+    table.sort(heap, function(p, q) return p.base < q.base end)
+    S.heapSorted = heap
     S.setupDone = true
     pcall(writeFile, "mesh_setup.txt", "[AbsruMeshDump] setup ok regions="
         .. tostring(#combined) .. " (priv=" .. tostring(#private) .. " mapped="
@@ -828,7 +982,13 @@ function M._SmokeResolve()
     wptr(lod0, 0x20, A(posBuf))         -- VertexData (non-null)
     wptr(lod0, 0x28, A(posBuf))         -- Data
     wu32(lod0, 0x30, 12)                -- Stride
-    wu32(lod0, 0x34, N)                 -- NumVertices
+    wu32(lod0, 0x34, N)                 -- NumVertices (= 100, the real buffer)
+    -- BugA regression decoy: Stride==12 with a LARGER NumVertices but VertexData=0 (the in-game false
+    -- positive shape). Must be REJECTED so best stays the real N=100 buffer, not this one.
+    wptr(lod0, 0x40, 0)                 -- VertexData = null
+    wptr(lod0, 0x48, A(posBuf))         -- Data (readable, but VertexData null => not a real CPU buffer)
+    wu32(lod0, 0x50, 12)                -- Stride
+    wu32(lod0, 0x54, 5000)             -- NumVertices (larger; would win on size if the guard were gone)
     -- TIndirectArray element pointer -> lod0
     local lodPtrs = alloc(16)
     wptr(lodPtrs, 0, A(lod0))
@@ -844,13 +1004,15 @@ function M._SmokeResolve()
     S.previewClasses = {}
     local rec = resolveMesh(A(mesh))
     return {
-        ok = rec ~= nil and not rec.dataNull,
-        numVerts = rec and rec.numVerts,
+        ok = rec ~= nil and not rec.isDiag and not rec.dataNull,
+        numVerts = rec and rec.numVerts,              -- must be 100 (decoy N=5000 rejected via VertexData=0)
         dataNull = rec and rec.dataNull,
+        isDiag = rec and rec.isDiag,
+        distinct = rec and rec.bbox and rec.bbox.distinct,
         bboxDiag = rec and rec.bbox and rec.bbox.diag,
         smeshOff = rec and rec.smeshOff,
         rdOff = rec and rec.rdOff,
-        sigOff = rec and rec.sigOff,
+        sigOff = rec and rec.sigOff,                   -- must be 0x30 (the real buffer, not 0x50)
         _keep = keep,
     }
 end
@@ -866,6 +1028,7 @@ function M.Start(loader, runtimeFixes, version, diag)
     S.previewClasses = type(df.MeshPreviewClasses) == "table" and df.MeshPreviewClasses
         or { "BP_LocalCharacter_C" }
     S.seen, S.capturedNames = {}, {}
+    S.failCount, S.probed, S.probedCount, S.probeOverflow, S.hexDumps = {}, {}, 0, 0, 0
 
     local library = importSafe("LuaFunctionLibrary")
     if library ~= nil and type(library.SaveStringContentToFile) == "function" then
