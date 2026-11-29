@@ -1576,6 +1576,42 @@ if Loader.DevFlags then
             end)
         end
     end
+
+    -- TASK-058: TocDump = true in absoluteru_dev.lua. Dev-only IoStore-TOC (.utoc) dumper --
+    -- page-scans this process's own memory (ffi safe-reads, like KeyRead/UsmapDump) for the
+    -- FIoStoreTocHeader magic and copies the contiguous .utoc image to logs/toc/, to unblock
+    -- offline mounting of pakchunk9999 (costume geometry) in c7extract. Armed at the main menu
+    -- (containers are mounted at startup), frame-budgeted. Log not up here -> file output.
+    do
+        local df = Loader.DevFlags
+        local flag = type(df) == "table" and df.TocDump
+        if flag then
+            local okToc, toc = pcall(require, "mods.cpdd_runtime_fixes.AbsruTocDump")
+            local tocStarted, tocErr = false, toc
+            if okToc and type(toc) == "table" then
+                tocStarted, tocErr = pcall(toc.Start, Loader, runtimeFixes, VERSION, runtimeFixes.Diag)
+            end
+            runtimeFixes.tocDumpLoad = "flag=" .. tostring(flag)
+                .. " requireOk=" .. tostring(okToc) .. " type=" .. type(toc)
+                .. " startOk=" .. tostring(tocStarted) .. " ret=" .. tostring(tocErr)
+            if tocStarted and tocErr == true then
+                runtimeFixes.TocDump = toc
+            else
+                runtimeFixes.tocDumpLoad = runtimeFixes.tocDumpLoad .. " (unavailable)"
+            end
+            pcall(function()
+                local root = type(Loader) == "table" and Loader.Root or nil
+                local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
+                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                    and type(root) == "string" and root ~= "" then
+                    local base = (root:gsub("(.)//+", "%1/"))
+                    pcall(lib.SaveStringContentToFile,
+                        "[AbsruTocDump] toc load " .. tostring(runtimeFixes.tocDumpLoad) .. "\n",
+                        base .. "logs/toc/toc_load_init.txt")
+                end
+            end)
+        end
+    end
 end
 
 -- Release logs keep failures and one startup summary. Routine install,
@@ -12825,6 +12861,7 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.KeyProbe then runtimeFixes.KeyProbe.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.KeyRead then runtimeFixes.KeyRead.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.UsmapDump then runtimeFixes.UsmapDump.OnPanelOpen(self) end
+                if methodName == "Open" and runtimeFixes.TocDump then runtimeFixes.TocDump.OnPanelOpen(self) end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end
