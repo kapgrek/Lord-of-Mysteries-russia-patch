@@ -361,21 +361,23 @@ local function sampleVerts(dataPtr, n)
     }
 end
 
--- Scan a FSkeletalMeshLODRenderData (at lod0) for the real FPositionVertexBuffer. Layout:
---   ... VertexData(FStaticMeshVertexDataInterface*) Data(uint8*) Stride(u32==12) NumVertices(u32) ...
--- BugA: a Stride==12 word with a plausible-looking neighbour is NOT enough -- the in-game false hit at
--- lod0+0x160 had NumVertices=12, VertexData=0 and a Data pointer into some other struct (12 repeating
--- garbage verts). A genuine CPU-resident position buffer must have BOTH heap pointers set (VertexData
--- is the CPU-data container, Data its allocation), a real NumVertices (>= MIN_VERTS) and sampled
--- vertices that are finite, in a sane bbox AND mostly distinct. We pick the accepted candidate with the
--- largest NumVertices. If no candidate is CPU-valid but one has a large NumVertices with BOTH pointers
--- null, that is the genuine GPU-only (CPU copy stripped) case.
--- Returns rec { posData, numVerts, vertexDataPtr, dataNull, bbox, sigOff, cands } or (nil, cands).
--- cands lists every Stride==12 hit (offset/N/pointers/ok) for offline calibration.
+-- Scan a FSkeletalMeshLODRenderData (at lod0) for the real FPositionVertexBuffer. Layout (confirmed
+-- from 6 in-game lod0 dumps, UE5.7 NetEase build):
+--   +0x00 VertexData(FStaticMeshVertexDataInterface*)  == 0  (CPU container freed on cooked meshes)
+--   +0x08 Data(uint8*)                                 != 0  (page-aligned allocation, the positions)
+--   +0x10 Stride(u32==12)  +0x14 NumVertices(u32)
+-- So the DISCRIMINATOR is Data(o-8), not VertexData. Round-2 required BOTH pointers non-null and so
+-- rejected EVERY real buffer (VertexData is always null here). The genuine test is: Data(o-8) is a
+-- valid pointer AND its NumVertices*FVector3f read back as finite, sane, mostly-distinct floats -- that
+-- self-validates CPU readability. The old N=12 false positive is still rejected (MIN_VERTS=64 + the
+-- distinct/bbox gate). If Data is null, or non-null but the vertices do NOT read back (RPM fails or
+-- garbage), the positions are not CPU-accessible => GPU-only (needs a GPU readback / RenderDoc).
+-- Returns rec { posData, numVerts, vertexDataPtr, dataNull, unreadable, bbox, sigOff, cands } or
+-- (nil, cands). cands lists every Stride==12 hit for offline calibration.
 local function findPositionBuffer(lod0)
-    local best, gpuOnly = nil, nil
+    local best, gpu = nil, nil
     local cands = {}
-    local o = 16  -- skip RenderSections TArray; the two Data pointers sit before the stride word
+    local o = 16  -- skip RenderSections TArray; the two pointers sit before the stride word
     while o <= K.LOD_WINDOW do
         local stride = readU32At(lod0 + o)
         if stride == K.POS_STRIDE then
@@ -384,8 +386,8 @@ local function findPositionBuffer(lod0)
                 local dataPtr = readPtrAt(lod0 + o - 8) or 0
                 local vertexDataPtr = readPtrAt(lod0 + o - 16) or 0
                 local cand = { off = o, n = n, dataPtr = dataPtr, vertexDataPtr = vertexDataPtr, ok = false }
-                if n >= K.MIN_VERTS and ptrOk(vertexDataPtr) and ptrOk(dataPtr) then
-                    local bbox = sampleVerts(dataPtr, n)
+                if n >= K.MIN_VERTS then
+                    local bbox = ptrOk(dataPtr) and sampleVerts(dataPtr, n) or nil
                     if bbox ~= nil and bbox.distinct >= K.DISTINCT_MIN
                         and bbox.diag >= K.BBOX_MIN and bbox.diag <= K.BBOX_MAX then
                         cand.ok = true; cand.diag = bbox.diag; cand.distinct = bbox.distinct
@@ -395,14 +397,15 @@ local function findPositionBuffer(lod0)
                                 dataNull = false, bbox = bbox, sigOff = o,
                             }
                         end
-                    end
-                elseif n >= K.MIN_VERTS and (not ptrOk(dataPtr)) and (not ptrOk(vertexDataPtr)) then
-                    -- both pointers null but a large NumVertices => CPU copy stripped (GPU-only)
-                    if gpuOnly == nil or n > gpuOnly.numVerts then
-                        gpuOnly = {
-                            posData = 0, numVerts = n, vertexDataPtr = 0,
-                            dataNull = true, bbox = nil, sigOff = o,
-                        }
+                    else
+                        -- Data null, or non-null but not CPU-readable => positions are GPU-only. Keep
+                        -- the largest-N such candidate so the verdict carries its real pointer state.
+                        if gpu == nil or n > gpu.numVerts then
+                            gpu = {
+                                posData = dataPtr, numVerts = n, vertexDataPtr = vertexDataPtr,
+                                dataNull = true, unreadable = ptrOk(dataPtr), bbox = nil, sigOff = o,
+                            }
+                        end
                     end
                 end
                 if #cands < K.MAX_CANDS then cands[#cands + 1] = cand end
@@ -410,7 +413,7 @@ local function findPositionBuffer(lod0)
         end
         o = o + 4
     end
-    local rec = best or gpuOnly
+    local rec = best or gpu
     if rec ~= nil then rec.cands = cands end
     return rec, cands
 end
@@ -826,11 +829,14 @@ local function beginMesh(entry)
         rec.rdPtr, rec.smeshOff, rec.lodCount, rec.lod0, rec.sigOff,
         rec.numVerts, rec.posData, rec.vertexDataPtr or 0, K.POS_STRIDE)
     if rec.dataNull then
+        local why = rec.unreadable
+            and "Data pointer is set (0x" .. format("%X", rec.posData) .. ") but its vertices do NOT"
+                .. " read back as sane floats (page not CPU-mapped)"
+            or "Data pointer is null"
         probeOnce(entry.name, head .. detail
             .. "\n  Stride==12 candidates:\n" .. candLines(rec.cands)
-            .. "\n  -> CPU COPY STRIPPED: both position pointers null => GPU-only buffer."
-            .. "\n     Render-buffer positions are NOT CPU-readable for this mesh; only a GPU readback"
-            .. "\n     (e.g. RenderDoc capture) could recover them.")
+            .. "\n  -> GPU-ONLY: " .. why .. " => positions are not CPU-accessible."
+            .. "\n     Only a GPU readback (e.g. RenderDoc capture) could recover them.")
         retire(entry.name)
         return "done"
     end
@@ -1116,19 +1122,24 @@ function M._SmokeResolve()
         wf32(posBuf, i * 12 + 4, (i % 7) * 2.0)
         wf32(posBuf, i * 12 + 8, (i % 5) * 3.0)
     end
-    -- FSkeletalMeshLODRenderData: [0..16) RenderSections TArray (unused), then the position buffer:
-    --   at +0x20: VertexData(ptr) at +0x20, Data(ptr) at +0x28, Stride(u32) at +0x30, NumVertices at +0x34
+    -- FSkeletalMeshLODRenderData mirroring the real in-game layout: VertexData NULL, Data set.
+    --   +0x20 VertexData=0, +0x28 Data=posBuf, +0x30 Stride=12, +0x34 NumVertices=100
     local lod0 = alloc(0x200)
-    wptr(lod0, 0x20, A(posBuf))         -- VertexData (non-null)
-    wptr(lod0, 0x28, A(posBuf))         -- Data
+    wptr(lod0, 0x20, 0)                 -- VertexData = null (cooked, as in-game)
+    wptr(lod0, 0x28, A(posBuf))         -- Data (readable, 100 verts)
     wu32(lod0, 0x30, 12)                -- Stride
     wu32(lod0, 0x34, N)                 -- NumVertices (= 100, the real buffer)
-    -- BugA regression decoy: Stride==12 with a LARGER NumVertices but VertexData=0 (the in-game false
-    -- positive shape). Must be REJECTED so best stays the real N=100 buffer, not this one.
-    wptr(lod0, 0x40, 0)                 -- VertexData = null
-    wptr(lod0, 0x48, A(posBuf))         -- Data (readable, but VertexData null => not a real CPU buffer)
-    wu32(lod0, 0x50, 12)                -- Stride
-    wu32(lod0, 0x54, 5000)             -- NumVertices (larger; would win on size if the guard were gone)
+    -- Decoy A (round-1 false positive: tiny NumVertices). Rejected by the MIN_VERTS floor.
+    wptr(lod0, 0x40, 0)
+    wptr(lod0, 0x48, A(posBuf))
+    wu32(lod0, 0x50, 12)
+    wu32(lod0, 0x54, 12)               -- N=12 < MIN_VERTS
+    -- Decoy B (large NumVertices but Data points to unmapped memory). Must NOT be accepted (vertices
+    -- do not read back) -> stays a GPU-only candidate, so best remains the real N=100 buffer.
+    wptr(lod0, 0x60, 0)
+    wptr(lod0, 0x68, 0xDEADBEE000)     -- unmapped Data (ptrOk but RPM fails)
+    wu32(lod0, 0x70, 12)
+    wu32(lod0, 0x74, 5000)
     -- TIndirectArray element pointer -> lod0
     local lodPtrs = alloc(16)
     wptr(lodPtrs, 0, A(lod0))
