@@ -114,9 +114,7 @@ local K = {
     IDX_SAMPLE = 96,          -- indices sampled across the buffer to validate (all must be < NumVertices)
     IDX_SPAN_FRAC = 0.5,      -- max sampled index must reach this fraction of N (a real buffer spans verts)
     IDX_MAX_PROBE = 4000,     -- cap {Data,Num} pairs tested while hunting the index buffer (perf guard)
-    IDX_SIG_N = 8,            -- leading indices that must form the "0,1,2,3.." signature of a CPU index buffer
-    IDX_SIG_BASE = 4,         -- the signature's first index must be <= this (buffer starts near vertex 0)
-    IDX_NUM_PROBE = { 8, 12, 4, 16, 20, 24 }, -- byte offsets from the Data slot probed for the TArray Num (8 = canonical)
+    IDX_DENSITY = 3.5,        -- preferred index/vertex ratio (~3-4) when several slots pass structural checks
     READ_IDX = 8192,          -- indices per RPM while streaming faces
     MAX_GEOM = 3,             -- meshes whose lod0 geometry-buffer calibration is dumped (mesh_geom_*.txt)
     GEOM_PEEK = 16,           -- bytes peeked at each heap pointer in the calibration dump
@@ -573,73 +571,68 @@ local function bulkReadable(data, num, stride)
     return readChunk(data, first) >= first                             -- streaming's first read must work
 end
 
--- A real CPU-resident triangle index buffer begins with a run of small, strictly ascending vertex
--- indices from near 0: observed "00 00 01 00 02 00 03 00 04 00 05 00 06 00 07 00" (uint16 0,1,2,3..)
--- at the same lod0 slot for every costume (Spectator +0x490->0x76CF1600, SouthCat +0x4A0->0x222FB0DC0).
--- This signature anchors Data directly, WITHOUT relying on a TArray.Num offset or a deref, so we never
--- grab the un-streamable staging copy again. uint16 indices => stride 2; uint32 => stride 4.
-local function hasIndexSignature(data, numVerts, stride)
-    local prev, first = -1, nil
-    local i = 0
-    while i < K.IDX_SIG_N do
-        local v = (stride == 2) and readU16At(data + i * stride) or readU32At(data + i * stride)
-        if v == nil then return false end                   -- not readable / unmapped
-        if v >= numVerts then return false end              -- out of range => not indices at this stride
-        if first == nil then
-            first = v
-            if v > K.IDX_SIG_BASE then return false end      -- must start near vertex 0
-        end
-        if v <= prev then return false end                  -- must be strictly ascending
-        prev = v
-        i = i + 1
-    end
-    return true
-end
-
--- With Data anchored on the signature, find the element count. The storage is an inline
--- TArray { Data(ptr), Num(i32), Max(i32) }, so Num sits at Data_slot+8 (Spectator's deref copy proved
--- Num=8121 lives +8 from its own Data; the CPU copy's slot mirrors that layout). We probe +8 first, then
--- a few nearby offsets as a fallback, and accept the first whose value is a sane triangle count AND makes
--- validateIndices pass (ALL sampled indices < NumVertices). calibrated against Spectator's known Num=8121.
-local function findIndexNum(lod0, oData, data, stride, numVerts, maxNum)
-    for _, d in ipairs(K.IDX_NUM_PROBE) do
-        local num = readU32At(lod0 + oData + d)
-        if num ~= nil and num >= numVerts and num <= maxNum and (num % 3) == 0 then
-            if validateIndices(data, num, stride, numVerts) then return num end
-        end
-    end
+-- Decide the index stride for a candidate buffer. UE uses 16-bit indices when NumVertices <= 65536 and
+-- 32-bit above that, so that rule picks the right stride first; the other is tried as a fallback for a
+-- build that disagrees. Trying the UE-correct stride first matters: a uint32 buffer of small indices can
+-- FALSELY validate at stride 2 (every other uint16 is the high half = 0), so for big meshes we try 4
+-- first. validateIndices proves the pick: ALL sampled indices read back < NumVertices, >= 8 distinct,
+-- spanning the mesh. Returns the stride, or nil if neither reads as indices. (round 10)
+local function detectIndexStride(data, num, numVerts)
+    local s1 = (numVerts > 65535) and 4 or 2
+    local s2 = (s1 == 2) and 4 or 2
+    if validateIndices(data, num, s1, numVerts) then return s1 end
+    if validateIndices(data, num, s2, numVerts) then return s2 end
     return nil
 end
 
 -- Hunt the FSkeletalMeshLODRenderData (lod0) for the triangle index buffer. Returns { data, num, stride }
--- or nil. Two passes:
---  1) SIGNATURE pass (preferred): at every DIRECT lod0 slot, if the pointer there begins with the
---     ascending-index signature, that IS the readable CPU index buffer. Anchor Data on it, read Num from
---     the inline TArray, and return WITHOUT a bulk gate -- the signature already proves the head reads.
---     This is what round 8 missed: the old scan returned the first {ptr,Num} pair, which was the
---     un-streamable deref copy (Spectator 0x138238020), and never reached the signature slot.
---  2) PAIR/DEREF fallback (meshes whose buffer lacks the clean signature): the old direct {ptr,count}
---     plus one deref level, now gated by the softened bulkReadable so an un-streamable copy is skipped.
+-- or nil.
+--
+-- Round 9 anchored on a monotonic "0,1,2,3.." signature, which only matched Spectator/SouthCat by luck:
+-- a real index buffer begins with the FIRST TRIANGLE's vertices, which are NOT required to be sequential,
+-- so most costumes (Warrior_002_Coat, MysteryPryer_Coat, ...) never matched and wrote f=0. Round 10 drops
+-- the monotonicity requirement entirely and anchors on the STRUCTURE of the inline TResourceArray instead.
+--
+--  1) STRUCTURAL pass (preferred): at every DIRECT lod0 slot, read { Data=ptr, Num=i32@+8, Max=i32@+0xC }
+--     and accept it as a FRawStaticIndexBuffer16or32 when ALL hold: Data is pageSafe + reads; Num % 3 == 0
+--     and Num in [NumVertices, IDX_MAX_RATIO*NumVertices]; Max >= Num and Max <= 2*Num (sane capacity);
+--     and the Data samples read as in-range indices at some stride (detectIndexStride -> validateIndices,
+--     range + >=8 distinct, NO monotonicity). Among all accepting slots prefer the one whose Num density
+--     is closest to IDX_DENSITY (~3.5 indices per vertex, the typical triangle/vertex ratio) -- that picks
+--     the real triangle list over an incidental {ptr,count,count} coincidence. No bulk gate here: the
+--     direct slot IS the readable CPU buffer (the un-streamable staging copy lives one deref deep, so the
+--     direct scan never reaches it).
+--  2) PAIR/DEREF fallback (index TArray not at a direct slot): the old direct {ptr,count} plus one deref
+--     level, gated by the softened bulkReadable so an un-streamable copy is still skipped.
 -- Self-validating throughout => robust to this NetEase build moving the offsets.
 local function findIndexBuffer(lod0, numVerts)
     if numVerts < 3 then return nil end
+    local minNum = numVerts
     local maxNum = numVerts * K.IDX_MAX_RATIO
-    -- Pass 1: signature-anchored direct-slot scan. Window spans the whole lod0 (0x980 > +0x4A0).
+    -- Pass 1: structural inline-TArray scan over direct lod0 slots (window 0x980 spans +0x490/+0x4A0).
+    local best, bestScore = nil, nil
     local o = 0
     while o <= K.LOD_WINDOW do
         local data = readPtrAt(lod0 + o)
         if ptrOk(data) then
-            for _, stride in ipairs({ 2, 4 }) do
-                if hasIndexSignature(data, numVerts, stride) then
-                    local num = findIndexNum(lod0, o, data, stride, numVerts, maxNum)
-                    if num ~= nil then
-                        return { data = data, num = num, stride = stride }
+            local num = readU32At(lod0 + o + 8)
+            local maxv = readU32At(lod0 + o + 0xC)
+            if num ~= nil and maxv ~= nil
+                and num >= minNum and num <= maxNum and (num % 3) == 0
+                and maxv >= num and maxv <= num * 2 then
+                local stride = detectIndexStride(data, num, numVerts)
+                if stride ~= nil then
+                    local score = math.abs(num / numVerts - K.IDX_DENSITY)
+                    if best == nil or score < bestScore then
+                        best = { data = data, num = num, stride = stride }
+                        bestScore = score
                     end
                 end
             end
         end
         o = o + 4
     end
+    if best ~= nil then return best end
     -- Pass 2: pair/deref fallback (softened bulkReadable; no inHeap gate -- pageSafe guards every read).
     local probes = 0
     local function accept(data, num, stride)
@@ -1935,18 +1928,38 @@ function M._SmokeResolve()
     -- Round-8 page-safety: a committed buffer is safe; an unmapped address is not (would AV if deref'd).
     local pgGood = pageSafe(A(posBuf), 48)
     local pgBad = pageSafe(0xDEADBEE000, 16)
-    -- Round-9 signature-anchored detection: a minimal lod0 whose ONLY index buffer is a CPU copy at a
-    -- DIRECT slot (SouthCat's real +0x4A0) beginning with the ascending "0,1,2,3.." uint16 signature.
-    -- There is NO deref container here, so the old fallback could not find it; findIndexBuffer must anchor
-    -- Data on the signature and read Num from the inline TArray at Data_slot+8 (stride 2, uint16).
+    -- Round-10 structural inline-TArray detection. A minimal lod0 whose ONLY index buffer is a CPU copy at
+    -- a DIRECT slot (SouthCat's real +0x4A0) with { Data, Num@+8, Max@+0xC }. There is NO deref container,
+    -- so the old fallback could not find it; findIndexBuffer must anchor on the TArray structure.
     local sigLod = alloc(K.LOD_WINDOW + 0x40)
     local sigIdx = alloc(300 * 2)
-    for i = 0, 299 do wu16(sigIdx, i * 2, i % N) end
+    for i = 0, 299 do wu16(sigIdx, i * 2, i % N) end       -- monotonic 0..N-1 (ascending) -> stride 2
     wptr(sigLod, 0x4A0, A(sigIdx))      -- Data at a direct lod0 slot (no container to deref)
     wu32(sigLod, 0x4A8, 300)            -- inline TArray.Num at Data_slot + 8
     wu32(sigLod, 0x4AC, 300)            -- inline TArray.Max
     rebuildRegions()
     local sigFound = findIndexBuffer(A(sigLod), N)
+    -- Round-10 key case: a NON-monotonic but valid index buffer (first triangle's verts are not 0,1,2,3),
+    -- plus a GARBAGE block (indices >= numVerts) at an EARLIER slot. The structural anchor must SKIP the
+    -- garbage and pick the real buffer -- proving round 9's monotonicity requirement is gone and garbage is
+    -- still rejected by the in-range sample check.
+    local shufLod = alloc(K.LOD_WINDOW + 0x40)
+    local garIdx = alloc(300 * 2)
+    for i = 0, 299 do wu16(garIdx, i * 2, N + 50 + (i % 7)) end   -- all >= numVerts => must be rejected
+    wptr(shufLod, 0x100, A(garIdx)); wu32(shufLod, 0x108, 300); wu32(shufLod, 0x10C, 300)
+    local shufIdx = alloc(300 * 2)
+    for i = 0, 299 do wu16(shufIdx, i * 2, (i * 37 + 13) % N) end -- in-range, NON-monotonic, >=8 distinct
+    wptr(shufLod, 0x200, A(shufIdx)); wu32(shufLod, 0x208, 300); wu32(shufLod, 0x20C, 300)
+    rebuildRegions()
+    local shufFound = findIndexBuffer(A(shufLod), N)
+    local shufIsReal = shufFound ~= nil and shufFound.data == A(shufIdx)
+    -- Round-10: a lod0 whose only candidate is a garbage block must yield NO index buffer (not a false hit).
+    local garLod = alloc(0x40)
+    local garOnly = alloc(300 * 2)
+    for i = 0, 299 do wu16(garOnly, i * 2, N + 100) end
+    wptr(garLod, 0x10, A(garOnly)); wu32(garLod, 0x18, 300); wu32(garLod, 0x1C, 300)
+    rebuildRegions()
+    local garFound = findIndexBuffer(A(garLod), N)
 
     return {
         ok = rec ~= nil and not rec.isDiag and not rec.dataNull,
@@ -1975,6 +1988,11 @@ function M._SmokeResolve()
         sigFound = sigFound ~= nil,
         sigNum = sigFound and sigFound.num,
         sigStride = sigFound and sigFound.stride,
+        shufFound = shufFound ~= nil,
+        shufNum = shufFound and shufFound.num,
+        shufStride = shufFound and shufFound.stride,
+        shufIsReal = shufIsReal,
+        garRejected = garFound == nil,
         _keep = keep,
     }
 end
