@@ -117,6 +117,25 @@ local K = {
     READ_IDX = 8192,          -- indices per RPM while streaming faces
     MAX_GEOM = 3,             -- meshes whose lod0 geometry-buffer calibration is dumped (mesh_geom_*.txt)
     GEOM_PEEK = 16,           -- bytes peeked at each heap pointer in the calibration dump
+    -- Round-7 UV0 (texture/colour) + normals (from packed tangents). Both are per-vertex buffers with
+    -- exactly NumVertices entries, so OBJ index i -> v/vt/vn (i+1) stay 1:1 with positions and faces.
+    -- Both detectors SELF-VALIDATE (UV: sane range; normal: ~unit length after decode) and are OPTIONAL:
+    -- if not confidently found, positions+faces are still written unchanged (never emit garbage vt/vn).
+    UV_SAMPLE = 64,           -- vertices sampled to validate a UV buffer
+    UV_HARD = 1.0e4,          -- a sample with |u| or |v| above this => garbage, reject the buffer
+    UV_CORE = 4.0,            -- UVs cluster in [-UV_CORE,UV_CORE]; positions (cm) spill past it => excluded
+    UV_CORE_FRAC = 0.70,      -- >= this fraction of samples must land in the UV core
+    UV_DISTINCT = 8,          -- distinct U values required (rejects a constant/zero buffer)
+    UV_STRIDE_FULL = 8,       -- 1-channel full-precision UV (2x float32)
+    UV_STRIDE_HALF = 4,       -- 1-channel half-precision UV (2x float16)
+    READ_UV = 4096,           -- UV elements per RPM while streaming
+    NRM_SAMPLE = 64,          -- vertices sampled to validate a tangent buffer
+    NRM_UNIT_LO = 0.5,        -- decoded TangentZ length must land in [LO,HI] to accept the stride/decode
+    NRM_UNIT_HI = 1.6,
+    NRM_UNIT_FRAC = 0.75,     -- >= this fraction of sampled normals must be ~unit length
+    NRM_STRIDE_8 = 8,         -- 2x FPackedNormal (uint8 RGBA); TangentZ at +4
+    NRM_STRIDE_16 = 16,       -- 2x FPackedRGBA16N (int16);     TangentZ at +8
+    READ_NRM = 4096,          -- tangent elements per RPM while streaming
     MAX_MESHES = 256,         -- cap on distinct meshes tracked in one session
     MAX_FAIL = 2,             -- re-probe an unresolved mesh at most this many times, then drop it (BugB)
     MAX_PROBE = 80,           -- cap probe lines so the file can't explode (BugB: was 7818 lines)
@@ -344,6 +363,47 @@ local function readF32At(addr)
     return f
 end
 
+-- IEEE754 binary16 (half) -> Lua number. Used for half-precision UVs (FVector2DHalf). nil on inf/NaN.
+local function halfToFloat(h)
+    if h == nil then return nil end
+    local sign = (h >= 0x8000) and -1.0 or 1.0
+    local exp = floor(h / 1024) % 32          -- bits 10..14
+    local man = h % 1024                      -- bits 0..9
+    if exp == 0 then
+        if man == 0 then return 0.0 end
+        return sign * man * (2 ^ -24)         -- subnormal
+    elseif exp == 31 then
+        return nil                            -- inf/NaN -> treat as unreadable
+    end
+    return sign * (1.0 + man / 1024) * (2 ^ (exp - 15))
+end
+
+-- One UV0 pair at vertex vi. full => 2x float32 (stride 8); else 2x float16 (stride 4). nil on bad read.
+local function readUVPair(data, vi, stride, full)
+    local base = data + vi * stride
+    if full then
+        return readF32At(base), readF32At(base + 4)
+    end
+    local hu, hv = readU16At(base), readU16At(base + 2)
+    return halfToFloat(hu), halfToFloat(hv)
+end
+
+-- Decoded TangentZ (normal) at vertex vi. stride8 => 2x FPackedNormal(uint8), TangentZ at +4, each
+-- component b -> b/127.5-1. stride16 => 2x FPackedRGBA16N(int16), TangentZ at +8, each s16/32767.
+-- Returns nx,ny,nz (not normalised) or nil on a bad read.
+local function readNormal(data, vi, stride)
+    local base = data + vi * stride
+    if stride == K.NRM_STRIDE_8 then
+        if not readMem(base + 4, 4) then return nil end
+        local b = S.ffi.cast("uint8_t*", S.buf)
+        return tonumber(b[0]) / 127.5 - 1.0, tonumber(b[1]) / 127.5 - 1.0, tonumber(b[2]) / 127.5 - 1.0
+    else
+        if not readMem(base + 8, 8) then return nil end
+        local s = S.ffi.cast("int16_t*", S.buf)
+        return tonumber(s[0]) / 32767.0, tonumber(s[1]) / 32767.0, tonumber(s[2]) / 32767.0
+    end
+end
+
 -- Read up to K.VERT_SAMPLE vertices from a position buffer (dataPtr, n, stride 12), returning a
 -- bounding box and whether they are finite+sane. Used to accept/reject a candidate buffer.
 local function sampleVerts(dataPtr, n)
@@ -477,7 +537,11 @@ local function findIndexBuffer(lod0, numVerts)
     local probes = 0
     local function tryPair(data, num)
         if data == nil or num == nil then return nil end
-        if not (ptrOk(data) and inHeap(data)) then return nil end
+        -- NOTE: do NOT gate on inHeap(data). The region snapshot is taken once at setup; a buffer in a
+        -- region committed afterwards (seen on larger/later meshes, e.g. SouthCat's 0x222FB0DC0) fails
+        -- inHeap even though it reads fine. validateIndices below is a strong, self-validating proof
+        -- (96 samples all < NumVertices, spans the mesh, distinct), so ptrOk + validate is enough. (BugR7b)
+        if not ptrOk(data) then return nil end
         if num < numVerts or num > maxNum or (num % 3) ~= 0 then return nil end
         probes = probes + 1
         if probes > K.IDX_MAX_PROBE then return nil end
@@ -503,11 +567,99 @@ local function findIndexBuffer(lod0, numVerts)
     return nil
 end
 
+-- Validate a candidate UV0 buffer: sample across it, decode as (full ? float32 : float16) pairs, require
+-- sane finite values, most in the UV core [-UV_CORE,UV_CORE] (positions in cm spill past it), and enough
+-- distinct U (rejects a constant/zero buffer). Returns true/false. Self-validating => no offset hardcode.
+local function validateUV(data, numVerts, stride, full)
+    local samples = math.min(numVerts, K.UV_SAMPLE)
+    local step = math.max(1, floor(numVerts / samples))
+    local reads, core, nd = 0, 0, 0
+    local dist = {}
+    local i = 0
+    while i < numVerts do
+        local u, v = readUVPair(data, i, stride, full)
+        if u == nil or v == nil then return false end        -- tail not resident / inf / NaN
+        if u > K.UV_HARD or u < -K.UV_HARD or v > K.UV_HARD or v < -K.UV_HARD then return false end
+        if u >= -K.UV_CORE and u <= K.UV_CORE and v >= -K.UV_CORE and v <= K.UV_CORE then core = core + 1 end
+        local key = format("%.3f", u)
+        if not dist[key] then dist[key] = true; nd = nd + 1 end
+        reads = reads + 1
+        i = i + step
+    end
+    if reads < 8 then return false end
+    if core < floor(reads * K.UV_CORE_FRAC) then return false end   -- too few in core => positions/garbage
+    if nd < K.UV_DISTINCT then return false end                     -- constant buffer
+    return true
+end
+
+-- Hunt the FStaticMeshVertexBuffer TexCoord data for UV0. Scan every heap pointer in lod0 (excluding the
+-- position buffer), and accept the first that validates as full-precision (stride 8) or half (stride 4),
+-- 1 UV channel. Returns { data, stride, full } or nil. 1-channel assumption: if a mesh uses >1 UV set the
+-- stride is a multiple and UVs would misalign -- that is reported (garbled texture) for a stride fix, but
+-- positions+faces are unaffected. inHeap is NOT required (same post-snapshot reason as the index buffer).
+local function findUVBuffer(lod0, numVerts, posData)
+    if numVerts < 8 then return nil end
+    local o = 0
+    while o <= K.LOD_WINDOW do
+        local data = readPtrAt(lod0 + o)
+        if ptrOk(data) and data ~= posData then
+            if validateUV(data, numVerts, K.UV_STRIDE_FULL, true) then
+                return { data = data, stride = K.UV_STRIDE_FULL, full = true }
+            end
+            if validateUV(data, numVerts, K.UV_STRIDE_HALF, false) then
+                return { data = data, stride = K.UV_STRIDE_HALF, full = false }
+            end
+        end
+        o = o + 4
+    end
+    return nil
+end
+
+-- Validate a candidate tangent buffer by decoding TangentZ and checking it is ~unit length. If the stride
+-- or packing is wrong the decoded vector is not unit => rejected, so this self-validates the decode.
+local function validateTangent(data, numVerts, stride)
+    local samples = math.min(numVerts, K.NRM_SAMPLE)
+    local step = math.max(1, floor(numVerts / samples))
+    local reads, unit = 0, 0
+    local i = 0
+    while i < numVerts do
+        local nx, ny, nz = readNormal(data, i, stride)
+        if nx == nil then return false end
+        local len = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if len >= K.NRM_UNIT_LO and len <= K.NRM_UNIT_HI then unit = unit + 1 end
+        reads = reads + 1
+        i = i + step
+    end
+    if reads < 8 then return false end
+    return unit >= floor(reads * K.NRM_UNIT_FRAC)
+end
+
+-- Hunt the FStaticMeshVertexBuffer tangent data (2x FPackedNormal per vertex). TangentZ is the normal.
+-- Returns { data, stride } (8=uint8 packing, 16=int16 high precision) or nil. Self-validating by unit
+-- length => low risk: a wrong buffer/stride fails the length band and is skipped (no vn emitted).
+local function findTangentBuffer(lod0, numVerts, posData, uvData)
+    if numVerts < 8 then return nil end
+    local o = 0
+    while o <= K.LOD_WINDOW do
+        local data = readPtrAt(lod0 + o)
+        if ptrOk(data) and data ~= posData and data ~= uvData then
+            if validateTangent(data, numVerts, K.NRM_STRIDE_8) then
+                return { data = data, stride = K.NRM_STRIDE_8 }
+            end
+            if validateTangent(data, numVerts, K.NRM_STRIDE_16) then
+                return { data = data, stride = K.NRM_STRIDE_16 }
+            end
+        end
+        o = o + 4
+    end
+    return nil
+end
+
 -- Calibration dump for the buffers we have NOT yet decoded (UV/tangents in FStaticMeshVertexBuffer,
 -- skin weights in FSkinWeightVertexBuffer). Lists every heap pointer in lod0 with a byte/float peek and
 -- flags u32 words that equal NumVertices (a strong anchor: every vertex buffer carries that count). This
 -- is what the position buffer's offsets were recovered from; the UV/skin offsets come the same way.
-local function dumpGeomCalib(name, lod0, numVerts, idx)
+local function dumpGeomCalib(name, lod0, numVerts, idx, uv, nrm)
     S.geomDumps = S.geomDumps or 0
     if S.geomDumps >= K.MAX_GEOM then return end
     S.geomDumps = S.geomDumps + 1
@@ -519,6 +671,12 @@ local function dumpGeomCalib(name, lod0, numVerts, idx)
     else
         lines[#lines + 1] = "index buffer: NOT found by signature (see candidates below)"
     end
+    lines[#lines + 1] = uv ~= nil
+        and format("UV0 FOUND: Data=0x%X stride=%d (%s)", uv.data, uv.stride, uv.full and "float32x2" or "half16x2")
+        or "UV0: NOT found (see float-pair candidates below; may be >1 channel / different stride)"
+    lines[#lines + 1] = nrm ~= nil
+        and format("tangents FOUND: Data=0x%X stride=%d (TangentZ -> normal)", nrm.data, nrm.stride)
+        or "tangents: NOT found (packed-normal candidates may need a different stride/packing)"
     lines[#lines + 1] = "-- lod0 words (offset : u32 : note) --"
     local o = 0
     while o <= K.LOD_WINDOW do
@@ -535,7 +693,11 @@ local function dumpGeomCalib(name, lod0, numVerts, idx)
             end
             local f0 = readF32At(p)
             local f1 = readF32At(p + 4)
-            note = format("ptr=0x%X heap peek=[%s] f=(%s,%s) %s", p,
+            local tag = ""
+            if idx ~= nil and p == idx.data then tag = "[INDEX] "
+            elseif uv ~= nil and p == uv.data then tag = "[UV0] "
+            elseif nrm ~= nil and p == nrm.data then tag = "[TangentZ/normals] " end
+            note = format("%sptr=0x%X heap peek=[%s] f=(%s,%s) %s", tag, p,
                 table.concat(peek, " "), tostring(f0), tostring(f1), note)
         end
         if note ~= "" then
@@ -544,8 +706,8 @@ local function dumpGeomCalib(name, lod0, numVerts, idx)
         o = o + 4
     end
     pcall(writeFile, "mesh_geom_" .. safeName(name) .. ".txt",
-        "[AbsruMeshDump] geometry-buffer calibration (UV/tangents/skin offsets TBD)  at=" .. stampNow()
-        .. "\n" .. tostring(name) .. "\n\n" .. table.concat(lines, "\n") .. "\n")
+        "[AbsruMeshDump] geometry-buffer calibration (index/UV/tangents decoded; skin-weights TBD)  at="
+        .. stampNow() .. "\n" .. tostring(name) .. "\n\n" .. table.concat(lines, "\n") .. "\n")
 end
 
 -- Given a candidate FSkeletalMeshRenderData pointer, read LODRenderData (TArray) at some offset in
@@ -776,7 +938,21 @@ local function logReject(name, reason)
         .. table.concat(S.rejects, "\n") .. "\n")
 end
 
--- Finalize: write the .obj (v + optional faces) and the raw .bin files once both stages have run.
+-- One OBJ face token. v/vt/vn indices are all i+1 because UV0 and normals are per-vertex buffers that
+-- run 1:1 with positions. Emits "f a", "f a/a", "f a//a" or "f a/a/a" depending on what was decoded.
+local function emitFace(job, a, b, c)
+    local A, B, C = a + 1, b + 1, c + 1
+    if job.hasUV and job.hasNrm then
+        return format("f %d/%d/%d %d/%d/%d %d/%d/%d", A, A, A, B, B, B, C, C, C)
+    elseif job.hasUV then
+        return format("f %d/%d %d/%d %d/%d", A, A, B, B, C, C)
+    elseif job.hasNrm then
+        return format("f %d//%d %d//%d %d//%d", A, A, B, B, C, C)
+    end
+    return format("f %d %d %d", A, B, C)
+end
+
+-- Finalize: write the .obj (v [+ vt] [+ vn] + optional faces) and the raw .bin files once all stages ran.
 local function finalizeJob(job)
     local n = job.rec.numVerts
     local safe = safeName(job.name)
@@ -784,23 +960,33 @@ local function finalizeJob(job)
     local faceInfo = (idx == nil) and "positions only (no index buffer found)"
         or (job.idxBad and "positions only (index buffer found but indices out of range)"
             or format("%d faces from a %d-bit index buffer", #job.faceParts, idx.stride * 8))
+    local attrInfo = (job.hasUV and (" +UV0(" .. (job.uvFull and "float" or "half") .. ")") or "")
+        .. (job.hasNrm and (" +normals(" .. tostring(job.nrmStride) .. "B tangents)") or "")
     local header = table.concat({
         "# AbsoluteRU TASK-059 render-geometry dump: " .. tostring(job.name),
         "# source: FSkeletalMeshLODRenderData[0] (live memory, render buffers)",
-        "# Unreal units (cm), Z up, left-handed; " .. faceInfo,
+        "# Unreal units (cm), Z up, left-handed; " .. faceInfo .. attrInfo,
         "# vertices=" .. tostring(job.kept) .. "/" .. tostring(n)
             .. (job.bad > 0 and (" (" .. tostring(job.bad) .. " outlier verts flagged)") or "")
             .. (job.short and " (SHORT: buffer ended early)" or ""),
         "o " .. safe,
     }, "\n")
-    local body = header .. "\n" .. table.concat(job.objParts, "\n") .. "\n"
+    local parts = { header, table.concat(job.objParts, "\n") }
+    if job.hasUV and #job.uvParts > 0 then parts[#parts + 1] = table.concat(job.uvParts, "\n") end
+    if job.hasNrm and #job.vnParts > 0 then parts[#parts + 1] = table.concat(job.vnParts, "\n") end
     if idx ~= nil and not job.idxBad and #job.faceParts > 0 then
-        body = body .. table.concat(job.faceParts, "\n") .. "\n"
+        parts[#parts + 1] = table.concat(job.faceParts, "\n")
     end
-    pcall(writeFile, safe .. ".obj", body)
+    pcall(writeFile, safe .. ".obj", table.concat(parts, "\n") .. "\n")
     pcall(writeFile, safe .. ".bin", table.concat(job.binParts))           -- raw FVector3f positions
     if idx ~= nil and #job.idxBin > 0 then
         pcall(writeFile, safe .. ".index.bin", table.concat(job.idxBin))   -- raw index buffer
+    end
+    if job.hasUV and #job.uvBin > 0 then
+        pcall(writeFile, safe .. ".uv.bin", table.concat(job.uvBin))       -- raw UV0 elements
+    end
+    if job.hasNrm and #job.tanBin > 0 then
+        pcall(writeFile, safe .. ".tangent.bin", table.concat(job.tanBin)) -- raw tangent elements
     end
 end
 
@@ -817,7 +1003,7 @@ local function streamPositions(job, deadline)
     local rec = job.rec
     local n = rec.numVerts
     local xNeed = math.max(K.UNIQ_MIN, floor(n * K.UNIQ_FRAC))
-    local HARD = K.COORD_HARD
+    local HARD = K.COORD_HARD or 1.0e4
     while job.vi < n do
         local remaining = n - job.vi
         local take = math.min(remaining, K.READ_VERTS)
@@ -828,11 +1014,21 @@ local function streamPositions(job, deadline)
         local objParts = job.objParts
         local xset = job.xset
         for i = 0, haveVerts - 1 do
-            local x, y, z = tonumber(fp[i * 3]), tonumber(fp[i * 3 + 1]), tonumber(fp[i * 3 + 2])
-            local bad = x ~= x or y ~= y or z ~= z                     -- NaN
-                or x == math.huge or x == -math.huge or y == math.huge or y == -math.huge
-                or z == math.huge or z == -math.huge
-                or x > HARD or x < -HARD or y > HARD or y < -HARD or z > HARD or z < -HARD
+            local x = tonumber(fp[i * 3])
+            local y = tonumber(fp[i * 3 + 1])
+            local z = tonumber(fp[i * 3 + 2])
+            local bad
+            if x == nil or y == nil or z == nil then
+                -- A coord failed to materialise as a number (partial page / edge read). Flag it and
+                -- substitute 0 so the chained comparison below can never hit number-vs-nil (BugR7a).
+                bad = true
+                x = x or 0.0; y = y or 0.0; z = z or 0.0
+            else
+                bad = x ~= x or y ~= y or z ~= z                       -- NaN
+                    or x == math.huge or x == -math.huge or y == math.huge or y == -math.huge
+                    or z == math.huge or z == -math.huge
+                    or x > HARD or x < -HARD or y > HARD or y < -HARD or z > HARD or z < -HARD
+            end
             -- Write EVERY vertex in order so index i -> OBJ vertex i+1 stays aligned (faces need this).
             objParts[#objParts + 1] = format("v %.5f %.5f %.5f", x, y, z)
             if bad then
@@ -870,7 +1066,104 @@ local function streamPositions(job, deadline)
             job.vi, n, readFrac * 100, K.PARTIAL_MIN_FRAC * 100))
         return "reject"
     end
-    job.stage = "idx"       -- positions accepted; move on to faces (or finalize if no index buffer)
+    job.stage = "uv"        -- positions accepted; move on to UV0 -> normals -> faces
+    return "more"
+end
+
+-- UV0 stage: write NumVertices "vt u v" in order (1:1 with positions). Pads unreadable/short tails with
+-- "vt 0 0" so vt index i stays aligned with vertex i. Never rejects the mesh (UV is best-effort).
+local function streamUV(job, deadline)
+    local uv = job.rec.uv
+    local n = job.rec.numVerts
+    if uv == nil then job.stage = "nrm"; return "more" end
+    local uvParts = job.uvParts
+    while job.ui < n do
+        local remaining = n - job.ui
+        local take = math.min(remaining, K.READ_UV)
+        local got = readChunk(uv.data + job.ui * uv.stride, take * uv.stride)
+        local have = floor(got / uv.stride)
+        if have <= 0 then
+            -- tail not resident: pad the rest so alignment holds, then stop
+            for _ = job.ui, n - 1 do uvParts[#uvParts + 1] = "vt 0 0" end
+            job.ui = n
+            break
+        end
+        job.uvBin[#job.uvBin + 1] = S.ffi.string(S.scanBuf, have * uv.stride)
+        if uv.full then
+            local fp = S.ffi.cast("float*", S.scanBuf)
+            for i = 0, have - 1 do
+                local u = tonumber(fp[i * 2]) or 0.0
+                local v = tonumber(fp[i * 2 + 1]) or 0.0
+                if u ~= u then u = 0.0 end
+                if v ~= v then v = 0.0 end
+                uvParts[#uvParts + 1] = format("vt %.6f %.6f", u, v)
+            end
+        else
+            local hp = S.ffi.cast("uint16_t*", S.scanBuf)
+            for i = 0, have - 1 do
+                local u = halfToFloat(tonumber(hp[i * 2])) or 0.0
+                local v = halfToFloat(tonumber(hp[i * 2 + 1])) or 0.0
+                uvParts[#uvParts + 1] = format("vt %.6f %.6f", u, v)
+            end
+        end
+        job.ui = job.ui + have
+        if have < take then
+            for _ = job.ui, n - 1 do uvParts[#uvParts + 1] = "vt 0 0" end
+            job.ui = n
+            break
+        end
+        if nowMs() >= deadline then return "more" end
+    end
+    job.stage = "nrm"
+    return "more"
+end
+
+-- Normals stage: decode TangentZ per vertex -> "vn x y z" in order (1:1). Pads short tails with "vn 0 0 1".
+local function streamNormals(job, deadline)
+    local nrm = job.rec.nrm
+    local n = job.rec.numVerts
+    if nrm == nil then job.stage = "idx"; return "more" end
+    local vnParts = job.vnParts
+    local stride = nrm.stride
+    while job.ni < n do
+        local remaining = n - job.ni
+        local take = math.min(remaining, K.READ_NRM)
+        local got = readChunk(nrm.data + job.ni * stride, take * stride)
+        local have = floor(got / stride)
+        if have <= 0 then
+            for _ = job.ni, n - 1 do vnParts[#vnParts + 1] = "vn 0 0 1" end
+            job.ni = n
+            break
+        end
+        job.tanBin[#job.tanBin + 1] = S.ffi.string(S.scanBuf, have * stride)
+        if stride == K.NRM_STRIDE_8 then
+            local b = S.ffi.cast("uint8_t*", S.scanBuf)
+            for i = 0, have - 1 do
+                local o = i * stride + 4                       -- TangentZ second FPackedNormal
+                local nx = tonumber(b[o]) / 127.5 - 1.0
+                local ny = tonumber(b[o + 1]) / 127.5 - 1.0
+                local nz = tonumber(b[o + 2]) / 127.5 - 1.0
+                vnParts[#vnParts + 1] = format("vn %.4f %.4f %.4f", nx, ny, nz)
+            end
+        else
+            local s = S.ffi.cast("int16_t*", S.scanBuf)
+            for i = 0, have - 1 do
+                local o = i * (stride / 2) + 4                 -- int16 index: TangentZ at byte +8
+                local nx = tonumber(s[o]) / 32767.0
+                local ny = tonumber(s[o + 1]) / 32767.0
+                local nz = tonumber(s[o + 2]) / 32767.0
+                vnParts[#vnParts + 1] = format("vn %.4f %.4f %.4f", nx, ny, nz)
+            end
+        end
+        job.ni = job.ni + have
+        if have < take then
+            for _ = job.ni, n - 1 do vnParts[#vnParts + 1] = "vn 0 0 1" end
+            job.ni = n
+            break
+        end
+        if nowMs() >= deadline then return "more" end
+    end
+    job.stage = "idx"
     return "more"
 end
 
@@ -893,15 +1186,19 @@ local function streamIndices(job, deadline)
             local p = S.ffi.cast("uint16_t*", S.scanBuf)
             for t = 0, have - 1, 3 do
                 local a, b, c = tonumber(p[t]), tonumber(p[t + 1]), tonumber(p[t + 2])
-                if a >= n or b >= n or c >= n then job.idxBad = true; break end
-                faceParts[#faceParts + 1] = format("f %d %d %d", a + 1, b + 1, c + 1)
+                if a == nil or b == nil or c == nil or a >= n or b >= n or c >= n then
+                    job.idxBad = true; break
+                end
+                faceParts[#faceParts + 1] = emitFace(job, a, b, c)
             end
         else
             local p = S.ffi.cast("uint32_t*", S.scanBuf)
             for t = 0, have - 1, 3 do
                 local a, b, c = tonumber(p[t]), tonumber(p[t + 1]), tonumber(p[t + 2])
-                if a >= n or b >= n or c >= n then job.idxBad = true; break end
-                faceParts[#faceParts + 1] = format("f %d %d %d", a + 1, b + 1, c + 1)
+                if a == nil or b == nil or c == nil or a >= n or b >= n or c >= n then
+                    job.idxBad = true; break
+                end
+                faceParts[#faceParts + 1] = emitFace(job, a, b, c)
             end
         end
         job.idxBin[#job.idxBin + 1] = S.ffi.string(S.scanBuf, have * stride)
@@ -918,15 +1215,28 @@ local function streamIndices(job, deadline)
     return "ok"
 end
 
+-- Stage pipeline: pos -> uv -> nrm -> idx (-> finalize). Each stage advances job.stage and returns
+-- "more"; we keep running stages while budget remains so a small mesh finishes in one tick. streamPositions
+-- may return "reject" (quality gate); only it rejects. streamIndices finalizes and returns "ok".
 local function streamStep(job)
     local deadline = nowMs() + S.scanBudgetMs
-    if job.stage == "pos" then
-        local r = streamPositions(job, deadline)
-        if r ~= "more" or job.stage ~= "idx" then return r end
-        -- fall through into the index stage if there is still budget
+    while true do
+        local st = job.stage
+        if st == "pos" then
+            local r = streamPositions(job, deadline)
+            if r == "reject" then return r end
+            if job.stage == "pos" then return "more" end        -- budget hit mid-positions
+        elseif st == "uv" then
+            streamUV(job, deadline)
+            if job.stage == "uv" then return "more" end
+        elseif st == "nrm" then
+            streamNormals(job, deadline)
+            if job.stage == "nrm" then return "more" end
+        else
+            return streamIndices(job, deadline)                 -- "idx": finalizes -> "ok"
+        end
         if nowMs() >= deadline then return "more" end
     end
-    return streamIndices(job, deadline)
 end
 
 -- Treat compReal as a real USkeletalMeshComponent and find its SkeletalMesh: scan the first
@@ -1098,15 +1408,24 @@ local function beginMesh(entry)
         retire(entry.name)
         return "done"
     end
-    -- Round 6: also locate the triangle index buffer (faces -> solid body) and dump the remaining
-    -- geometry buffers' calibration (UV/tangents/skin offsets not yet decoded for this build).
+    -- Round 6/7: also locate the triangle index buffer (faces -> solid body) plus UV0 (texture/colour)
+    -- and the tangent buffer (normals). All self-validating; UV/normals are optional and never regress
+    -- positions+faces. Calibration dump still written for anything not decoded (skin weights).
     local idx = findIndexBuffer(rec.lod0, rec.numVerts)
     rec.idx = idx
-    dumpGeomCalib(entry.name, rec.lod0, rec.numVerts, idx)
+    local uv = findUVBuffer(rec.lod0, rec.numVerts, rec.posData)
+    rec.uv = uv
+    local nrm = findTangentBuffer(rec.lod0, rec.numVerts, rec.posData, uv and uv.data or nil)
+    rec.nrm = nrm
+    dumpGeomCalib(entry.name, rec.lod0, rec.numVerts, idx, uv, nrm)
     local idxNote = idx ~= nil
-        and format("; index buffer Data=0x%X Num=%d stride=%d tris=%d -> writing faces + index.bin",
+        and format("; index Data=0x%X Num=%d stride=%d tris=%d -> faces+index.bin",
             idx.data, idx.num, idx.stride, floor(idx.num / 3))
-        or "; index buffer NOT found (positions only; see mesh_geom_" .. safeName(entry.name) .. ".txt)"
+        or "; index NOT found (positions only; see mesh_geom_" .. safeName(entry.name) .. ".txt)"
+    local uvNote = uv ~= nil and format("; UV0 Data=0x%X stride=%d(%s)", uv.data, uv.stride,
+        uv.full and "float" or "half") or "; UV0 NOT found"
+    local nrmNote = nrm ~= nil and format("; tangents Data=0x%X stride=%d", nrm.data, nrm.stride)
+        or "; tangents NOT found"
     probeOnce(entry.name, head .. detail .. "\n  bbox " .. bbLine(rec.bbox)
         .. format(" distinct=%d", rec.bbox.distinct or 0)
         .. "\n  Stride==12 candidates:\n" .. candLines(rec.cands)
@@ -1116,11 +1435,13 @@ local function beginMesh(entry)
             return table.concat(p, " ")
         end)()
         .. "\n  -> CPU copy present; streaming " .. tostring(rec.numVerts) .. " positions to "
-        .. safeName(entry.name) .. ".obj/.bin" .. idxNote)
+        .. safeName(entry.name) .. ".obj/.bin" .. idxNote .. uvNote .. nrmNote)
     S.job = {
         name = entry.name, rec = rec, vi = 0, objParts = {}, binParts = {}, short = false,
         bad = 0, kept = 0, xset = {}, xdistinct = 0, diverse = false,
         stage = "pos", ii = 0, faceParts = {}, idxBin = {}, idxBad = false,
+        hasUV = uv ~= nil, uvFull = uv and uv.full or false, ui = 0, uvParts = {}, uvBin = {},
+        hasNrm = nrm ~= nil, nrmStride = nrm and nrm.stride or 0, ni = 0, vnParts = {}, tanBin = {},
     }
     return "stream"
 end
@@ -1475,8 +1796,23 @@ function M._SmokeResolve()
     wu32(idxObj, 0x08, 300)             -- TArray.Num
     wu32(idxObj, 0x0C, 300)             -- TArray.Max
     wptr(lod0, 0x80, A(idxObj))         -- FMultiSizeIndexContainer.IndexBuffer ptr
-    rebuildRegions()                    -- include idxBuf/idxObj in inHeap()
+    -- Round-7 UV0 (full float, 1 channel, stride 8) and tangents (2x FPackedNormal, stride 8). The UV
+    -- detector must pick these out of lod0 (excluding posBuf), and the tangent detector must accept them
+    -- by decoded unit length. Values: UV in [0,1]; TangentZ ~= (0,0,1).
+    local uvBuf = alloc(N * 8)
+    for i = 0, N - 1 do wf32(uvBuf, i * 8, (i % 10) / 10.0); wf32(uvBuf, i * 8 + 4, (i % 7) / 7.0) end
+    wptr(lod0, 0x90, A(uvBuf))
+    local tanBuf = alloc(N * 8)
+    local tb = ffi.cast("uint8_t*", tanBuf)
+    for i = 0, N - 1 do
+        tb[i * 8 + 0] = 255; tb[i * 8 + 1] = 127; tb[i * 8 + 2] = 127; tb[i * 8 + 3] = 127   -- TangentX
+        tb[i * 8 + 4] = 127; tb[i * 8 + 5] = 127; tb[i * 8 + 6] = 255; tb[i * 8 + 7] = 127   -- TangentZ ~(0,0,1)
+    end
+    wptr(lod0, 0xA0, A(tanBuf))
+    rebuildRegions()                    -- include idxBuf/idxObj/uvBuf/tanBuf in inHeap()
     local idxFound = findIndexBuffer(A(lod0), N)
+    local uvFound = findUVBuffer(A(lod0), N, A(posBuf))
+    local nrmFound = findTangentBuffer(A(lod0), N, A(posBuf), uvFound and uvFound.data or nil)
 
     return {
         ok = rec ~= nil and not rec.isDiag and not rec.dataNull,
@@ -1495,6 +1831,11 @@ function M._SmokeResolve()
         idxFound = idxFound ~= nil,
         idxNum = idxFound and idxFound.num,
         idxStride = idxFound and idxFound.stride,
+        uvFound = uvFound ~= nil,
+        uvStride = uvFound and uvFound.stride,
+        uvFull = uvFound and uvFound.full,
+        nrmFound = nrmFound ~= nil,
+        nrmStride = nrmFound and nrmFound.stride,
         _keep = keep,
     }
 end
@@ -1513,11 +1854,13 @@ function M._SmokeStream()
     local function A(b) return tonumber(ffi.cast("uintptr_t", b)) end
     local function wf32(b, o, v) ffi.cast("float*", ffi.cast("uint8_t*", b) + o)[0] = v end
     local function wu32(b, o, v) ffi.cast("uint32_t*", ffi.cast("uint8_t*", b) + o)[0] = v end
-    local function newJob(name, buf, n, idx)
-        return { name = name, rec = { numVerts = n, posData = A(buf), idx = idx }, vi = 0,
-            objParts = {}, binParts = {}, short = false, bad = 0, kept = 0,
+    local function newJob(name, buf, n, idx, uv, nrm)
+        return { name = name, rec = { numVerts = n, posData = A(buf), idx = idx, uv = uv, nrm = nrm },
+            vi = 0, objParts = {}, binParts = {}, short = false, bad = 0, kept = 0,
             xset = {}, xdistinct = 0, diverse = false,
-            stage = "pos", ii = 0, faceParts = {}, idxBin = {}, idxBad = false }
+            stage = "pos", ii = 0, faceParts = {}, idxBin = {}, idxBad = false,
+            hasUV = uv ~= nil, uvFull = uv and uv.full or false, ui = 0, uvParts = {}, uvBin = {},
+            hasNrm = nrm ~= nil, nrmStride = nrm and nrm.stride or 0, ni = 0, vnParts = {}, tanBin = {} }
     end
     -- Drive a job to completion (several budgeted ticks become a single offline loop).
     local function run(job)
@@ -1549,11 +1892,31 @@ function M._SmokeStream()
     for i = 0, 299 do wu32(idxBuf, i * 4, i % N) end
     local jm = newJob("mesh", mb, N, { data = A(idxBuf), num = 300, stride = 4 }); local sm = run(jm)
 
+    -- Round-7 textured: positions + index + UV0 (full) + tangents. Expect N vt, N vn, and faces in the
+    -- "f a/a/a" form (v/vt/vn indices all equal, 1:1 per vertex).
+    local tb2 = alloc(N * 12)
+    for i = 0, N - 1 do wf32(tb2, i * 12, i * 0.5); wf32(tb2, i * 12 + 4, i * 0.3); wf32(tb2, i * 12 + 8, i * 0.2) end
+    local tUV = alloc(N * 8)
+    for i = 0, N - 1 do wf32(tUV, i * 8, (i % 10) / 10.0); wf32(tUV, i * 8 + 4, (i % 7) / 7.0) end
+    local tTan = alloc(N * 8)
+    local tp = ffi.cast("uint8_t*", tTan)
+    for i = 0, N - 1 do
+        tp[i * 8 + 4] = 127; tp[i * 8 + 5] = 127; tp[i * 8 + 6] = 255; tp[i * 8 + 7] = 127   -- TangentZ ~(0,0,1)
+    end
+    local tIdx = alloc(300 * 4)
+    for i = 0, 299 do wu32(tIdx, i * 4, i % N) end
+    local jt = newJob("textured", tb2, N, { data = A(tIdx), num = 300, stride = 4 },
+        { data = A(tUV), stride = 8, full = true }, { data = A(tTan), stride = 8 })
+    local stx = run(jt)
+    local face0 = jt.faceParts[1]
+
     return {
         goodStatus = sg, goodKept = jg.kept, goodBad = jg.bad,
         uniStatus = su, uniDistinct = ju.xdistinct,
         garStatus = sr, garBad = jr.bad,
         meshStatus = sm, meshFaces = #jm.faceParts, meshIdxBad = jm.idxBad,
+        texStatus = stx, texFaces = #jt.faceParts, texVT = #jt.uvParts, texVN = #jt.vnParts,
+        texFace0 = face0,
         _keep = keep,
     }
 end
