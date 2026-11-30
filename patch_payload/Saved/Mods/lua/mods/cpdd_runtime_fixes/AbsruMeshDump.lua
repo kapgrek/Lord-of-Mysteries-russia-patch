@@ -107,6 +107,16 @@ local K = {
     PARTIAL_MIN_FRAC = 0.98,  -- RPM truncated below this fraction of N => GPU-partial, reject (retry later)
     MAX_QFAIL = 4,            -- re-stream a quality-rejected mesh up to this many passes (page may load)
     MAX_REJECT = 24,          -- cap lines in mesh_rejected.txt
+    -- Round-6 index buffer (faces -> solid body). FMultiSizeIndexContainer -> FRawStaticIndexBuffer16or32
+    -- { Data(ptr), Num(i32), Max(i32) }. Found by self-validating scan: Num%3==0, in range, all idx < N.
+    IDX_MAX_RATIO = 12,       -- index Num may be up to this * NumVertices (triangles reuse verts)
+    IDX_OBJ_WINDOW = 0x40,    -- bytes scanned inside a pointed-to index object for its {Data,Num} pair
+    IDX_SAMPLE = 96,          -- indices sampled across the buffer to validate (all must be < NumVertices)
+    IDX_SPAN_FRAC = 0.5,      -- max sampled index must reach this fraction of N (a real buffer spans verts)
+    IDX_MAX_PROBE = 4000,     -- cap {Data,Num} pairs tested while hunting the index buffer (perf guard)
+    READ_IDX = 8192,          -- indices per RPM while streaming faces
+    MAX_GEOM = 3,             -- meshes whose lod0 geometry-buffer calibration is dumped (mesh_geom_*.txt)
+    GEOM_PEEK = 16,           -- bytes peeked at each heap pointer in the calibration dump
     MAX_MESHES = 256,         -- cap on distinct meshes tracked in one session
     MAX_FAIL = 2,             -- re-probe an unresolved mesh at most this many times, then drop it (BugB)
     MAX_PROBE = 80,           -- cap probe lines so the file can't explode (BugB: was 7818 lines)
@@ -181,6 +191,11 @@ end
 local function readU32At(addr)
     if not readMem(addr, 4) then return nil end
     return rU32(0)
+end
+
+local function readU16At(addr)
+    if not readMem(addr, 2) then return nil end
+    return tonumber(S.ffi.cast("uint16_t*", S.buf)[0])
 end
 
 local function ptrOk(p)
@@ -426,6 +441,113 @@ local function findPositionBuffer(lod0)
     return rec, cands
 end
 
+-- Validate that (data, num, stride) is a triangle index buffer for a mesh of numVerts vertices: every
+-- sampled index reads back, is < numVerts, the max reaches into the vertex range, and there are several
+-- distinct values. stride is 2 (uint16) or 4 (uint32). Rejects a random pointer or a wrong element size.
+local function validateIndices(data, num, stride, numVerts)
+    local samples = math.min(num, K.IDX_SAMPLE)
+    local step = math.max(1, floor(num / samples))
+    local maxIdx, reads = -1, 0
+    local distinct, nd = {}, 0
+    local i = 0
+    while i < num do
+        local addr = data + i * stride
+        local idx = (stride == 2) and readU16At(addr) or readU32At(addr)
+        if idx == nil then return false end                 -- tail not resident / unreadable
+        if idx >= numVerts then return false end            -- out of range => wrong buffer or wrong stride
+        if idx > maxIdx then maxIdx = idx end
+        if not distinct[idx] then distinct[idx] = true; nd = nd + 1 end
+        reads = reads + 1
+        i = i + step
+    end
+    if reads < 3 then return false end
+    if maxIdx < floor(numVerts * K.IDX_SPAN_FRAC) then return false end   -- doesn't span the mesh
+    if nd < math.min(reads, 8) then return false end        -- all-equal / degenerate
+    return true
+end
+
+-- Hunt the FSkeletalMeshLODRenderData (lod0) for the triangle index buffer. The container holds a
+-- pointer to a FRawStaticIndexBuffer16or32 whose storage is a TArray { Data(ptr), Num(i32), Max(i32) }.
+-- We test, at every slot in lod0, both the direct {ptr,count} pair AND one deref level (ptr -> object,
+-- scan its head for {Data,Num}). stride (2/4) is probed since this build may use either. Returns
+-- { data, num, stride } or nil. Self-validating => robust to this NetEase build moving the offsets.
+local function findIndexBuffer(lod0, numVerts)
+    if numVerts < 3 then return nil end
+    local maxNum = numVerts * K.IDX_MAX_RATIO
+    local probes = 0
+    local function tryPair(data, num)
+        if data == nil or num == nil then return nil end
+        if not (ptrOk(data) and inHeap(data)) then return nil end
+        if num < numVerts or num > maxNum or (num % 3) ~= 0 then return nil end
+        probes = probes + 1
+        if probes > K.IDX_MAX_PROBE then return nil end
+        if validateIndices(data, num, 4, numVerts) then return { data = data, num = num, stride = 4 } end
+        if validateIndices(data, num, 2, numVerts) then return { data = data, num = num, stride = 2 } end
+        return nil
+    end
+    local o = 0
+    while o <= K.LOD_WINDOW and probes <= K.IDX_MAX_PROBE do
+        local r = tryPair(readPtrAt(lod0 + o), readU32At(lod0 + o + 8))
+        if r ~= nil then return r end
+        local P = readPtrAt(lod0 + o)
+        if ptrOk(P) and inHeap(P) then
+            local q = 0
+            while q <= K.IDX_OBJ_WINDOW and probes <= K.IDX_MAX_PROBE do
+                local r2 = tryPair(readPtrAt(P + q), readU32At(P + q + 8))
+                if r2 ~= nil then return r2 end
+                q = q + 4
+            end
+        end
+        o = o + 4
+    end
+    return nil
+end
+
+-- Calibration dump for the buffers we have NOT yet decoded (UV/tangents in FStaticMeshVertexBuffer,
+-- skin weights in FSkinWeightVertexBuffer). Lists every heap pointer in lod0 with a byte/float peek and
+-- flags u32 words that equal NumVertices (a strong anchor: every vertex buffer carries that count). This
+-- is what the position buffer's offsets were recovered from; the UV/skin offsets come the same way.
+local function dumpGeomCalib(name, lod0, numVerts, idx)
+    S.geomDumps = S.geomDumps or 0
+    if S.geomDumps >= K.MAX_GEOM then return end
+    S.geomDumps = S.geomDumps + 1
+    local lines = {}
+    lines[#lines + 1] = format("lod0=0x%X  NumVertices=%d", lod0, numVerts)
+    if idx ~= nil then
+        lines[#lines + 1] = format("index buffer FOUND: Data=0x%X Num=%d stride=%d (tris=%d)",
+            idx.data, idx.num, idx.stride, floor(idx.num / 3))
+    else
+        lines[#lines + 1] = "index buffer: NOT found by signature (see candidates below)"
+    end
+    lines[#lines + 1] = "-- lod0 words (offset : u32 : note) --"
+    local o = 0
+    while o <= K.LOD_WINDOW do
+        local w = readU32At(lod0 + o)
+        local note = ""
+        if w == numVerts then note = "== NumVertices (vertex-buffer count anchor)" end
+        local p = readPtrAt(lod0 + o)
+        if ptrOk(p) and inHeap(p) then
+            local peek = {}
+            if readMem(p, K.GEOM_PEEK) then
+                for b = 0, K.GEOM_PEEK - 1 do
+                    peek[#peek + 1] = format("%02X", tonumber(S.ffi.cast("uint8_t*", S.buf)[b]))
+                end
+            end
+            local f0 = readF32At(p)
+            local f1 = readF32At(p + 4)
+            note = format("ptr=0x%X heap peek=[%s] f=(%s,%s) %s", p,
+                table.concat(peek, " "), tostring(f0), tostring(f1), note)
+        end
+        if note ~= "" then
+            lines[#lines + 1] = format("  +0x%03X : %-10s : %s", o, tostring(w), note)
+        end
+        o = o + 4
+    end
+    pcall(writeFile, "mesh_geom_" .. safeName(name) .. ".txt",
+        "[AbsruMeshDump] geometry-buffer calibration (UV/tangents/skin offsets TBD)  at=" .. stampNow()
+        .. "\n" .. tostring(name) .. "\n\n" .. table.concat(lines, "\n") .. "\n")
+end
+
 -- Given a candidate FSkeletalMeshRenderData pointer, read LODRenderData (TArray) at some offset in
 -- its first RD_WINDOW bytes, follow element[0], and look for the position buffer. Returns a resolved
 -- record augmented with rdOff/lodCount/lod0, or nil.
@@ -654,16 +776,44 @@ local function logReject(name, reason)
         .. table.concat(S.rejects, "\n") .. "\n")
 end
 
--- Stream NumVertices * FVector3f from posData into an OBJ (positions only) + a raw .bin, frame-budgeted.
--- The first-48 sample that admitted this buffer can read clean while the TAIL is garbage (partial page),
--- a uniform repeat (uniqX=1), or denormal mush. So the whole buffer is validated AS it streams:
---   * a single vertex with |coord| > COORD_HARD or NaN/Inf is an OUTLIER -> dropped from the .obj, counted;
---   * if outliers exceed BAD_RATIO_MAX of N, the buffer is mostly garbage -> reject the whole thing;
---   * distinct X must reach UNIQ_FRAC*N (a real surface has ~N distinct X; a repeat gives 1) -> else reject;
---   * if RPM truncates below PARTIAL_MIN_FRAC of N, the page was only partly resident -> GPU-partial, reject.
+-- Finalize: write the .obj (v + optional faces) and the raw .bin files once both stages have run.
+local function finalizeJob(job)
+    local n = job.rec.numVerts
+    local safe = safeName(job.name)
+    local idx = job.rec.idx
+    local faceInfo = (idx == nil) and "positions only (no index buffer found)"
+        or (job.idxBad and "positions only (index buffer found but indices out of range)"
+            or format("%d faces from a %d-bit index buffer", #job.faceParts, idx.stride * 8))
+    local header = table.concat({
+        "# AbsoluteRU TASK-059 render-geometry dump: " .. tostring(job.name),
+        "# source: FSkeletalMeshLODRenderData[0] (live memory, render buffers)",
+        "# Unreal units (cm), Z up, left-handed; " .. faceInfo,
+        "# vertices=" .. tostring(job.kept) .. "/" .. tostring(n)
+            .. (job.bad > 0 and (" (" .. tostring(job.bad) .. " outlier verts flagged)") or "")
+            .. (job.short and " (SHORT: buffer ended early)" or ""),
+        "o " .. safe,
+    }, "\n")
+    local body = header .. "\n" .. table.concat(job.objParts, "\n") .. "\n"
+    if idx ~= nil and not job.idxBad and #job.faceParts > 0 then
+        body = body .. table.concat(job.faceParts, "\n") .. "\n"
+    end
+    pcall(writeFile, safe .. ".obj", body)
+    pcall(writeFile, safe .. ".bin", table.concat(job.binParts))           -- raw FVector3f positions
+    if idx ~= nil and #job.idxBin > 0 then
+        pcall(writeFile, safe .. ".index.bin", table.concat(job.idxBin))   -- raw index buffer
+    end
+end
+
+-- Stream the whole lod0 geometry into an OBJ + raw .bin files, frame-budgeted across ticks. Two stages:
+--   "pos" -- NumVertices * FVector3f. Written in order (so index i maps to OBJ vertex i+1, keeping faces
+--            valid). The first-48 sample that admitted the buffer can read clean while the TAIL is garbage,
+--            so the WHOLE buffer is validated here: a vertex with |coord|>COORD_HARD or NaN/Inf is flagged;
+--            if flagged verts exceed BAD_RATIO_MAX of N => reject; if distinct X < UNIQ_FRAC*N (uniform
+--            repeat) => reject; if RPM truncates below PARTIAL_MIN_FRAC of N (partial page) => reject.
+--   "idx" -- Num indices (uint16/uint32) -> triangle faces "f a b c" (1-based) + a raw index.bin. Any
+--            index >= N aborts faces (positions still kept). Skipped when no index buffer was found.
 -- Returns "ok" (written + captured), "more" (budget hit, resume next tick), or "reject" (discarded; retry).
-local function streamStep(job)
-    local deadline = nowMs() + S.scanBudgetMs
+local function streamPositions(job, deadline)
     local rec = job.rec
     local n = rec.numVerts
     local xNeed = math.max(K.UNIQ_MIN, floor(n * K.UNIQ_FRAC))
@@ -671,13 +821,9 @@ local function streamStep(job)
     while job.vi < n do
         local remaining = n - job.vi
         local take = math.min(remaining, K.READ_VERTS)
-        local bytes = take * K.POS_STRIDE
-        local got = readChunk(rec.posData + job.vi * K.POS_STRIDE, bytes)
+        local got = readChunk(rec.posData + job.vi * K.POS_STRIDE, take * K.POS_STRIDE)
         local haveVerts = floor(got / K.POS_STRIDE)
-        if haveVerts <= 0 then
-            job.short = true
-            break
-        end
+        if haveVerts <= 0 then job.short = true; break end
         local fp = S.ffi.cast("float*", S.scanBuf)
         local objParts = job.objParts
         local xset = job.xset
@@ -687,31 +833,24 @@ local function streamStep(job)
                 or x == math.huge or x == -math.huge or y == math.huge or y == -math.huge
                 or z == math.huge or z == -math.huge
                 or x > HARD or x < -HARD or y > HARD or y < -HARD or z > HARD or z < -HARD
+            -- Write EVERY vertex in order so index i -> OBJ vertex i+1 stays aligned (faces need this).
+            objParts[#objParts + 1] = format("v %.5f %.5f %.5f", x, y, z)
             if bad then
-                job.bad = job.bad + 1                                  -- outlier: drop from .obj
-            else
-                objParts[#objParts + 1] = format("v %.5f %.5f %.5f", x, y, z)
-                job.binParts[#job.binParts + 1] = S.ffi.string(
-                    S.ffi.cast("uint8_t*", S.scanBuf) + i * K.POS_STRIDE, K.POS_STRIDE)
-                job.kept = job.kept + 1
-                if not job.diverse then
-                    local key = format("%.4f", x)
-                    if not xset[key] then
-                        xset[key] = true
-                        job.xdistinct = job.xdistinct + 1
-                        if job.xdistinct >= xNeed then job.diverse = true; job.xset = {} end
-                    end
+                job.bad = job.bad + 1
+            elseif not job.diverse then
+                local key = format("%.4f", x)
+                if not xset[key] then
+                    xset[key] = true
+                    job.xdistinct = job.xdistinct + 1
+                    if job.xdistinct >= xNeed then job.diverse = true; job.xset = {} end
                 end
             end
         end
+        job.binParts[#job.binParts + 1] = S.ffi.string(S.scanBuf, haveVerts * K.POS_STRIDE)
+        job.kept = job.kept + haveVerts
         job.vi = job.vi + haveVerts
-        if haveVerts < take then
-            job.short = true
-            break
-        end
-        if nowMs() >= deadline then
-            return "more"
-        end
+        if haveVerts < take then job.short = true; break end
+        if nowMs() >= deadline then return "more" end
     end
     -- whole-buffer verdict
     local badRatio = n > 0 and (job.bad / n) or 1
@@ -731,20 +870,63 @@ local function streamStep(job)
             job.vi, n, readFrac * 100, K.PARTIAL_MIN_FRAC * 100))
         return "reject"
     end
-    -- accept: write what survived the gate
-    local safe = safeName(job.name)
-    local header = table.concat({
-        "# AbsoluteRU TASK-059 render-geometry dump: " .. tostring(job.name),
-        "# source: FSkeletalMeshLODRenderData[0].PositionVertexBuffer (live memory, render buffer)",
-        "# Unreal units (cm), Z up, left-handed; positions only (no faces/normals)",
-        "# vertices=" .. tostring(job.kept) .. "/" .. tostring(n)
-            .. (job.bad > 0 and (" (dropped " .. tostring(job.bad) .. " outliers)") or "")
-            .. (job.short and " (SHORT: buffer ended early)" or ""),
-        "o " .. safe,
-    }, "\n")
-    pcall(writeFile, safe .. ".obj", header .. "\n" .. table.concat(job.objParts, "\n") .. "\n")
-    pcall(writeFile, safe .. ".bin", table.concat(job.binParts))
+    job.stage = "idx"       -- positions accepted; move on to faces (or finalize if no index buffer)
+    return "more"
+end
+
+local function streamIndices(job, deadline)
+    local idx = job.rec.idx
+    local n = job.rec.numVerts
+    if idx == nil then finalizeJob(job); return "ok" end
+    local stride = idx.stride
+    while job.ii < idx.num do
+        local remaining = idx.num - job.ii
+        local take = math.min(remaining, K.READ_IDX)
+        take = take - (take % 3)                              -- whole triangles per chunk
+        if take <= 0 then break end
+        local got = readChunk(idx.data + job.ii * stride, take * stride)
+        local have = floor(got / stride)
+        have = have - (have % 3)
+        if have <= 0 then job.idxBad = true; break end
+        local faceParts = job.faceParts
+        if stride == 2 then
+            local p = S.ffi.cast("uint16_t*", S.scanBuf)
+            for t = 0, have - 1, 3 do
+                local a, b, c = tonumber(p[t]), tonumber(p[t + 1]), tonumber(p[t + 2])
+                if a >= n or b >= n or c >= n then job.idxBad = true; break end
+                faceParts[#faceParts + 1] = format("f %d %d %d", a + 1, b + 1, c + 1)
+            end
+        else
+            local p = S.ffi.cast("uint32_t*", S.scanBuf)
+            for t = 0, have - 1, 3 do
+                local a, b, c = tonumber(p[t]), tonumber(p[t + 1]), tonumber(p[t + 2])
+                if a >= n or b >= n or c >= n then job.idxBad = true; break end
+                faceParts[#faceParts + 1] = format("f %d %d %d", a + 1, b + 1, c + 1)
+            end
+        end
+        job.idxBin[#job.idxBin + 1] = S.ffi.string(S.scanBuf, have * stride)
+        job.ii = job.ii + have
+        if job.idxBad then break end
+        if have < take then break end
+        if nowMs() >= deadline then return "more" end
+    end
+    if job.idxBad then
+        job.faceParts = {}       -- drop faces; keep positions
+        logReject(job.name .. " (faces)", "index out of range; wrote positions only")
+    end
+    finalizeJob(job)
     return "ok"
+end
+
+local function streamStep(job)
+    local deadline = nowMs() + S.scanBudgetMs
+    if job.stage == "pos" then
+        local r = streamPositions(job, deadline)
+        if r ~= "more" or job.stage ~= "idx" then return r end
+        -- fall through into the index stage if there is still budget
+        if nowMs() >= deadline then return "more" end
+    end
+    return streamIndices(job, deadline)
 end
 
 -- Treat compReal as a real USkeletalMeshComponent and find its SkeletalMesh: scan the first
@@ -916,6 +1098,15 @@ local function beginMesh(entry)
         retire(entry.name)
         return "done"
     end
+    -- Round 6: also locate the triangle index buffer (faces -> solid body) and dump the remaining
+    -- geometry buffers' calibration (UV/tangents/skin offsets not yet decoded for this build).
+    local idx = findIndexBuffer(rec.lod0, rec.numVerts)
+    rec.idx = idx
+    dumpGeomCalib(entry.name, rec.lod0, rec.numVerts, idx)
+    local idxNote = idx ~= nil
+        and format("; index buffer Data=0x%X Num=%d stride=%d tris=%d -> writing faces + index.bin",
+            idx.data, idx.num, idx.stride, floor(idx.num / 3))
+        or "; index buffer NOT found (positions only; see mesh_geom_" .. safeName(entry.name) .. ".txt)"
     probeOnce(entry.name, head .. detail .. "\n  bbox " .. bbLine(rec.bbox)
         .. format(" distinct=%d", rec.bbox.distinct or 0)
         .. "\n  Stride==12 candidates:\n" .. candLines(rec.cands)
@@ -925,10 +1116,11 @@ local function beginMesh(entry)
             return table.concat(p, " ")
         end)()
         .. "\n  -> CPU copy present; streaming " .. tostring(rec.numVerts) .. " positions to "
-        .. safeName(entry.name) .. ".obj/.bin")
+        .. safeName(entry.name) .. ".obj/.bin" .. idxNote)
     S.job = {
         name = entry.name, rec = rec, vi = 0, objParts = {}, binParts = {}, short = false,
         bad = 0, kept = 0, xset = {}, xdistinct = 0, diverse = false,
+        stage = "pos", ii = 0, faceParts = {}, idxBin = {}, idxBad = false,
     }
     return "stream"
 end
@@ -1174,6 +1366,25 @@ local function ensureSetup()
 end
 S.ensureSetup = ensureSetup
 
+-- Re-enumerate committed regions and rebuild the inHeap()/regionClass() index. Used ONLY by the offline
+-- smoke: it builds synthetic UObjects AFTER ensureSetup's snapshot, so their fresh heap pages may not be
+-- in it; refreshing makes inHeap() see them. In-game the objects already exist when regions are scanned.
+local function rebuildRegions()
+    local ffi = S.ffi
+    local okK32, k32 = pcall(ffi.load, "kernel32")
+    if not okK32 or k32 == nil then k32 = ffi.C end
+    local okReg, image, private, mapped = pcall(enumScanRegions, ffi, k32)
+    if not okReg or type(image) ~= "table" then return false end
+    S.imgRegions, S.privRegions, S.mappedRegions = image, private, mapped or {}
+    local all = {}
+    for _, e in ipairs(private) do all[#all + 1] = { base = tonumber(e.base), size = e.size, cls = "PRIVATE" } end
+    for _, e in ipairs(S.mappedRegions) do all[#all + 1] = { base = tonumber(e.base), size = e.size, cls = "MAPPED" } end
+    for _, e in ipairs(image) do all[#all + 1] = { base = tonumber(e.base), size = e.size, cls = "IMAGE" } end
+    table.sort(all, function(p, q) return p.base < q.base end)
+    S.allSorted = all
+    return true
+end
+
 local function arm(by, quiet)
     if S.armed or S.disabled or S.done then return S.armed end
     if not schedule(K.FIRST_DELAY, tick, quiet) then return false end
@@ -1238,6 +1449,7 @@ function M._SmokeResolve()
     wptr(mesh, 0x100, A(rd))
 
     S.previewClasses = {}
+    rebuildRegions()                    -- include the just-allocated synthetic objects in inHeap()
     local rec = resolveMesh(A(mesh))
 
     -- BugB path 1 (wrapper-deref): a box whose +0x10 points at the real mesh. readPtrAt(box+0x10)
@@ -1253,6 +1465,19 @@ function M._SmokeResolve()
     wptr(comp, 0x40, A(mesh))
     local recComp = scanComponentForMesh(A(comp))
 
+    -- Round-6 index buffer (allocated LAST so it cannot shift the addresses the resolve/comp tests above
+    -- depend on): a pointer in lod0 (+0x80) -> FRawStaticIndexBuffer16or32 { Data, Num }. 300 uint32
+    -- indices (100 triangles) cycling 0..N-1. findIndexBuffer must locate it via the one-level deref.
+    local idxBuf = alloc(300 * 4)
+    for i = 0, 299 do wu32(idxBuf, i * 4, i % N) end
+    local idxObj = alloc(0x20)
+    wptr(idxObj, 0x00, A(idxBuf))       -- TArray.Data
+    wu32(idxObj, 0x08, 300)             -- TArray.Num
+    wu32(idxObj, 0x0C, 300)             -- TArray.Max
+    wptr(lod0, 0x80, A(idxObj))         -- FMultiSizeIndexContainer.IndexBuffer ptr
+    rebuildRegions()                    -- include idxBuf/idxObj in inHeap()
+    local idxFound = findIndexBuffer(A(lod0), N)
+
     return {
         ok = rec ~= nil and not rec.isDiag and not rec.dataNull,
         numVerts = rec and rec.numVerts,              -- must be 100 (decoy N=5000 rejected via VertexData=0)
@@ -1267,6 +1492,9 @@ function M._SmokeResolve()
         wrapOk = recWrap ~= nil and not recWrap.isDiag and not recWrap.dataNull,
         compOk = recComp ~= nil and not recComp.isDiag and not recComp.dataNull,
         compFrom = recComp and recComp.meshFrom,
+        idxFound = idxFound ~= nil,
+        idxNum = idxFound and idxFound.num,
+        idxStride = idxFound and idxFound.stride,
         _keep = keep,
     }
 end
@@ -1284,32 +1512,48 @@ function M._SmokeStream()
     local function alloc(n) local b = ffi.new("uint8_t[?]", n); keep[#keep + 1] = b; return b end
     local function A(b) return tonumber(ffi.cast("uintptr_t", b)) end
     local function wf32(b, o, v) ffi.cast("float*", ffi.cast("uint8_t*", b) + o)[0] = v end
-    local function newJob(name, buf, n)
-        return { name = name, rec = { numVerts = n, posData = A(buf) }, vi = 0,
+    local function wu32(b, o, v) ffi.cast("uint32_t*", ffi.cast("uint8_t*", b) + o)[0] = v end
+    local function newJob(name, buf, n, idx)
+        return { name = name, rec = { numVerts = n, posData = A(buf), idx = idx }, vi = 0,
             objParts = {}, binParts = {}, short = false, bad = 0, kept = 0,
-            xset = {}, xdistinct = 0, diverse = false }
+            xset = {}, xdistinct = 0, diverse = false,
+            stage = "pos", ii = 0, faceParts = {}, idxBin = {}, idxBad = false }
+    end
+    -- Drive a job to completion (several budgeted ticks become a single offline loop).
+    local function run(job)
+        local s, guard = "more", 0
+        while s == "more" and guard < 10000 do s = streamStep(job); guard = guard + 1 end
+        return s
     end
     local N = 200
 
     local good = alloc(N * 12)
     for i = 0, N - 1 do wf32(good, i * 12, i * 0.5); wf32(good, i * 12 + 4, i * 0.3); wf32(good, i * 12 + 8, i * 0.2) end
-    local jg = newJob("good", good, N); local sg = streamStep(jg)
+    local jg = newJob("good", good, N); local sg = run(jg)
 
     local uni = alloc(N * 12)
     for i = 0, N - 1 do wf32(uni, i * 12, 1.0); wf32(uni, i * 12 + 4, i * 0.3); wf32(uni, i * 12 + 8, i * 0.2) end
-    local ju = newJob("uniform", uni, N); local su = streamStep(ju)
+    local ju = newJob("uniform", uni, N); local su = run(ju)
 
     local gar = alloc(N * 12)
     for i = 0, N - 1 do
         local x = (i < 10) and 1.0e9 or (i * 0.5)      -- 10/200 = 5% outliers > 1%
         wf32(gar, i * 12, x); wf32(gar, i * 12 + 4, i * 0.3); wf32(gar, i * 12 + 8, i * 0.2)
     end
-    local jr = newJob("garbage", gar, N); local sr = streamStep(jr)
+    local jr = newJob("garbage", gar, N); local sr = run(jr)
+
+    -- Faces: good positions + a 300-index (100-triangle) uint32 buffer -> streamIndices writes 100 faces.
+    local mb = alloc(N * 12)
+    for i = 0, N - 1 do wf32(mb, i * 12, i * 0.5); wf32(mb, i * 12 + 4, i * 0.3); wf32(mb, i * 12 + 8, i * 0.2) end
+    local idxBuf = alloc(300 * 4)
+    for i = 0, 299 do wu32(idxBuf, i * 4, i % N) end
+    local jm = newJob("mesh", mb, N, { data = A(idxBuf), num = 300, stride = 4 }); local sm = run(jm)
 
     return {
         goodStatus = sg, goodKept = jg.kept, goodBad = jg.bad,
         uniStatus = su, uniDistinct = ju.xdistinct,
         garStatus = sr, garBad = jr.bad,
+        meshStatus = sm, meshFaces = #jm.faceParts, meshIdxBad = jm.idxBad,
         _keep = keep,
     }
 end
@@ -1329,7 +1573,7 @@ function M.Start(loader, runtimeFixes, version, diag)
     S.seen, S.capturedNames = {}, {}
     S.failCount, S.probed, S.probedCount, S.probeOverflow, S.hexDumps = {}, {}, 0, 0, 0
     S.addrDiags = {}
-    S.qfailCount, S.rejects = {}, {}
+    S.qfailCount, S.rejects, S.geomDumps = {}, {}, 0
 
     local library = importSafe("LuaFunctionLibrary")
     if library ~= nil and type(library.SaveStringContentToFile) == "function" then
