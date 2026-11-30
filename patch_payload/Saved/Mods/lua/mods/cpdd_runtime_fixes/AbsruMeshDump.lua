@@ -78,6 +78,13 @@ local K = {
     -- Pointer sanity (plausible user-space heap/image pointer).
     PTR_MIN = 0x10000, PTR_MAX = 0x7FFFFFFFFFFF,
     -- Render-data resolution.
+    -- slua box -> real engine object. AbsruUsmapDump STEP1e proved this build's tostring address is a
+    -- BOXED WRAPPER, with the real UObject at *(wrapper+0x10). We try 0x10 first, then alternates, and
+    -- accept whichever deref self-validates (resolves to real geometry).
+    WRAP_OFFS = { 0x10, 0x08, 0x18, 0x28, 0x30 },
+    COMP_WINDOW = 0x800,      -- bytes of a real USkeletalMeshComponent scanned for the SkeletalMesh UObject*
+    COMP_TRIES = 64,          -- max heap pointers tested while scanning a component for its mesh
+    MAX_ADDR_DIAG = 8,        -- live components whose address resolution is logged to mesh_addr.txt
     SMESH_WINDOW = 0x1400,    -- bytes of USkeletalMesh scanned for the FSkeletalMeshRenderData pointer
     RD_WINDOW = 0x48,         -- bytes of FSkeletalMeshRenderData scanned for the LODRenderData TArray
     LOD_WINDOW = 0x980,       -- bytes of FSkeletalMeshLODRenderData scanned for the position-buffer sig
@@ -191,21 +198,33 @@ local function castHex(hex)
     return nil
 end
 
--- Binary search over the sorted heap-region list (PRIVATE + MAPPED): is addr inside committed heap?
--- A live UObject instance is heap-allocated, so an "address" landing in an IMAGE/module region
--- (e.g. the constant 0x7FF4... class/vtable pointer seen in BugB) is NOT an instance address.
-local function inHeap(addr)
-    local list = S.heapSorted
-    if list == nil or addr == nil then return false end
+-- Binary search the sorted committed-region index for the region containing addr (or nil).
+local function regionOf(addr)
+    local list = S.allSorted
+    if list == nil or addr == nil then return nil end
     local lo, hi = 1, #list
     while lo <= hi do
         local mid = floor((lo + hi) / 2)
         local r = list[mid]
         if addr < r.base then hi = mid - 1
         elseif addr >= r.base + r.size then lo = mid + 1
-        else return true end
+        else return r end
     end
-    return false
+    return nil
+end
+
+-- Region class ("PRIVATE"/"MAPPED"/"IMAGE") of an address, or nil if uncommitted/unreadable.
+local function regionClass(addr)
+    local r = regionOf(addr)
+    return r and r.cls or nil
+end
+
+-- Is addr inside committed heap (PRIVATE/MAPPED)? A live UObject instance is heap-allocated, so an
+-- address in an IMAGE/module region (the constant 0x7FF4... class/vtable pointer seen in BugB) is NOT
+-- an instance address.
+local function inHeap(addr)
+    local cls = regionClass(addr)
+    return cls == "PRIVATE" or cls == "MAPPED"
 end
 
 -- Extract a C++ address from an slua __tostring string. BugB: this build's tostring can carry BOTH
@@ -253,6 +272,42 @@ local function rawAddr(obj)
         end
     end
     return nil, "none", text, false
+end
+
+-- Every distinct 8..16-hex pointer appearing in an slua object's tostring (the box address, and any
+-- other pointer the format carries). Used as wrapper candidates to deref to the real engine object.
+local function boxAddrsOf(obj)
+    local out, seen = {}, {}
+    local okTs, text = pcall(tostring, obj)
+    if okTs and type(text) == "string" then
+        for hex in text:gmatch("%x+") do
+            if #hex >= 8 and #hex <= 16 then
+                local v = castHex(hex)
+                if v ~= nil and ptrOk(v) and not seen[v] then seen[v] = true; out[#out + 1] = v end
+            end
+        end
+    end
+    return out, (okTs and type(text) == "string") and text or nil
+end
+
+-- Given an slua object, produce anchor addresses to try as a USkeletalMesh (or its component): each
+-- box address from tostring, PLUS *(box+off) for the proven wrapper offsets (the real engine object).
+-- how() labels where each came from, for the probe. Does not resolve -- the caller self-validates.
+local function anchorsOf(obj, label)
+    local anchors = {}
+    local boxes, text = boxAddrsOf(obj)
+    for _, box in ipairs(boxes) do
+        anchors[#anchors + 1] = { addr = box, how = label .. ":box", region = regionClass(box) }
+        for _, off in ipairs(K.WRAP_OFFS) do
+            local real = readPtrAt(box + off)
+            if real ~= nil and ptrOk(real) then
+                anchors[#anchors + 1] = {
+                    addr = real, how = format("%s:box+0x%X", label, off), region = regionClass(real),
+                }
+            end
+        end
+    end
+    return anchors, text
 end
 
 -- Geometry resolution ----------------------------------------------------------
@@ -624,6 +679,86 @@ local function streamStep(job)
     return true
 end
 
+-- Treat compReal as a real USkeletalMeshComponent and find its SkeletalMesh: scan the first
+-- COMP_WINDOW bytes for a heap pointer that resolves as a skeletal mesh (self-validating; the
+-- USkinnedMeshComponent SkeletalMesh/SkinnedAsset UObject* offset is unknown but this finds it).
+-- Prefers a CPU-valid buffer; falls back to a diagnostic/GPU-only hit (still the right mesh object).
+local function scanComponentForMesh(compReal)
+    local o, tries = 0, 0
+    local fallback = nil
+    while o <= K.COMP_WINDOW and tries < K.COMP_TRIES do
+        local p = readPtrAt(compReal + o)
+        if ptrOk(p) and inHeap(p) then
+            tries = tries + 1
+            local rec = resolveMesh(p)
+            if rec ~= nil then
+                rec.meshFrom = format("comp+0x%X->0x%X", o, p)
+                if not rec.isDiag and not rec.dataNull then return rec end
+                if fallback == nil then fallback = rec end
+            end
+        end
+        o = o + 8
+    end
+    return fallback
+end
+
+-- Resolve one enumerated mesh to a geometry record, trying (in order): the mesh object's anchors
+-- (box + wrapper-derefs), the component's anchors, then scanning each heap anchor AS a component for
+-- the mesh pointer. A CPU-valid record wins; otherwise the best diagnostic/GPU-only is returned so
+-- the probe still gets calibration data. Fills diag[] with what was tried. Returns rec or nil.
+local function resolveEntry(entry, diag)
+    local anchors = {}
+    local mTxt, cTxt
+    do
+        local ma, mt = anchorsOf(entry.mesh, "mesh"); mTxt = mt
+        for _, a in ipairs(ma) do anchors[#anchors + 1] = a end
+    end
+    if entry.comp ~= nil then
+        local ca, ct = anchorsOf(entry.comp, "comp"); cTxt = ct
+        for _, a in ipairs(ca) do anchors[#anchors + 1] = a end
+    end
+    diag[#diag + 1] = "  mesh tostring: " .. tostring(mTxt and mTxt:sub(1, 90) or "nil")
+    diag[#diag + 1] = "  comp tostring: " .. tostring(cTxt and cTxt:sub(1, 90) or "nil")
+    for _, a in ipairs(anchors) do
+        diag[#diag + 1] = format("  anchor %-16s 0x%X region=%s", a.how, a.addr, tostring(a.region))
+    end
+    -- 1) direct: an anchor that IS the USkeletalMesh (box-deref lands on the real mesh object)
+    local best = nil
+    for _, a in ipairs(anchors) do
+        local rec = resolveMesh(a.addr)
+        if rec ~= nil then
+            rec.anchorHow = a.how; rec.anchorAddr = a.addr
+            if not rec.isDiag and not rec.dataNull then
+                diag[#diag + 1] = "  -> RESOLVED direct via " .. a.how
+                return rec
+            end
+            if best == nil then best = rec end
+        end
+    end
+    -- 2) indirect: an anchor that is a real COMPONENT -> scan it for the mesh pointer
+    for _, a in ipairs(anchors) do
+        if inHeap(a.addr) then
+            local rec = scanComponentForMesh(a.addr)
+            if rec ~= nil then
+                rec.anchorHow = a.how .. "/" .. tostring(rec.meshFrom)
+                if not rec.isDiag and not rec.dataNull then
+                    diag[#diag + 1] = "  -> RESOLVED via component scan " .. a.how .. " " .. tostring(rec.meshFrom)
+                    return rec
+                end
+                if best == nil then best = rec end
+            end
+        end
+    end
+    if best ~= nil then
+        diag[#diag + 1] = "  -> only a "
+            .. (best.isDiag and "diagnostic (no CPU-valid buffer)" or "GPU-only") .. " record via "
+            .. tostring(best.anchorHow)
+    else
+        diag[#diag + 1] = "  -> NOT resolved from any anchor"
+    end
+    return best
+end
+
 -- Log a mesh's probe line at most once (BugB: dedup so the probe can't grow to thousands of lines).
 local function probeOnce(name, body)
     S.probed = S.probed or {}
@@ -647,25 +782,30 @@ local function failRetry(name)
     if c >= K.MAX_FAIL then retire(name) end
 end
 
+-- Write the per-component address-resolution diagnostics to mesh_addr.txt (capped). This is the
+-- calibration data for BugB: it shows this build's real tostring format, the box->real wrapper
+-- derefs, each anchor's region, and which path (if any) resolved.
+local function writeAddrDiag(name, diag)
+    S.addrDiags = S.addrDiags or {}
+    if #S.addrDiags >= K.MAX_ADDR_DIAG then return end
+    S.addrDiags[#S.addrDiags + 1] = "MESH " .. tostring(name) .. "\n" .. table.concat(diag, "\n")
+    pcall(writeFile, "mesh_addr.txt",
+        "[AbsruMeshDump] address resolution (BugB calibration)  at=" .. stampNow() .. "\n"
+        .. "wrapper offsets tried: 0x10(proven),0x08,0x18,0x28,0x30  (real engine obj = *(box+off))\n\n"
+        .. table.concat(S.addrDiags, "\n\n") .. "\n")
+end
+
 -- Resolve one mesh's geometry and, if positions are readable, start streaming it. Returns "stream"
 -- (job started, S.job set) or "done" (nothing to stream -> move on). Every outcome is probed once.
 local function beginMesh(entry)
-    local addr, via, raw, isHeap = rawAddr(entry.mesh)
+    local diag = {}
+    local rec = resolveEntry(entry, diag)
+    writeAddrDiag(entry.name, diag)
     local head = "MESH " .. tostring(entry.name) .. "  class=" .. tostring(className(entry.mesh))
-        .. "  addr=" .. (addr ~= nil and format("0x%X", addr) or "nil") .. " via=" .. tostring(via)
-    -- BugB: skip (and retire) meshes with no heap-resident instance address. The old string parse
-    -- handed back a constant class pointer (image range) for most meshes -> thousands of wasted scans.
-    if addr == nil or not isHeap then
-        probeOnce(entry.name, head
-            .. "\n  -> no heap instance address (image-range or class pointer); skipped."
-            .. "\n     raw tostring: " .. tostring(raw and tostring(raw):sub(1, 100) or "nil"))
-        retire(entry.name)
-        return "done"
-    end
-    local rec = resolveMesh(addr)
+        .. "  anchor=" .. (rec and rec.anchorHow and tostring(rec.anchorHow) or "none")
     if rec == nil then
-        probeOnce(entry.name, head .. "\n  -> FSkeletalMeshRenderData/position buffer NOT resolved"
-            .. " (scanned " .. tostring(K.SMESH_WINDOW) .. " b; offsets unknown or geometry not resident)")
+        probeOnce(entry.name, head .. "\n  -> no anchor resolved to a skeletal mesh"
+            .. " (see mesh_addr.txt; box->real wrapper deref found no heap instance)")
         failRetry(entry.name)
         return "done"
     end
@@ -925,16 +1065,16 @@ local function ensureSetup()
         for _, entry in ipairs(list) do combined[#combined + 1] = entry end
     end
     S.scanRegions = combined
-    -- Sorted heap (PRIVATE + MAPPED) for inHeap(): a live UObject instance is heap-allocated, so an
-    -- address outside these regions (an image/module pointer) is not an instance address (BugB).
-    local heap = {}
-    for _, list in ipairs({ private, S.mappedRegions }) do
-        for _, entry in ipairs(list) do
-            heap[#heap + 1] = { base = tonumber(entry.base), size = entry.size }
-        end
-    end
-    table.sort(heap, function(p, q) return p.base < q.base end)
-    S.heapSorted = heap
+    -- Sorted committed-region index for inHeap()/regionClass(). A live UObject instance is heap-
+    -- allocated (PRIVATE/MAPPED); an address in an IMAGE/module region is a class/vtable pointer, not
+    -- an instance (BugB). The slua tostring address itself is a BOXED WRAPPER (see rawReal); the real
+    -- engine object sits at *(wrapper+0x10), and only THAT lands in a heap region.
+    local all = {}
+    for _, entry in ipairs(private) do all[#all + 1] = { base = tonumber(entry.base), size = entry.size, cls = "PRIVATE" } end
+    for _, entry in ipairs(S.mappedRegions) do all[#all + 1] = { base = tonumber(entry.base), size = entry.size, cls = "MAPPED" } end
+    for _, entry in ipairs(image) do all[#all + 1] = { base = tonumber(entry.base), size = entry.size, cls = "IMAGE" } end
+    table.sort(all, function(p, q) return p.base < q.base end)
+    S.allSorted = all
     S.setupDone = true
     pcall(writeFile, "mesh_setup.txt", "[AbsruMeshDump] setup ok regions="
         .. tostring(#combined) .. " (priv=" .. tostring(#private) .. " mapped="
@@ -1003,6 +1143,20 @@ function M._SmokeResolve()
 
     S.previewClasses = {}
     local rec = resolveMesh(A(mesh))
+
+    -- BugB path 1 (wrapper-deref): a box whose +0x10 points at the real mesh. readPtrAt(box+0x10)
+    -- must give the mesh, and resolveMesh of that deref must validate.
+    local box = alloc(0x40)
+    wptr(box, 0x10, A(mesh))
+    local derefOk = (readPtrAt(A(box) + 0x10) == A(mesh))
+    local recWrap = resolveMesh(readPtrAt(A(box) + 0x10))
+
+    -- BugB path 2 (component scan): a fake component holding the mesh UObject* at +0x40.
+    -- scanComponentForMesh must find it and resolve the buffer.
+    local comp = alloc(K.COMP_WINDOW + 0x40)
+    wptr(comp, 0x40, A(mesh))
+    local recComp = scanComponentForMesh(A(comp))
+
     return {
         ok = rec ~= nil and not rec.isDiag and not rec.dataNull,
         numVerts = rec and rec.numVerts,              -- must be 100 (decoy N=5000 rejected via VertexData=0)
@@ -1013,6 +1167,10 @@ function M._SmokeResolve()
         smeshOff = rec and rec.smeshOff,
         rdOff = rec and rec.rdOff,
         sigOff = rec and rec.sigOff,                   -- must be 0x30 (the real buffer, not 0x50)
+        derefOk = derefOk,                             -- wrapper-deref read correct
+        wrapOk = recWrap ~= nil and not recWrap.isDiag and not recWrap.dataNull,
+        compOk = recComp ~= nil and not recComp.isDiag and not recComp.dataNull,
+        compFrom = recComp and recComp.meshFrom,
         _keep = keep,
     }
 end
@@ -1025,10 +1183,13 @@ function M.Start(loader, runtimeFixes, version, diag)
     S.version = tostring(version)
     S.budgetMs = math.max(2, tonumber(df.MeshBudgetMs) or 8)
     S.once = df.MeshOnce == true
+    -- Wardrobe preview actors (ModelProbe K.WARD_CLASSES) + the player BP, so the costume preview
+    -- character's live components are enumerated, not just the equipped player.
     S.previewClasses = type(df.MeshPreviewClasses) == "table" and df.MeshPreviewClasses
-        or { "BP_LocalCharacter_C" }
+        or { "Character", "SkeletalMeshActor", "Pawn", "BP_LocalCharacter_C" }
     S.seen, S.capturedNames = {}, {}
     S.failCount, S.probed, S.probedCount, S.probeOverflow, S.hexDumps = {}, {}, 0, 0, 0
+    S.addrDiags = {}
 
     local library = importSafe("LuaFunctionLibrary")
     if library ~= nil and type(library.SaveStringContentToFile) == "function" then
