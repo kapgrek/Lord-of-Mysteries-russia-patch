@@ -114,6 +114,9 @@ local K = {
     IDX_SAMPLE = 96,          -- indices sampled across the buffer to validate (all must be < NumVertices)
     IDX_SPAN_FRAC = 0.5,      -- max sampled index must reach this fraction of N (a real buffer spans verts)
     IDX_MAX_PROBE = 4000,     -- cap {Data,Num} pairs tested while hunting the index buffer (perf guard)
+    IDX_SIG_N = 8,            -- leading indices that must form the "0,1,2,3.." signature of a CPU index buffer
+    IDX_SIG_BASE = 4,         -- the signature's first index must be <= this (buffer starts near vertex 0)
+    IDX_NUM_PROBE = { 8, 12, 4, 16, 20, 24 }, -- byte offsets from the Data slot probed for the TArray Num (8 = canonical)
     READ_IDX = 8192,          -- indices per RPM while streaming faces
     MAX_GEOM = 3,             -- meshes whose lod0 geometry-buffer calibration is dumped (mesh_geom_*.txt)
     GEOM_PEEK = 16,           -- bytes peeked at each heap pointer in the calibration dump
@@ -556,33 +559,90 @@ local function validateIndices(data, num, stride, numVerts)
     return true
 end
 
--- Confirm an index buffer can be read the way streamIndices reads it: a CONTIGUOUS chunk, not the
--- sparse 2-byte samples validateIndices uses. Round-7 picked 0x138238020 for Spectator -- it passed
--- sparse validation but a bulk readChunk returned 0 (GPU/staging page), so streamIndices got have<=0 and
--- wrote f=0. The REAL buffer (0x76CF1600, the clean "00 00 01 00 02 00.." signature) IS bulk-readable.
--- Requiring the first streaming chunk AND the tail element to fully read rejects the un-streamable copy
--- so the scan falls through to the readable one. (BugR8-faces)
+-- Confirm the FIRST streaming chunk of a candidate index buffer reads contiguously, the way
+-- streamIndices reads it (a bulk readChunk, not the sparse 2-byte samples validateIndices uses).
+-- Round-7 picked 0x138238020 for Spectator -- it passed sparse validation but a bulk readChunk returned
+-- 0 (GPU/staging page), so streamIndices got have<=0 and wrote f=0. Checking the first chunk rejects
+-- that un-streamable copy. SOFTENED in round 9: the TAIL check was dropped -- it could reject a buffer
+-- that streams fine when Num slightly over-reads the resident tail (the readable costume buffer was being
+-- thrown out that way). The signature path below does NOT gate on this at all. (BugR8-faces / round 9)
 local function bulkReadable(data, num, stride)
     local bytes = num * stride
     local first = math.min(bytes, K.READ_IDX * stride)
-    if readChunk(data, first) < first then return false end            -- streaming's first read must work
-    local tail = math.min(bytes, stride * 3)
-    if readChunk(data + bytes - tail, tail) < tail then return false end -- last triangle must be resident
+    if first <= 0 then return false end
+    return readChunk(data, first) >= first                             -- streaming's first read must work
+end
+
+-- A real CPU-resident triangle index buffer begins with a run of small, strictly ascending vertex
+-- indices from near 0: observed "00 00 01 00 02 00 03 00 04 00 05 00 06 00 07 00" (uint16 0,1,2,3..)
+-- at the same lod0 slot for every costume (Spectator +0x490->0x76CF1600, SouthCat +0x4A0->0x222FB0DC0).
+-- This signature anchors Data directly, WITHOUT relying on a TArray.Num offset or a deref, so we never
+-- grab the un-streamable staging copy again. uint16 indices => stride 2; uint32 => stride 4.
+local function hasIndexSignature(data, numVerts, stride)
+    local prev, first = -1, nil
+    local i = 0
+    while i < K.IDX_SIG_N do
+        local v = (stride == 2) and readU16At(data + i * stride) or readU32At(data + i * stride)
+        if v == nil then return false end                   -- not readable / unmapped
+        if v >= numVerts then return false end              -- out of range => not indices at this stride
+        if first == nil then
+            first = v
+            if v > K.IDX_SIG_BASE then return false end      -- must start near vertex 0
+        end
+        if v <= prev then return false end                  -- must be strictly ascending
+        prev = v
+        i = i + 1
+    end
     return true
 end
 
--- Hunt the FSkeletalMeshLODRenderData (lod0) for the triangle index buffer. The container holds a
--- pointer to a FRawStaticIndexBuffer16or32 whose storage is a TArray { Data(ptr), Num(i32), Max(i32) }.
--- We test, at every slot in lod0, both the direct {ptr,count} pair AND one deref level (ptr -> object,
--- scan its head for {Data,Num}). stride (2/4) is probed since this build may use either. Returns
--- { data, num, stride } or nil. Self-validating => robust to this NetEase build moving the offsets.
+-- With Data anchored on the signature, find the element count. The storage is an inline
+-- TArray { Data(ptr), Num(i32), Max(i32) }, so Num sits at Data_slot+8 (Spectator's deref copy proved
+-- Num=8121 lives +8 from its own Data; the CPU copy's slot mirrors that layout). We probe +8 first, then
+-- a few nearby offsets as a fallback, and accept the first whose value is a sane triangle count AND makes
+-- validateIndices pass (ALL sampled indices < NumVertices). calibrated against Spectator's known Num=8121.
+local function findIndexNum(lod0, oData, data, stride, numVerts, maxNum)
+    for _, d in ipairs(K.IDX_NUM_PROBE) do
+        local num = readU32At(lod0 + oData + d)
+        if num ~= nil and num >= numVerts and num <= maxNum and (num % 3) == 0 then
+            if validateIndices(data, num, stride, numVerts) then return num end
+        end
+    end
+    return nil
+end
+
+-- Hunt the FSkeletalMeshLODRenderData (lod0) for the triangle index buffer. Returns { data, num, stride }
+-- or nil. Two passes:
+--  1) SIGNATURE pass (preferred): at every DIRECT lod0 slot, if the pointer there begins with the
+--     ascending-index signature, that IS the readable CPU index buffer. Anchor Data on it, read Num from
+--     the inline TArray, and return WITHOUT a bulk gate -- the signature already proves the head reads.
+--     This is what round 8 missed: the old scan returned the first {ptr,Num} pair, which was the
+--     un-streamable deref copy (Spectator 0x138238020), and never reached the signature slot.
+--  2) PAIR/DEREF fallback (meshes whose buffer lacks the clean signature): the old direct {ptr,count}
+--     plus one deref level, now gated by the softened bulkReadable so an un-streamable copy is skipped.
+-- Self-validating throughout => robust to this NetEase build moving the offsets.
 local function findIndexBuffer(lod0, numVerts)
     if numVerts < 3 then return nil end
     local maxNum = numVerts * K.IDX_MAX_RATIO
+    -- Pass 1: signature-anchored direct-slot scan. Window spans the whole lod0 (0x980 > +0x4A0).
+    local o = 0
+    while o <= K.LOD_WINDOW do
+        local data = readPtrAt(lod0 + o)
+        if ptrOk(data) then
+            for _, stride in ipairs({ 2, 4 }) do
+                if hasIndexSignature(data, numVerts, stride) then
+                    local num = findIndexNum(lod0, o, data, stride, numVerts, maxNum)
+                    if num ~= nil then
+                        return { data = data, num = num, stride = stride }
+                    end
+                end
+            end
+        end
+        o = o + 4
+    end
+    -- Pass 2: pair/deref fallback (softened bulkReadable; no inHeap gate -- pageSafe guards every read).
     local probes = 0
     local function accept(data, num, stride)
-        -- validateIndices proves it IS an index buffer (sparse); bulkReadable proves streamIndices can
-        -- actually read it (contiguous). Both required -> never return an un-streamable buffer again.
         if validateIndices(data, num, stride, numVerts) and bulkReadable(data, num, stride) then
             return { data = data, num = num, stride = stride }
         end
@@ -590,16 +650,13 @@ local function findIndexBuffer(lod0, numVerts)
     end
     local function tryPair(data, num)
         if data == nil or num == nil then return nil end
-        -- inHeap is NOT used as a gate: the region snapshot is stale (a buffer committed after setup, e.g.
-        -- SouthCat's 0x222FB0DC0, fails it though it reads fine). Safety now comes from pageSafe inside
-        -- every read; correctness from validateIndices + bulkReadable below. (BugR7b/BugR8)
         if not ptrOk(data) then return nil end
         if num < numVerts or num > maxNum or (num % 3) ~= 0 then return nil end
         probes = probes + 1
         if probes > K.IDX_MAX_PROBE then return nil end
         return accept(data, num, 4) or accept(data, num, 2)
     end
-    local o = 0
+    o = 0
     while o <= K.LOD_WINDOW and probes <= K.IDX_MAX_PROBE do
         local r = tryPair(readPtrAt(lod0 + o), readU32At(lod0 + o + 8))
         if r ~= nil then return r end
@@ -734,7 +791,10 @@ local function dumpGeomCalib(name, lod0, numVerts, idx, uv, nrm)
         local note = ""
         if w == numVerts then note = "== NumVertices (vertex-buffer count anchor)" end
         local p = readPtrAt(lod0 + o)
-        if ptrOk(p) and inHeap(p) then
+        -- Show any pointer that is safely readable, not only inHeap ones: a GPU buffer committed AFTER
+        -- setup (e.g. an index buffer at +0x4A0) fails the stale inHeap snapshot but reads fine, and we
+        -- want its signature visible in the calibration. pageSafe guards the peek against an AV. (round 9)
+        if ptrOk(p) and (inHeap(p) or pageSafe(p, K.GEOM_PEEK)) then
             local peek = {}
             if readMem(p, K.GEOM_PEEK) then
                 for b = 0, K.GEOM_PEEK - 1 do
@@ -1788,6 +1848,7 @@ function M._SmokeResolve()
     local function A(b) return tonumber(ffi.cast("uintptr_t", b)) end
     local function wptr(b, o, v) ffi.cast("uint64_t*", ffi.cast("uint8_t*", b) + o)[0] = ffi.cast("uint64_t", v) end
     local function wu32(b, o, v) ffi.cast("uint32_t*", ffi.cast("uint8_t*", b) + o)[0] = v end
+    local function wu16(b, o, v) ffi.cast("uint16_t*", ffi.cast("uint8_t*", b) + o)[0] = v end
     local function wf32(b, o, v) ffi.cast("float*", ffi.cast("uint8_t*", b) + o)[0] = v end
 
     local N = 100
@@ -1874,6 +1935,18 @@ function M._SmokeResolve()
     -- Round-8 page-safety: a committed buffer is safe; an unmapped address is not (would AV if deref'd).
     local pgGood = pageSafe(A(posBuf), 48)
     local pgBad = pageSafe(0xDEADBEE000, 16)
+    -- Round-9 signature-anchored detection: a minimal lod0 whose ONLY index buffer is a CPU copy at a
+    -- DIRECT slot (SouthCat's real +0x4A0) beginning with the ascending "0,1,2,3.." uint16 signature.
+    -- There is NO deref container here, so the old fallback could not find it; findIndexBuffer must anchor
+    -- Data on the signature and read Num from the inline TArray at Data_slot+8 (stride 2, uint16).
+    local sigLod = alloc(K.LOD_WINDOW + 0x40)
+    local sigIdx = alloc(300 * 2)
+    for i = 0, 299 do wu16(sigIdx, i * 2, i % N) end
+    wptr(sigLod, 0x4A0, A(sigIdx))      -- Data at a direct lod0 slot (no container to deref)
+    wu32(sigLod, 0x4A8, 300)            -- inline TArray.Num at Data_slot + 8
+    wu32(sigLod, 0x4AC, 300)            -- inline TArray.Max
+    rebuildRegions()
+    local sigFound = findIndexBuffer(A(sigLod), N)
 
     return {
         ok = rec ~= nil and not rec.isDiag and not rec.dataNull,
@@ -1899,6 +1972,9 @@ function M._SmokeResolve()
         nrmStride = nrmFound and nrmFound.stride,
         pgGood = pgGood,
         pgBad = pgBad,
+        sigFound = sigFound ~= nil,
+        sigNum = sigFound and sigFound.num,
+        sigStride = sigFound and sigFound.stride,
         _keep = keep,
     }
 end
