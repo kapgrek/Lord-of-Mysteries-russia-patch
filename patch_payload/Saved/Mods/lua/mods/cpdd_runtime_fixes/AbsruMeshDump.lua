@@ -99,6 +99,14 @@ local K = {
     MAX_CANDS = 24,           -- Stride==12 candidates recorded per lod0 for calibration
     VERT_SAMPLE = 48,         -- vertices read to validate a candidate buffer
     READ_VERTS = 4096,        -- vertices per RPM while streaming the whole buffer
+    -- Round-5 whole-buffer quality gate (the first-48 sample can read clean while the tail is garbage).
+    COORD_HARD = 1.0e4,       -- a single vertex with |coord| > this (cm) is an outlier: dropped from .obj
+    BAD_RATIO_MAX = 0.01,     -- if > this fraction of the WHOLE buffer is outlier/NaN/Inf => reject it all
+    UNIQ_FRAC = 0.05,         -- distinct X must be >= this fraction of N (uniqX=1 repeat => reject)
+    UNIQ_MIN = 8,             -- floor on the distinct-X requirement for small buffers
+    PARTIAL_MIN_FRAC = 0.98,  -- RPM truncated below this fraction of N => GPU-partial, reject (retry later)
+    MAX_QFAIL = 4,            -- re-stream a quality-rejected mesh up to this many passes (page may load)
+    MAX_REJECT = 24,          -- cap lines in mesh_rejected.txt
     MAX_MESHES = 256,         -- cap on distinct meshes tracked in one session
     MAX_FAIL = 2,             -- re-probe an unresolved mesh at most this many times, then drop it (BugB)
     MAX_PROBE = 80,           -- cap probe lines so the file can't explode (BugB: was 7818 lines)
@@ -635,12 +643,31 @@ local function appendProbe(entry)
         .. table.concat(S.probeLines, "\n") .. overflow .. "\n")
 end
 
+-- Record why a buffer was rejected (Round-5 calibration), capped.
+local function logReject(name, reason)
+    S.rejects = S.rejects or {}
+    if #S.rejects >= K.MAX_REJECT then return end
+    S.rejects[#S.rejects + 1] = tostring(name) .. ": " .. tostring(reason)
+    pcall(writeFile, "mesh_rejected.txt",
+        "[AbsruMeshDump] buffers rejected by the whole-buffer quality gate  at=" .. stampNow() .. "\n"
+        .. "(dropped = outlier/NaN verts removed from .obj; reject = whole buffer discarded, retried)\n\n"
+        .. table.concat(S.rejects, "\n") .. "\n")
+end
+
 -- Stream NumVertices * FVector3f from posData into an OBJ (positions only) + a raw .bin, frame-budgeted.
--- Returns true when the file is fully written, false to resume next tick.
+-- The first-48 sample that admitted this buffer can read clean while the TAIL is garbage (partial page),
+-- a uniform repeat (uniqX=1), or denormal mush. So the whole buffer is validated AS it streams:
+--   * a single vertex with |coord| > COORD_HARD or NaN/Inf is an OUTLIER -> dropped from the .obj, counted;
+--   * if outliers exceed BAD_RATIO_MAX of N, the buffer is mostly garbage -> reject the whole thing;
+--   * distinct X must reach UNIQ_FRAC*N (a real surface has ~N distinct X; a repeat gives 1) -> else reject;
+--   * if RPM truncates below PARTIAL_MIN_FRAC of N, the page was only partly resident -> GPU-partial, reject.
+-- Returns "ok" (written + captured), "more" (budget hit, resume next tick), or "reject" (discarded; retry).
 local function streamStep(job)
     local deadline = nowMs() + S.scanBudgetMs
     local rec = job.rec
     local n = rec.numVerts
+    local xNeed = math.max(K.UNIQ_MIN, floor(n * K.UNIQ_FRAC))
+    local HARD = K.COORD_HARD
     while job.vi < n do
         local remaining = n - job.vi
         local take = math.min(remaining, K.READ_VERTS)
@@ -653,33 +680,71 @@ local function streamStep(job)
         end
         local fp = S.ffi.cast("float*", S.scanBuf)
         local objParts = job.objParts
+        local xset = job.xset
         for i = 0, haveVerts - 1 do
-            objParts[#objParts + 1] = format("v %.5f %.5f %.5f",
-                tonumber(fp[i * 3]), tonumber(fp[i * 3 + 1]), tonumber(fp[i * 3 + 2]))
+            local x, y, z = tonumber(fp[i * 3]), tonumber(fp[i * 3 + 1]), tonumber(fp[i * 3 + 2])
+            local bad = x ~= x or y ~= y or z ~= z                     -- NaN
+                or x == math.huge or x == -math.huge or y == math.huge or y == -math.huge
+                or z == math.huge or z == -math.huge
+                or x > HARD or x < -HARD or y > HARD or y < -HARD or z > HARD or z < -HARD
+            if bad then
+                job.bad = job.bad + 1                                  -- outlier: drop from .obj
+            else
+                objParts[#objParts + 1] = format("v %.5f %.5f %.5f", x, y, z)
+                job.binParts[#job.binParts + 1] = S.ffi.string(
+                    S.ffi.cast("uint8_t*", S.scanBuf) + i * K.POS_STRIDE, K.POS_STRIDE)
+                job.kept = job.kept + 1
+                if not job.diverse then
+                    local key = format("%.4f", x)
+                    if not xset[key] then
+                        xset[key] = true
+                        job.xdistinct = job.xdistinct + 1
+                        if job.xdistinct >= xNeed then job.diverse = true; job.xset = {} end
+                    end
+                end
+            end
         end
-        job.binParts[#job.binParts + 1] = S.ffi.string(S.scanBuf, haveVerts * K.POS_STRIDE)
         job.vi = job.vi + haveVerts
         if haveVerts < take then
             job.short = true
             break
         end
         if nowMs() >= deadline then
-            return false
+            return "more"
         end
     end
-    -- finalize
+    -- whole-buffer verdict
+    local badRatio = n > 0 and (job.bad / n) or 1
+    local readFrac = n > 0 and (job.vi / n) or 0
+    if badRatio > K.BAD_RATIO_MAX then
+        logReject(job.name, format("garbage: %d/%d verts out-of-range/NaN (%.1f%% > %.0f%%)",
+            job.bad, n, badRatio * 100, K.BAD_RATIO_MAX * 100))
+        return "reject"
+    end
+    if not job.diverse and job.xdistinct < xNeed then
+        logReject(job.name, format("degenerate: distinct X=%d < needed %d (uniform/repeat buffer)",
+            job.xdistinct, xNeed))
+        return "reject"
+    end
+    if job.short and readFrac < K.PARTIAL_MIN_FRAC then
+        logReject(job.name, format("GPU-partial: only %d/%d verts resident (%.1f%% < %.0f%%); page not fully mapped",
+            job.vi, n, readFrac * 100, K.PARTIAL_MIN_FRAC * 100))
+        return "reject"
+    end
+    -- accept: write what survived the gate
     local safe = safeName(job.name)
     local header = table.concat({
         "# AbsoluteRU TASK-059 render-geometry dump: " .. tostring(job.name),
         "# source: FSkeletalMeshLODRenderData[0].PositionVertexBuffer (live memory, render buffer)",
         "# Unreal units (cm), Z up, left-handed; positions only (no faces/normals)",
-        "# vertices=" .. tostring(job.vi) .. "/" .. tostring(n)
+        "# vertices=" .. tostring(job.kept) .. "/" .. tostring(n)
+            .. (job.bad > 0 and (" (dropped " .. tostring(job.bad) .. " outliers)") or "")
             .. (job.short and " (SHORT: buffer ended early)" or ""),
         "o " .. safe,
     }, "\n")
     pcall(writeFile, safe .. ".obj", header .. "\n" .. table.concat(job.objParts, "\n") .. "\n")
     pcall(writeFile, safe .. ".bin", table.concat(job.binParts))
-    return true
+    return "ok"
 end
 
 -- Treat compReal as a real USkeletalMeshComponent and find its SkeletalMesh: scan the first
@@ -785,6 +850,17 @@ local function failRetry(name)
     if c >= K.MAX_FAIL then retire(name) end
 end
 
+-- A buffer that resolved but failed the whole-buffer quality gate (partial page / garbage tail) is
+-- retried on later passes (the page may become fully resident as the user keeps browsing), then retired.
+-- Returns true once it is retired for good. Not added to S.seen until success OR this retirement.
+local function qfailRetry(name)
+    S.qfailCount = S.qfailCount or {}
+    local c = (S.qfailCount[name] or 0) + 1
+    S.qfailCount[name] = c
+    if c >= K.MAX_QFAIL then retire(name); return true end
+    return false
+end
+
 -- Write the per-component address-resolution diagnostics to mesh_addr.txt (capped). This is the
 -- calibration data for BugB: it shows this build's real tostring format, the box->real wrapper
 -- derefs, each anchor's region, and which path (if any) resolved.
@@ -850,7 +926,10 @@ local function beginMesh(entry)
         end)()
         .. "\n  -> CPU copy present; streaming " .. tostring(rec.numVerts) .. " positions to "
         .. safeName(entry.name) .. ".obj/.bin")
-    S.job = { name = entry.name, rec = rec, vi = 0, objParts = {}, binParts = {}, short = false }
+    S.job = {
+        name = entry.name, rec = rec, vi = 0, objParts = {}, binParts = {}, short = false,
+        bad = 0, kept = 0, xset = {}, xdistinct = 0, diverse = false,
+    }
     return "stream"
 end
 
@@ -958,8 +1037,8 @@ local function tick()
     end
     if S.phase == "dump" then
         if S.job ~= nil then
-            local doneStreaming = streamStep(S.job)
-            if doneStreaming then
+            local status = streamStep(S.job)
+            if status == "ok" then
                 S.captured = S.captured + 1
                 S.capturedNames[S.job.name] = true
                 S.seen[S.job.name] = true
@@ -971,6 +1050,12 @@ local function tick()
                     S.done = true
                     return
                 end
+            elseif status == "reject" then
+                -- Did not pass the quality gate; retry on a later pass unless it is out of retries.
+                local retired = qfailRetry(S.job.name)
+                writeProgress((retired and "rejected (gave up) " or "rejected (will retry) ")
+                    .. tostring(S.job.name))
+                S.job = nil
             else
                 maybeProgress("streaming " .. tostring(S.job.name))
             end
@@ -1186,6 +1271,49 @@ function M._SmokeResolve()
     }
 end
 
+-- Round-5 smoke for the whole-buffer quality gate. Builds three position buffers and runs streamStep:
+--   good     -> "ok"      (all distinct, in range)
+--   uniform  -> "reject"  (every X identical: uniqX=1, the Warrior_Pants/Hair failure)
+--   garbage  -> "reject"  (> BAD_RATIO_MAX outliers: the Skarner_Pants denormal failure)
+-- Outlier verts in an otherwise-good buffer are dropped from the count, not rejected wholesale.
+function M._SmokeStream()
+    local ok, err = ensureSetup()
+    if not ok then return { setupErr = tostring(err) } end
+    local ffi = S.ffi
+    local keep = {}
+    local function alloc(n) local b = ffi.new("uint8_t[?]", n); keep[#keep + 1] = b; return b end
+    local function A(b) return tonumber(ffi.cast("uintptr_t", b)) end
+    local function wf32(b, o, v) ffi.cast("float*", ffi.cast("uint8_t*", b) + o)[0] = v end
+    local function newJob(name, buf, n)
+        return { name = name, rec = { numVerts = n, posData = A(buf) }, vi = 0,
+            objParts = {}, binParts = {}, short = false, bad = 0, kept = 0,
+            xset = {}, xdistinct = 0, diverse = false }
+    end
+    local N = 200
+
+    local good = alloc(N * 12)
+    for i = 0, N - 1 do wf32(good, i * 12, i * 0.5); wf32(good, i * 12 + 4, i * 0.3); wf32(good, i * 12 + 8, i * 0.2) end
+    local jg = newJob("good", good, N); local sg = streamStep(jg)
+
+    local uni = alloc(N * 12)
+    for i = 0, N - 1 do wf32(uni, i * 12, 1.0); wf32(uni, i * 12 + 4, i * 0.3); wf32(uni, i * 12 + 8, i * 0.2) end
+    local ju = newJob("uniform", uni, N); local su = streamStep(ju)
+
+    local gar = alloc(N * 12)
+    for i = 0, N - 1 do
+        local x = (i < 10) and 1.0e9 or (i * 0.5)      -- 10/200 = 5% outliers > 1%
+        wf32(gar, i * 12, x); wf32(gar, i * 12 + 4, i * 0.3); wf32(gar, i * 12 + 8, i * 0.2)
+    end
+    local jr = newJob("garbage", gar, N); local sr = streamStep(jr)
+
+    return {
+        goodStatus = sg, goodKept = jg.kept, goodBad = jg.bad,
+        uniStatus = su, uniDistinct = ju.xdistinct,
+        garStatus = sr, garBad = jr.bad,
+        _keep = keep,
+    }
+end
+
 function M.Start(loader, runtimeFixes, version, diag)
     if S.started then return not S.disabled end
     S.started = true
@@ -1201,6 +1329,7 @@ function M.Start(loader, runtimeFixes, version, diag)
     S.seen, S.capturedNames = {}, {}
     S.failCount, S.probed, S.probedCount, S.probeOverflow, S.hexDumps = {}, {}, 0, 0, 0
     S.addrDiags = {}
+    S.qfailCount, S.rejects = {}, {}
 
     local library = importSafe("LuaFunctionLibrary")
     if library ~= nil and type(library.SaveStringContentToFile) == "function" then
