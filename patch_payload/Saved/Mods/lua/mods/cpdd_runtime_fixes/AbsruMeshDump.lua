@@ -185,14 +185,44 @@ end
 
 -- FFI safe reads (one-to-one with AbsruUsmapDump / AbsruTocDump) ----------------
 
+-- LIVE page-safety gate (Round 8, BugR8-crash). Before ANY read of a scan-derived pointer we VirtualQuery
+-- the target: every page in [addr, addr+len) must be MEM_COMMIT, readable, and NOT PAGE_GUARD/PAGE_NOACCESS.
+-- Reason: ReadProcessMemory probing a PAGE_GUARD page in our OWN process consumes the guard and raises
+-- STATUS_GUARD_PAGE_VIOLATION -> native access violation that crashes the game (round-7 regression after the
+-- inHeap gate was dropped). A committed-readable VQ region contains no guard pages, so reads inside it are
+-- safe. A tiny single-region cache keeps sequential streaming cheap. Falls back to RPM-only if VQ is absent.
+local function pageSafe(addr, len)
+    if addr == nil or len == nil or len <= 0 then return false end
+    local endA = addr + len
+    if S.pgOk and addr >= S.pgBase and endA <= S.pgEnd then return true end
+    local k32 = S.k32
+    if k32 == nil then return true end                         -- VQ unavailable: let RPM gate it
+    local ffi, mbi, msz, band = S.ffi, S.mbi, S.mbiSize, S.band
+    local a = addr
+    while a < endA do
+        if k32.VirtualQuery(ffi.cast("const void*", a), mbi, msz) == 0 then return false end
+        if mbi.State ~= K.MEM_COMMIT then return false end
+        local protect = mbi.Protect
+        if band(protect, K.PAGE_GUARD) ~= 0 or band(protect, K.READABLE_BITS) == 0 then return false end
+        local base = tonumber(ffi.cast("uintptr_t", mbi.BaseAddress))
+        local regEnd = base + tonumber(mbi.RegionSize)
+        if base == nil or regEnd <= a then return false end
+        if a == addr then S.pgBase, S.pgEnd, S.pgOk = base, regEnd, true end  -- cache the first region
+        a = regEnd
+    end
+    return true
+end
+
 local function readMem(addr, len)
     if len > S.bufCap then len = S.bufCap end
+    if not pageSafe(addr, len) then return false end
     local ok = S.rpm(S.proc, S.ffi.cast("const void*", addr), S.ffi.cast("void*", S.buf), len, S.readN)
     return ok ~= 0 and tonumber(S.readN[0]) == len
 end
 
 local function readChunk(addr, want)
     if want > S.scanCap then want = S.scanCap end
+    if not pageSafe(addr, want) then return 0 end
     S.rpm(S.proc, S.ffi.cast("const void*", addr), S.ffi.cast("void*", S.scanBuf), want, S.readN)
     return tonumber(S.readN[0]) or 0
 end
@@ -526,6 +556,21 @@ local function validateIndices(data, num, stride, numVerts)
     return true
 end
 
+-- Confirm an index buffer can be read the way streamIndices reads it: a CONTIGUOUS chunk, not the
+-- sparse 2-byte samples validateIndices uses. Round-7 picked 0x138238020 for Spectator -- it passed
+-- sparse validation but a bulk readChunk returned 0 (GPU/staging page), so streamIndices got have<=0 and
+-- wrote f=0. The REAL buffer (0x76CF1600, the clean "00 00 01 00 02 00.." signature) IS bulk-readable.
+-- Requiring the first streaming chunk AND the tail element to fully read rejects the un-streamable copy
+-- so the scan falls through to the readable one. (BugR8-faces)
+local function bulkReadable(data, num, stride)
+    local bytes = num * stride
+    local first = math.min(bytes, K.READ_IDX * stride)
+    if readChunk(data, first) < first then return false end            -- streaming's first read must work
+    local tail = math.min(bytes, stride * 3)
+    if readChunk(data + bytes - tail, tail) < tail then return false end -- last triangle must be resident
+    return true
+end
+
 -- Hunt the FSkeletalMeshLODRenderData (lod0) for the triangle index buffer. The container holds a
 -- pointer to a FRawStaticIndexBuffer16or32 whose storage is a TArray { Data(ptr), Num(i32), Max(i32) }.
 -- We test, at every slot in lod0, both the direct {ptr,count} pair AND one deref level (ptr -> object,
@@ -535,19 +580,24 @@ local function findIndexBuffer(lod0, numVerts)
     if numVerts < 3 then return nil end
     local maxNum = numVerts * K.IDX_MAX_RATIO
     local probes = 0
+    local function accept(data, num, stride)
+        -- validateIndices proves it IS an index buffer (sparse); bulkReadable proves streamIndices can
+        -- actually read it (contiguous). Both required -> never return an un-streamable buffer again.
+        if validateIndices(data, num, stride, numVerts) and bulkReadable(data, num, stride) then
+            return { data = data, num = num, stride = stride }
+        end
+        return nil
+    end
     local function tryPair(data, num)
         if data == nil or num == nil then return nil end
-        -- NOTE: do NOT gate on inHeap(data). The region snapshot is taken once at setup; a buffer in a
-        -- region committed afterwards (seen on larger/later meshes, e.g. SouthCat's 0x222FB0DC0) fails
-        -- inHeap even though it reads fine. validateIndices below is a strong, self-validating proof
-        -- (96 samples all < NumVertices, spans the mesh, distinct), so ptrOk + validate is enough. (BugR7b)
+        -- inHeap is NOT used as a gate: the region snapshot is stale (a buffer committed after setup, e.g.
+        -- SouthCat's 0x222FB0DC0, fails it though it reads fine). Safety now comes from pageSafe inside
+        -- every read; correctness from validateIndices + bulkReadable below. (BugR7b/BugR8)
         if not ptrOk(data) then return nil end
         if num < numVerts or num > maxNum or (num % 3) ~= 0 then return nil end
         probes = probes + 1
         if probes > K.IDX_MAX_PROBE then return nil end
-        if validateIndices(data, num, 4, numVerts) then return { data = data, num = num, stride = 4 } end
-        if validateIndices(data, num, 2, numVerts) then return { data = data, num = num, stride = 2 } end
-        return nil
+        return accept(data, num, 4) or accept(data, num, 2)
     end
     local o = 0
     while o <= K.LOD_WINDOW and probes <= K.IDX_MAX_PROBE do
@@ -1220,6 +1270,7 @@ end
 -- may return "reject" (quality gate); only it rejects. streamIndices finalizes and returns "ok".
 local function streamStep(job)
     local deadline = nowMs() + S.scanBudgetMs
+    S.pgOk = false                         -- drop the page-safety cache so this tick re-verifies live
     while true do
         local st = job.stage
         if st == "pos" then
@@ -1369,6 +1420,7 @@ end
 -- Resolve one mesh's geometry and, if positions are readable, start streaming it. Returns "stream"
 -- (job started, S.job set) or "done" (nothing to stream -> move on). Every outcome is probed once.
 local function beginMesh(entry)
+    S.pgOk = false                         -- fresh page-safety cache for this mesh's scans
     local diag = {}
     local rec = resolveEntry(entry, diag)
     writeAddrDiag(entry.name, diag)
@@ -1652,6 +1704,12 @@ local function ensureSetup()
     S.rpm = k32.ReadProcessMemory
     local okProc, proc = pcall(k32.GetCurrentProcess)
     S.proc = okProc and proc or ffi.cast("void*", -1)
+    -- Live page-safety (pageSafe): reuse one MBI + the kernel32 VirtualQuery binding for every read.
+    S.k32 = k32
+    S.mbi = ffi.new("AbsruMDMBI")
+    S.mbiSize = ffi.sizeof(S.mbi)
+    S.band = require("bit").band
+    S.pgOk = false
     S.bufCap = 16 * K.PAGE
     S.buf = ffi.new("uint8_t[?]", S.bufCap)
     S.readN = ffi.new("size_t[1]")
@@ -1813,6 +1871,9 @@ function M._SmokeResolve()
     local idxFound = findIndexBuffer(A(lod0), N)
     local uvFound = findUVBuffer(A(lod0), N, A(posBuf))
     local nrmFound = findTangentBuffer(A(lod0), N, A(posBuf), uvFound and uvFound.data or nil)
+    -- Round-8 page-safety: a committed buffer is safe; an unmapped address is not (would AV if deref'd).
+    local pgGood = pageSafe(A(posBuf), 48)
+    local pgBad = pageSafe(0xDEADBEE000, 16)
 
     return {
         ok = rec ~= nil and not rec.isDiag and not rec.dataNull,
@@ -1836,6 +1897,8 @@ function M._SmokeResolve()
         uvFull = uvFound and uvFound.full,
         nrmFound = nrmFound ~= nil,
         nrmStride = nrmFound and nrmFound.stride,
+        pgGood = pgGood,
+        pgBad = pgBad,
         _keep = keep,
     }
 end
