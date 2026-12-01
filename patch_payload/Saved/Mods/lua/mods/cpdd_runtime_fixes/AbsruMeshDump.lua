@@ -94,7 +94,13 @@ local K = {
     -- could win (visionary_Coat_004 read 456 verts one pass, 15830 the next -> unstable). Now every level
     -- ACCUMULATES and the MAX-NumVertices CPU-valid candidate wins (LOD0 is the most detailed), bounded by a
     -- hard wall-clock budget (the 17857ms freeze on SK_Sun_0 lived in these nested window scans).
-    RESOLVE_BUDGET_MS = 70,   -- HARD cap for one mesh's whole anchor/rd/lod/component resolve sweep (Bug 3)
+    RESOLVE_BUDGET_MS = 300,  -- SAFETY ceiling for one mesh's whole resolve. Round 13 set this to 70ms AND
+                              -- made the resolve accumulate across every rd/component/anchor without early
+                              -- return, so a REAL costume kept scanning past the answer and tripped the cap ->
+                              -- captured=0, every mesh "anchor=none" (round 14 regression). Round 14: the
+                              -- outer levels early-return on the first CPU-valid resolve again (round-12
+                              -- behaviour, fast), so this cap bites ONLY a genuinely no-heap object (SK_Sun_0)
+                              -- whose scans find nothing -- capping it at ~300ms instead of the 17857ms freeze.
     MAX_LODPICK = 8,          -- meshes whose full LOD enumeration is logged to mesh_lodpick_*.txt
     STABILITY_FRAC = 0.05,    -- re-read the chosen bbox; diag divergence above this => partial read, DEFER
     MAX_PICKS = 64,           -- cap candidate rows collected per mesh for mesh_lodpick
@@ -1061,6 +1067,10 @@ local function recRank(r)
     return 2
 end
 
+-- A real CPU-resident position buffer (the answer we want to stream). Round 14: the outer resolve levels
+-- early-return the moment one appears, so a real costume resolves as fast as in round 12.
+local function isCPU(r) return r ~= nil and not r.isDiag and not r.dataNull end
+
 local function mergeRec(best, cand)
     if cand == nil then return best end
     if best == nil then
@@ -1138,12 +1148,13 @@ local function resolveRenderData(rd, ctx)
 end
 
 -- Walk the USkeletalMesh (anchor addr) for the FSkeletalMeshRenderData pointer that leads to a valid
--- position buffer. Scans the first SMESH_WINDOW bytes as 8-byte slots and keeps the BEST render-data
--- record by recRank/NumVertices (not the first hit) so the most detailed LOD0 wins. Stamps rdPtr/smeshOff
--- on the winner. Returns the resolved record (CPU, else GPU-only, else diagnostic) or nil.
+-- position buffer. Scans the first SMESH_WINDOW bytes as 8-byte slots. Round 14: RETURNS IMMEDIATELY on
+-- the first rd that yields a CPU-resident buffer (round-12 behaviour, so a real costume resolves fast and
+-- cannot trip the resolve budget), keeping only a GPU-only / diagnostic FALLBACK while scanning. The best
+-- LOD *within* the chosen rd is still picked by resolveRenderData. Stamps rdPtr/smeshOff on the winner.
 local function resolveMesh(anchor, ctx)
     ctx = ctx or newResolveCtx()
-    local best = nil
+    local fb = nil
     local o = 0
     while o <= K.SMESH_WINDOW do
         if ctxTimedOut(ctx) then break end
@@ -1152,13 +1163,17 @@ local function resolveMesh(anchor, ctx)
             local rec = resolveRenderData(rd, ctx)
             if rec ~= nil then
                 rec.rdPtr = rd; rec.smeshOff = o
-                best = mergeRec(best, rec)
+                if isCPU(rec) then
+                    rec.resolvePicks = ctx.picks; rec.budgetHit = ctx.budgetHit
+                    return rec                              -- real CPU-resident buffer: stop scanning
+                end
+                fb = mergeRec(fb, rec)                       -- GPU-only / diagnostic: keep as fallback
             end
         end
         o = o + 8
     end
-    if best ~= nil then best.resolvePicks = ctx.picks; best.budgetHit = ctx.budgetHit end
-    return best
+    if fb ~= nil then fb.resolvePicks = ctx.picks; fb.budgetHit = ctx.budgetHit end
+    return fb
 end
 
 -- slua: find skeletal mesh assets of the player / preview actors -----------------
@@ -1639,7 +1654,7 @@ end
 local function scanComponentForMesh(compReal, ctx)
     ctx = ctx or newResolveCtx()
     local o, tries = 0, 0
-    local best = nil
+    local fb = nil
     while o <= K.COMP_WINDOW and tries < K.COMP_TRIES do
         if ctxTimedOut(ctx) then break end
         local p = readPtrAt(compReal + o)
@@ -1648,12 +1663,13 @@ local function scanComponentForMesh(compReal, ctx)
             local rec = resolveMesh(p, ctx)
             if rec ~= nil then
                 rec.meshFrom = format("comp+0x%X->0x%X", o, p)
-                best = mergeRec(best, rec)
+                if isCPU(rec) then return rec end           -- round 14: first real mesh pointer wins, stop
+                if fb == nil then fb = rec end              -- GPU-only / diagnostic: keep as fallback
             end
         end
         o = o + 8
     end
-    return best
+    return fb
 end
 
 -- Resolve one enumerated mesh to a geometry record, trying (in order): the mesh object's anchors
@@ -1676,19 +1692,39 @@ local function resolveEntry(entry, diag)
     for _, a in ipairs(anchors) do
         diag[#diag + 1] = format("  anchor %-16s 0x%X region=%s", a.how, a.addr, tostring(a.region))
     end
-    -- Round 13: examine ALL anchors under ONE shared wall-clock budget and keep the BEST record by
-    -- recRank/NumVertices, instead of returning the first CPU-valid hit (which could be a far LOD or a
-    -- wrong sub-object). ctx.deadline bounds the whole nested scan so SK_Sun_0 cannot hang; ctx.picks
-    -- collects every LOD examined for mesh_lodpick.
+    -- Round 14: RETURN on the first anchor that yields a CPU-resident buffer (round-12 behaviour, which
+    -- actually resolved real costumes), keeping only a GPU-only / diagnostic FALLBACK. ctx.deadline is a
+    -- single generous SAFETY ceiling across the whole sweep so a no-heap object (SK_Sun_0) cannot freeze;
+    -- a real mesh returns long before it. The round-13 LOD-selection win (best LOD0 by max vertices +
+    -- stability defer) still applies to whatever record we return, via finalize() below and beginMesh.
     local ctx = newResolveCtx()
-    local best = nil
+    local function finalize(rec, resolvedVia)
+        rec.resolvePicks = ctx.picks
+        rec.budgetHit = ctx.budgetHit
+        if isCPU(rec) then
+            -- a bigger LOD exists but only its GPU-resident (null-Data) copy was seen => writing this
+            -- smaller CPU LOD would be wrong; mark it so beginMesh defers to a later pass instead.
+            rec.deferGpuLod = (rec.gpuNullMaxN or 0) > (rec.numVerts or 0)
+            diag[#diag + 1] = "  -> RESOLVED " .. tostring(resolvedVia or rec.anchorHow)
+                .. format("  NumVerts=%d lod#=%s", rec.numVerts or 0, tostring(rec.lodIndex))
+                .. (rec.deferGpuLod and format(" (DEFER: a %d-vert GPU-only LOD exists)", rec.gpuNullMaxN) or "")
+                .. (rec.budgetHit and " [resolve budget hit]" or "")
+        else
+            diag[#diag + 1] = "  -> only a "
+                .. (rec.isDiag and "diagnostic (no CPU-valid buffer)" or "GPU-only") .. " record via "
+                .. tostring(rec.anchorHow) .. (rec.budgetHit and " [resolve budget hit]" or "")
+        end
+        return rec
+    end
+    local fb = nil
     -- 1) direct: an anchor that IS the USkeletalMesh (box-deref lands on the real mesh object)
     for _, a in ipairs(anchors) do
         if ctxTimedOut(ctx) then break end
         local rec = resolveMesh(a.addr, ctx)
         if rec ~= nil then
             rec.anchorHow = a.how; rec.anchorAddr = a.addr
-            best = mergeRec(best, rec)
+            if isCPU(rec) then return finalize(rec, "direct via " .. a.how) end
+            if fb == nil then fb = rec end
         end
     end
     -- 2) indirect: an anchor that is a real COMPONENT -> scan it for the mesh pointer
@@ -1698,31 +1734,17 @@ local function resolveEntry(entry, diag)
             local rec = scanComponentForMesh(a.addr, ctx)
             if rec ~= nil then
                 rec.anchorHow = a.how .. "/" .. tostring(rec.meshFrom)
-                best = mergeRec(best, rec)
+                if isCPU(rec) then
+                    return finalize(rec, "via component scan " .. a.how .. " " .. tostring(rec.meshFrom))
+                end
+                if fb == nil then fb = rec end
             end
         end
     end
-    if best ~= nil then
-        best.resolvePicks = ctx.picks
-        best.budgetHit = ctx.budgetHit
-        if not best.isDiag and not best.dataNull then
-            -- a bigger LOD exists but only its GPU-resident (null-Data) copy was seen => writing this
-            -- smaller CPU LOD would be wrong; mark it so beginMesh defers to a later pass instead.
-            best.deferGpuLod = (best.gpuNullMaxN or 0) > (best.numVerts or 0)
-            diag[#diag + 1] = "  -> RESOLVED via " .. tostring(best.anchorHow)
-                .. format("  NumVerts=%d lod#=%s", best.numVerts or 0, tostring(best.lodIndex))
-                .. (best.deferGpuLod and format(" (DEFER: a %d-vert GPU-only LOD exists)", best.gpuNullMaxN) or "")
-                .. (best.budgetHit and " [resolve budget hit]" or "")
-        else
-            diag[#diag + 1] = "  -> only a "
-                .. (best.isDiag and "diagnostic (no CPU-valid buffer)" or "GPU-only") .. " record via "
-                .. tostring(best.anchorHow) .. (best.budgetHit and " [resolve budget hit]" or "")
-        end
-    else
-        diag[#diag + 1] = "  -> NOT resolved from any anchor"
-            .. (ctx.budgetHit and " [resolve budget hit]" or "")
-    end
-    return best
+    if fb ~= nil then return finalize(fb) end
+    diag[#diag + 1] = "  -> NOT resolved from any anchor"
+        .. (ctx.budgetHit and " [resolve budget hit]" or "")
+    return nil
 end
 
 -- Log a mesh's probe line at most once (BugB: dedup so the probe can't grow to thousands of lines).
