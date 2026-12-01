@@ -90,6 +90,14 @@ local K = {
     RD_WINDOW = 0x48,         -- bytes of FSkeletalMeshRenderData scanned for the LODRenderData TArray
     LOD_WINDOW = 0x980,       -- bytes of FSkeletalMeshLODRenderData scanned for the position-buffer sig
     MAX_LODS = 12,            -- plausible LODRenderData.Num
+    -- Round 13: the resolve chain used to return the FIRST CPU-valid buffer, so a far-LOD / wrong sub-object
+    -- could win (visionary_Coat_004 read 456 verts one pass, 15830 the next -> unstable). Now every level
+    -- ACCUMULATES and the MAX-NumVertices CPU-valid candidate wins (LOD0 is the most detailed), bounded by a
+    -- hard wall-clock budget (the 17857ms freeze on SK_Sun_0 lived in these nested window scans).
+    RESOLVE_BUDGET_MS = 70,   -- HARD cap for one mesh's whole anchor/rd/lod/component resolve sweep (Bug 3)
+    MAX_LODPICK = 8,          -- meshes whose full LOD enumeration is logged to mesh_lodpick_*.txt
+    STABILITY_FRAC = 0.05,    -- re-read the chosen bbox; diag divergence above this => partial read, DEFER
+    MAX_PICKS = 64,           -- cap candidate rows collected per mesh for mesh_lodpick
     POS_STRIDE = 12,          -- FPositionVertexBuffer.Stride for FVector3f positions
     MIN_VERTS = 64,           -- real position buffers are >> this; rejects stub fields (N=12 false hit, BugA)
     MAX_VERTS = 4000000,
@@ -489,6 +497,55 @@ local function sampleVerts(dataPtr, n)
     }
 end
 
+-- Round 13: bounding-box diagonal over vertices spread ACROSS the whole buffer (not just the first 48).
+-- sampleVerts reads the first 48 verts, which for a hair/costume can all sit in one small region (the
+-- Azk_Hair_002 "20244 verts but 1.7cm" symptom) and misses a partially-resident tail. Stepping across the
+-- buffer gives the true extent (~character height for a full mesh) and, read twice, exposes a buffer still
+-- streaming in from the GPU (the diagonal jumps between reads). Returns diag (cm) or nil if any sample is
+-- unreadable/insane. Cheaper than a full stream; used only to vet the already-chosen winner.
+local function spreadDiag(dataPtr, n)
+    if not ptrOk(dataPtr) or n < 2 then return nil end
+    local take = math.min(n, K.VERT_SAMPLE)
+    local step = math.max(1, floor(n / take))
+    local minx, miny, minz = math.huge, math.huge, math.huge
+    local maxx, maxy, maxz = -math.huge, -math.huge, -math.huge
+    local read = 0
+    local i = 0
+    while i < n and read < take do
+        local base = dataPtr + i * K.POS_STRIDE
+        local x = readF32At(base)
+        local y = readF32At(base + 4)
+        local z = readF32At(base + 8)
+        if x == nil or y == nil or z == nil then return nil end
+        if math.abs(x) > K.COORD_MAX or math.abs(y) > K.COORD_MAX or math.abs(z) > K.COORD_MAX then return nil end
+        if x < minx then minx = x end
+        if y < miny then miny = y end
+        if z < minz then minz = z end
+        if x > maxx then maxx = x end
+        if y > maxy then maxy = y end
+        if z > maxz then maxz = z end
+        read = read + 1
+        i = i + step
+    end
+    if read < 2 then return nil end
+    local dx, dy, dz = maxx - minx, maxy - miny, maxz - minz
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
+end
+
+-- Vet the chosen position buffer for stability: read the spread diagonal twice; if it diverges by more than
+-- STABILITY_FRAC the buffer is still streaming (partial RPM) -> the mesh must be DEFERRED, not written as
+-- garbage. Returns stable(bool), d1, d2. (round 13)
+local function stableRead(dataPtr, n)
+    local d1 = spreadDiag(dataPtr, n)
+    local d2 = spreadDiag(dataPtr, n)
+    if d1 == nil or d2 == nil then return false, d1, d2 end
+    local hi = math.max(d1, d2)
+    if hi <= 0 then return true, d1, d2 end
+    return (math.abs(d1 - d2) / hi) <= K.STABILITY_FRAC, d1, d2
+end
+
+local osclock = os.clock  -- round 13: used by findPositionBuffer/resolve chain anti-freeze + findIndexBuffer
+
 -- Scan a FSkeletalMeshLODRenderData (at lod0) for the real FPositionVertexBuffer. Layout (confirmed
 -- from 6 in-game lod0 dumps, UE5.7 NetEase build):
 --   +0x00 VertexData(FStaticMeshVertexDataInterface*)  == 0  (CPU container freed on cooked meshes)
@@ -502,11 +559,13 @@ end
 -- garbage), the positions are not CPU-accessible => GPU-only (needs a GPU readback / RenderDoc).
 -- Returns rec { posData, numVerts, vertexDataPtr, dataNull, unreadable, bbox, sigOff, cands } or
 -- (nil, cands). cands lists every Stride==12 hit for offline calibration.
-local function findPositionBuffer(lod0)
+local function findPositionBuffer(lod0, deadline)
     local best, gpu = nil, nil
+    local gpuNullMax = 0   -- round 13: largest-N candidate whose Data is genuinely NULL (GPU-resident LOD)
     local cands = {}
     local o = 16  -- skip RenderSections TArray; the two pointers sit before the stride word
     while o <= K.LOD_WINDOW do
+        if deadline ~= nil and osclock() > deadline then break end  -- round 13: anti-freeze wall-clock cap
         local stride = readU32At(lod0 + o)
         if stride == K.POS_STRIDE then
             local n = readU32At(lod0 + o + 4)
@@ -534,6 +593,9 @@ local function findPositionBuffer(lod0)
                                 dataNull = true, unreadable = ptrOk(dataPtr), bbox = nil, sigOff = o,
                             }
                         end
+                        -- genuinely-null Data (stripped CPU shadow) at this many verts: a real bigger LOD may
+                        -- be GPU-resident now. A non-null-but-unreadable pointer does NOT count (likely garbage).
+                        if not ptrOk(dataPtr) and n > gpuNullMax then gpuNullMax = n end
                     end
                 end
                 if #cands < K.MAX_CANDS then cands[#cands + 1] = cand end
@@ -542,7 +604,13 @@ local function findPositionBuffer(lod0)
         o = o + 4
     end
     local rec = best or gpu
-    if rec ~= nil then rec.cands = cands end
+    if rec ~= nil then
+        rec.cands = cands
+        -- round 13: carry the largest genuinely-null-Data vertex count seen at THIS lod (even when we return
+        -- the smaller CPU buffer), so the top can decide to DEFER rather than write a far/smaller CPU LOD when
+        -- a bigger GPU-resident LOD exists. A non-null-but-unreadable pointer is excluded (likely garbage).
+        rec.gpuNullMaxN = gpuNullMax
+    end
     return rec, cands
 end
 
@@ -619,8 +687,6 @@ local function reconcileIdxCount(rawNum, stride, runLen, numVerts)
     end
     return bestN, bestFrom
 end
-
-local osclock = os.clock
 
 -- Hunt the FSkeletalMeshLODRenderData (lod0) for the triangle index buffer. Returns
 -- { data, num, stride, base, rawNum, runLen, from, kind, timedOut } or nil. Optional `diag` collects every
@@ -982,64 +1048,117 @@ local function dumpBind(entry, rec)
         .. table.concat(S.bindLines, "\n") .. "\n")
 end
 
--- Given a candidate FSkeletalMeshRenderData pointer, read LODRenderData (TArray) at some offset in
--- its first RD_WINDOW bytes, follow element[0], and look for the position buffer. Returns a resolved
--- record augmented with rdOff/lodCount/lod0, or nil.
-local function resolveRenderData(rd)
+-- Round 13 resolve selection. The old chain returned the FIRST CPU-valid buffer at every level, so a
+-- far LOD or a wrong sub-object could win and the same costume could resolve to 456 verts one pass and
+-- 15830 the next. Now every level ACCUMULATES and the MAX-NumVertices candidate wins. recRank orders
+-- CPU(2) > GPU-only(1) > diagnostic(0); within one rank, more vertices wins (LOD0 is the most detailed).
+-- mergeRec carries the larger gpuNullMaxN across sibling scopes so the top can tell when a bigger
+-- genuinely-GPU-resident LOD exists (=> defer rather than write a truncated CPU LOD).
+local function recRank(r)
+    if r == nil then return -1 end
+    if r.isDiag then return 0 end
+    if r.dataNull then return 1 end
+    return 2
+end
+
+local function mergeRec(best, cand)
+    if cand == nil then return best end
+    if best == nil then
+        cand.gpuNullMaxN = cand.gpuNullMaxN or 0
+        return cand
+    end
+    local sub = math.max(best.gpuNullMaxN or 0, cand.gpuNullMaxN or 0)
+    local rk, rc = recRank(best), recRank(cand)
+    local keep
+    if rc ~= rk then
+        keep = (rc > rk) and cand or best
+    elseif (cand.numVerts or 0) > (best.numVerts or 0) then
+        keep = cand
+    else
+        keep = best
+    end
+    keep.gpuNullMaxN = sub
+    return keep
+end
+
+-- Shared resolve context: a single wall-clock deadline for the WHOLE mesh resolve (the 17857ms freeze on
+-- SK_Sun_0 lived in the nested window scans) plus a picks[] log of every LOD examined for mesh_lodpick.
+local function newResolveCtx()
+    return { deadline = osclock() + K.RESOLVE_BUDGET_MS / 1000, picks = {}, budgetHit = false }
+end
+
+local function ctxTimedOut(ctx)
+    if osclock() > ctx.deadline then ctx.budgetHit = true; return true end
+    return false
+end
+
+-- Given a candidate FSkeletalMeshRenderData pointer, read LODRenderData (TArray) at some offset in its
+-- first RD_WINDOW bytes and examine EVERY LOD element (not just element[0]), keeping the best position
+-- buffer by recRank/NumVertices. Each examined LOD is logged to ctx.picks. Returns the best resolved
+-- record augmented with rdOff/lodCount/lod0/lodIndex, or a calibration diagnostic, or nil.
+local function resolveRenderData(rd, ctx)
+    ctx = ctx or newResolveCtx()
+    local best, diag = nil, nil
     local o = 0
-    local diag = nil
     while o <= K.RD_WINDOW do
+        if ctxTimedOut(ctx) then break end
         local dataArr = readPtrAt(rd + o)
         local num = readU32At(rd + o + 8)
         local maxN = readU32At(rd + o + 12)
         if ptrOk(dataArr) and num ~= nil and num >= 1 and num <= K.MAX_LODS
             and maxN ~= nil and maxN >= num and maxN <= K.MAX_LODS + 4 then
-            local lod0 = readPtrAt(dataArr)           -- TIndirectArray stores T* elements
-            if ptrOk(lod0) then
-                local rec, cands = findPositionBuffer(lod0)
-                if rec ~= nil then
-                    rec.rdOff = o
-                    rec.lodCount = num
-                    rec.lod0 = lod0
-                    return rec
-                elseif diag == nil and cands ~= nil and #cands > 0 then
-                    -- a plausible LOD array whose lod0 has Stride==12 hits but none validated:
-                    -- keep it so beginMesh can dump the candidates + a lod0 word window for calibration
-                    diag = { isDiag = true, rdOff = o, lodCount = num, lod0 = lod0, cands = cands }
+            for li = 0, num - 1 do
+                if ctxTimedOut(ctx) then break end
+                local lod = readPtrAt(dataArr + li * 8)   -- TIndirectArray stores T* elements
+                if ptrOk(lod) then
+                    local rec, cands = findPositionBuffer(lod, ctx.deadline)
+                    if rec ~= nil then
+                        rec.rdOff = o; rec.lodCount = num; rec.lod0 = lod; rec.lodIndex = li
+                        if #ctx.picks < K.MAX_PICKS then
+                            ctx.picks[#ctx.picks + 1] = {
+                                rdOff = o, lodCount = num, lodIndex = li, lod0 = lod,
+                                numVerts = rec.numVerts, rank = recRank(rec),
+                                diag = rec.bbox and rec.bbox.diag or nil,
+                                rec = rec,
+                            }
+                        end
+                        best = mergeRec(best, rec)
+                    elseif diag == nil and cands ~= nil and #cands > 0 then
+                        -- a plausible LOD array whose lod has Stride==12 hits but none validated:
+                        -- keep it so beginMesh can dump the candidates + a lod word window for calibration
+                        diag = { isDiag = true, rdOff = o, lodCount = num, lod0 = lod, lodIndex = li,
+                            cands = cands, gpuNullMaxN = 0 }
+                    end
                 end
             end
         end
         o = o + 8
     end
-    return diag
+    return best or diag
 end
 
 -- Walk the USkeletalMesh (anchor addr) for the FSkeletalMeshRenderData pointer that leads to a valid
--- position buffer. Scans the first SMESH_WINDOW bytes as 8-byte slots; returns the resolved record
--- (with rdPtr / smeshOff) or nil. A "dataNull" record (GPU-only) is accepted as the answer too, so a
--- stripped CPU copy is reported rather than looping.
-local function resolveMesh(anchor)
+-- position buffer. Scans the first SMESH_WINDOW bytes as 8-byte slots and keeps the BEST render-data
+-- record by recRank/NumVertices (not the first hit) so the most detailed LOD0 wins. Stamps rdPtr/smeshOff
+-- on the winner. Returns the resolved record (CPU, else GPU-only, else diagnostic) or nil.
+local function resolveMesh(anchor, ctx)
+    ctx = ctx or newResolveCtx()
+    local best = nil
     local o = 0
-    local gpuFallback, diagFallback = nil, nil
     while o <= K.SMESH_WINDOW do
+        if ctxTimedOut(ctx) then break end
         local rd = readPtrAt(anchor + o)
         if ptrOk(rd) then
-            local rec = resolveRenderData(rd)
+            local rec = resolveRenderData(rd, ctx)
             if rec ~= nil then
-                rec.rdPtr = rd
-                rec.smeshOff = o
-                if rec.isDiag then
-                    if diagFallback == nil then diagFallback = rec end
-                elseif rec.dataNull then
-                    if gpuFallback == nil then gpuFallback = rec end
-                else
-                    return rec                          -- real CPU-resident position buffer
-                end
+                rec.rdPtr = rd; rec.smeshOff = o
+                best = mergeRec(best, rec)
             end
         end
         o = o + 8
     end
-    return gpuFallback or diagFallback                   -- GPU-only, else a calibration diagnostic, else nil
+    if best ~= nil then best.resolvePicks = ctx.picks; best.budgetHit = ctx.budgetHit end
+    return best
 end
 
 -- slua: find skeletal mesh assets of the player / preview actors -----------------
@@ -1517,23 +1636,24 @@ end
 -- COMP_WINDOW bytes for a heap pointer that resolves as a skeletal mesh (self-validating; the
 -- USkinnedMeshComponent SkeletalMesh/SkinnedAsset UObject* offset is unknown but this finds it).
 -- Prefers a CPU-valid buffer; falls back to a diagnostic/GPU-only hit (still the right mesh object).
-local function scanComponentForMesh(compReal)
+local function scanComponentForMesh(compReal, ctx)
+    ctx = ctx or newResolveCtx()
     local o, tries = 0, 0
-    local fallback = nil
+    local best = nil
     while o <= K.COMP_WINDOW and tries < K.COMP_TRIES do
+        if ctxTimedOut(ctx) then break end
         local p = readPtrAt(compReal + o)
         if ptrOk(p) and inHeap(p) then
             tries = tries + 1
-            local rec = resolveMesh(p)
+            local rec = resolveMesh(p, ctx)
             if rec ~= nil then
                 rec.meshFrom = format("comp+0x%X->0x%X", o, p)
-                if not rec.isDiag and not rec.dataNull then return rec end
-                if fallback == nil then fallback = rec end
+                best = mergeRec(best, rec)
             end
         end
         o = o + 8
     end
-    return fallback
+    return best
 end
 
 -- Resolve one enumerated mesh to a geometry record, trying (in order): the mesh object's anchors
@@ -1556,39 +1676,51 @@ local function resolveEntry(entry, diag)
     for _, a in ipairs(anchors) do
         diag[#diag + 1] = format("  anchor %-16s 0x%X region=%s", a.how, a.addr, tostring(a.region))
     end
-    -- 1) direct: an anchor that IS the USkeletalMesh (box-deref lands on the real mesh object)
+    -- Round 13: examine ALL anchors under ONE shared wall-clock budget and keep the BEST record by
+    -- recRank/NumVertices, instead of returning the first CPU-valid hit (which could be a far LOD or a
+    -- wrong sub-object). ctx.deadline bounds the whole nested scan so SK_Sun_0 cannot hang; ctx.picks
+    -- collects every LOD examined for mesh_lodpick.
+    local ctx = newResolveCtx()
     local best = nil
+    -- 1) direct: an anchor that IS the USkeletalMesh (box-deref lands on the real mesh object)
     for _, a in ipairs(anchors) do
-        local rec = resolveMesh(a.addr)
+        if ctxTimedOut(ctx) then break end
+        local rec = resolveMesh(a.addr, ctx)
         if rec ~= nil then
             rec.anchorHow = a.how; rec.anchorAddr = a.addr
-            if not rec.isDiag and not rec.dataNull then
-                diag[#diag + 1] = "  -> RESOLVED direct via " .. a.how
-                return rec
-            end
-            if best == nil then best = rec end
+            best = mergeRec(best, rec)
         end
     end
     -- 2) indirect: an anchor that is a real COMPONENT -> scan it for the mesh pointer
     for _, a in ipairs(anchors) do
+        if ctxTimedOut(ctx) then break end
         if inHeap(a.addr) then
-            local rec = scanComponentForMesh(a.addr)
+            local rec = scanComponentForMesh(a.addr, ctx)
             if rec ~= nil then
                 rec.anchorHow = a.how .. "/" .. tostring(rec.meshFrom)
-                if not rec.isDiag and not rec.dataNull then
-                    diag[#diag + 1] = "  -> RESOLVED via component scan " .. a.how .. " " .. tostring(rec.meshFrom)
-                    return rec
-                end
-                if best == nil then best = rec end
+                best = mergeRec(best, rec)
             end
         end
     end
     if best ~= nil then
-        diag[#diag + 1] = "  -> only a "
-            .. (best.isDiag and "diagnostic (no CPU-valid buffer)" or "GPU-only") .. " record via "
-            .. tostring(best.anchorHow)
+        best.resolvePicks = ctx.picks
+        best.budgetHit = ctx.budgetHit
+        if not best.isDiag and not best.dataNull then
+            -- a bigger LOD exists but only its GPU-resident (null-Data) copy was seen => writing this
+            -- smaller CPU LOD would be wrong; mark it so beginMesh defers to a later pass instead.
+            best.deferGpuLod = (best.gpuNullMaxN or 0) > (best.numVerts or 0)
+            diag[#diag + 1] = "  -> RESOLVED via " .. tostring(best.anchorHow)
+                .. format("  NumVerts=%d lod#=%s", best.numVerts or 0, tostring(best.lodIndex))
+                .. (best.deferGpuLod and format(" (DEFER: a %d-vert GPU-only LOD exists)", best.gpuNullMaxN) or "")
+                .. (best.budgetHit and " [resolve budget hit]" or "")
+        else
+            diag[#diag + 1] = "  -> only a "
+                .. (best.isDiag and "diagnostic (no CPU-valid buffer)" or "GPU-only") .. " record via "
+                .. tostring(best.anchorHow) .. (best.budgetHit and " [resolve budget hit]" or "")
+        end
     else
         diag[#diag + 1] = "  -> NOT resolved from any anchor"
+            .. (ctx.budgetHit and " [resolve budget hit]" or "")
     end
     return best
 end
@@ -1640,6 +1772,44 @@ local function writeAddrDiag(name, diag)
         .. table.concat(S.addrDiags, "\n\n") .. "\n")
 end
 
+-- Round 13 diagnostic: for the first MAX_LODPICK meshes, write mesh_lodpick_<name>.txt listing EVERY LOD
+-- the resolver examined (rd offset, LOD array index, NumVertices, bbox diagonal, CPU/GPU/diag rank) and
+-- which one was chosen and why. `reason` names the outcome (chosen / deferred-gpu / deferred-unstable).
+-- This is the ground truth for Bug A/B/C: wrong-LOD picks and partial reads are visible row by row.
+local function writeLodPick(name, rec, reason, extra)
+    S.lodPicked = S.lodPicked or {}
+    if not S.lodPicked[name] then
+        if (S.lodPickCount or 0) >= K.MAX_LODPICK then return end   -- cap DISTINCT meshes, not re-passes
+        S.lodPickCount = (S.lodPickCount or 0) + 1
+        S.lodPicked[name] = true
+    end
+    local lines = {
+        "[AbsruMeshDump] LOD pick (round 13)  mesh=" .. tostring(name) .. "  at=" .. stampNow(),
+        "columns: rdOff  lod#  NumVertices  bboxDiag(cm)  rank(2=CPU,1=GPU-only,0=diag)  <- CHOSEN",
+        "outcome: " .. tostring(reason) .. (extra and ("  " .. extra) or ""),
+        "",
+    }
+    local picks = rec and rec.resolvePicks or nil
+    if picks == nil or #picks == 0 then
+        lines[#lines + 1] = "  (no LOD candidates recorded)"
+    else
+        for _, p in ipairs(picks) do
+            local chosen = (rec ~= nil and p.rec == rec)
+            lines[#lines + 1] = format("  +0x%-4X lod#%-2d NumVerts=%-8s diag=%-9s rank=%d%s",
+                p.rdOff or 0, p.lodIndex or -1, tostring(p.numVerts),
+                p.diag and format("%.1f", p.diag) or "n/a", p.rank or -1,
+                chosen and "   <- CHOSEN" or "")
+        end
+    end
+    if rec ~= nil then
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = format("chosen: lod#%s NumVerts=%s lod0=0x%X  gpuNullMaxN=%s  budgetHit=%s",
+            tostring(rec.lodIndex), tostring(rec.numVerts), rec.lod0 or 0,
+            tostring(rec.gpuNullMaxN), tostring(rec.budgetHit))
+    end
+    pcall(writeFile, "mesh_lodpick_" .. safeName(name) .. ".txt", table.concat(lines, "\n") .. "\n")
+end
+
 -- Resolve one mesh's geometry and, if positions are readable, start streaming it. Returns "stream"
 -- (job started, S.job set) or "done" (nothing to stream -> move on). Every outcome is probed once.
 local function beginMesh(entry)
@@ -1683,6 +1853,27 @@ local function beginMesh(entry)
         retire(entry.name)
         return "done"
     end
+    -- Round 13: the record is CPU-valid, but before committing geometry vet the pick. (a) deferGpuLod: a
+    -- LARGER LOD exists whose only readable copy right now is GPU-resident (null Data) -> the CPU buffer we
+    -- have is a smaller/far LOD; DEFER (retry a later pass, the big one may stream a CPU copy in) rather than
+    -- write the wrong mesh (the visionary_Coat_004 456-vs-15830 symptom). (b) stability: read the spread
+    -- bbox twice; if it diverges the buffer is still streaming -> DEFER, do NOT write a partial/garbage mesh
+    -- (the Azk_Hair tiny-bbox / Merrisa_Hair 106->162cm symptoms). mesh_lodpick records what was seen.
+    if rec.deferGpuLod then
+        writeLodPick(entry.name, rec, "DEFERRED: a bigger GPU-only LOD exists",
+            format("chosenN=%d gpuNullMaxN=%d", rec.numVerts, rec.gpuNullMaxN or 0))
+        failRetry(entry.name)
+        return "done"
+    end
+    local stable, d1, d2 = stableRead(rec.posData, rec.numVerts)
+    if not stable then
+        writeLodPick(entry.name, rec, "DEFERRED: unstable read (still streaming)",
+            format("spreadDiag d1=%s d2=%s", tostring(d1), tostring(d2)))
+        failRetry(entry.name)
+        return "done"
+    end
+    writeLodPick(entry.name, rec, "chosen (stable CPU LOD)",
+        format("NumVerts=%d spreadDiag=%s cm", rec.numVerts, tostring(d1)))
     -- Round 6/7: also locate the triangle index buffer (faces -> solid body) plus UV0 (texture/colour)
     -- and the tangent buffer (normals). All self-validating; UV/normals are optional and never regress
     -- positions+faces. Calibration dump still written for anything not decoded (skin weights).
