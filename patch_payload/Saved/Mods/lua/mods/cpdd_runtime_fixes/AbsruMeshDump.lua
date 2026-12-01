@@ -111,13 +111,24 @@ local K = {
     -- Round-6 index buffer (faces -> solid body). FMultiSizeIndexContainer -> FRawStaticIndexBuffer16or32
     -- { Data(ptr), Num(i32), Max(i32) }. Found by self-validating scan: Num%3==0, in range, all idx < N.
     IDX_MAX_RATIO = 12,       -- index Num may be up to this * NumVertices (triangles reuse verts)
+    IDX_MIN_FRAC = 0.25,      -- index count may be as low as this * NumVertices (round 12: sparse/low-poly
+                              --   meshes can have fewer indices than verts; round 11's minNum=N rejected them)
     IDX_OBJ_WINDOW = 0x40,    -- bytes scanned inside a pointed-to index object for its {Data,Num} pair
     IDX_SAMPLE = 96,          -- indices sampled across the buffer to validate (all must be < NumVertices)
     IDX_SPAN_FRAC = 0.5,      -- max sampled index must reach this fraction of N (a real buffer spans verts)
-    IDX_MAX_PROBE = 4000,     -- cap {Data,Num} pairs tested while hunting the index buffer (perf guard)
     IDX_DENSITY = 3.5,        -- preferred index/vertex ratio (~3-4) when several slots pass structural checks
     IDX_DEREF_LEVELS = 1,     -- deref depth tried when the index TArray sits behind a container ptr (round 11)
     IDX_RUN_CAP = 2048,       -- max consecutive in-range uint16 counted for the mesh_idx_* probe (round 11)
+    -- Round 12: locate Data by its in-range RUN (self-evident from memory), reconcile the count from the
+    -- Num field trying BOTH count- and byte-interpretations (FRawStaticIndexBuffer16or32 stores a
+    -- TArray<uint8>, so Num is BYTES = indices * DataTypeSize), validated against the real buffer boundary.
+    IDX_SCREEN_CAP = 48,      -- cheap screen: in-range indices read before a pointer is deemed promising
+    IDX_SCREEN_MIN = 24,      -- a pointer whose leading in-range run reaches this is a real-buffer candidate
+    IDX_BUDGET_MS = 45,       -- HARD wall-clock cap for one mesh's index hunt; over budget => stop (Bug 3,
+                              --   round 11 blocked the thread 20127ms on SK_Sun_0 with the deref sweep)
+    IDX_MEASURE_CHUNK = 4096, -- reads between budget checks while measuring a run (round 12)
+    MAX_NUMWHY = 6,           -- meshes whose index Num reconciliation is logged to mesh_numwhy_*.txt (Bug 1)
+    MAX_BIND = 24,            -- component->mesh->lod0 bindings logged to mesh_bind.txt (Bug 2)
     READ_IDX = 8192,          -- indices per RPM while streaming faces
     MAX_GEOM = 3,             -- meshes whose lod0 geometry-buffer calibration is dumped (mesh_geom_*.txt)
     GEOM_PEEK = 16,           -- bytes peeked at each heap pointer in the calibration dump
@@ -560,96 +571,139 @@ local function validateIndices(data, num, stride, numVerts)
     return true
 end
 
--- Decide the index stride for a candidate buffer. UE uses 16-bit indices when NumVertices <= 65536 and
--- 32-bit above that, so that rule picks the right stride first; the other is tried as a fallback for a
--- build that disagrees. Trying the UE-correct stride first matters: a uint32 buffer of small indices can
--- FALSELY validate at stride 2 (every other uint16 is the high half = 0), so for big meshes we try 4
--- first. validateIndices proves the pick: ALL sampled indices read back < NumVertices, >= 8 distinct,
--- spanning the mesh. Returns the stride, or nil if neither reads as indices. (round 10)
-local function detectIndexStride(data, num, numVerts)
-    local s1 = (numVerts > 65535) and 4 or 2
-    local s2 = (s1 == 2) and 4 or 2
-    if validateIndices(data, num, s1, numVerts) then return s1 end
-    if validateIndices(data, num, s2, numVerts) then return s2 end
-    return nil
+-- Count consecutive in-range indices starting at `data`, decoded at `stride` (2=uint16, 4=uint32), up to
+-- `cap`. This is the self-evident boundary of an index buffer: a real triangle list is a solid run of
+-- values all < NumVertices, and stops (out-of-range value or unmapped page) right after the last index.
+-- Every read is pageSafe. (round 12)
+local function idxRunStride(data, numVerts, stride, cap)
+    local n = 0
+    while n < cap do
+        local addr = data + n * stride
+        local v = (stride == 2) and readU16At(addr) or readU32At(addr)
+        if v == nil or v >= numVerts then break end
+        n = n + 1
+    end
+    return n
 end
 
--- Scan a memory block for an inline TArray { Data(ptr), Num(i32)@+8 } that reads as a triangle index
--- buffer. For each 4-byte step q in [0, window], treat *(base+q) as Data and *(base+q+8) as Num; accept
--- when Num % 3 == 0, Num in [minNum, maxNum], and the Data samples read as in-range indices at some stride
--- (detectIndexStride -> validateIndices: range + >=8 distinct, NO monotonicity). Of all accepting
--- positions keep the one whose Num/NumVertices density is closest to IDX_DENSITY. Every read is pageSafe
--- (no crash on a GPU/unmapped slot). NO bulk gate -- validation is by sampling only, so a costume buffer
--- that streams fine is never thrown out. `prb` is the shared probe budget; returns best { data,num,stride }
--- or nil. (round 11)
-local function bestTArrayIn(base, window, numVerts, minNum, maxNum, prb)
-    if not ptrOk(base) then return nil end
-    local best, bestScore = nil, nil
-    local q = 0
-    while q <= window do
-        if prb.n >= K.IDX_MAX_PROBE then break end
-        prb.n = prb.n + 1
-        local data = readPtrAt(base + q)
-        if ptrOk(data) then
-            local num = readU32At(base + q + 8)
-            if num ~= nil and num >= minNum and num <= maxNum and (num % 3) == 0 then
-                local stride = detectIndexStride(data, num, numVerts)
-                if stride ~= nil then
-                    local score = math.abs(num / numVerts - K.IDX_DENSITY)
-                    if best == nil or score < bestScore then
-                        best = { data = data, num = num, stride = stride }
-                        bestScore = score
-                    end
-                end
-            end
+-- Reconcile the index COUNT for a buffer whose in-range run measured `runLen`. The TArray Num field
+-- (rawNum) read next to Data may be a COUNT (number of indices) OR, because FRawStaticIndexBuffer16or32
+-- holds a TArray<uint8> IndexStorage, a BYTE count (= indices * DataTypeSize). Round 11 assumed COUNT and
+-- demanded Num%3==0, so costumes whose field is a byte count (e.g. MysteryPryer_Coat +0x4B8 low32=14032,
+-- not %3) got f=0. Here we try BOTH interpretations, keep those in [minNum,maxNum] that fit inside the
+-- measured boundary (N <= runLen), prefer a whole-triangle multiple of 3 then the larger count, and fall
+-- back to the raw run (floored to a whole triangle) when neither field value fits. Returns num, from
+-- ("count"|"bytes"|"run") or nil. Num%3==0 is a PREFERENCE now, never a gate. (round 12)
+local function reconcileIdxCount(rawNum, stride, runLen, numVerts)
+    local minNum = math.max(3, floor(numVerts * K.IDX_MIN_FRAC))
+    local maxNum = numVerts * K.IDX_MAX_RATIO
+    local bestN, bestFrom = nil, nil
+    local function offer(N, from)
+        if N == nil or N < minNum or N > maxNum or N > runLen then return end
+        if bestN == nil then bestN, bestFrom = N, from; return end
+        local a3, b3 = (N % 3 == 0), (bestN % 3 == 0)
+        if a3 ~= b3 then
+            if a3 then bestN, bestFrom = N, from end
+        elseif N > bestN then
+            bestN, bestFrom = N, from
         end
-        q = q + 4
     end
-    return best
+    if rawNum ~= nil then
+        offer(rawNum, "count")
+        offer(floor(rawNum / stride), "bytes")
+    end
+    if bestN == nil and runLen >= minNum then
+        local r = math.min(runLen, maxNum)
+        r = r - (r % 3)
+        if r >= minNum then bestN, bestFrom = r, "run" end
+    end
+    return bestN, bestFrom
 end
 
--- Hunt the FSkeletalMeshLODRenderData (lod0) for the triangle index buffer. Returns { data, num, stride }
--- or nil.
+local osclock = os.clock
+
+-- Hunt the FSkeletalMeshLODRenderData (lod0) for the triangle index buffer. Returns
+-- { data, num, stride, base, rawNum, runLen, from, kind, timedOut } or nil. Optional `diag` collects every
+-- promising candidate (diag.cands) + diag.timedOut for mesh_numwhy_*.txt.
 --
--- Round 9 anchored on a monotonic "0,1,2,3.." signature -- wrong: a real buffer starts with the FIRST
--- TRIANGLE's vertices, not necessarily sequential. Round 10 switched to structural inline-TArray scanning
--- but looked ONLY at the direct lod0 slot, so costumes (MysteryPryer_Coat, visionary_Coat, ...) still wrote
--- f=0: their index buffer is NOT inline in lod0 -- it is reached through ONE DEREF (slot -> container ptr
--- -> FRawStaticIndexBuffer16or32 whose TArray{Data,Num,Max} we read), exactly like Spectator's 0x138238020
--- was found in round 7. Round 11 tries BOTH layouts and drops the bulk gate entirely (validate by pageSafe
--- sampling only -- the round-10 deref fallback was killed by bulkReadable).
+-- History: round 9 required a monotonic 0,1,2,3 signature (too strict); round 10 scanned inline TArrays on
+-- direct lod0 slots only (missed the deref costume layout); round 11 added the deref path but still read Num
+-- blindly at base+8 and gated on Num%3==0, so 86/89 costumes wrote f=0 -- their Num field is a BYTE count
+-- (not %3) and the real Data sits one slot over.
 --
---  Pass 1 INLINE: the TArray is embedded in lod0 itself (the readable direct copy, e.g. Spectator +0x490).
---                 Scan the whole lod0 window for {Data=*(lod0+q), Num=*(lod0+q+8)}.
---  Pass 2 DEREF:  for each lod0 ptr-slot, the slot points to a container holding the TArray. Scan a small
---                 window inside the slot pointer AND inside one further deref of it, for the {Data,Num} pair.
---  Common validation (both): Num % 3 == 0 and in [N, 12N]; Data pageSafe; sampled indices all < N, >= 8
---  distinct, no monotonicity; stride 2 (uint16), else 4. Prefer the Num density closest to IDX_DENSITY.
--- Pass 1 wins first so Spectator keeps its readable direct copy and never falls to the staging deref copy.
-local function findIndexBuffer(lod0, numVerts)
+-- Round 12 locates Data by its CONTENT (a long in-range run) instead of trusting a nearby Num field, then
+-- derives the count by reconciling that field (count OR bytes) against the measured boundary:
+--   * stride = uint16 for NumVertices<=65536 else uint32 (UE rule).
+--   * cheap SCREEN every lod0 pointer (inline) and every pointer one deref in (costume container): a real
+--     buffer's first IDX_SCREEN_MIN indices are all < NumVertices; garbage fails in 1-2 reads.
+--   * for a promising pointer, measure the full run (budget-bounded) and reconcileIdxCount.
+--   * validateIndices confirms the chosen (data,num,stride) spans the mesh with >=8 distinct values.
+-- The candidate with the LONGEST validated run wins (the real face buffer, not a short decoy). A HARD
+-- IDX_BUDGET_MS wall-clock cap bounds the whole hunt (Bug 3: round 11 blocked 20127ms on one mesh).
+local function findIndexBuffer(lod0, numVerts, diag)
     if numVerts < 3 then return nil end
-    local minNum, maxNum = numVerts, numVerts * K.IDX_MAX_RATIO
-    local prb = { n = 0 }
-    -- Pass 1: TArray embedded directly in lod0.
-    local inlineBest = bestTArrayIn(lod0, K.LOD_WINDOW, numVerts, minNum, maxNum, prb)
-    if inlineBest ~= nil then return inlineBest end
-    -- Pass 2: each lod0 ptr-slot -> container holding the TArray (costumes expose ONLY this deref path).
-    local best, bestScore = nil, nil
-    local function consider(c)
-        if c == nil then return end
-        local score = math.abs(c.num / numVerts - K.IDX_DENSITY)
-        if best == nil or score < bestScore then best, bestScore = c, score end
+    local stride = (numVerts > 65535) and 4 or 2
+    local maxNum = numVerts * K.IDX_MAX_RATIO
+    local measureCap = maxNum + 64
+    local deadline = osclock() + K.IDX_BUDGET_MS / 1000
+    local best, timedOut = nil, false
+    local function consider(base, kind, srcOff)
+        if timedOut then return end
+        local data = readPtrAt(base)
+        if not ptrOk(data) then return end
+        if idxRunStride(data, numVerts, stride, K.IDX_SCREEN_CAP) < K.IDX_SCREEN_MIN then return end
+        if osclock() > deadline then timedOut = true; return end  -- never START a measure past budget
+        -- promising: measure the full in-range boundary (budget-bounded), then reconcile the count
+        local runLen = 0
+        while runLen < measureCap do
+            local chunk = math.min(K.IDX_MEASURE_CHUNK, measureCap - runLen)
+            local r = idxRunStride(data + runLen * stride, numVerts, stride, chunk)
+            runLen = runLen + r
+            if r < chunk then break end
+            if osclock() > deadline then timedOut = true; break end
+        end
+        local rawNum = readU32At(base + 8)
+        local rawMax = readU32At(base + 12)
+        local num, from = reconcileIdxCount(rawNum, stride, runLen, numVerts)
+        local accepted = num ~= nil and validateIndices(data, num, stride, numVerts)
+        if diag ~= nil and #diag.cands < K.MAX_CANDS then
+            diag.cands[#diag.cands + 1] = {
+                kind = kind, srcOff = srcOff, base = base, data = data, stride = stride,
+                runLen = runLen, rawNum = rawNum, rawMax = rawMax, num = num, from = from,
+                accepted = accepted,
+                why = accepted and "ACCEPTED"
+                    or (num == nil and "no count fit boundary"
+                        or "validateIndices rejected (span/distinct/range)"),
+            }
+        end
+        if accepted and (best == nil or runLen > best.runLen) then
+            best = { data = data, num = num, stride = stride, base = base,
+                     rawNum = rawNum, runLen = runLen, from = from, kind = kind }
+        end
     end
+    -- INLINE: TArray embedded directly in lod0 (the readable direct copy, e.g. Spectator +0x490).
     local o = 0
-    while o <= K.LOD_WINDOW and prb.n < K.IDX_MAX_PROBE do
-        local slotval = readPtrAt(lod0 + o)
-        if ptrOk(slotval) then
-            consider(bestTArrayIn(slotval, K.IDX_OBJ_WINDOW, numVerts, minNum, maxNum, prb))  -- container = slot ptr
-            local deeper = readPtrAt(slotval)                                                 -- one more deref
-            consider(bestTArrayIn(deeper, K.IDX_OBJ_WINDOW, numVerts, minNum, maxNum, prb))
+    while o <= K.LOD_WINDOW and not timedOut do
+        if osclock() > deadline then timedOut = true; break end
+        consider(lod0 + o, "inline", o)
+        o = o + 4
+    end
+    -- DEREF: each lod0 ptr-slot -> container holding the TArray (costume layout: one deref).
+    o = 0
+    while o <= K.LOD_WINDOW and not timedOut do
+        if osclock() > deadline then timedOut = true; break end
+        local slot = readPtrAt(lod0 + o)
+        if ptrOk(slot) then
+            local q = 0
+            while q <= K.IDX_OBJ_WINDOW and not timedOut do
+                consider(slot + q, "deref", o)
+                q = q + 4
+            end
         end
         o = o + 4
     end
+    if diag ~= nil then diag.timedOut = timedOut; diag.stride = stride end
+    if best ~= nil then best.timedOut = timedOut end
     return best
 end
 
@@ -850,6 +904,82 @@ local function dumpIdxProbe(name, lod0, numVerts)
     pcall(writeFile, "mesh_idx_" .. safeName(name) .. ".txt",
         "[AbsruMeshDump] index-buffer probe  at=" .. stampNow() .. "\n"
         .. tostring(name) .. "\n\n" .. table.concat(lines, "\n") .. "\n")
+end
+
+-- Round-12 Bug-1 diagnostic: ground truth for the "Num is a byte count, not an index count" hypothesis.
+-- `diag` is what findIndexBuffer filled (diag.cands, diag.stride, diag.timedOut) for THIS mesh. For every
+-- promising Data pointer it logs where Data was read (inline lod0 slot OR one deref of slot +0xNNN), the
+-- measured in-range run (the real buffer boundary), the raw Num/Max fields read at base+8/+0xC, and what
+-- each interpretation (as-count vs as-bytes/stride) yields -- plus which was chosen and why each was or was
+-- not accepted. Written for the first MAX_NUMWHY meshes (both f>0 and f=0) so the arithmetic can be settled
+-- from LIVE memory rather than guessed. (round 12)
+local function dumpNumWhy(name, lod0, numVerts, diag, chosen)
+    S.numWhy = S.numWhy or 0
+    if S.numWhy >= K.MAX_NUMWHY then return end
+    S.numWhy = S.numWhy + 1
+    local st = diag.stride or ((numVerts > 65535) and 4 or 2)
+    local minNum = math.max(3, floor(numVerts * K.IDX_MIN_FRAC))
+    local maxNum = numVerts * K.IDX_MAX_RATIO
+    local lines = {
+        format("lod0=0x%X  NumVertices=%d  stride=%d(uint%d)  minNum=%d maxNum=%d  budgetTimedOut=%s",
+            lod0, numVerts, st, st * 8, minNum, maxNum, tostring(diag.timedOut)),
+        format("DataTypeSize guess=%d (UE: uint16 when N<=65536, else uint32)", st),
+        chosen ~= nil
+            and format("CHOSEN: Data=0x%X num=%d from=%s runLen=%d kind=%s (base=0x%X rawNum=%s)",
+                chosen.data, chosen.num, tostring(chosen.from), chosen.runLen, tostring(chosen.kind),
+                chosen.base, tostring(chosen.rawNum))
+            or "CHOSEN: (none -- no candidate accepted)",
+        "",
+        "promising Data pointers (passed the in-range screen):",
+    }
+    if #diag.cands == 0 then
+        lines[#lines + 1] = "  (none -- no pointer's leading run reached IDX_SCREEN_MIN)"
+    end
+    for _, c in ipairs(diag.cands) do
+        local asCount = c.rawNum
+        local asBytes = c.rawNum and floor(c.rawNum / c.stride) or nil
+        lines[#lines + 1] = format(
+            "  %-6s src=+0x%03X base=0x%X Data=0x%X runLen=%d  rawNum=%s(0x%s) rawMax=%s",
+            c.kind, c.srcOff or 0, c.base, c.data, c.runLen,
+            tostring(c.rawNum), c.rawNum and format("%X", c.rawNum) or "?", tostring(c.rawMax))
+        lines[#lines + 1] = format(
+            "         as-count=%s%s  as-bytes(/%d)=%s%s  -> chosen num=%s from=%s  [%s]",
+            tostring(asCount),
+            (asCount and (asCount >= minNum and asCount <= maxNum and asCount <= c.runLen) and " FITS" or " no"),
+            c.stride, tostring(asBytes),
+            (asBytes and (asBytes >= minNum and asBytes <= maxNum and asBytes <= c.runLen) and " FITS" or " no"),
+            tostring(c.num), tostring(c.from), tostring(c.why))
+    end
+    pcall(writeFile, "mesh_numwhy_" .. safeName(name) .. ".txt",
+        "[AbsruMeshDump] index-count reconciliation (Bug 1)  at=" .. stampNow() .. "\n"
+        .. tostring(name) .. "\n\n" .. table.concat(lines, "\n") .. "\n")
+end
+
+-- Round-12 Bug-2 diagnostic: the costume name <-> geometry binding. SouthCat_Coat dumped a HEAD (15x18x24
+-- cm), so a component's NAME is landing on a neighbour's lod0. Logs componentName -> meshName(entry) ->
+-- resolved anchor/how -> lod0 -> NumVertices + bbox so a name that slid onto the wrong component/head is
+-- visible. Appended (capped) to mesh_bind.txt. (round 12)
+local function dumpBind(entry, rec)
+    S.bindLines = S.bindLines or {}
+    if #S.bindLines >= K.MAX_BIND then return end
+    local compName = "?"
+    pcall(function() if entry.comp ~= nil then compName = tostring(objectName(entry.comp)) end end)
+    local line
+    if rec == nil or rec.lod0 == nil then
+        line = format("%-32s comp=%-28s -> NOT resolved", tostring(entry.name), compName)
+    else
+        line = format("%-32s comp=%-28s how=%-18s lod0=0x%X NumVerts=%s bboxDiag=%s%s",
+            tostring(entry.name), compName, tostring(rec.anchorHow),
+            rec.lod0, tostring(rec.numVerts),
+            rec.bbox and format("%.1f", rec.bbox.diag) or "n/a",
+            rec.isDiag and " [DIAG]" or (rec.dataNull and " [GPU-only]" or ""))
+    end
+    S.bindLines[#S.bindLines + 1] = line
+    pcall(writeFile, "mesh_bind.txt",
+        "[AbsruMeshDump] name<->geometry binding (Bug 2)  at=" .. stampNow() .. "\n"
+        .. "columns: meshName  componentName  resolved-how  lod0  NumVertices  bboxDiag(cm)\n"
+        .. "a tiny bboxDiag or a NumVerts that matches a different component => name slid onto the wrong mesh\n\n"
+        .. table.concat(S.bindLines, "\n") .. "\n")
 end
 
 -- Given a candidate FSkeletalMeshRenderData pointer, read LODRenderData (TArray) at some offset in
@@ -1556,8 +1686,14 @@ local function beginMesh(entry)
     -- Round 6/7: also locate the triangle index buffer (faces -> solid body) plus UV0 (texture/colour)
     -- and the tangent buffer (normals). All self-validating; UV/normals are optional and never regress
     -- positions+faces. Calibration dump still written for anything not decoded (skin weights).
-    local idx = findIndexBuffer(rec.lod0, rec.numVerts)
+    -- Round 12: collect the index-count reconciliation for the first MAX_NUMWHY meshes (Bug 1 diagnostic),
+    -- and log the name<->geometry binding (Bug 2). findIndexBuffer itself is now HARD-capped at
+    -- IDX_BUDGET_MS (Bug 3), so a mesh whose buffer is hard to find can no longer block the thread.
+    local idxDiag = ((S.numWhy or 0) < K.MAX_NUMWHY) and { cands = {} } or nil
+    local idx = findIndexBuffer(rec.lod0, rec.numVerts, idxDiag)
     rec.idx = idx
+    dumpBind(entry, rec)
+    if idxDiag ~= nil then dumpNumWhy(entry.name, rec.lod0, rec.numVerts, idxDiag, idx) end
     local uv = findUVBuffer(rec.lod0, rec.numVerts, rec.posData)
     rec.uv = uv
     local nrm = findTangentBuffer(rec.lod0, rec.numVerts, rec.posData, uv and uv.data or nil)
@@ -1565,9 +1701,10 @@ local function beginMesh(entry)
     dumpGeomCalib(entry.name, rec.lod0, rec.numVerts, idx, uv, nrm)
     dumpIdxProbe(entry.name, rec.lod0, rec.numVerts)   -- round 11: always localise the index buffer (B)
     local idxNote = idx ~= nil
-        and format("; index Data=0x%X Num=%d stride=%d tris=%d -> faces+index.bin",
-            idx.data, idx.num, idx.stride, floor(idx.num / 3))
-        or "; index NOT found (positions only; see mesh_geom_" .. safeName(entry.name) .. ".txt)"
+        and format("; index Data=0x%X Num=%d(from=%s rawNum=%s runLen=%d) stride=%d tris=%d -> faces+index.bin",
+            idx.data, idx.num, tostring(idx.from), tostring(idx.rawNum), idx.runLen or 0,
+            idx.stride, floor(idx.num / 3))
+        or "; index NOT found (positions only; see mesh_numwhy_/mesh_idx_" .. safeName(entry.name) .. ".txt)"
     local uvNote = uv ~= nil and format("; UV0 Data=0x%X stride=%d(%s)", uv.data, uv.stride,
         uv.full and "float" or "half") or "; UV0 NOT found"
     local nrmNote = nrm ~= nil and format("; tangents Data=0x%X stride=%d", nrm.data, nrm.stride)
@@ -1957,7 +2094,8 @@ function M._SmokeResolve()
     end
     -- FSkeletalMeshLODRenderData mirroring the real in-game layout: VertexData NULL, Data set.
     --   +0x20 VertexData=0, +0x28 Data=posBuf, +0x30 Stride=12, +0x34 NumVertices=100
-    local lod0 = alloc(0x200)
+    local lod0 = alloc(K.LOD_WINDOW + 0x40)   -- full scan-window size: the 0x980 buffer sweep stays inside
+                                              -- this zero-filled lod, never reading a neighbouring alloc
     wptr(lod0, 0x20, 0)                 -- VertexData = null (cooked, as in-game)
     wptr(lod0, 0x28, A(posBuf))         -- Data (readable, 100 verts)
     wu32(lod0, 0x30, 12)                -- Stride
@@ -2065,7 +2203,10 @@ function M._SmokeResolve()
     local shufFound = findIndexBuffer(A(shufLod), N)
     local shufIsReal = shufFound ~= nil and shufFound.data == A(shufIdx)
     -- Round-10: a lod0 whose only candidate is a garbage block must yield NO index buffer (not a false hit).
-    local garLod = alloc(0x40)
+    -- NOTE: full LOD_WINDOW size so the 0x980 scan stays inside this zero-filled lod and never reads a
+    -- NEIGHBOURING test buffer (round 12's run-based screen would otherwise pick up an adjacent real buffer;
+    -- in-game lod0 is a real full-size struct so the scan never leaves it).
+    local garLod = alloc(K.LOD_WINDOW + 0x40)
     local garOnly = alloc(300 * 2)
     for i = 0, 299 do wu16(garOnly, i * 2, N + 100) end
     wptr(garLod, 0x10, A(garOnly)); wu32(garLod, 0x18, 300); wu32(garLod, 0x1C, 300)
@@ -2081,6 +2222,20 @@ function M._SmokeResolve()
     wptr(bigLod, 0x120, A(bigIdx)); wu32(bigLod, 0x128, bigNum); wu32(bigLod, 0x12C, bigNum)
     rebuildRegions()
     local bigFound = findIndexBuffer(A(bigLod), bigN)
+    -- Round-12 BYTE-COUNT case (the 86/89 costume layout): a deref container whose TArray.Num is a BYTE
+    -- count, not an index count. FRawStaticIndexBuffer16or32 holds TArray<uint8>, so Num = indices*stride.
+    -- 300 uint16 indices => Num must read 600 bytes. Round 11 (Num%3==0 as a gate + Num-as-count) would set
+    -- num=600 (200 bogus "triangles") or reject; round 12 must reconcile Num/stride=300 via the measured
+    -- boundary. A sentinel >= N right after the 300 indices pins the run end so as-count=600 cannot overshoot.
+    local byteLod = alloc(K.LOD_WINDOW + 0x40)
+    local byteIdx = alloc(300 * 2 + 16)
+    for i = 0, 299 do wu16(byteIdx, i * 2, (i * 29 + 11) % N) end   -- in-range, non-monotonic, >=8 distinct
+    wu16(byteIdx, 300 * 2, N + 7)                                   -- boundary sentinel: run stops at 300
+    local byteObj = alloc(K.IDX_OBJ_WINDOW + 0x20)   -- cover the deref scan window with zero-fill (no neighbour)
+    wptr(byteObj, 0x00, A(byteIdx)); wu32(byteObj, 0x08, 600); wu32(byteObj, 0x0C, 600)  -- Num/Max in BYTES
+    wptr(byteLod, 0x80, A(byteObj))
+    rebuildRegions()
+    local byteFound = findIndexBuffer(A(byteLod), N)
 
     return {
         ok = rec ~= nil and not rec.isDiag and not rec.dataNull,
@@ -2117,6 +2272,11 @@ function M._SmokeResolve()
         bigFound = bigFound ~= nil,
         bigStride = bigFound and bigFound.stride,
         bigNumOut = bigFound and bigFound.num,
+        byteFound = byteFound ~= nil,
+        byteNum = byteFound and byteFound.num,
+        byteStride = byteFound and byteFound.stride,
+        byteFrom = byteFound and byteFound.from,
+        byteData = byteFound and (byteFound.data == A(byteIdx)),
         _keep = keep,
     }
 end
