@@ -128,6 +128,7 @@ AbsoluteRU/
 │   ├── ModelExport.ps1        # Модели/текстуры ИЗ игры -> reference/model_export/raw/<дата>/, <меш>/README.md, -Wardrobe (TASK-050/051/052)
 │   ├── GlossaryCheck.ps1      # Сверка перевода с глоссарием: -Report/-FixShort/-Export/-ExportNew/-Import/-BuildDoc [-Glossary]
 │   ├── StringDbGaps.ps1       # Промахи StringDB из логов диагностики -> категории, -Report, -Emit [-OnScreen]/-EmitData/-EmitProbe/-EmitList/-Aliases в батч; -ImportKeys (выгрузка StringDbDump -> source/stringdb/stringdb_keys.json)
+│   ├── StringDbOffline.ps1    # TASK-060: StringDB из паков (LuaJIT .luac) -> reference/stringdb_offline/<билд>/stringdb.json (-Extract); сверка с батчами -> groups/*.json + summary.json
 │   ├── BakedTextManager.ps1   # Управление блоками BakedText для IoStore
 │   ├── AutoTranslate.ps1      # Машинный перевод батчей (Google Translate / DeepL Free API)
 │   ├── FixCapitalization.cs/.ps1 # Исправление регистра первой буквы
