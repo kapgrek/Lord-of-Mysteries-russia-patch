@@ -11,6 +11,12 @@
    - `source/data/adaptive_catalog/translation_catalog.jsonl.gz` (102 394 записи `Chinese_source`/`approved_English`/`known_locations`) и `collision_groups.json` (3 250 групп, где один и тот же CN переводится по-разному в зависимости от контекста).
    - `translation-diagnostics/CorpusScanner.lua` (их обход KSBC/StringDB) и `source/tool/src/c7_*.py` (разбор PAK, IoStore, StringDB `0x82`). Это справочный материал, код к нам не переносить.
 
+3. **Русская база знаний по новелле** из соседнего проекта пользователя `D:\Content making\LOTM_TA` (приложение LOTM Archive). Источник: перевод **Citrus Team** (RanobeLib), том 1, главы 1–213. Китайского и английского текста нет, только русский. Но ключи записей — английские slug'и (`ray-bieber`, `seeka-tron`, `backlund`), через них имя связывается с нашим `ref_en`.
+   - `docs/novel-kb/registry.json`: 543 записи `key → names[], aliases[]` (персонажи 219, места 162, организации 80, артефакты 43, пути 22, божества 17). Первое имя в `names` — основное написание у Citrus.
+   - `docs/novel-kb/names-diff.md`: где сиды приложения расходились с новеллой. `kb.json` — факты с номерами глав.
+   - Текст новеллы (`art/novel/…fb2`) не трогаем и никуда не копируем: берём только имена.
+   - Папку только читаем, это другой проект.
+
 **Лицензии нет ни у одного источника.** Используем только как ориентир (`ref_en`, глоссарий). Код, картинки и Lua в `patch_payload/` не копируем.
 
 ## Что уже проверено (05.12.2026, скрипты в scratchpad, итоги в `reference/cpdd-english/squid-v2.8.4/compare/`)
@@ -24,9 +30,24 @@
 - `TermFixes` против наших `ref_en`: старые написания (Xiga, Luo Yao, Gofsiac, Fire Stealer…) почти все уже исправлены. Затронуто всего 150 записей, из них 118 с `Riel Bieber`.
 - **Расхождение в русском:** 比伯 в `target_ru` то «Райэль Бибер» (55), то «Рэй Бибер» (34) / «Рэя Бибера» (20). В `source/glossary/` записи нет. По канону squid: Ray Bieber.
 
+- **Citrus против наших `target_ru`** (`reference/novel-ru-citrus/citrus_vs_batches.csv`, 543 записи; у 208 английский slug находится в `ref_en`). Столбцы: `citrus` — имя у Citrus, `ru_hits` — сколько раз оно встречается в наших `target_ru`, `en_hits` — сколько записей с этим EN, `our_top` — частые русские слова с заглавной буквы в этих записях. Явные разнобои **внутри нашего перевода** (Citrus в скобках):
+  - Backlund: Бэкланд 162+66 / Баклунд 78+65 (Citrus: **Бэклунд**, у нас 3 раза);
+  - Hornacis: Хорнакис 50 / Хорнацис 47 (Citrus: Хорнакис);
+  - Mystery Pryer: Тайный Прайер 26 / Жрец Тайн 25 / Тайноведец 22 (Citrus: Жрец Тайн);
+  - Iron Cross Street: Айрон-Кросс 103 / Железного Креста 55 (Citrus: улица Железного Креста);
+  - Daffodil Street: Даффодил 18 / Нарциссов 14 (Citrus: улица Нарциссов);
+  - Megose: Мегоуз 11 / Мегос 8 / Мегосе 8 / Мегозе 5 (Citrus: Мегосе);
+  - Swain: Суэйн 19 / Свейн 10 (Citrus: Свейн); Derrick: Дерик 9 / Деррик 8 (Citrus: Деррик Берг);
+  - Zoutland: Зотланд 9 / Зутланд 8 (Citrus: улица Заутленд); Bayam: Баям / Байам (Citrus: Баяме);
+  - Loen: Лоэн / Лоен; Old Neil: Старина Нил 114 (Citrus: Старый Нил); True Creator: Истинного Создателя 9 / Творца 6 (Citrus: Истинный Творец); Hidden Sage: Скрытого / Сокрытого Мудреца (Citrus: Скрытый Мудрец).
+  - **Расходится с уже утверждённым каноном:** Roselle — у нас «Розель» (37, канон пользователя TASK-036, `names_canon.json`), у Citrus «Рассел Густав». Канон TASK-036 без решения пользователя не менять.
+  - Совпадает с решением по 比伯: у Citrus тоже **Рэй Бибер**.
+  - Названия путей у Citrus с «Путь …» (Путь Провидца, Путь Зрителя): у нас «Провидец», «Зритель» без слова «Путь», это подписи UI, а не разнобой.
+
 ## Решения пользователя (нужны до этапа 2)
 1. ✅ **Решено 05.12.2026: 比伯 → «Рэй Бибер»** (склоняется: Рэя Бибера, Рэю Биберу), вариант «Райэль» запрещён. Исключение по squid: «Dear Riel» в письме Эллы — другой персонаж, его не трогать (проверить CN этого письма через `cn_exclude`).
-2. После отчёта этапа 1.3: канон для остальных имён, где у нас несколько русских вариантов.
+2. После отчёта этапа 1.3: канон для остальных имён, где у нас несколько русских вариантов. Предложение по умолчанию: брать написание Citrus Team, кроме имён с уже утверждённым каноном (TASK-036). Первым делом по списку разнобоев выше: Бэклунд, Хорнакис, Жрец Тайн, улица Железного Креста, улица Нарциссов, Мегосе, Свейн, Деррик.
+3. Розель (канон TASK-036) или Рассел (Citrus): по умолчанию остаётся Розель.
 
 ## План
 
@@ -38,7 +59,7 @@
    - Отчёт `reference/cpdd-english/squid-v2.8.4/REFEN_REPORT.md` + `refen_changes.json` (`file, id, source_cn, old_en, new_en, rule`): сколько по каждому правилу, сколько отклонено и почему, 30 примеров.
    - Запись батча тем же форматом, что `Write-BatchFile` в `SyncCpdd.ps1:188` (`ConvertTo-JsonString` `SyncCpdd.ps1:171`): вынести обе функции в общий файл или скопировать; LF, без BOM. После `-Apply` запустить `tools/VerifyBatch.ps1` и `tools/ShardCompiler.exe` (`ref_en` в шарды не идёт, но так проверяется, что батчи читаются).
 2. **`KsbcTextAudit.ps1 -Emit`** (TASK-061, этап 2): при выгрузке новых строк в батч заполнять `ref_en` из словарей squid (тот же разборщик, вынести в общий модуль `tools/lib/EnglishRef.ps1`). Сейчас `ref_en` там `""` (TASK-061, план 1.7).
-3. **Отчёт по именам `tools/NameVariants.ps1`** (только отчёт): для CN-терминов из `lani27-patcher-kit/.../data/glossary/{lom_official_terms,pathways_and_sequences,runtime_reviewed_terms,mmo_terms}.json` (поле `zh`/`en`) и для имён из `TermFixes` (CN определить по записям батчей, где `ref_en` содержит новое написание) посчитать варианты русских слов с заглавной буквы в `target_ru` тех записей, где встречается CN. Вывод `reference/cpdd-english/NAME_VARIANTS.md`: термин CN, EN канон, есть ли в `source/glossary/`, топ русских вариантов с числами. Сортировка: сначала термины с ≥ 2 заметными вариантами.
+3. **Отчёт по именам `tools/NameVariants.ps1`** (только отчёт): для CN-терминов из `lani27-patcher-kit/.../data/glossary/{lom_official_terms,pathways_and_sequences,runtime_reviewed_terms,mmo_terms}.json` (поле `zh`/`en`) и для имён из `TermFixes` (CN определить по записям батчей, где `ref_en` содержит новое написание) посчитать варианты русских слов с заглавной буквы в `target_ru` тех записей, где встречается CN. Вывод `reference/cpdd-english/NAME_VARIANTS.md`: термин CN, EN канон, есть ли в `source/glossary/`, топ русских вариантов с числами, **вариант Citrus** (из `D:\Content making\LOTM_TA\docs\novel-kb\registry.json`: EN slug ↔ EN канон, плюс все `names`/`aliases` как допустимые формы; путь к реестру параметром `-CitrusRegistry`, по умолчанию этот). Сортировка: сначала термины с ≥ 2 заметными вариантами. Подсчёт вести по словоформам (основа без окончания), чтобы «Бэкланд/Бэкланда» считались одним вариантом. Готовый черновик сопоставления Citrus — `reference/novel-ru-citrus/citrus_vs_batches.csv` (сделан скриптом из scratchpad, грубый: слова с заглавной буквы, без склонений).
 4. Коммит (`RefEnSync.ps1`, `NameVariants.ps1`, `tools/lib/*`, изменённые батчи после `-Apply`, отчёты в `reference/` не коммитятся).
 
 ### Этап 2 — канон имён (после решений пользователя)
@@ -52,4 +73,4 @@
 - Пользователю в игре проверять нечего (этап 1 не меняет русский текст). Этап 2 даёт чек-лист: открыть диалог/квест с Рэем Бибером (Тинген, охотники на драконов), имя везде одинаковое.
 
 ## Промпт для чата исполнения
-> Выполни этап 1 из `docs/tasks/TASK-062-english-ref-update.md`. Сделай `tools/RefEnSync.ps1`: обновление только `ref_en` в `source/translation_batches/batch_*.json` из словарей squid 2.8.4 (`reference/cpdd-english/squid-v2.8.4/unpacked/files/Saved/Mods/lua/mods/dialogue_text/{LineText,ExtraText,NumberText,LetterText}.lua`) по правилам a–d, с проверкой тегов и плейсхолдеров, отчёт по умолчанию, запись с `-Apply`. Разборщик вынеси в `tools/lib/EnglishRef.ps1` и подключи его к `KsbcTextAudit.ps1 -Emit` для заполнения `ref_en`. Сделай отчёт `tools/NameVariants.ps1` по глоссарию Lani27 (`reference/cpdd-english/lani27-patcher-kit/Public-Patcher-Kit/source/data/glossary/`) и `TermFixes` из `RuntimeRules.lua`. PowerShell 5.1, без Python, `.ps1` в UTF-8 с BOM, батчи LF без BOM. `target_ru` не трогать, ничего не переводить, код и картинки из обоих источников в `patch_payload/` не копировать (лицензии нет). Запусти отчёт, покажи цифры, затем `-Apply`, `VerifyBatch.ps1`, `ShardCompiler.exe`, проверь, что в диффе изменилось только `ref_en`, и закоммить. Пользователю показать топ из `NAME_VARIANTS.md` и спросить канон для 比伯 и остальных спорных имён.
+> Выполни этап 1 из `docs/tasks/TASK-062-english-ref-update.md`. Сделай `tools/RefEnSync.ps1`: обновление только `ref_en` в `source/translation_batches/batch_*.json` из словарей squid 2.8.4 (`reference/cpdd-english/squid-v2.8.4/unpacked/files/Saved/Mods/lua/mods/dialogue_text/{LineText,ExtraText,NumberText,LetterText}.lua`) по правилам a–d, с проверкой тегов и плейсхолдеров, отчёт по умолчанию, запись с `-Apply`. Разборщик вынеси в `tools/lib/EnglishRef.ps1` и подключи его к `KsbcTextAudit.ps1 -Emit` для заполнения `ref_en`. Сделай отчёт `tools/NameVariants.ps1` по глоссарию Lani27 (`reference/cpdd-english/lani27-patcher-kit/Public-Patcher-Kit/source/data/glossary/`) и `TermFixes` из `RuntimeRules.lua`, со столбцом варианта Citrus Team из `D:\Content making\LOTM_TA\docs\novel-kb\registry.json` (только чтение, это другой проект). PowerShell 5.1, без Python, `.ps1` в UTF-8 с BOM, батчи LF без BOM. `target_ru` не трогать, ничего не переводить, код и картинки из обоих источников в `patch_payload/` не копировать (лицензии нет). Запусти отчёт, покажи цифры, затем `-Apply`, `VerifyBatch.ps1`, `ShardCompiler.exe`, проверь, что в диффе изменилось только `ref_en`, и закоммить. Пользователю показать топ из `NAME_VARIANTS.md` и спросить канон для 比伯 и остальных спорных имён.
