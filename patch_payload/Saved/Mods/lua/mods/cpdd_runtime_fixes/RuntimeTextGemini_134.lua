@@ -177,7 +177,7 @@ return {
     ["Click here to switch to the <Orange>Outfit</> tab."] = "Нажмите здесь, чтобы переключиться на вкладку <Orange>Outfit</>.",
     ["Completed 6 combos, movements as smooth as flowing water!"] = "Выполнено 6 комбо, движения плавные, как текущая вода!",
     ["Candlelight on Altar 2"] = "Свечи на Алтаре 2",
-    ["Megose"] = "Мегозе",
+    ["Megose"] = "Мегосе",
     ["Let me go, or I will trap this little guy in the Underworld!"] = "Отпустите меня, или я поймаю этого маленького парня в Подземном мире!",
     ["Seek Absolution"] = "Ищите отпущение грехов",
     ["Sanmenxia"] = "Саньмэнься",

@@ -254,7 +254,7 @@ return {
     ["...Well, you have the potential to be a politician."] = "...Что ж, у вас есть потенциал стать политиком.",
     ["Great news! Great news! After months of renovation, Harold Department Store, located in the Howls Street district of Tingen, grandly opened today! \n We are launching a massive promotion: get one pound off for every ten pounds spent! Throughout July, Harold Department Store will have constant surprises and discounts, and there are plenty of prizes waiting for you to claim!"] = "Отличные новости! Отличные новости! После нескольких месяцев ремонта сегодня торжественно открывается универмаг Harrods в районе Холлс города Тинген! \n　Мы запустим специальное предложение: вы получите скидку один фунт за каждые десять фунтов, потраченные на покупку! В течение июля Harrods предлагает вам сюрпризы, скидки и множество призов!",
     ["I've noted it all down, if there are any unusual circumstances, report them to the police in time."] = "Я все это записал, если будут какие-то необычные обстоятельства, вовремя сообщите о них в полицию.",
-    ["Swain"] = "Суэйн",
+    ["Swain"] = "Свейн",
     ["(Basic movement exclusive, not recommended for use within skills)."] = "(Исключительно базовые движения, не рекомендуется использовать в навыках).",
     ["Watch? I don't have one on me."] = "Смотреть? У меня его нет при себе.",
     ["Selena Missile"] = "Селена Ракета",

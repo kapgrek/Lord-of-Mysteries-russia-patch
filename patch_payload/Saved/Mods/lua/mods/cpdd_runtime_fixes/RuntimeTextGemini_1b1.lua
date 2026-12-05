@@ -183,7 +183,7 @@ return {
     ["Strange, why was I so anxious just now?"] = "Странно, почему я так волновалась сейчас?",
     ["Lake of Chaos and Order - Canal A area - Waiting"] = "Озеро Хаоса и Порядка — Район канала А — Ожидание",
     ["Audrey 10% HP Lock"] = "Одри + 10% блокировки здоровья",
-    ["Iron Cross Street"] = "Айрон Кросс Стрит",
+    ["Iron Cross Street"] = "Улица Железного Креста",
     ["Dungeon 56"] = "Подземелье 56",
     ["<P_Heart>Squirrel Language</> Squeak... that night... the Master hadn't returned yet..."] = "<P_Heart>Беличий язык</> Писк... той ночью... Мастер еще не вернулся...",
     ["Open to randomly obtain one piece of <Highlight>level 45</> <Highlight>Competition-oriented</> gold and purple-quality equipment, Beyonder materials, Aggregation Factors, or bound Sol. \n\n<Highlight>Conversion limit</>: Can be converted into a maximum of <Highlight>10</> Secret Treasures; progress exceeding this will be <Highlight>automatically stored</>, and will be <Highlight>converted into new Secret Treasures</> once the new level's Secret Treasures are unlocked."] = "При открытии дает случайный предмет экипировки <Highlight>45-го уровня</> золотого или фиолетового качества с <Highlight>уклоном в PvP</>, Потусторонние вещества, Факторы схождения или привязанные суле.\n\n<Highlight>Лимит преобразования</>: максимум до <Highlight>10</> сокровищ. Избыточный прогресс будет <Highlight>сохранен автоматически</>, а после открытия сокровищ нового уровня снаряжения <Highlight>преобразуется в новые тайные сокровища</>.",

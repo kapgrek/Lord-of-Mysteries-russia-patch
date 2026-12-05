@@ -134,7 +134,7 @@ return {
     ["【Tarot Club · Archer Knight】Tier 7 increment (+30%) → cumulative 220%"] = "[Общество Таро · Рыцарь-лучник] Приращение 7-го снаряжения (+30%) → Всего 220%",
     ["Mirror Glowing"] = "Зеркало светящееся",
     ["The living will become the dead if they stay in the Underworld for too long!"] = "Живые станут мертвыми, если останутся в Подземном мире слишком долго!",
-    ["Hornacis"] = "Хорнацис",
+    ["Hornacis"] = "Хорнакис",
     ["Jasmine Tea"] = "Жасминовый чай",
     ["Hoy University Senior Associate Professor"] = "Старший доцент Университета Хой",
     ["You are already in that team!"] = "Вы уже в этой команде!",

@@ -40,7 +40,7 @@ return {
     ["Internal Information Trigger"] = "Внутренний информационный триггер",
     ["GTA-Audrey-Teacup"] = "GTA-Одри-Чашка",
     ["The Story Must Go On - Test"] = "История должна продолжаться — тест",
-    ["Backlund"] = "Бэкланд",
+    ["Backlund"] = "Бэклунд",
     ["Continue to face the 'Moon Corruption'"] = "Продолжайте противостоять «Лунной порче»",
     ["A Fighting Scholar doesn’t care who the teacher is. What a mouse teaches is also a real skill."] = "Ученому бою все равно, кто его учитель. То, чему учит мышь, тоже является настоящим навыком.",
     ["23x Rebate"] = "Кешбэк ×23",
