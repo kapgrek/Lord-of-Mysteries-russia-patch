@@ -464,7 +464,14 @@ Dev-only **выгрузка текста таблиц KSBC** изнутри иг
   - `ksbc_dialogue_loaded-NNN.jsonl`, `ksbc_dialogue_state.txt` — загруженные во время игры диалоги (`t="dialogue_loaded"`, `r` = имя ассета);
   - `ksbc_error.txt` — ошибки в `pcall` (игра продолжает работать); служебные `ksbc_load.txt`, `ksbc_load_init.txt`, `ksbc_start.txt`.
 - Сверка: `powershell -File tools\KsbcTextAudit.ps1 -Build <билд>` копирует `logs\ksbc\` в `reference\ksbc_dump\<билд>\raw\` и пишет `REPORT.md` (по таблицам и шаблонам полей, маркеры TASK-061), `summary.json`, `groups\{green,yellow,orange,red}.json`. `-NoCopy` — без копирования; `-Emit batch_NNN_*.json [-EmitGroups red,orange] [-Tables A,B] [-Limit N]` — дописать строки в батч на перевод.
-- Мок-прогон: `temp\ksbc_mock\run.lua` на `temp\luacheck\LuaRun.exe` (сценарии `resume`, `entry`, `dialogue`).
+- **v2 (после первого прогона в игре, 05.12.2026):**
+  - строки обычной таблицы лежат в `entry[имя].data`, обходятся они (раньше весь `data` считался одной строкой и упирался в лимит узлов); тип в `ksbc_tables.tsv` — `userdata/data`, прочие корневые ключи — в `root_keys=`;
+  - каждое скалярное поле userdata KSBC читается ещё и как `obj[key]` (через аксессор KSBC); если там другой текст с CJK, он пишется с путём поля `…@idx`; число таких строк — `idx_hits` в `ksbc_tables.tsv` и `ksbc_done.txt`;
+  - ошибка `call next with invalid userdata` (ротация кеша KsbcMgr, в v1 так потерялась часть `KSBC_SpaceData`): контейнер заново достаётся от корня таблицы по пути ключей, обход продолжается после последнего ключа (до 3 раз на уровень), счётчик `recovered`;
+  - `ksbc_rows.txt` — типизированный дамп нескольких строк сюжетных таблиц (`CutSceneDialogData`, `DialogueTalkData`, `NoCameraDialogueGossipData`, `GossipData`, `BubbleData`, …): каждое поле с типом и значением, значение аксессора `[idx …]`, те же строки через `TableDataManager:GetRow` и `Game.TableData.GetCutSceneDialogDataRow`, ассеты `KSBC_Dialogue` из `KsbcProbeIds` (по умолчанию `10038034`, фоновая сценка в баре). Пишется один раз за сессию перед обходом (синхронно, разово);
+  - хук загрузчика диалогов оборачивает `Load`, `LoadKSBCAsset`, `LoadLuaAsset`; каждый вызов (имя, метод, тип ассета, число CJK) — в `ksbc_dialogue_state.txt`, даже без текста;
+  - в `ksbc_progress.txt` есть `dumper=v2`; прогресс другой версии считается чужим, обход начинается заново. `KsbcTextAudit.ps1` читает только части до `part=` из прогресса, старые части с большими номерами пропускает.
+- Мок-прогон: `temp\ksbc_mock\run.lua` на `temp\luacheck\LuaRun.exe` (сценарии `resume`, `entry`, `dialogue`, `upgrade`).
 - Список таблиц `AbsruKsbcTables.lua` сгенерирован из `D:\gameDev\c7extract\out\all_files.txt` (файлы `Data/Excel/Annotation/Anno_*.luac`); после обновления игры пересоздать тем же способом (имена после `Anno_`, по алфавиту, `return { ... }`).
 - Выключить: убрать `KsbcTextDump` из `absoluteru_dev.lua`. Папку `logs\ksbc\` можно удалить после `KsbcTextAudit.ps1`.
 

@@ -88,6 +88,19 @@ if (-not (Test-Path -LiteralPath $rawDir)) { throw "Нет $rawDir" }
 $recRe = [regex]'^\{"t":"((?:\\.|[^"\\])*)","r":"((?:\\.|[^"\\])*)","f":"((?:\\.|[^"\\])*)","s":"((?:\\.|[^"\\])*)"\}$'
 $uniq = New-Object 'System.Collections.Generic.Dictionary[string,object]' ($ordinal)   # текст -> @{ rows; tables; where; fields }
 $files = @(Get-ChildItem -LiteralPath $rawDir -File | Where-Object { $_.Name -like 'ksbc_text-*.jsonl' -or $_.Name -like 'ksbc_dialogue_loaded-*.jsonl' } | Sort-Object Name)
+# Части старше текущего прогона: дампер пишет с 001 заново (новая версия, KsbcTextDumpRestart), а
+# лишние старые части остаются в папке. Последняя часть прогона — part= в ksbc_progress.txt.
+$lastPart = 0
+$progPath = Join-Path $rawDir 'ksbc_progress.txt'
+if (Test-Path -LiteralPath $progPath) {
+    $pm = [regex]::Match([IO.File]::ReadAllText($progPath, $utf8), '(?m)^part=(\d+)')
+    if ($pm.Success) { $lastPart = [int]$pm.Groups[1].Value }
+}
+$staleParts = @($files | Where-Object { $lastPart -gt 0 -and $_.Name -match '^ksbc_text-(\d+)\.jsonl$' -and [int]$Matches[1] -gt $lastPart })
+if ($staleParts.Count -gt 0) {
+    Write-Host ("Пропущены части старого прогона (после part={0}): {1}" -f $lastPart, (($staleParts | ForEach-Object Name) -join ', '))
+    $files = @($files | Where-Object { $staleParts -notcontains $_ })
+}
 if ($files.Count -eq 0) { throw "В $rawDir нет ksbc_text-*.jsonl" }
 $records = 0; $badLines = 0
 foreach ($f in $files) {
