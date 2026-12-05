@@ -134,4 +134,4 @@
   3. Каждый ранний `return false` в `Start` должен оставлять причину в `runtimeFixes`, чтобы её было видно в `*_load_init.txt`.
   4. В мок добавить сценарий, где библиотека приходит как userdata (`newproxy`).
   5. Записать урок в `docs/LESSONS.md`.
-- Исправлено (05.12.2026): AbsruDisplayTrap.Start проверяет только наличие функций (поле читается внутри `pcall`), причина отключения хранится в `State.disabledReason` и пишется в `display_trap_load_init.txt`; в `display_trap_load.txt` добавлено `library=<тип>`. В `Init.lua` записи `*_load_init.txt` больше не требуют таблицу. Мок: библиотека — userdata, новый сценарий `nolib`; noflag/nolib/main/limit без FAIL, `VerifyPatch.ps1` зелёный. В игре не проверено.
+- Исправлено (05.12.2026): `AbsruDisplayTrap.Start` проверяет только наличие функций (поле читается внутри `pcall`), причина отключения хранится в `State.disabledReason` и пишется в `display_trap_load_init.txt`; в `display_trap_load.txt` добавлено `library=<тип>`. В `Init.lua` записи `*_load_init.txt` больше не требуют таблицу. Мок: библиотека — userdata, новый сценарий `nolib`; noflag/nolib/main/limit без FAIL, `VerifyPatch.ps1` зелёный. В игре не проверено.
