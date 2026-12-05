@@ -1,6 +1,8 @@
 # PreToolUse guard for the PowerShell tool.
 # Blocks commands that modify the installed game (D:\Games\..., D:\Game\..., steamapps, "Lord of Mysteries\"),
 # launch the patcher/installer/game, or force-push. Reading and copying FROM the game folder stays allowed.
+# Exception (AGENTS.md section 1, 05.12.2026): dev files the agent tunes itself may be written —
+# Saved\Mods\lua\absoluteru_dev.lua and anything under Saved\Mods\logs\. Keep $devAllow in sync with guard-game-edit.ps1.
 $ErrorActionPreference = 'Stop'
 
 function Deny([string]$reason) {
@@ -44,6 +46,18 @@ function Test-Game($elementAst) {
     return $false
 }
 
+$devAllow = '(?i)[\\/]Saved[\\/]+Mods[\\/]+(lua[\\/]+absoluteru_dev\.lua$|logs([\\/]|$))'
+
+# A write target in the game folder is allowed only if it is a literal dev path: no variables
+# (they cannot be resolved here), no '..', no wildcards reaching outside.
+function Test-GameWrite($elementAst) {
+    if (-not (Test-Game $elementAst)) { return $false }
+    $t = $elementAst.Extent.Text.Trim('"', "'")
+    $hasVar = @($elementAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.VariableExpressionAst] }, $true)).Count -gt 0
+    if (-not $hasVar -and $t -notmatch '\.\.' -and $t -match $devAllow -and $t -notmatch '[\r\n;|]') { return $false }
+    return $true
+}
+
 function Get-Text($elementAst) {
     if ($elementAst -is [System.Management.Automation.Language.StringConstantExpressionAst]) { return $elementAst.Value }
     if ($elementAst -is [System.Management.Automation.Language.ExpandableStringExpressionAst]) { return $elementAst.Value }
@@ -80,7 +94,7 @@ foreach ($c in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Lan
 
     # File-modifying cmdlets aimed at the game folder
     if ($leaf -match $writeVerbs) {
-        foreach ($a in $cargs) { if (Test-Game $a) { Deny "modifying the game folder is forbidden ($name $($a.Extent.Text))" } }
+        foreach ($a in $cargs) { if (Test-GameWrite $a) { Deny "modifying the game folder is forbidden ($name $($a.Extent.Text)); only Saved\Mods\lua\absoluteru_dev.lua and Saved\Mods\logs\ are allowed, as literal paths" } }
     }
     if ($leaf -match $copyVerbs) {
         # Copying FROM the game is allowed; only the destination matters.
@@ -90,7 +104,7 @@ foreach ($c in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Lan
             if ($a -is [System.Management.Automation.Language.CommandParameterAst]) {
                 if ($a.ParameterName -match '^(destination|dest|d)$') {
                     $val = if ($a.Argument) { $a.Argument } elseif ($i + 1 -lt $cargs.Count) { $cargs[$i + 1] } else { $null }
-                    if (Test-Game $val) { Deny "copying INTO the game folder is forbidden" }
+                    if (Test-GameWrite $val) { Deny "copying INTO the game folder is forbidden" }
                     if (-not $a.Argument) { $i++ }
                 } elseif ($a.ParameterName -match '^(path|literalpath|filter|include|exclude)$' -and -not $a.Argument) {
                     $i++
@@ -99,12 +113,12 @@ foreach ($c in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Lan
             }
             $positional += $a
         }
-        if ($positional.Count -ge 2 -and (Test-Game $positional[1])) { Deny "copying INTO the game folder is forbidden" }
+        if ($positional.Count -ge 2 -and (Test-GameWrite $positional[1])) { Deny "copying INTO the game folder is forbidden" }
     }
 
     # Redirection into the game folder (> / >>)
     foreach ($r in $c.Redirections) {
-        if ($r -is [System.Management.Automation.Language.FileRedirectionAst] -and (Test-Game $r.Location)) {
+        if ($r -is [System.Management.Automation.Language.FileRedirectionAst] -and (Test-GameWrite $r.Location)) {
             Deny "redirecting output into the game folder is forbidden"
         }
     }
@@ -115,10 +129,10 @@ foreach ($m in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Lan
     $member = $m.Member.Extent.Text.Trim('"', "'")
     $margs = @($m.Arguments)
     if ($member -match '^(Copy|Move)') {
-        if ($margs.Count -ge 2 -and (Test-Game $margs[1])) { Deny ".NET copy/move into the game folder is forbidden" }
-        if ($member -match '^Move' -and $margs.Count -ge 1 -and (Test-Game $margs[0])) { Deny ".NET move out of the game folder is forbidden" }
+        if ($margs.Count -ge 2 -and (Test-GameWrite $margs[1])) { Deny ".NET copy/move into the game folder is forbidden" }
+        if ($member -match '^Move' -and $margs.Count -ge 1 -and (Test-GameWrite $margs[0])) { Deny ".NET move out of the game folder is forbidden" }
     } elseif ($member -match '^(Write|Append|Delete|Create|Replace|SetAttributes|SetLastWriteTime|SetCreationTime|SetAccessControl|Encrypt|Decrypt|OpenWrite)|^Open$') {
-        foreach ($a in $margs) { if (Test-Game $a) { Deny ".NET write to the game folder is forbidden ($member)" } }
+        foreach ($a in $margs) { if (Test-GameWrite $a) { Deny ".NET write to the game folder is forbidden ($member)" } }
     }
 }
 

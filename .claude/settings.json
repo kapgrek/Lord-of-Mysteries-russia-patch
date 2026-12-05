@@ -1,5 +1,8 @@
 {
   "permissions": {
+    "additionalDirectories": [
+      "D:\\Games\\GMZZLauncher\\Game\\C7\\Saved\\Mods"
+    ],
     "allow": [
       "PowerShell(git status*)",
       "PowerShell(git diff*)",
@@ -23,8 +26,6 @@
       "PowerShell(tools\\ShardCompiler.exe*)"
     ],
     "deny": [
-      "Edit(//d/Games/**)",
-      "Edit(//d/Game/**)",
       "PowerShell(git push --force*)",
       "PowerShell(git push -f*)",
       "PowerShell(git push * --force*)",

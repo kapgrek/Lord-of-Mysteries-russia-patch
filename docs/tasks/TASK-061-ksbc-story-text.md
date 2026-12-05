@@ -1,0 +1,59 @@
+# TASK-061: сюжетный текст из таблиц KSBC не переведён (кат-сцены, диалоги, нижние пузыри)
+
+## Симптом
+Сессия 05.12.2026 (лог `C7.log` 16:20–16:59, диагностика `absru-s4-*`, патч 3.1.10-RU, билд игры 2356988). Квест в баре «Злой дракон» (пьяная Форс, потом разговор с Чаком). Реплики на экране целиком по-китайски, переведено только имя говорящего:
+- `Чак: 也不用担心酒钱，她是这里的老客户，下次我们会连本带利一起收取的。`
+- `Чак: 毕竟，你知道的，恶龙酒吧并不是普通的酒吧。`
+- `昔蘭尼加：“魔术师”小姐？！？` — здесь говорящий «昔蘭尼加» это **ник персонажа игрока** (диагностика видела его на экране выбора героя: `WBP_CreateRoleChooseItem/Text_RoleNameTitle` = «昔蘭尼加我們», «昔蘭尼加加»). Имена игроков не переводятся. Сама реплика «“魔术师”小姐？！？» тоже не найдена ни в одном источнике.
+
+Тот же класс в диагностике: нижний пузырь `GossipSystem.PlayBottomBubble.argument1.text` = `Себастьян……克莉丝汀……《调教的艺术》是谁的？谁还有这种爱好啊……找人问问吧！` (имя переведено фрагментом, остальное нет).
+
+## Первопричина (подтверждено)
+1. **Этих строк нет ни в одном нашем источнике.** Поиск подстрок `也不用担心酒钱`, `老客户`, `普通的酒吧`, `找人问问吧`, `这种爱好` дал 0 в `reference/stringdb_offline/2356988/stringdb.json` (все 39 модулей StringDB) и 0 во всех `source/translation_batches/*.json`. Перевести их рантайму нечем.
+2. **Почему TASK-060 этого не увидел:** он сверял только StringDB (`StringDB_CN_Data*.luac`). Сюжетные строки кат-сцен и части диалогов лежат прямо в таблицах данных `C7/Content/ScriptOPCode/Data/Excel/ksbc/TableData.ksbc` (52 МБ, зашифрован: ни одного читаемого CJK в файле). 40 842 строки ⚪ в отчёте TASK-060 — это как раз старый перевод такого текста (от CPDD), а нового или изменённого текста из KSBC мы никогда не выгружали целиком.
+3. **Откуда кат-сцена берёт реплику** (байткод игры, выгружен c7extract): `Gameplay/CinematicSystemV2/CutScene/MovieSceneCustomActionDialog.luac` → `Game.TableData.GetCutSceneDialogDataRow(DialogID)` → `GetFormatTalkText` → `Sequence_Panel` / `NPCSequence_Panel`. Диалоги DialogueV2 грузятся `DialogueLoader.luac` через `LoadKSBCAsset` с префиксом `Data.Config.Dialogue` (отдельные KSBC-ассеты, в списке файлов пака их нет).
+4. **Рантайм эти пути не переводит:**
+   - `GetCutSceneDialogDataRow` нет в `generatedRowRepairAllowlist` (`Init.lua:6924-6973`) и нет в `managerRowRepairTables` (`Init.lua:7092-7101`).
+   - Надписи `talkcontent` в `Sequence_Panel` пропускаются намеренно (`Init.lua:5518-5526`, печать по буквам, TASK-024). Args-хук `Sequence_Panel.ShowDialoguePanel` (`Init.lua:11054-11058`) переводит только то, что есть в шардах, а этих строк там нет.
+5. **Почему диагностика их не записала:** обход панели идёт при открытии и не больше `PanelWalksPerUid = 3` раз. В `Sequence_Panel` он поймал только заготовки макета (`占位文本…`, `vis=False`), живые субтитры появляются позже. `src=data` пишется только для хелперов из allowlist, а `GetCutSceneDialogDataRow` туда не входит. В 32 тыс. записей `absru-s3/s4-untranslated-*.jsonl` нет ни одной реплики Чака.
+6. Из лога: последний сюжетный диалог сессии — `NoCameraDialogueInstance [10038034]` в 16:57:10 (участники Actor1, Actor2), затем кат-сцена `SeqAssetID 1000514` (`/Game/Arts/Cinematics/SubPlot/JTXT/JHWR/JHWR`) в 16:58:30. Какая из них показала реплики Чака, по логу точно не установлено.
+
+**Почему не офлайн (проверено 05.12):** AES-ключ TASK-056 снимает шифрование контейнера IoStore, `TableData.ksbc` им и достали. Внутри файла второй слой — собственный формат NetEase: нет сигнатуры, энтропия 7,8–7,9 бит/байт по всему файлу. Его разбирает не Lua, а нативная функция движка: `Framework/Ksbc/KsbcMgr.luac` вызывает `ksbc_load` (плюс `ksbc_set_i18n_callback`, `ksbc_set_custom_userdata_callback`), и только потом поля доступны через `RawGetRow`/`GetData`. Офлайн это возможно только реверсом `ksbc_load` в exe игры — отдельная большая задача с неизвестным исходом. Дамп из игры использует родной декодер, поэтому выбран он. В `Framework/Ksbc/KsbcReader.luac` у игры есть свои помощники `ksbc2TableDeeply`, `dumpKsbcTable`, `ksbcpairs` — дамперу использовать их вместо своего обхода userdata.
+
+**Не установлено (нужна выгрузка из игры):** сколько всего таких строк, в каких именно таблицах они лежат (кроме `CutSceneDialogData`), лежит ли текст NoCamera-диалогов в `DialogueTalkData`/`NoCameraDialogueGossipData` или в ассетах `Data.Config.Dialogue.*`, откуда берётся текст `PlayBottomBubble`.
+
+## Второстепенное: английский и китайский в интерфейсе (из той же диагностики, `vis=True`)
+- **Не переводится, это игроки:** ники, названия клубов (`破晓`, `晓`, `浮`…), комментарии и «Моменты» игроков, подписи профиля, чат набора групп. Ничего не делать.
+- **Английский, кандидаты в перевод** (через `StringDbGaps.ps1 -EmitList`): `POTION RECIPE`, `LORD OF MYSTERIOUS`, `LORD OF MYSTERIES`, `THEFOOL`/`HE FOOl` (декоративные подписи; решить, переводить ли), `Plot Overview`, `Punctuation Filter`, `One-Click Assist`, `Home Coin`, `Reward Preview`, `You haven't joined a Family.`, `Mother Tree of Desire.` (`WBP_Sequence_BottomText/small_lua`), строки `SequencePromotion_Explain_Panel/Text_Content` (`insight and imagination`, …).
+- **Китайский в интерфейсе:** `HUD_Panel/Text_Object_lua` «愚者牌», `NewMap_Panel/Load` «地图加载中», `Comment_Panel/WBP_FirstBigText` «留言——», `AutoChess_Hud_Panel/Text_Title` «莫什·哈顿».
+
+## План
+
+### Этап 1 — выгрузка текста KSBC из игры (dev-only, код)
+1. Новый модуль `AbsruKsbcDump.lua` (рядом с `AbsruDiagnostics.lua`), флаг `KsbcTextDump = true` в `absoluteru_dev.lua`. В обычном режиме не грузится и ничего не делает.
+2. Источник списка таблиц: сначала проба — можно ли перечислить `Game.KsbcMgr.entry` (`pairs` в `pcall`, тип, число ключей). Если нельзя — список из 1346 имён таблиц по файлам `Data/Excel/Annotation/Anno_*.luac` (взять из `D:\gameDev\c7extract\out\all_files.txt`, положить в модуль или в `source/ksbc/table_names.json`). В выгрузку записать, какой способ сработал.
+3. Для каждой таблицы `Game.TableDataManager:GetData(name)` (в `pcall`), обход строк **порциями по кадрам** с бюджетом (как `FrameBudgetMs`, ≤ 2 мс): рекурсивно по полям (глубина ≤ 4), собирать строковые значения с CJK (`[\228-\233][\128-\191][\128-\191]`). Писать `{table, row, field, text}` без дублей текста внутри таблицы.
+4. Ассеты диалогов: проба перечисления ключей `Data.Config.Dialogue.*` в `KsbcMgr.entry`. Если перечислить нельзя — обёртка `DialogueLoader` (тот же `LoadKSBCAsset`), которая при каждой загрузке диалога записывает CJK-строки ассета вместе с ID диалога (так набираются хотя бы сыгранные диалоги).
+5. Вывод только файлами через `SaveStringContentToFile` в `Saved/Mods/logs/ksbc/`: `ksbc_text-NNN.jsonl` частями, `ksbc_progress.txt` (возобновление после перезапуска), `ksbc_done.txt` со сводкой (таблиц, строк, CJK-строк, ошибок). Никакого `io.open`, никаких путей разработчика, никакого синхронного обхода всех таблиц в одном кадре (LESSONS, TASK-005). `report()` на верхнем уровне Init не работает (память: Init load-time) — запуск по своему таймеру после входа в мир, как у ModelProbe/KeyRead.
+6. Мок-прогон на `temp/luacheck/LuaRun.exe` (LuaJIT из OBS): поддельный `TableDataManager` с 3 таблицами, проверка порционности, возобновления и формата. `tools/VerifyPatch.ps1` зелёный. Раздел в `docs/DIAGNOSTICS.md` (как включить, где файлы, как выключить).
+7. `tools/KsbcTextAudit.ps1`: копирует `logs/ksbc/` ИЗ игры в `reference/ksbc_dump/<билд>/`, сверяет тексты с батчами той же семантикой, что `StringDbOffline.ps1` (точно / `\r\n` / обрезка / без обёртки тегов / пунктуация; близость ≥ 0.85 как 🟠), пишет `summary.json`, `REPORT.md` по таблицам и `groups/red.json`. Режим `-Emit <батч>` — новые строки в батч `{id, source_cn, ref_en:"", target_ru:""}`.
+8. Коммит. Релиз не нужен: модуль dev-only, пользователю нужен только zip данных или ручная копия файла (решить в чате исполнения, как доставить модуль в игру; сам агент в папку игры не пишет).
+
+### Этап 2 — после выгрузки (отдельный аналитический проход по `REPORT.md`)
+1. Перевод красных строк — отдельный чат `/translate-pack` по пачкам (не в чате кода).
+2. Рантайм: добавить хелперы таблиц, где нашёлся сюжетный текст, в `generatedRowRepairAllowlist` (минимум `GetCutSceneDialogDataRow`; остальные — по `REPORT.md`, не на удачу) или в `managerRowRepairTables`, если строки идут мимо `Data.Excel.TableData`. Перевод на уровне строки таблицы, до печати по буквам, поэтому исключение `talkcontent` в `Init.lua:5518` не трогать.
+3. Для ассетов диалогов — ремонт при загрузке в обёртке `DialogueLoader` по точному ключу шарда.
+4. Английский и китайский интерфейс из раздела выше — `-EmitList`, одной небольшой пачкой.
+
+## Проверка
+- Автоматическая: мок-прогон дампера (п. 1.6), `VerifyPatch.ps1`, после этапа 2 — `VerifyBatch.ps1`, `ShardCompiler.exe`.
+- Чек-лист для пользователя (этап 1):
+  1. В `Saved\Mods\lua\absoluteru_dev.lua` добавить `KsbcTextDump = true`, остальное как сейчас.
+  2. Войти в мир и постоять 5–15 минут (обход идёт в фоне, игра не должна подлагивать заметно).
+  3. Должны появиться `Saved\Mods\logs\ksbc\ksbc_text-001.jsonl` и, в конце, `ksbc_done.txt`. Если `ksbc_done.txt` нет — перезайти, обход продолжится по `ksbc_progress.txt`.
+  4. В `C7.log` строк с ошибками `AbsruKsbc` быть не должно.
+  5. Агент сразу после этого проверяет, что файлы появились (`tools/KsbcTextAudit.ps1`), и ищет в выгрузке `连本带利` — реплика Чака обязана там быть. Если её нет — значит, текст в ассете диалога, а не в таблице, и нужен п. 1.4.
+- Чек-лист (этап 2): пройти любую кат-сцену с репликами (или «Обзор истории»): реплики и имена на русском. Квест в баре: «Чак: Не беспокойтесь о выпивке…».
+
+## Промпт для чата исполнения
+> Выполни этап 1 из `docs/tasks/TASK-061-ksbc-story-text.md`: dev-only дампер текста таблиц KSBC `AbsruKsbcDump.lua` (флаг `KsbcTextDump`), пробы перечисления `Game.KsbcMgr.entry` и ассетов `Data.Config.Dialogue.*`, порционный обход с бюджетом кадра, вывод файлами через `SaveStringContentToFile` в `Saved/Mods/logs/ksbc/` с возобновлением, мок-прогон на `temp/luacheck/LuaRun.exe`, `VerifyPatch.ps1`, раздел в `docs/DIAGNOSTICS.md`, и `tools/KsbcTextAudit.ps1` (копирование из игры в `reference/ksbc_dump/<билд>/`, сверка с батчами по семантике `StringDbOffline.ps1`, `REPORT.md`, `-Emit`). Список имён таблиц — из `D:\gameDev\c7extract\out\all_files.txt` (файлы `Data/Excel/Annotation/Anno_*.luac`, 1346 шт.). Рантайм-перевод и сам перевод строк (этап 2) не делать. Папку игры только читать; в конце дать пользователю чек-лист из раздела «Проверка» и закоммитить.

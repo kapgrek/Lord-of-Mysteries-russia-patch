@@ -12,7 +12,7 @@
 |---|---|
 | Модуль | `patch_payload/Saved/Mods/lua/mods/cpdd_runtime_fixes/AbsruDiagnostics.lua` (в пакете, но загружается только при файле флагов; в `manifest.lua` его нет) |
 | Точки вызова | `Init.lua`: чтение флагов (строки 2–12), запуск модуля после `local runtimeFixes = {}` (~1409), `Attach` после `walkWidgetDescendants` (~2163), вставки `runtimeFixes.diagWrap(...)` / `runtimeFixes.Diag` из TASK-005 §4 |
-| Файл флагов (в игре) | `…\C7\Saved\Mods\lua\absoluteru_dev.lua` — в пакете его нет, установщик его не создаёт и не удаляет |
+| Файл флагов (в игре) | `…\C7\Saved\Mods\lua\absoluteru_dev.lua` — в пакете его нет, установщик его не создаёт и не удаляет. Агент может править его сам (и чистить `Saved\Mods\logs\`), AGENTS.md §1 |
 | Данные (в игре) | `…\C7\Saved\Mods\logs\absru-s<слот>-*` (или `…\Saved\Mods\absru-s<слот>-*`, если папку `logs` создать не удалось; видно по `dir=` в маркере) |
 | Сбор и отчёты | `tools/CollectDiagLogs.ps1` → `reference/logs/<yyyy-MM-dd_HHmm>/report/` |
 
