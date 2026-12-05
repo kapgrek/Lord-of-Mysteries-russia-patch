@@ -1687,6 +1687,41 @@ if Loader.DevFlags then
             end)
         end
     end
+
+    -- TASK-061 1b: DisplayTrap = true in absoluteru_dev.lua. Dev-only trap on display methods
+    -- (bubbles, Sequence/NPCSequence/Dialogue panels), dialogue starts, server hotfix and the
+    -- talkcontent skip branch: writes CJK that reaches the screen, with ids and Lua stack, to
+    -- logs/display/. Log not up here -> load outcome goes to a file.
+    do
+        local df = Loader.DevFlags
+        local flag = type(df) == "table" and df.DisplayTrap
+        if flag then
+            local okTrap, trap = pcall(require, "mods.cpdd_runtime_fixes.AbsruDisplayTrap")
+            local trapStarted, trapErr = false, trap
+            if okTrap and type(trap) == "table" then
+                trapStarted, trapErr = pcall(trap.Start, Loader, runtimeFixes, VERSION)
+            end
+            local outcome = "flag=" .. tostring(flag)
+                .. " requireOk=" .. tostring(okTrap) .. " type=" .. type(trap)
+                .. " startOk=" .. tostring(trapStarted) .. " ret=" .. tostring(trapErr)
+            if trapStarted and trapErr == true then
+                runtimeFixes.DisplayTrap = trap
+            else
+                outcome = outcome .. " (unavailable)"
+            end
+            pcall(function()
+                local root = type(Loader) == "table" and Loader.Root or nil
+                local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
+                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                    and type(root) == "string" and root ~= "" then
+                    local base = (root:gsub("(.)//+", "%1/"))
+                    pcall(lib.SaveStringContentToFile,
+                        "[AbsruDisplayTrap] trap load " .. outcome .. "\n",
+                        base .. "logs/display/display_trap_load_init.txt")
+                end
+            end)
+        end
+    end
 end
 
 -- Release logs keep failures and one startup summary. Routine install,
@@ -2583,6 +2618,8 @@ local function lookupGeminiText(value)
     geminiTextCache.Lookups[value] = translated ~= nil and translated or false
     return translated
 end
+-- TASK-061 1b: the dev-only DisplayTrap reports inShards with the same lookup.
+runtimeFixes.lookupGeminiText = lookupGeminiText
 
 runtimeFixes.hasCyrillic = function(str)
     return type(str) == "string" and str:find("[\208-\209][\128-\191]") ~= nil
@@ -5557,6 +5594,10 @@ local function translateTextWidget(widget, discoveryContext)
         npcTalkExact = runtimeFixes.npcTalkExactText(widget, currentText)
     end
     if (wName:find("talkcontent") and npcTalkExact == nil) or isEscLocked or (ESC_MENU_LOCKED and wName:find("menubtn")) then
+        -- TASK-061 1b (dev-only DisplayTrap): CJK of a typed line that has no shard key.
+        if runtimeFixes.DisplayTrap and currentText ~= nil and wName:find("talkcontent") then
+            pcall(runtimeFixes.DisplayTrap.NoteTalkSkip, widget, currentText)
+        end
         noteSkip(wName:find("talkcontent") and "talkcontent" or "esc")
         return 0
     end
@@ -12939,6 +12980,7 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.TocDump then runtimeFixes.TocDump.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.MeshDump then runtimeFixes.MeshDump.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.KsbcDump then runtimeFixes.KsbcDump.OnPanelOpen(self) end
+                if methodName == "Open" and runtimeFixes.DisplayTrap then runtimeFixes.DisplayTrap.OnPanelOpen(self) end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end
