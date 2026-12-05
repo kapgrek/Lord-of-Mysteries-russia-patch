@@ -81,3 +81,5 @@
 - Карточка снаряжения с «装配后获得【X】羁绊»: текст «дает резонанс «X»», имя совпадает с подписью на панели.
 - Выбор таланта (`AutoChess_Talent_Panel`): карточка «…за каждые 5 выигранных раундов…» на русском.
 - `Saved/Mods/logs/absru-s*-untranslated-*.jsonl` новой сессии: нет строк с `TalentCard_Item … RichText_Description` и CJK.
+
+> **Обновление 2026-12-05 (TASK-062):** по решению пользователя канон 窥秘人 — **«Жрец Тайн»** (написание Citrus Team), «Тайновидец» перенесён в orbidden (source/glossary/autochess_fetters.json).

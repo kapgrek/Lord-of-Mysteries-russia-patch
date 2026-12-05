@@ -17,7 +17,7 @@ return {
     ["I'm not trying to argue about right or wrong; I'm trying to confirm that I am right."] = "Я не спорить о правоте хочу, а убедиться, что прав именно я.",
     ["Feed imprisonment effect is temporary"] = "Эффект ограничения корма носит временный характер.",
     ["Viewpoint 2 looking at the lake"] = "Взгляд в сторону смотровой площадки озера 2.",
-    ["Mystery Pryer"] = "Тайновидец",
+    ["Mystery Pryer"] = "Жрец Тайн",
     ["Nighthawk Member Spawn Buff 3"] = "Усиление появления членов Ночного Ястреба 3",
     ["You know my master?"] = "Ты знаешь моего хозяина?",
     ["One-Stroke Start Point Initial State"] = "Начальная точка одного хода. Исходное состояние.",
