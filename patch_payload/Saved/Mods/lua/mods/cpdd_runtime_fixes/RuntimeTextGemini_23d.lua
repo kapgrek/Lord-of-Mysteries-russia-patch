@@ -284,8 +284,11 @@ return {
     ["白银城垒甲神话-2格敌人动态计数"] = "City of Silver Bastion Armor Mythical-2 Tile Enemy Dynamic Count",
     ["终末猎杀-草丛01合并隐匿03（含5块原范围）"] = "End-of-Days Hunt - Bush 01 Combined Concealment 03 (includes 5 original areas)",
     ["终末猎杀-草丛18逐簇隐匿07"] = "Final Hunt - Bush 18 Cluster-by-Cluster Concealment 07",
+    ["Opening this grants <Highlight>Pure Beyonder material x20</>."] = "При открытии вы получите <Highlight>очищенная необыкновенная материя ×20</>.",
+    ["{{player.name}} has initiated a <Chat_Highlight> divine descent ritual </> at Saint Selena Cathedral in Tingen, praying for the gaze and grace of The Fool. Go and assist, and perhaps you too will have a chance to receive His blessing. <HyperLink stylename=\"Chat_Hyperlink\" u=\"luxuryNavigationWithAward={{eventMessageParams.worldID}},444460680,{{eventMessageParams.expireTime}}\">[Go to assist]</>"] = "{{player.name}} начал(а) <Chat_Highlight>ритуал божественного нисхождения</> в Соборе Святой Селены в Тингене, молясь о взоре и милости господина Шута. Отправляйтесь на помощь — возможно, у вас тоже будет шанс получить Его благословение. <HyperLink stylename=\"Chat_Hyperlink\" u=\"luxuryNavigationWithAward={{eventMessageParams.worldID}},444460680,{{eventMessageParams.expireTime}}\">[Отправиться на помощь]</>",
     ["解锁所有系统，加buff获取对应等级PVP向属性，达到99级"] = "Открыть все системы, добавить бафф PvP-характеристик нужного уровня, достичь 99 уровня",
     ["需要挑战者迅速处理<Disable>藤蔓</>，在丰饶吐息来临前碰触绿色光团。"] = "Испытуемым нужно быстро расправиться с <Disable>лозами</> и коснуться зелёных световых сгустков до наступления Дыхания изобилия.",
+    ["Demoness Sect 8-person Armor Break"] = "Секта Демониц: 8 человек, прорыв защиты",
     ["收集%d/50个异象之物。"] = "Соберите %d/50 объектов феномена.",
     ["“而现在，那枚镜子中，只残存她的痛苦、绝望、扭曲、疯狂、恐惧和憎恨……”"] = "«А теперь в том зеркале остались лишь её боль, отчаяние, искажение, безумие, страх и ненависть...»",
 }

@@ -252,6 +252,8 @@ return {
     ["阿斯塔！"] = "Аста!",
     ["米尔贡根-王庭之盾-随机分buff-2个坦克（退化坦克，再退化DPS）：第2层"] = "Milgongen-Shield of the Royal Court-Random buff distribution-2 Tanks (Degrade Tank, then degrade DPS): Layer 2",
     ["终末猎杀-草丛21逐簇隐匿06"] = "Final Hunt - Bush 21 Cluster-by-Cluster Concealment 06",
+    ["What to do if disconnected in Fighting Evil"] = "Что делать, если в «Битве со злом» пропало соединение?",
+    ["Roselle summons three air walls to divide the arena. The three areas are not connected to each other, but one can travel between any two areas through specific Portals. <Disable>Each time, a group of Beyonders is allowed to swap positions</>. Each Portal has a 13-second Cooldown after each swap, during which it cannot be used again."] = "Розель призывает три воздушные стены, разделяющие площадку на три несвязанные области. Между каждыми двумя областями можно перейти через особый портал, <Disable>каждый раз позволяя поменяться местами одной группе Потусторонних</>. После каждой смены мест у портала откат 13 сек., в течение которого пройти через него снова нельзя.",
     ["Osman"] = "Осман",
     ["状态冲突所处状态列表:"] = "Список конфликтующих государств:",
     ["父亲六年前去世了，今年……本来是他们第五十年的纪念日。"] = "Отец умер шесть лет назад, и в этом году... должно было быть их пятидесятилетие.",

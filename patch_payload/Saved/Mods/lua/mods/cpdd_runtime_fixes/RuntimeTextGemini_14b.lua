@@ -262,6 +262,7 @@ return {
     ["为自身和附近友方恢复生命并提供攻防增益。"] = "Восстанавливает здоровье себе и союзникам рядом, усиливает их атаку и защиту.",
     ["Special Lucky Bag+"] = "Особый мешочек удачи+",
     ["A wrathful combo slash; gain a Shield after it ends."] = "Серия гневных ударов, после неё — щит.",
+    ["Obtain <Highlight>Sunshine Headpiece</> after use\nDuplicate acquisitions will be automatically dismantled into 100 Bound Gold Pounds"] = "После использования вы получите <Highlight>наголовное украшение «Солнце светит на всех»</>\nПри повторном получении предмет автоматически распадётся на 100 привязанных Золотых фунтов",
     ["古堡环路"] = "Круг древнего замка",
     ["Social Popularity Shop"] = "Магазин социальной популярности",
     ["个人主页举报"] = "Жалоба на личную страницу",

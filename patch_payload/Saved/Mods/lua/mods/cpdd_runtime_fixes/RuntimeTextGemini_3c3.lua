@@ -292,6 +292,8 @@ return {
     ["Hidden Space Before Dawn - Death Knell Weapon Rapid Fire 3 Buff"] = "Тайное пространство «Перед рассветом» — бафф «Скорострельность 3» оружия «Похоронный звон»",
     ["Witch Badge Attack"] = "Атака значка Демоницы",
     ["终末猎杀-草丛04逐簇隐匿11"] = "Final Hunt - Bush 04 Cluster Concealment 11",
+    ["Happy Fighting Evil"] = "Весёлая битва со злом",
+    ["Can a Fighting Evil straight include 2s and Jokers?"] = "Можно ли в «Битве со злом» добавлять в последовательность двойки и джокеров?",
     ["持有<img id=\"2000046\" width=\"40\" height=\"40\"/><Highlight>%s</>可进行对局"] = "Для игры нужно иметь <img id=\"2000046\" width=\"40\" height=\"40\"/><Highlight>%s</>",
     ["神弃10标记buff"] = "Бафф метки «Покинутых богами» 10",
     ["Нажмите здесь, чтобы просмотреть формулу <Highlight>Potion </>."] = "Нажмите здесь, чтобы просмотреть формулу <Highlight>зелья </>.",

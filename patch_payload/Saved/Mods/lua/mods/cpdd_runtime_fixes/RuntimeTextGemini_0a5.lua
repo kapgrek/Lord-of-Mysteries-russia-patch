@@ -250,6 +250,7 @@ return {
     ["灰雾之上，搭子入座！邀请新朋友，共同体验愚者棋局，赢取丰厚奖励！"] = "Над серым туманом — занимайте места! Пригласите новых друзей сыграть вместе в «Гамбит Шута» и получите щедрые награды!",
     ["Launch three waves of Spirit World Bombardment, dealing a total of {*d,F1690001,atkMin,4.33} Attack damage. The second wave applies a <HighLight>4</>-second Grievous Injury Burn, causing enemies to lose <HighLight>1%</> of their maximum health per second, and reducing incoming healing effects by <HighLight>33%</>."] = "Обрушивает три волны удара Мира духов, в сумме {*d,F1690001,atkMin,4.33} ед. урона от атаки. Вторая волна накладывает на <HighLight>4</> сек. Тяжёлое ранение и Горение: враг теряет <HighLight>1%</> макс. здоровья в секунду, получаемое исцеление снижено на <HighLight>33%</>.",
     ["Blood Moon Hunt"] = "Охота кровавой луны",
+    ["Reduces the Defense of all enemies at the start of battle. Higher Resonance can Charm enemy pieces to join our side."] = "В начале боя снижает защиту всех врагов. Более высокий резонанс позволяет очаровывать вражеские фигуры и переманивать их к себе.",
     ["Refresh the shop 300 times in total"] = "Обновить магазин 300 раз в общей сложности",
     ["Mary's projection"] = "Проекция Мэри",
     ["魔女教派4人破防"] = "4 участника Культа Демониц совершили прорыв защиты",

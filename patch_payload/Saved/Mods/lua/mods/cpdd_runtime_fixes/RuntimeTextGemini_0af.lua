@@ -247,6 +247,7 @@ return {
     ["I'm planning to make a classic sign, da-da-da-da! 'The wind that misses you has finally blown to the Tarot Club', how about that?"] = "Я планирую сделать классическую вывеску, та-да-да-да! «Ветер, что скучал по тебе, наконец подул к Таро-клубу», как вам такое?",
     ["[Marionette Skill] Worm of Star - Nebula Slash - Full Tier Charged Version"] = "[Навык Марионетки] Звёздный Червь — Рассечение Туманности — Полностью заряженная версия",
     ["Two Beyonders gather! A secret path will be formed in front of you!"] = "Два Потусторонних встретились! Перед вами откроется тайная тропа!",
+    ["Open to randomly obtain one piece of <Highlight>item level 64</> or <Highlight>65</> <Highlight>Adventure-leaning</> orange or gold quality Equipment, Beyonder material, aggregation factor, or bound soli. There is a certain probability of obtaining 1 gray fog dust (used to upgrade Adventure brooches of item level 64 or higher to Mythical quality). You can obtain up to 3 per week, and unobtained quantities can be carried over to the next week."] = "При открытии случайным образом дарует предмет оранжевого или золотого качества <Highlight>64-го ур. экипировки</> или <Highlight>65-го ур. экипировки</> <Highlight>для приключений</>, потусторонние материалы, факторы полимеризации или связанные соли. С некоторой вероятностью можно получить 1 шт. пыли Серого Тумана (используется для улучшения брошей приключения 64-го ур. снаряжения и выше до мифического качества). В неделю можно получить не более 3 шт., неполученное количество переносится на следующую неделю.",
     ["Reach Acquainted level of favor with Roselle"] = "Достичь уровня «Знакомство» в отношениях с Розелем",
     ["两个人之间连接着一条河水般的支流，这也许代表他们互换了身份和命运？"] = "Двух людей соединяет рукав, подобный речному притоку. Возможно, это значит, что они обменялись личностями и судьбами?",
     ["She is off today and should be at home. I will take you there."] = "Сегодня у неё выходной, должна быть дома. Я провожу вас.",
@@ -271,4 +272,5 @@ return {
     ["%s已加入牌桌"] = "%s садится за стол",
     ["最大生命+1200、攻击+300、技能增强+60、破防+144、穿刺+144、暴击+96"] = "Макс. здоровье +1200, атака +300, усиление навыков +60, прорыв защиты +144, пронзание +144, крит +96",
     ["Мастер боя III"] = "Мастер боя III",
+    ["Tarot Club Leonard Mitchell Tarot 10"] = "Таро: Леонард Митчелл, Таро 10",
 }

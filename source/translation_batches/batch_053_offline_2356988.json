@@ -176,7 +176,7 @@
   {
     "id": "152533",
     "source_cn": "—技能_幻影_重剑_南北_逆时针",
-    "ref_en": "",
+    "ref_en": "—Skill_Phantom_Greatsword_North-South_Counterclockwise",
     "target_ru": "—Навык_Фантом_Двуручный меч_Север-юг_Против часовой"
   },
   {
@@ -188,13 +188,13 @@
   {
     "id": "152535",
     "source_cn": "1非凡词条恩赐及以下不进行确认",
-    "ref_en": "",
+    "ref_en": "Do not confirm for blessings with 1 Beyonder Affixes or fewer",
     "target_ru": "Не подтверждайте получение благословений с 1 аффиксом Потусторонний или меньше."
   },
   {
     "id": "152536",
     "source_cn": "4非凡词条恩赐及以下不进行确认",
-    "ref_en": "",
+    "ref_en": "Do not confirm for blessings with 4 Beyonder Affixes or fewer",
     "target_ru": "Не подтверждайте получение благословений с 4 аффиксами Потусторонний или меньше."
   },
   {

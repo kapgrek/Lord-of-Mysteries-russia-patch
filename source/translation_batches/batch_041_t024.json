@@ -2,13 +2,13 @@
   {
     "id": "140055",
     "source_cn": "<HighLight>上阵人数上限+2</>，但棋手<HighLight>最大生命值降低50点</>。",
-    "ref_en": "",
+    "ref_en": "<HighLight>Deployment limit +2</>, but <HighLight>maximum player Health is reduced by 50</>.",
     "target_ru": "<HighLight>Лимит фигур на поле +2</>, но <HighLight>макс. ОЗ игрока снижается на 50 ед.</>."
   },
   {
     "id": "140056",
     "source_cn": "获得<HighLight>1个弗莱</>。每场战斗中<HighLight>首名敌人阵亡</>时，所有血刃回复<HighLight>12%最大生命值</>。",
-    "ref_en": "",
+    "ref_en": "Gain <HighLight>1 Frye</>. When the <HighLight>first enemy dies</> each battle, all Bloodblade units restore <HighLight>12% of maximum Health</>.",
     "target_ru": "Вы получаете <HighLight>1 Фрая</>. Когда в каждом бою <HighLight>погибает первый враг</>, все Кровавые клинки восстанавливают <HighLight>12% макс. ОЗ</>."
   },
   {
@@ -38,19 +38,19 @@
   {
     "id": "140061",
     "source_cn": "<Highlight>工艺：</>深红丝绒・华美纱摆・宫廷华服",
-    "ref_en": "",
+    "ref_en": "<Highlight>Craft:</> Crimson Velvet · Magnificent Train · Court Gown",
     "target_ru": "<Highlight>Материал:</> Тёмно-красный бархат · Роскошный шлейф из газа · Придворное платье"
   },
   {
     "id": "140062",
     "source_cn": "<Highlight>工艺：</>华美纱摆・宫廷华服",
-    "ref_en": "",
+    "ref_en": "<Highlight>Craft:</> Gorgeous Drape - Court Gown",
     "target_ru": "<Highlight>Материал:</> Роскошный шлейф из газа · Придворное платье"
   },
   {
     "id": "140063",
     "source_cn": "<Highlight>工艺：</>丰饶之木・银枝蔓生",
-    "ref_en": "",
+    "ref_en": "<Highlight>Craft:</> Tree of Abundance - Silver Branch Overgrowth",
     "target_ru": "<Highlight>Материал:</> Дерево изобилия · Разрастание серебряных ветвей"
   },
   {
@@ -68,7 +68,7 @@
   {
     "id": "140066",
     "source_cn": "使用后获得<Highlight>全境雍容套装</>\n也可兑换为<Highlight>2</>张神眷牌",
-    "ref_en": "",
+    "ref_en": "Use to obtain <Highlight>All-Encompassing Elegance Outfit</>\nCan also be exchanged for <Highlight>2</> God-Favored Cards",
     "target_ru": "После использования вы получите <Highlight>комплект «Царственное изящество»</>\nЕго также можно обменять на <Highlight>2</> Карты Божьей милости"
   },
   {
@@ -116,7 +116,7 @@
   {
     "id": "140074",
     "source_cn": "发射两枚机械眼弹，各造成<HighLight>265%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Fires two mechanical eye projectiles, each dealing <HighLight>265%</> Attack damage.",
     "target_ru": "Выпускает два механических глаза-снаряда, каждый наносит <HighLight>265%</> урона от атаки."
   },
   {
@@ -134,25 +134,25 @@
   {
     "id": "140077",
     "source_cn": "使用后获得武器外观：<Highlight>机械革命</>\n也可兑换为<Highlight>1</>张神眷牌",
-    "ref_en": "",
+    "ref_en": "Obtain weapon appearance after use: <Highlight>Mechanical Revolution</>\nCan also be exchanged for <Highlight>1</> God's Favor Card",
     "target_ru": "После использования вы получите внешний вид оружия: <Highlight>Механическая революция</>\nЕго также можно обменять на <Highlight>1</> Карту Божьей милости"
   },
   {
     "id": "140078",
     "source_cn": "集齐15个可以获得秘偶星之虫·咏，也可用于秘偶星之虫·咏的培养。",
-    "ref_en": "",
+    "ref_en": "Collect 15 to obtain the marionette Worm of Star: Chant; they can also be used to upgrade the marionette Worm of Star: Chant.",
     "target_ru": "Соберите 15, чтобы получить марионетку «Звёздный червь · Напев»; также используется для её развития."
   },
   {
     "id": "140079",
     "source_cn": "集齐15个可以获得秘偶空想异怪，也可用于秘偶空想异怪的培养。",
-    "ref_en": "",
+    "ref_en": "Collect 15 to obtain the marionette Imaginary Creature; they can also be used to upgrade the marionette Imaginary Creature.",
     "target_ru": "Соберите 15, чтобы получить марионетку «Воображаемый монстр»; также используется для её развития."
   },
   {
     "id": "140080",
     "source_cn": "对<HighLight>3</>格内当前目标发射齿轮光束，造成<HighLight>365%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Fires a gear beam at the current target within <HighLight>3</> grids, dealing <HighLight>365%</> Attack damage.",
     "target_ru": "Выпускает шестерёнчатый луч в текущую цель в пределах <HighLight>3</> клеток, нанося <HighLight>365%</> урона от атаки."
   },
   {
@@ -164,25 +164,25 @@
   {
     "id": "140082",
     "source_cn": "集齐15个可以获得秘偶重斧骑士，也可用于秘偶重斧骑士的培养。",
-    "ref_en": "",
+    "ref_en": "Collect 15 to obtain the marionette Heavy Axe Knight; they can also be used to upgrade the marionette Heavy Axe Knight.",
     "target_ru": "Соберите 15, чтобы получить марионетку «Рыцарь с тяжёлым топором»; также используется для её развития."
   },
   {
     "id": "140083",
     "source_cn": "集齐15个可以获得秘偶气泡豚，也可用于秘偶气泡豚的培养。",
-    "ref_en": "",
+    "ref_en": "Collect 15 to obtain the marionette Bubble Puffer; they can also be used to upgrade the marionette Bubble Puffer.",
     "target_ru": "Соберите 15, чтобы получить марионетку «Пузырчатый фугу»; также используется для её развития."
   },
   {
     "id": "140084",
     "source_cn": "集齐15个可以获得秘偶星之虫·斩，也可用于秘偶星之虫·斩的培养。",
-    "ref_en": "",
+    "ref_en": "Collect 15 to obtain the marionette Worm of Star: Slash; they can also be used to upgrade the marionette Worm of Star: Slash.",
     "target_ru": "Соберите 15, чтобы получить марионетку «Звёздный червь · Рассечение»; также используется для её развития."
   },
   {
     "id": "140085",
     "source_cn": "集齐15个可以获得秘偶星之虫·术，也可用于秘偶星之虫·术的培养。",
-    "ref_en": "",
+    "ref_en": "Collect 15 to obtain the marionette Worm of Star: Art; they can also be used to upgrade the marionette Worm of Star: Art.",
     "target_ru": "Соберите 15, чтобы получить марионетку «Звёздный червь · Искусство»; также используется для её развития."
   }
 ]

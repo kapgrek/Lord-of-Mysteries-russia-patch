@@ -300,6 +300,7 @@ return {
     ["阿斯塔，你有没有感觉哪里异常？"] = "Аста, ты не чувствуешь ничего необычного?",
     ["普通-苹果骑士-冲锋光环"] = "Normal - Apple Knight - Charge Aura",
     ["休闲牌局"] = "Обычная партия",
+    ["A beam of light shone in from the ceiling, and a little girl of similar age flew over like an Angel, handing him an apple that \"Mother\" had asked her to bring.\nThe little viscount tried hard to take a small bite of the bright red apple; he had to get better quickly, had to... get... better..."] = "Луч света упал с потолка, и девочка его возраста, словно ангел, прилетела и подарила ему яблоко. Его передала «мама».\nЮный виконт с трудом откусил маленький кусочек алого яблока. Он обязательно должен скорее выздороветь, скорее… попра… виться…",
     ["牌圣！"] = "Карточный святой!",
     ["战法6专属装备属性"] = "Характеристики эксклюзивной экипировки «Боевое искусство 6»",
     ["塔罗·休·迪尔查·塔罗10"] = "Таро: Сио Дереча, Таро 10",

@@ -277,6 +277,7 @@ return {
     ["棋逢挚友"] = "Партия с близким другом",
     ["艾玛：谢、谢谢你……我还以为我要……"] = "Эмма: С-спасибо вам... Я уже думала, что...",
     ["蚀甲装置"] = "Устройство разъедания брони",
+    ["{{player.name}}'s divine descent ritual has received the grace of The Fool—<Chat_Highlight> True Knowledge of Holy Light </>! Praise Him! <HyperLink stylename=\"Chat_Hyperlink\" u=\"luxuryNavigationWithAward={{eventMessageParams.worldID}},444460680,{{eventMessageParams.expireTime}}\">[Go to praise]</>"] = "Ритуал божественного нисхождения {{player.name}} получил милость господина Шута — <Chat_Highlight>Истинное знание Святого света</>! Славьте Его! <HyperLink stylename=\"Chat_Hyperlink\" u=\"luxuryNavigationWithAward={{eventMessageParams.worldID}},444460680,{{eventMessageParams.expireTime}}\">[Отправиться славить]</>",
     ["源流之核"] = "Ядро истока",
     ["Maru"] = "Мару",
     ["变异乌鸦"] = "Мутировавший ворон",

@@ -335,6 +335,8 @@ return {
     ["舞蹈"] = "Танец",
     ["隐秘空间破晓之前-丧钟武器普攻buff"] = "Тайное пространство «Перед рассветом» — бафф обычной атаки оружия «Похоронный звон»",
     ["莱昂纳多·迪卡普里奥"] = "Леонардо ДиКаприо",
+    ["Obtain [Steam Era] series Equipment.\n\n[Steam Era] (4): The probability of [Steam Era] pieces in the Chamber of Commerce becomes [Special Selection · Steam Era].\n<HighLight>[Special Selection · Steam Era]</>: Provides an additional 1 stack of [Steam Era] Resonance. A maximum of 2 [Special Selection] pieces can exist at the same time."] = "Даёт снаряжение серии 【Эпоха пара】.\n\n【Эпоха пара】(4): шанс появления фигур 【Эпоха пара】 в торговой палате заменяется на 【Избранный·Эпоха пара】.\n<HighLight>【Избранный·Эпоха пара】</>: дополнительно даёт 1 уровень резонанса 【Эпоха пара】. Одновременно может быть не более 2 фигур 【Избранный】.",
+    ["What is the purpose of Fighting Evil revealed cards and doubling?"] = "Зачем нужны открытые карты и удвоение в «Битве со злом»?",
     ["你知道庄园的上一任管家是谁吗？"] = "Ты знаешь, кто был предыдущим дворецким поместья?",
     ["使用后获得花式待机动作:<Highlight>隐于夜色</>"] = "После использования вы получите особую позу ожидания: <Highlight>Скрытый в ночи</>",
     ["雷霆击碎了高塔，真相在废墟中暴露。拥抱这场毁灭吧，它是重建的开始。"] = "Гром разрушает башню, и правда раскрывается в руинах. Примите это разрушение; это начало реконструкции.",

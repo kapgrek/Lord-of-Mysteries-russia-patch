@@ -116,19 +116,19 @@
   {
     "id": "139999",
     "source_cn": "开启可随机获得一件<Highlight>64装等</>的<Highlight>冒险倾向</>橙色或金色品质装备，非凡物质、聚合因子、绑定苏勒。有一定概率可获得1个灰雾尘埃（用于将64装等或以上装等冒险胸针升级至神话品质），每周至多获得3个，未获得的数量可累计至下周。",
-    "ref_en": "",
+    "ref_en": "Opening this grants a random <Highlight>64 item level</> <Highlight>Adventure-leaning</> orange or gold quality piece of Equipment, Beyonder material, polymerization factor, or bound soli. There is a certain probability of obtaining 1 unit of gray fog dust (used to upgrade Adventure brooches of item level 64 or higher to Mythical quality). You can obtain at most 3 per week, and any unobtained amount can be accumulated to the following week.",
     "target_ru": "При открытии можно случайно получить один предмет экипировки <Highlight>64 уровня</> с <Highlight>уклоном приключенца</> оранжевого или золотого качества, Потусторонние материалы, факторы агрегации, привязанный Суль. Есть шанс получить 1 Пыль серого тумана (используется для повышения броши приключенца 64 уровня и выше до мифического качества), не более 3 штук в неделю, неполученное количество переносится на следующую неделю."
   },
   {
     "id": "140000",
     "source_cn": "每<Highlight>20进度</>获得1个养成资源箱，打开可随机获得一件<Highlight>64装等</>的橙色或金色品质装备，以及可在<Highlight>交易集市</>兑换<Highlight>可交易物品</>的交易之契，<Highlight>可交易</>非凡橙色装备箱、灰雾尘埃匣、灰雾晶砾匣、金纺线、非凡物质、药品食物等。",
-    "ref_en": "",
+    "ref_en": "Gain 1 Development Resource Chest every <Highlight>20 progress</>. Opening it grants a random <Highlight>64 Item Level</> orange or golden quality Equipment, as well as a Contract of Trade that can be used in the <Highlight>Trading Bazaar</> to exchange for <Highlight>tradable items</>, including <Highlight>tradable</> Orange Beyonder Equipment Chests, Gray Fog Dust Boxes, Gray Fog Crystal Boxes, Gold Thread, Beyonder materials, medicine, food, etc.",
     "target_ru": "За каждые <Highlight>20 очков прогресса</> вы получаете 1 ларец ресурсов развития. При открытии можно случайно получить один предмет экипировки <Highlight>64 уровня</> оранжевого или золотого качества, а также Контракт обмена, который можно обменять на <Highlight>торговой площадке</> на <Highlight>обмениваемые предметы</>: <Highlight>обмениваемые</> сундуки Потустороннего оранжевого снаряжения, ларцы Пыли серого тумана, ларцы Крупиц серого тумана, золотую нить, Потусторонние материалы, снадобья и еду и т.д."
   },
   {
     "id": "140001",
     "source_cn": "打开可随机获得一件<Highlight>64装等</>的橙色或金色品质装备，以及可在<Highlight>交易集市</>兑换<Highlight>可交易物品</>的交易之契，<Highlight>可交易</>非凡橙色装备箱、灰雾尘埃匣、灰雾晶砾匣、金纺线、非凡物质、药品食物等。",
-    "ref_en": "",
+    "ref_en": "Open to randomly receive one piece of <Highlight>64 item level</> orange or gold quality equipment, as well as a Contract of Trade that can be used at the <Highlight>Trading Bazaar</> to exchange for <Highlight>tradable items</>, <Highlight>tradable</> Orange Beyonder Equipment Chest, Gray Fog Dust Box, Gray Fog Crystal Box, Gold Thread, Beyonder material, medicine, food, etc.",
     "target_ru": "При открытии можно случайно получить один предмет экипировки <Highlight>64 уровня</> оранжевого или золотого качества, а также Контракт обмена, который можно обменять на <Highlight>торговой площадке</> на <Highlight>обмениваемые предметы</>: <Highlight>обмениваемые</> сундуки Потустороннего оранжевого снаряжения, ларцы Пыли серого тумана, ларцы Крупиц серого тумана, золотую нить, Потусторонние материалы, снадобья и еду и т.д."
   },
   {
@@ -152,7 +152,7 @@
   {
     "id": "140005",
     "source_cn": "释放战斗技能时，神话生物有概率向目标发动攻击，受到攻击的目标在<Mark>8</>秒内持续受到真实伤害，且期间其受到的伤害增加。触发效果时自身攻击提升。冷却<Mark>20</>秒。\n\n受神性影响，穿戴该装备时，<Mark>重塑出现的词条数上限增加1</>。",
-    "ref_en": "",
+    "ref_en": "When releasing a combat skill, the Mythical Creature has a chance to launch an attack at the target. The target hit will continuously take true damage for <Mark>8</> seconds, and the damage they receive is increased during this period. When the effect is triggered, your own Attack Boost is increased. Cooldown is <Mark>20</> seconds.\n\nInfluenced by divinity, when wearing this equipment, the <Mark>maximum number of affixes that can appear during Remolding is increased by 1</>.",
     "target_ru": "При использовании боевого умения мифическое существо с некоторой вероятностью атакует цель. Атакованная цель в течение <Mark>8</> сек. постоянно получает истинный урон, а получаемый ею урон в этот период увеличивается. При срабатывании эффекта собственная атака повышается. Перезарядка <Mark>20</> сек.\n\nПод влиянием божественности при ношении этого снаряжения <Mark>максимальное число появляющихся при переформовке характеристик увеличивается на 1</>."
   },
   {
@@ -164,7 +164,7 @@
   {
     "id": "140007",
     "source_cn": "提高穿刺185，释放人脉技能、秘偶技能时，穿刺额外提高205，持续5秒，每10秒最多触发一次。",
-    "ref_en": "",
+    "ref_en": "Increases Piercing by 185. When casting a Connection Skill or Marionette Skill, Piercing is further increased by 205 for 5 seconds. Triggers at most once every 10 seconds.",
     "target_ru": "Повышает пронзание на 185. При использовании техники связей или техники тайного партнёра пронзание дополнительно повышается на 205 на 5 сек. Срабатывает не чаще раза в 10 сек."
   },
   {
@@ -182,13 +182,13 @@
   {
     "id": "140010",
     "source_cn": "魔女教派2人破防",
-    "ref_en": "",
+    "ref_en": "Demoness Sect 2-person Armor Break",
     "target_ru": "Культ Демоницы, прорыв защиты (2 чел.)"
   },
   {
     "id": "140011",
     "source_cn": "治疗法球1",
-    "ref_en": "",
+    "ref_en": "Healing Orb 1",
     "target_ru": "Сфера лечения 1"
   },
   {
@@ -200,19 +200,19 @@
   {
     "id": "140013",
     "source_cn": "空气炮先以直线贯穿前方敌人，再以扇形冲击同一方向。两击各造成<HighLight>230%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "The Air Cannon first pierces through enemies in a straight line, then delivers a fan-shaped Impact in the same direction. Each hit deals <HighLight>230%</> Attack damage.",
     "target_ru": "Воздушная пушка сначала пронзает врагов по прямой перед собой, затем наносит веерный удар в том же направлении. Каждый из двух ударов наносит <HighLight>230%</> урона от атаки."
   },
   {
     "id": "140014",
     "source_cn": "魔女教派6人破防",
-    "ref_en": "",
+    "ref_en": "Demoness Sect 6-person Armor Break",
     "target_ru": "Культ Демоницы, прорыв защиты (6 чел.)"
   },
   {
     "id": "140015",
     "source_cn": "连续攻击当前目标<HighLight>2</>次，共造成<HighLight>77%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Attack the current target <HighLight>2</> times in succession, dealing a total of <HighLight>77% Attack damage</>.",
     "target_ru": "Наносит удары по текущей цели <HighLight>2</> раза подряд, в сумме нанося <HighLight>77% урона от атаки</>."
   },
   {
@@ -260,7 +260,7 @@
   {
     "id": "140023",
     "source_cn": "治疗法球2",
-    "ref_en": "",
+    "ref_en": "Healing Orb 2",
     "target_ru": "Сфера лечения 2"
   },
   {
@@ -272,7 +272,7 @@
   {
     "id": "140025",
     "source_cn": "向当前目标发射<HighLight>3</>枚飞弹，共造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Fire <HighLight>3</> Missiles at the current target, dealing a total of <HighLight>100% Attack damage</>.",
     "target_ru": "Выпускает по текущей цели <HighLight>3</> снаряда, в сумме нанося <HighLight>100% урона от атаки</>."
   },
   {

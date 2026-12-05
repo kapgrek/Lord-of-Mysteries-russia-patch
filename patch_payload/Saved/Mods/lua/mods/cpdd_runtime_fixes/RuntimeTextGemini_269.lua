@@ -285,6 +285,7 @@ return {
     ["美神法阵"] = "Магический круг Богини красоты",
     ["Is that you, Grandma Mary?"] = "Скажите, это вы, бабушка Мэри?",
     ["Awake? How are you feeling?"] = "Очнулись? Как самочувствие?",
+    ["All units restore mana per second. [Arcane] restores more.\n\n[Arcane] (4): The probability of [Arcane] pieces in the Chamber of Commerce changes to [Special·Arcane].\n<HighLight>[Special·Arcane]</>: Provides an additional 1 stack of [Arcane] Resonance. A maximum of 2 [Special] pieces can exist at the same time."] = "Все каждую секунду восстанавливают ману. 【Тайная магия】 восстанавливает больше.\n\n【Тайная магия】(4): шанс появления фигур 【Тайная магия】 в торговой палате заменяется на 【Избранный·Тайная магия】.\n<HighLight>【Избранный·Тайная магия】</>: дополнительно даёт 1 уровень резонанса 【Тайная магия】. Одновременно может быть не более 2 фигур 【Избранный】.",
     ["军衔等级达到少校"] = "Достичь звания майора",
     ["罗塞尔残影-齿轮3"] = "Остаточный образ Розеля — шестерня 3",
     ["播放CutScene  玩家播放情绪音乐（仅自己可听）  玩家跨场景传送到指定Trigger"] = "Поиграйте в КатСцену. Плеер воспроизводит эмоциональную музыку (слышна только самому себе). Игрок телепортируется между сценами к указанному триггеру.",

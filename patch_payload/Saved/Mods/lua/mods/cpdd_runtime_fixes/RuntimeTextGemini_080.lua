@@ -288,7 +288,9 @@ return {
     ["过热1"] = "Перегрев 1",
     ["Well... the meaning of \"Returning Home\" is to constantly remind you that returning home is not easy. As a \"Traveler,\" you must keep your starting point in mind so you won't be swallowed by the distance."] = "Ну... «Возвращение на родину» нужно, чтобы постоянно напоминать: вернуться домой непросто. Как «Путешественник», ты должен помнить свою отправную точку, чтобы не быть поглощённым далью.",
     ["<EndTime>%d天%d小时</>后领取截止"] = "Получение закончится через <EndTime>%d дн. %d ч.</>",
+    ["Fighting Evil matchmaking is temporarily disabled; please take a seat manually to participate."] = "Подбор в «Борьбе со злом» временно отключён, займите место вручную",
     ["使用后获得<Highlight>头像・时代的传奇</>"] = "После использования вы получите <Highlight>Портрет «Легенда эпохи»</>",
+    ["If the next stop <LightHighlight>is [Food Shop]</>, the selling price of goods at the next stop is <LightHighlight>+150%</>, otherwise, the selling price of goods is <LightHighlight>-40%</>"] = "Если следующая остановка <LightHighlight>— «Лавка Снеди»</>, цена продажи товаров на следующей остановке <LightHighlight>+150%</>, иначе цена продажи товаров <LightHighlight>-40%</>",
     ["与Npc进行对话  玩家播放仅自己可见的说话文本"] = "Поговорите с NPC. Игрок воспроизводит текст диалога, видимый только ему самому.",
     ["俱乐部经验+1500"] = "Клубный опыт +1500",
 }

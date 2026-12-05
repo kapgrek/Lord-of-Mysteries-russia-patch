@@ -288,6 +288,7 @@ return {
     ["Walking Encyclopedia of Resonance"] = "Ходячая энциклопедия резонанса",
     ["随机获得<HighLight>2件防御型精良装备</>。"] = "Вы получаете <HighLight>2 случайных предмета защитного отличного снаряжения</>.",
     ["You're lying! Aren't I the big star of the circus!"] = "Врёшь! Разве я не главная звезда цирка?!",
+    ["Gain 1 Growth Resource Chest every <Highlight>20 progress</>. Upon opening, you may randomly receive one <Highlight>adventure-oriented</> orange-quality set piece of <Highlight>68 gear level</> or <Highlight>69 gear level</>, or one gold-quality piece of equipment.\nUpon opening, you will receive a certain amount of Beyonder materials, polymerization factors, and bound soli."] = "За каждые <Highlight>20 ед. прогресса</> вы получаете 1 ящик ресурсов развития. При открытии случайно выпадает одна оранжевая комплектная экипировка <Highlight>68 ур.</> или <Highlight>69 ур.</> с <Highlight>приключенческим уклоном</> либо одна золотая экипировка.\nПри открытии вы получите некоторое количество необыкновенной материи, факторов слияния и привязанных суле.",
     ["使用后可以选择任意一个已拥有的培养度更低的金色秘偶，与秘偶<Highlight>星之虫·斩</>交换培养度。"] = "После использования можно выбрать любую имеющуюся золотую Марионетку с меньшим уровнем развития и обменяться уровнем развития с Марионеткой <Highlight>Звёздный червь · Удар</>.",
     ["【PVP测试】99级-战略服"] = "【PVP-тест】99 ур. — стратегический сервер",
     ["精选招牌套餐"] = "Отборный фирменный сет",

@@ -284,6 +284,7 @@ return {
     ["心锚标记buff"] = "Бафф метки якоря сердца",
     ["【自走棋内部效果技能】- 魔女教派6人-敌方全体破防"] = "[Auto Chess Internal Effect Skill] - Demoness Sect 6-Unit - All enemies Armor Break",
     ["终末猎杀-草丛16逐簇隐匿03"] = "Final Hunt-Bush 16 Cluster-by-Cluster Concealment 03",
+    ["Fighting Evil Bankruptcy"] = "Банкротство в «Битве со злом»",
     ["是否消耗%s，唤启%s个关系的命运支流？"] = "Потратить %s, чтобы пробудить притоки судьбы для %s связей?",
     ["中途退出后将无法回到对局，是否确认退出？"] = "После выхода посреди матча вернуться в него будет нельзя. Подтвердить выход?",
     ["Warrior Strategic Skill Base - Pull"] = "Стратегический навык Воина, базовый — притягивание",

@@ -288,6 +288,7 @@ return {
     ["与缤纷同行"] = "Вместе с яркими красками",
     ["机械迷局#14"] = "Механическая головоломка #14",
     ["棋子装备选择情况"] = "Выбор снаряжения фигур",
+    ["· Gain <HighLight>6</> stacks of [Notoriety] at the start of combat, Damage Increased by <HighLight>10%</>。\n· Strengthening the unique Equipment of [Sinful Tingen]."] = "· В начале боя вы получаете <HighLight>6</> слоев [Дурной славы], урон повышается на <HighLight>10%</>.\n· Усиливает уникальное снаряжение [Грешный Тинген].",
     ["Go to the Evil Dragon Bar underground market to find Paul and inquire if Charlie had come into contact with any mystical items; reveal your identity to the boss, Swain, to gain access to the underground market for investigation."] = "Отправляйтесь на подземный рынок Evil Dragon Bar, чтобы найти Пола и узнать, вступал ли Чарли в контакт с какими-либо мистическими предметами; раскройте свою личность боссу Суэйну, чтобы получить доступ к подземному рынку для расследования.",
     ["莉娅？哦，那个在孤儿院总做噩梦的小姑娘，看来梦境里的小魔术生效了。这是……她手抄的诗？给我的？"] = "Лия? О, эта маленькая девочка, которой постоянно снятся кошмары в приюте, похоже, маленькое волшебство во сне сработало. Это... стихотворение, которое она скопировала? Для меня?",
 }

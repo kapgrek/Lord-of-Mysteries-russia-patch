@@ -290,6 +290,7 @@ return {
     ["夫人泰德对峙-记忆回溯"] = "Противостояние с леди Тед — возврат памяти",
     ["DLSS5神经渲染功能"] = "Нейрорендеринг DLSS5",
     ["自动拾取已开启"] = "Автоподбор предметов включён",
+    ["[Tarot Club] When equipped, every <HighLight>20</> seconds, strengthen the next Basic Attack to execute the hit enemy.\n[Tarot Club] (<HighLight>10</>): Interval reduced to 5 seconds."] = "[Клуб Таро]: при экипировке каждые <HighLight>20</> сек. усиливает следующую обычную атаку, добивая пораженного врага.\n[Клуб Таро] (<HighLight>10</>): интервал сокращается до 5 сек.",
     ["PVP战略99"] = "PvP-стратегия 99",
     ["使用后可获得<Highlight>今夜主角专用展台场景</>"] = "После использования вы получите <Highlight>Сцену витрины «Герой этой ночи»</>",
 }

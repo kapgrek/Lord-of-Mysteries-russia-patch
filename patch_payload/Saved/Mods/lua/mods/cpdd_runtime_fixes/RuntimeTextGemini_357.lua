@@ -267,6 +267,7 @@ return {
     ["Once the Gear Launcher is generated, <Disable> switch fire to clear it </> immediately."] = "Как только появится Пусковая установка шестерён, немедленно <Disable>переключите огонь, чтобы уничтожить её</>.",
     ["Yeah, why... why did I do it?"] = "Да, почему... почему я это сделал?",
     ["What's there to be afraid of? I wouldn't play any pranks, at least not now."] = "Чего бояться? Я не стану устраивать никаких шалостей, по крайней мере, сейчас.",
+    ["Collect 15 to obtain the marionette Viscountess, which can also be used for the cultivation of the marionette Viscountess."] = "Соберите 15 штук, чтобы получить марионетку «Виконтесса». Также используется для её развития.",
     ["\"The Swan Falls\"?"] = "«Падение лебедя»?",
     ["Don't feel too much pressure; you are still a newcomer to the Extraordinary World. Before you grow up, we won't let you face those terrifying existences."] = "Не переживай так сильно, ты ещё новичок в Потустороннем мире. Пока ты не окрепнешь, мы не позволим тебе столкнуться с теми ужасными существами.",
     ["剩余时间:%s"] = "Осталось времени: %s",

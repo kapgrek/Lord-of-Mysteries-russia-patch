@@ -259,6 +259,7 @@ return {
     ["【自走棋英雄强化内部子技能】- 巨剑骑士 - 风暴收束回血"] = "[Auto Chess Hero Strengthening Internal Sub-skill] - Sword Knight - Storm Convergence Heal",
     ["Tab轮选测试配置-距离优先（退化1）-仅玩家"] = "Tab Selection Test Config - Distance Priority (Degradation 1) - Players Only",
     ["终末猎杀-草丛12逐簇隐匿04"] = "End Hunt - Bush 12 Cluster-by-Cluster Concealment 04",
+    ["Round 1 Wild Monster 1"] = "Дикие монстры, раунд 2 · 1",
     ["初晴华裳"] = "Первый ясный наряд",
     ["斗邪恶-出牌与牌型"] = "Битва со злом: ход и комбинации карт",
     ["[初级场] 20底分"] = "[Начальный стол] Ставка 20",

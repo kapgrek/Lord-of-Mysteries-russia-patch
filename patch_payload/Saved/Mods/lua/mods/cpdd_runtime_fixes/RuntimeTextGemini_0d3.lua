@@ -253,6 +253,7 @@ return {
     ["Noble Lady 4"] = "Благородная леди 4",
     ["Fine Machinery"] = "Точная механика",
     ["Deployed Pieces"] = "Фигуры на поле",
+    ["Throw two Cards of Misfortune, each dealing <HighLight>328%</> Attack damage. Subsequently, randomly gain <HighLight>20%</> Attack Speed or <HighLight>10%</> Attack Enhancement for <HighLight>4</> seconds."] = "Бросает две карты злого рока, каждая наносит <HighLight>328%</> урона от атаки. Затем случайным образом получает усиление <HighLight>20%</> скорости атаки или <HighLight>10%</> силы атаки на <HighLight>4</> сек.",
     ["亡者狂欢"] = "Карнавал мёртвых",
     ["Fake friend"] = "Поддельный друг",
     ["水上剧场检票员"] = "Контролёр Водного театра",

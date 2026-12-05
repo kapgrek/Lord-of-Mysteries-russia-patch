@@ -283,6 +283,7 @@ return {
     ["贸易攻略"] = "Руководство по торговле",
     ["靴子金属"] = "Металл сапог",
     ["飛舞"] = "Танец",
+    ["All units gain <HighLight>5%</> Max Health. [Iron Blood] gains additional Max Health.\n\n[Iron Blood] (4): The probability of [Iron Blood] pieces in the Chamber of Commerce changes to [Special·Iron Blood].\n<HighLight>[Special·Iron Blood]</>: Provides an additional 1 stack of [Iron Blood] Resonance. A maximum of 2 [Special] pieces can exist at the same time."] = "Все получают <HighLight>5%</> максимальных ОЗ.【Железо и кровь】 дополнительно получает максимальные ОЗ.\n\n【Железо и кровь】(4): шанс появления фигур 【Железо и кровь】 в торговой палате заменяется на 【Избранный·Железо и кровь】.\n<HighLight>【Избранный·Железо и кровь】</>: дополнительно даёт 1 уровень резонанса 【Железо и кровь】. Одновременно может быть не более 2 фигур 【Избранный】.",
     ["霁晴绮罗"] = "Шёлк прояснившегося неба",
     ["同行商店购买"] = "Покупка в магазине попутчиков",
     ["大帝重临·困难模式首通"] = "Возвращение Императора · первое прохождение, сложный режим",

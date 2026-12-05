@@ -292,6 +292,7 @@ return {
     ["Release Soul-Calming Resonance, dealing {*d,F1690001,atkMin,9.65} Attack damage to enemies in the target area and putting them into a Slumber for <HighLight>1</> second."] = "Высвобождает умиротворяющий резонанс душ: наносит врагам в целевой области {*d,F1690001,atkMin,9.65} ед. урона от атаки и усыпляет их на <HighLight>1</> сек.",
     ["终末猎杀-草丛07逐簇隐匿06"] = "Final Hunt-Bush 07 Cluster-by-Cluster Concealment 06",
     ["前往斗邪恶"] = "Перейти к «Битве со злом»",
+    ["· <HighLight>30</> initial mana, Attack increased by <HighLight>35%</>, lasting for <HighLight>15</> seconds. When you defeat an enemy, heal <HighLight>2</> allies for <HighLight>25%</> of their maximum Health."] = "· +<HighLight>30</> начальной маны, атака повышается на <HighLight>35%</> на <HighLight>15</> сек. Когда владелец побеждает врага, он лечит <HighLight>2</> союзников на <HighLight>25%</> максимальных ОЗ.",
     ["看着自在玩耍的孩子，子爵夫妻对未来进行了幸福的展望，期待而欢喜。"] = "Глядя на беззаботно играющего ребёнка, супруги-виконты счастливо строили планы на будущее, полные ожидания и радости.",
     ["魔药消化上限随天数解锁，%d天后解锁新上限"] = "Лимит усвоения зелий открывается по дням, новый лимит откроется через %d дн.",
     ["罗塞尔Boss终局-锋利的知识-悬浮齿轮"] = "Босс Розель, финал — Острое знание — парящие шестерни",

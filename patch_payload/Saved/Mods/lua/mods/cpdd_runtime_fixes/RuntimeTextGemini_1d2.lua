@@ -263,6 +263,7 @@ return {
     ["对了，贝迪昨晚可是闹了个大笑话。"] = "Кстати, Беди вчера вечером здорово опозорился.",
     ["%s part locked; modification will consume more Mechanical Seals."] = "Часть %s заблокирована, переоборудование потребует больше Механических печатей.",
     ["I'll pass; I need to take the newcomer to get registered first, the Captain is still waiting."] = "Я, пожалуй, откажусь — мне нужно сначала отвести новичка на регистрацию, капитан всё ещё ждёт.",
+    ["Open to randomly receive one piece of <Highlight>64 item level</> orange or gold quality equipment, as well as a Contract of Trade that can be used at the <Highlight>Trading Bazaar</> to exchange for <Highlight>tradable items</>, <Highlight>tradable</> Orange Beyonder Equipment Chest, Gray Fog Dust Box, Gray Fog Crystal Box, Gold Thread, Beyonder material, medicine, food, etc."] = "При открытии можно случайно получить один предмет экипировки <Highlight>64 уровня</> оранжевого или золотого качества, а также Контракт обмена, который можно обменять на <Highlight>торговой площадке</> на <Highlight>обмениваемые предметы</>: <Highlight>обмениваемые</> сундуки Потустороннего оранжевого снаряжения, ларцы Пыли серого тумана, ларцы Крупиц серого тумана, золотую нить, Потусторонние материалы, снадобья и еду и т.д.",
     ["从未喝过的味道。"] = "Вкус, которого я никогда не пробовал.",
     ["安妮：奶、奶奶……"] = "Энни: Ба-бабушка...",
     ["Broad stone steps rise layer by layer, their end hidden in the gray mist."] = "Широкие каменные ступени уходят вверх ярус за ярусом, а их конец теряется в сером тумане.",
@@ -272,6 +273,7 @@ return {
     ["永恒金秋"] = "Вечная золотая осень",
     ["洛薇雅-迷你人偶"] = "Ловия: мини-фигурка",
     ["Of course! Loen people only eat potatoes, tomatoes, and cabbage. These seedlings were not easy for Old James and me to cultivate."] = "Ещё бы! Лоенцы едят только картошку, помидоры и капусту, а эту рассаду мы со старым Джеймсом с трудом вырастили.",
+    ["Obtained by participating in the Peak of the Gods peak challenge and achieving a certain number of wins.\nCollect 10 [Exchange Voucher · Golden Dragon Shadow] to redeem the rare aura <Highlight>Golden Dragon Shadow (30 days)</> after the start of the second season."] = "Выдаётся за участие в Пиковом турнире Вершины богов и достижение определённого числа побед.\nСобрав 10 [Купонов обмена · Сияющая золотая тень дракона], после начала второго сезона можно обменять их на редкое украшение для тела <Highlight>Сияющая золотая тень дракона (30 дн.)</>.",
     ["亨利·怀恩 与 艾米莉亚·布鲁尔\n               明日正午，湖边花亭。\n               邀请您见证爱与幸福！"] = "Генри Уэйн и Амелия Брюэр\n               Завтра в полдень, беседка у озера.\n               Приглашаем вас разделить нашу любовь и счастье!",
     ["Enable Spectating:"] = "Включить просмотр:",
 }

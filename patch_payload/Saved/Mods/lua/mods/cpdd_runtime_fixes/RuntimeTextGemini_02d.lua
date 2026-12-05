@@ -286,6 +286,7 @@ return {
     ["隐秘空间-玩家玩家被浪卷到标记禁锢效果"] = "Тайное пространство — эффект заточения от метки «Смыт волной»",
     ["Additional Damage Boost ID"] = "ID доп. прироста урона",
     ["魔女教派破防(6)"] = "Прорыв защиты секты Демониц (6)",
+    ["Opening this grants a <Highlight>bound</> <Highlight>Item Level 66</> orange-quality set Amulet (randomly assigned Adventure or Competition inclination), with at least <Highlight>1 Beyonder Affix</>, and a small chance of having <Highlight>2 Beyonder Affixes</>."] = "При открытии вы получите <Highlight>персональный</> оранжевый комплектный амулет <Highlight>66 ур.</> (случайно с приключенческим или соревновательным уклоном) не менее чем с <Highlight>1 необыкновенным свойством</>, с небольшой вероятностью — с <Highlight>2 необыкновенными свойствами</>.",
     ["夜芳瑶英"] = "Ночной нефритовый цвет",
     ["可以坐火车，或其他船"] = "Можно поехать на поезде или поплыть другим кораблём",
     ["【铁血】装备时，攻击额外造成相当于自身生命值<HighLight>8%</>的伤害，冷却<HighLight>3</>秒。\n【铁血】（<HighLight>8</>）：强化为自身生命值<HighLight>15%</>的伤害。"] = "[Железная кровь]: при экипировке атака наносит дополнительный урон, равный <HighLight>8%</> ОЗ владельца, перезарядка <HighLight>3</> сек.\n[Железная кровь] (<HighLight>8</>): усиливается до <HighLight>15%</> ОЗ владельца.",

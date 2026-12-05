@@ -272,6 +272,7 @@ return {
     ["稀有·光蚀护手吸血分支"] = "Редкое · Ветвь вампиризма перчаток светоэрозии",
     ["Protection Value Recovery_Value"] = "Восстановление защиты_значение",
     ["在铁路大亨-挑战线路中单局达成“铁路大亨-5阶”"] = "Достигните «Железнодорожный магнат — ступень 5» за один забег на испытательной линии «Железнодорожного магната»",
+    ["[Tactics] Gain initial mana at the start of combat and increase Attack for <HighLight>15</> seconds. When you defeat an enemy, heal the ally with the lowest Health percentage.\n\n[Tactics] (4): The probability of [Tactics] pieces in the Chamber of Commerce changes to [Selected · Tactics].\n<HighLight>[Selected · Tactics]</>: Provides 1 additional layer of [Tactics] Resonance. A maximum of 2 [Selected] pieces can exist at the same time."] = "В начале боя 【Боевая магия】 получает начальную ману и повышает атаку на <HighLight>15</> сек. Когда сам побеждает врага, лечит союзника с наименьшим процентом ОЗ.\n\n【Боевая магия】(4): шанс появления фигур 【Боевая магия】 в торговой палате заменяется на 【Избранный·Боевая магия】.\n<HighLight>【Избранный·Боевая магия】</>: дополнительно даёт 1 уровень резонанса 【Боевая магия】. Одновременно может быть не более 2 фигур 【Избранный】.",
     ["大师场"] = "Зал мастеров",
     ["在猎龙之城安魂其他玩家100次"] = "Упокоить души других игроков в Городе охоты на драконов 100 раз",
     ["Vicky"] = "Вики",

@@ -242,6 +242,7 @@ return {
     ["参与愚者棋局%d/60场。"] = "Сыграно партий в «Гамбит Шута»: %d/60.",
     ["View Lineup"] = "Посмотреть состав",
     ["告月的花束"] = "Букет прощания с луной",
+    ["Deals <HighLight>100% Attack damage</> to the current target within <HighLight>2</> grid."] = "Наносит текущей цели в пределах <HighLight>2</> клеток <HighLight>100% урона от атаки</>.",
     ["存活至「5-7」回合以后"] = "Дожить до раунда «5-7» и позже",
     ["Obtain a 3-affix Beyonder material"] = "Получить Потустороннее вещество с 3 характеристиками",
     ["Go to the location of the Wall of Spirituality"] = "Отправиться к месту, где находится Герметичный Духовный Барьер",

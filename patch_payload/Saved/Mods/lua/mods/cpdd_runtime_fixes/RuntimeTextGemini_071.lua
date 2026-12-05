@@ -276,6 +276,7 @@ return {
     ["边缘光B值"] = "Значение B контурного света",
     ["时虫宝藏-大学城"] = "Клад хроножука — Университетский городок",
     ["%s存在不可使用颜色"] = "%s содержит недоступные цвета",
+    ["The Circle of Fate turns, and a Beyonder gift descends! {{player.name}} opens the <Chat_Highlight>Savings Surprise Gift Box</> and actually obtains <Chat_Highlight>1,000 Bound Gold Pounds</>! At this moment, even the shrewdest banker would envy this good fortune."] = "Колесо судьбы повернулось, дар Потусторонних снизошёл! {{player.name}} открывает <Chat_Highlight>сберегательную шкатулку-сюрприз</> и получает целых <Chat_Highlight>1,000 привязанных золотых фунтов</>! В этот миг даже самый расчётливый банкир позавидовал бы такой удаче.",
     ["前往指定坐标交互并进入位面  玩家发送任务道具"] = "Перейдите к указанной координате, чтобы взаимодействовать и войти в самолет; игрок отправляет квестовый предмет.",
     ["Amitie"] = "дружба",
     ["多么诚实的\r\n贪婪……"] = "Как честно\nЖадность...",

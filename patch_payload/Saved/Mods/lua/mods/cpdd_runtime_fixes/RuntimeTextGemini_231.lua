@@ -266,6 +266,7 @@ return {
     ["Rum"] = "Ром",
     ["神降 荣光织造·羽翼"] = "Нисхождение Бога: Плетение Славы — Крылья",
     ["Go back and check on <h> Pagnia </>"] = "Вернуться и проведать <h>Паркину</>",
+    ["Welcome, respected Ms. We are ready to load goods and depart at any time, or would you like to maintain the carriage and engine?"] = "Добро пожаловать, уважаемая госпожа. Мы готовы в любой момент загрузить товар и отправиться в путь — или, может быть, вы хотите провести обслуживание вагона и двигателя?",
     ["Attack increased by 10%, lasts 4 seconds."] = "Атака увеличена на 10%, длительность 4 сек.",
     ["When the target is affected by control effects, enemies within 6 meters of the target are slowed by 25% for 4 seconds."] = "Когда цель получает эффект контроля, враги в радиусе 6 метров от неё замедляются на 25% на 4 сек.",
     ["Forsaken Land 7 Battle Extra Health"] = "Заброшенные земли 7: доп. здоровье в бою",

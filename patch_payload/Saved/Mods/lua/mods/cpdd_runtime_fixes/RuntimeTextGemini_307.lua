@@ -268,6 +268,7 @@ return {
     ["[Spellcraft] gains an additional <HighLight>55%</> Attack, and each time a skill is cast: self gains <HighLight>2%</> Attack."] = "[Колдовство] дает дополнительно <HighLight>55%</> атаки, и при каждом применении навыка: сам персонаж получает <HighLight>2%</> атаки.",
     ["对自身周围<HighLight>2</>格内的敌人造成{*d,F1690001,atkMin,1.93}点攻击伤害。自身获得<HighLight>20%</>伤害减免，持续<HighLight>4</>秒。"] = "Наносит врагам в пределах <HighLight>2</> клеток вокруг себя {*d,F1690001,atkMin,1.93} ед. урона от атаки. Получает <HighLight>20%</> снижения урона на <HighLight>4</> сек.",
     ["下达拘捕令，拘捕并拉近最远敌人。"] = "Выписывает ордер на арест самого дальнего врага и притягивает его к себе.",
+    ["Performs a Pistol Shot on the current target within <HighLight>3</> grids, dealing <HighLight>100% Attack damage</>."] = "Производит выстрел из пистолета по текущей цели в пределах <HighLight>3</> клеток, нанося <HighLight>100% урона от атаки</>.",
     ["Gray Fog Transport - Carriage"] = "Перевозка в Сером тумане — Карета",
     ["通过大帝重临副本获取"] = "Получено через подземелье «Возвращение Императора»",
     ["Attack Speed and Life Steal increased by 6%"] = "Скорость атаки и похищение жизни увеличены на 6%",

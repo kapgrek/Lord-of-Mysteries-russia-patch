@@ -275,6 +275,7 @@ return {
     ["The night is deep, the bell tolls break the deathly silence of the city, and the echoes linger in the empty streets."] = "Ночь глубока, колокольный звон разбивает мёртвую тишину города, а отзвук блуждает по пустым улицам.",
     ["Dear, I also hope that when we get home, he will be waiting for us at the door."] = "Дорогой, я тоже надеюсь, что когда мы вернёмся домой, он будет ждать нас у двери.",
     ["After a night of tossing and turning, Klein wakes up early the next day and heads to the Divination Club..."] = "После ночи метаний Клейн рано проснулся на следующий день и отправился в Клуб Провидцев…",
+    ["Fires two mechanical eye projectiles, each dealing <HighLight>265%</> Attack damage."] = "Выпускает два механических глаза-снаряда, каждый наносит <HighLight>265%</> урона от атаки.",
     ["<P_Heart>（所以，这就是闹鬼的元凶？）</>"] = "<P_Heart>(Так вот кто виновник всех этих явлений призраков?)</>",
     ["<p_heart>（Nods gently at you in greeting）</>"] = "<p_heart>(Слегка кивает вам в знак приветствия)</>",
     ["使用后获得<Highlight>踏浪而来披风</>"] = "После использования вы получите <Highlight>Плащ «Идущий по волнам»</>",

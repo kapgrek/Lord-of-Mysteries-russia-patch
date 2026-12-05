@@ -256,6 +256,7 @@ return {
     ["Money corruption"] = "Денежная Искажение",
     ["Damage: Attack × 1500% = <img id=\"03\" width=\"40\" height=\"40\"/><HighLight></>{*d,F1690001,atkMin,15}"] = "Урон: <img id=\"03\" width=\"40\" height=\"40\"/>Атака × <HighLight>1500%</> = {*d,F1690001,atkMin,15}",
     ["拘捕敌方全体，重创并拉至身前。"] = "Арестовывает всех врагов, тяжело ранит их и притягивает к себе.",
+    ["Every 4 <LightHighlight>Alcohol, Food</> golden items are converted into 5 <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30508\">【Gilded Court Tea Set】</>"] = "Каждые 4 золотых предмета категорий <LightHighlight>«алкоголь» и «еда»</> превращаются в 5 шт. <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30508\">«Придворный чайный сервиз с серебрением»</>",
     ["金,榜"] = "Золото, Рейтинг",
     ["锚定"] = "Закрепление",
     ["Outstanding Meritorious Service"] = "Выдающиеся заслуги",

@@ -11,7 +11,8 @@
 # orange — точного нет, есть похожая строка с переводом; red — ничего.
 #
 # -Emit <batch_NNN_*.json>: дописать строки групп -EmitGroups (по умолчанию red) в батч
-#   {id, source_cn, ref_en:"", target_ru:""}; -Tables ограничивает таблицы, -Limit — число строк.
+#   {id, source_cn, ref_en, target_ru:""}; -Tables ограничивает таблицы, -Limit — число строк.
+#   ref_en берётся из словарей squid 2.8.4 (tools/lib/EnglishRef.ps1, TASK-062), иначе "".
 # Батчи читает только этот скрипт; агенту — только сводка (TASK-019).
 #
 # Примеры:
@@ -429,15 +430,28 @@ if ($Emit) {
         if ($Tables.Count -gt 0 -and -not ($kv.Value.tables | Where-Object { $_ -in $Tables })) { $skipped.table++; continue }
         if (-not $cjkRegex.IsMatch($cn)) { $skipped.nocjk++; continue }
         if ($shard.ContainsKey($cn)) { $skipped.known++; continue }   # yellow: ключ уже есть в батчах
-        $recs.Add([pscustomobject]@{ id = ('{0:D6}' -f $nextId); source_cn = $cn })
+        $recs.Add([pscustomobject]@{ id = ('{0:D6}' -f $nextId); source_cn = $cn; ref_en = '' })
         $nextId++
         if ($Limit -gt 0 -and $recs.Count -ge $Limit) { break }
     }
     Write-Host ("Emit: новых {0}; пропущено: ключ уже в батчах {1}, другая таблица {2}, без CJK {3}" -f $recs.Count, $skipped.known, $skipped.table, $skipped.nocjk)
+    # TASK-062: ref_en из словарей squid 2.8.4 (tools/lib/EnglishRef.ps1), если они распакованы в reference/.
+    $enFilled = 0
+    if ($recs.Count -gt 0) {
+        . (Join-Path $PSScriptRoot 'lib\EnglishRef.ps1')
+        try { $enRef = Read-SquidDictionaries } catch { $enRef = $null; Write-Warning "ref_en не заполняется: $($_.Exception.Message)" }
+        if ($enRef) {
+            foreach ($rec in $recs) {
+                $r = Find-SquidEnglish $enRef $rec.source_cn
+                if ($r -and -not $r.Reject) { $rec.ref_en = $r.En; $enFilled++ }
+            }
+            Write-Host "ref_en из squid: $enFilled из $($recs.Count)"
+        }
+    }
     if ($recs.Count -gt 0) {
         $parts = New-Object 'System.Collections.Generic.List[string]'
         foreach ($rec in $recs) {
-            $parts.Add("  {`n    `"id`": $(Format-Json $rec.id),`n    `"source_cn`": $(Format-Json $rec.source_cn),`n    `"ref_en`": `"`",`n    `"target_ru`": `"`"`n  }")
+            $parts.Add("  {`n    `"id`": $(Format-Json $rec.id),`n    `"source_cn`": $(Format-Json $rec.source_cn),`n    `"ref_en`": $(Format-Json $rec.ref_en),`n    `"target_ru`": `"`"`n  }")
         }
         $body = $parts -join ",`n"
         if (Test-Path -LiteralPath $path) {

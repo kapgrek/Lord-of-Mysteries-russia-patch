@@ -282,6 +282,7 @@ return {
     ["Give it a try; he is a story character, I am not sure if this feature is available."] = "Попробуй, он сюжетный персонаж, не знаю, есть ли у него такая функция.",
     ["Dragon's Legacy Attack Speed 30_Effect"] = "Наследие дракона: скорость атаки 30, эффект",
     ["终末猎杀-草丛09逐簇隐匿08"] = "Final Hunt - Bush 09 Cluster-by-Cluster Concealment 08",
+    ["Opening this grants a random <Highlight>Item Level 66</> <Highlight>Adventure-inclined</> orange-quality set piece, or one piece of gold-quality equipment.\nOpening this grants a certain amount of Beyonder material, aggregation factors, and bound soli. There is a chance to obtain 1 Gray Fog Dust, with a maximum of 3 per week; unobtained amounts can be carried over to the following week."] = "При открытии случайно выпадает одна оранжевая комплектная экипировка <Highlight>66 ур.</> с <Highlight>приключенческим уклоном</> либо одна золотая экипировка.\nПри открытии вы получите некоторое количество необыкновенной материи, факторов слияния и привязанных суле; с некоторой вероятностью выпадает 1 пыль Серого тумана (не более 3 в неделю, неполученные накапливаются на следующую неделю).",
     ["只有桌主可以进行此操作"] = "Это действие доступно только хозяину стола",
     ["因为净化失败导致对方理智值降为0"] = "Из-за провала очищения рассудок противника упал до 0",
     ["После выбора предложения используйте <Highlight> «Выбросить» </>."] = "После выбора предложения используйте <Highlight> «Выбросить» </>.",

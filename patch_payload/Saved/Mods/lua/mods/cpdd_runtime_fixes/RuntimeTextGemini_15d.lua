@@ -268,6 +268,8 @@ return {
     ["Instant Kill"] = "Мгновенное убийство",
     ["Void-Piercing War Blade"] = "Воздухорассекающий боевой клинок",
     ["总计可返"] = "Всего к возврату",
+    ["[Blood Blade] gains critical hit rate and critical damage. Inflicts Bleed when hitting enemies, with Bleed damage increasing based on the tier.\n\n[Blood Blade] (3): The probability of [Blood Blade] pieces in the Chamber of Commerce changes to [Selected · Blood Blade].\n<HighLight>[Selected · Blood Blade]</>: Provides an additional 1 stack of [Blood Blade] Resonance. A maximum of 2 [Selected] pieces can exist at the same time."] = "【Кровавый клинок】 получает шанс и урон критического удара. При попадании по врагу накладывает кровотечение, урон от которого растёт с уровнем.\n\n【Кровавый клинок】(3): шанс появления фигур 【Кровавый клинок】 в торговой палате заменяется на 【Избранный·Кровавый клинок】.\n<HighLight>【Избранный·Кровавый клинок】</>: дополнительно даёт 1 уровень резонанса 【Кровавый клинок】. Одновременно может быть не более 2 фигур 【Избранный】.",
+    ["Fighting Evil straight"] = "Стрит в «Битве со злом»",
     ["还未轮到你操作，请稍候"] = "Ваш ход ещё не настал, подождите",
     ["城市暗面玩法悬赏值达到%d/6000。"] = "Достигните награды в размере %d/6000 в игровом процессе Темной стороны города.",
     ["前往指定Trigger位置  传送到指定场景的坐标位置"] = "Перейдите в указанное местоположение триггера. Телепортируйтесь в координатную позицию указанной сцены.",

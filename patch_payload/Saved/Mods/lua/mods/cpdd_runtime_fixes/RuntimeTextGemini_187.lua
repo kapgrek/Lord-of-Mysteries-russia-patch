@@ -260,6 +260,7 @@ return {
     ["伟大的主宰共鸣效果"] = "Эффект резонанса «Великий Мастер»",
     ["Deploy a 2-star Rock King and complete 1 combat"] = "Выставить 2-звёздочного Рока Кинга и провести 1 бой",
     ["Arrest the furthest enemy, heavily damaging them and pulling them to the front."] = "Арестовывает самого дальнего врага, тяжело ранит его и притягивает к себе.",
+    ["Swing the scythe to deal <HighLight>180%</> Attack damage. Enemies with Health no higher than <HighLight>35%</> take an additional <HighLight>90%</> Attack damage."] = "Взмах косой наносит <HighLight>180%</> урона от атаки. Враги со здоровьем не выше <HighLight>35%</> получают дополнительно <HighLight>90%</> урона от атаки.",
     ["Connection Task 2"] = "Задание связей 2",
     ["基础属性：攻击+25%"] = "Базовые характеристики: атака +25%",
     ["真知邀约"] = "Приглашение истинного знания",

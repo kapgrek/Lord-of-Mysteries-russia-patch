@@ -294,6 +294,7 @@ return {
     ["蒸汽时代·余热斗篷"] = "Паровая эра: Плащ остаточного жара",
     ["车辆漂移"] = "Дрифт транспорта",
     ["酒类克星"] = "Погибель выпивки",
+    ["Why does Fighting Evil automatically cancel my ready status?"] = "Почему в «Битве со злом» готовность отменяется автоматически?",
     ["Kaile"] = "Кайле",
     ["Set sail, great navigator Roselle Columbus Magellan Gustav, and go verify your hypothesis!"] = "Отправляйтесь в плавание, великий мореплаватель Розель Колумб Магеллан Густав, и отправляйтесь проверить свою гипотезу!",
     ["Misael"] = "Мисаэль",

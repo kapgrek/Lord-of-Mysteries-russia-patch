@@ -288,6 +288,8 @@ return {
     ["Stay away from the wandering soul"] = "Держаться подальше от блуждающей души",
     ["骗？我只是给了你一个更容易接受的故事。"] = "Обман? Я лишь рассказал тебе историю, которую легче принять.",
     ["终末猎杀-草丛12逐簇隐匿08"] = "End Hunt - Bush 12 Cluster-by-Cluster Concealment 08",
+    ["Level 66 Cloak Beyonder Equipment Box"] = "Сундук экипировки Потустороннего: плащ, 66 ур. снаряжения",
+    ["{{player.name}}'s divine descent ritual has received the grace of The Fool—<Chat_Highlight> Monarch's Arrival: Flame </>! Praise Him! <HyperLink stylename=\"Chat_Hyperlink\" u=\"luxuryNavigationWithAward={{eventMessageParams.worldID}},444460680,{{eventMessageParams.expireTime}}\">[Go to praise]</>"] = "Ритуал божественного нисхождения {{player.name}} получил милость господина Шута — <Chat_Highlight>Владычество · Огонь</>! Славьте Его! <HyperLink stylename=\"Chat_Hyperlink\" u=\"luxuryNavigationWithAward={{eventMessageParams.worldID}},444460680,{{eventMessageParams.expireTime}}\">[Отправиться славить]</>",
     ["塔罗·“律令师”休·迪尔查·塔罗8"] = "Таро: «Законник» Сио Дереча, Таро 8",
     ["剩余时间 <Highlight>%s</> "] = "Осталось <Highlight>%s</> ",
     ["Chapter Five"] = "Глава пятая",

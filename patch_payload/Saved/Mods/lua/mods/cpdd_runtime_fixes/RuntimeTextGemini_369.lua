@@ -269,7 +269,10 @@ return {
     ["North Station Master of the Sea of Flowers"] = "Начальник северной станции Цветочного моря",
     ["贸易战完成3次委托"] = "Выполнить 3 поручения в торговой войне",
     ["雪山北部"] = "Северные снежные горы",
+    ["Achieve \"Railroad Tycoon - Tier 5\" in a single match in Railroad Tycoon - Challenge Line"] = "Достигните «Железнодорожный магнат — ступень 5» за один забег на испытательной линии «Железнодорожного магната»",
     ["罗塞尔Boss-3阶段-磁电回收-扇形法术代理"] = "Roselle Boss - Phase 3 - Electromagnetic Recovery - Fan-shaped Spell Proxy",
     ["观众：心灵灯塔4筛选"] = "Spectator: Beacon of Destiny 4 Filter",
     ["群星渡口"] = "Переправа Звёзд",
+    ["Round 5 Wild Monster 5"] = "Монстры 3-го раунда 5",
+    ["Arcane 8-Person Additional Mana Recovery"] = "«Тайное искусство» (8 чел.): дополнительное восстановление маны",
 }

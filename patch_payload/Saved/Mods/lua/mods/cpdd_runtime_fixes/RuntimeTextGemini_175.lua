@@ -266,6 +266,7 @@ return {
     ["Total Battle Data"] = "Общая статистика боя",
     ["What are the exclusive terms for Fool's Gambit?"] = "Особые термины «Гамбита Шута»",
     ["封印装备宝匣"] = "Ларец запечатанного снаряжения",
+    ["Arms crossed, entering spectator mode, not in a hurry to participate."] = "Скрещивает руки на груди, переходя в режим наблюдателя, не спеша вмешиваться.",
     ["明朝"] = "Династия Мин",
     ["Join the crowd and see what's happening"] = "Подойти посмотреть, что происходит",
     ["The watched item has been delisted."] = "Отслеживаемый товар снят с продажи.",

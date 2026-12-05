@@ -273,5 +273,6 @@ return {
     ["获得<HighLight>2个1费棋子</>、<HighLight>2个2费棋子</>和<HighLight>1个3费棋子</>。"] = "Получите <HighLight>2 фигуры стоимостью 1</>, <HighLight>2 фигуры стоимостью 2</> и <HighLight>1 фигуру стоимостью 3</>.",
     ["隐秘空间-小丑3-红桃3"] = "Скрытое пространство - Клоун 3 - Тройка червей",
     ["完成1次斗邪恶"] = "Завершить 1 раз «Битву со злом»",
+    ["Opening this randomly grants <Highlight>2000</>, <Highlight>4000</>, <Highlight>6000</>, <Highlight>12000</>, <Highlight>20000</>, or <Highlight>60000</> Bound Gold Pound."] = "После открытия вы случайно получите <Highlight>2000</>, <Highlight>4000</>, <Highlight>6000</>, <Highlight>12000</>, <Highlight>20000</> или <Highlight>60000</> привязанных золотых фунтов.",
     ["Colson"] = "Колсон",
 }

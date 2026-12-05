@@ -292,9 +292,11 @@ return {
     ["防护值"] = "Значение защиты",
     ["Snowy Mountain Southern Station Master"] = "Начальник станции Южных снежных гор",
     ["【自走棋天赋】1格内其他友军"] = "[Auto Chess Talent] Other allies within 1 grid",
+    ["Level 68 Amulet Beyonder Equipment Box"] = "Сундук экипировки Потустороннего: амулет, 68 ур. снаряжения",
     ["斗邪恶结算"] = "Расчёт «Битвы со злом»",
     ["俱乐部单服排名活动获奖通知"] = "Уведомление о наградах за рейтинг клубов на сервере",
     ["Получите 1 необычный материал с помощью записи <Spirit Medium>."] = "Получите 1 необычный материал с помощью записи <Spirit Medium>.",
     ["不好，被污染了！"] = "Плохо, меня заразили скверной!",
+    ["Summon a Rabbit Doll in front of you to slam its head into the ground, dealing *d damage to up to 2 enemies in a fan-shaped area in front, with a 65% base probability to knock down enemies. It also creates a shockwave, dealing *d damage to up to 10 nearby enemies."] = "Призывает перед собой кролика-куклу, бьющего головой оземь: наносит *d урона до 2 врагам в секторе впереди и с базовым шансом 65% сбивает их с ног. Также вызывает отголосок, наносящий *d урона до 10 врагам вокруг.",
     ["已完成："] = "Завершено:",
 }

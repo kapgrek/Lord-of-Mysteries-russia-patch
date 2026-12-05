@@ -272,6 +272,7 @@ return {
     ["<Assistant_Title1>【占卜家压制】</>\n攻击占卜家途径的非凡者时，提高自身的伤害一定百分比。\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[伤害计算]|1499}"] = "<Assistant_Title1>【Подавление Провидца】</>\nПри атаке Потустороннего Пути Провидца повышает собственный урон на определённый процент.\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Расчёт урона]|1499}",
     ["The Spectator is always behind the scenes, quietly observing the cheers of every drama and discerning the direction of every character."] = "Зритель всегда за кулисами, тихо наблюдая за овациями каждой драмы и различая путь каждого персонажа.",
     ["Dear Hilsond! It's been such a long time."] = "Дорогой Хилсонд! Давно не виделись.",
+    ["Collect 15 to obtain the marionette Worm of Star: Art; they can also be used to upgrade the marionette Worm of Star: Art."] = "Соберите 15, чтобы получить марионетку «Звёздный червь · Искусство»; также используется для её развития.",
     ["下次价格趋势变化：<highlight>%s</>"] = "Следующее изменение тренда цен: <highlight>%s</>",
     ["You're right. <P_Heart>(Sigh)</> Regardless, this is the only way."] = "Ты прав. <P_Heart>(Вздох)</> В любом случае, это единственный выход.",
     ["Care for Eloise"] = "Позаботиться об Элоизе",

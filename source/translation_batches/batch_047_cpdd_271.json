@@ -53402,7 +53402,7 @@
   {
     "id": "149593",
     "source_cn": "<CostRed>{1,2,（烙印已失效）}</>技能增强提高<Mark>30</>。\n激活套装<Mark>灵与知回响</>时不生效。",
-    "ref_en": "",
+    "ref_en": "<CostRed>{1,2,(Brand inactive)}</>Skill Enhancement increased by <Mark>30</>.\nDoes not take effect while the <Mark>Echo of Spirit and Knowledge</> set is active.",
     "target_ru": "<CostRed>{1,2,（烙印已失效）}</>Усиление навыка повышается на <Mark>30</>.\nНе действует при активации комплекта <Mark>Эхо духа и знания</>."
   },
   {
@@ -53462,7 +53462,7 @@
   {
     "id": "149603",
     "source_cn": "俱乐部会长",
-    "ref_en": "",
+    "ref_en": "President",
     "target_ru": "Глава клуба"
   },
   {
@@ -53558,7 +53558,7 @@
   {
     "id": "149619",
     "source_cn": "成员列表",
-    "ref_en": "",
+    "ref_en": "Member List",
     "target_ru": "Список участников"
   },
   {
@@ -53720,31 +53720,31 @@
   {
     "id": "149646",
     "source_cn": "在铁路大亨-困难线路中单局达成“铁路大亨-1阶”",
-    "ref_en": "",
+    "ref_en": "Achieve \"Railroad Tycoon - Tier 1\" in a single match in Railroad Tycoon - Hard Line",
     "target_ru": "Достигните «Железнодорожный магнат — ступень 1» за один забег на тяжёлой линии «Железнодорожного магната»"
   },
   {
     "id": "149647",
     "source_cn": "在铁路大亨-挑战线路中单局达成“铁路大亨-5阶”",
-    "ref_en": "",
+    "ref_en": "Achieve \"Railroad Tycoon - Tier 5\" in a single match in Railroad Tycoon - Challenge Line",
     "target_ru": "Достигните «Железнодорожный магнат — ступень 5» за один забег на испытательной линии «Железнодорожного магната»"
   },
   {
     "id": "149648",
     "source_cn": "在铁路大亨-新手线路中单局达成“流动商人-1阶”",
-    "ref_en": "",
+    "ref_en": "Achieve \"Mobile Merchant - Tier 1\" in a single match in Railroad Tycoon - Novice Line",
     "target_ru": "Достигните «Странствующий торговец — ступень 1» за один забег на линии для новичков «Железнодорожного магната»"
   },
   {
     "id": "149649",
     "source_cn": "在铁路大亨-普通线路中单局达成“站点新贵-1阶”",
-    "ref_en": "",
+    "ref_en": "Achieve \"Station Upstart - Tier 1\" in a single match in Railroad Tycoon - Normal Line",
     "target_ru": "Достигните «Выскочка станции — ступень 1» за один забег на обычной линии «Железнодорожного магната»"
   },
   {
     "id": "149650",
     "source_cn": "在铁路大亨-进阶线路中单局达成“区域主理-1阶”",
-    "ref_en": "",
+    "ref_en": "Achieve \"Regional Manager - Tier 1\" in a single match in Railroad Tycoon - Advanced Line",
     "target_ru": "Достигните «Управляющий округа — ступень 1» за один забег на продвинутой линии «Железнодорожного магната»"
   },
   {

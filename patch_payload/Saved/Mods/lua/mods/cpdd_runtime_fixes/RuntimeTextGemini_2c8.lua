@@ -285,6 +285,7 @@ return {
     ["When the person was fished out yesterday, they were already too bloated to be identified."] = "Когда вчера этого человека выловили, он уже так распух, что его невозможно было узнать.",
     ["Snap your fingers, I feel like I'm a cloud drifting over hills and valleys..."] = "Щёлкни пальцами — и я почувствую себя облаком, плывущим над холмами и долинами...",
     ["未装备伙伴、秘偶技能"] = "Не экипированы напарник и навык марионетки",
+    ["Collect 15 to obtain the marionette Imaginary Creature; they can also be used to upgrade the marionette Imaginary Creature."] = "Соберите 15, чтобы получить марионетку «Воображаемый монстр»; также используется для её развития.",
     ["集齐15个可以获得秘偶气泡豚，也可用于秘偶气泡豚的培养。"] = "Соберите 15, чтобы получить марионетку «Пузырчатый фугу»; также используется для её развития.",
     ["好了好了，妈妈知道了。"] = "Ладно, ладно, мама поняла.",
     ["#CanMove初次来城区#"] = "#CanMove Впервые в городе#",

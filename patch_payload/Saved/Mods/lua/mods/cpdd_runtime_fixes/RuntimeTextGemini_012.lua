@@ -278,6 +278,7 @@ return {
     ["The plants nourished by spirituality shimmer, growing quietly in the fog without the need for care."] = "Растения, питаемые Духовностью, слабо мерцают и тихо растут в тумане без всякого ухода.",
     ["Dylan? What's wrong with you?"] = "Дилан? Что с тобой?",
     ["终末猎杀-草丛01逐簇隐匿07"] = "End-of-Days Hunt - Bush 01 Cluster-by-Cluster Concealment 07",
+    ["· [Spellcasting] grants an additional <HighLight>75%</> Attack, and each time a skill is cast: self gains <HighLight>2%</> Attack."] = "· [Проклятие] дополнительно повышает атаку на <HighLight>75%</>, и при каждом применении навыка: получает <HighLight>2%</> атаки.",
     ["Мастерство развития III"] = "Мастерство развития III",
     ["罪恶廷根专属装备效果"] = "Эффект эксклюзивной экипировки «Грешный Тинген»",
     ["等待时间  玩家播放仅自己可见的说话文本  延迟执行  玩家播放仅自己可见的说话文本"] = "Время ожидания. Игрок воспроизводит речевой текст, видимый только для себя. Отложенное выполнение. Игрок воспроизводит речевой текст, видимый только для себя.",

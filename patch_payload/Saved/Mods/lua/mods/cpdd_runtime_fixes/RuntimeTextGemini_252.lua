@@ -235,6 +235,7 @@ return {
     ["Place the <h>Red Moon card</> on the altar"] = "Поместите карту Багровой Луны на алтарь<h></>.",
     ["Add friend after chess match"] = "Добавить в друзья после партии",
     ["新手线路"] = "Маршрут для новичков",
+    ["Giant Corpse swings at nearby enemies, dealing <HighLight>100% Attack Damage</> to current targets within <HighLight>1</> grid."] = "Гигантский труп наносит удар по ближним врагам, нанося <HighLight>100% урона от атаки</> текущей цели в пределах <HighLight>1</> клетки.",
     ["成就-破旗凯旋"] = "Достижение - Триумф сломленного флага",
     ["Remove Player"] = "Исключить игрока",
     ["Ask Milly"] = "Расспросить Милли",

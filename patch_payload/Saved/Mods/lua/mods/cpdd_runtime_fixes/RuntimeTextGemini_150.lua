@@ -287,6 +287,8 @@ return {
     ["Suffered a Heavy blow, physical resistance significantly reduced."] = "Получен тяжёлый удар, физическая стойкость сильно снижена.",
     ["The postman appears suddenly"] = "Внезапно появляется почтальон",
     ["Long press the Jump button to enter Leap of Spirituality"] = "Удерживайте кнопку прыжка, чтобы войти в Прыжок Духовности",
+    ["· [Notoriety] per stack: +<HighLight>5%</> Attack and <HighLight>3%</> Damage Reduction."] = "· [Дурная слава]: за каждый слой +<HighLight>5%</> к атаке и <HighLight>3%</> к снижению урона.",
+    ["Perform Requiem on other players 100 times in the City of Dragon Hunting."] = "Упокоить души других игроков в Городе охоты на драконов 100 раз",
     ["Josie"] = "Джози",
     ["一家俱乐部亮灯，打开门欢迎贵族入场。\n侍者：希望这场雨没有给您带来不便。\n贵族：当然，我淋不到一滴雨。"] = "Клуб загорается и открывает свои двери, чтобы приветствовать дворян. \nОфициант: Надеюсь, дождь не причинил вам неудобств. \nБлагородный: Конечно, мне не дождётся ни капли дождя.",
 }

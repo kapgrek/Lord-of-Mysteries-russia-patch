@@ -294,6 +294,8 @@ return {
     ["Boot Metal"] = "Металл сапог",
     ["邀请已过期，请重新邀请"] = "Приглашение истекло, отправьте его заново",
     ["· 席位属性×<HighLight>300%</>。\n· 强化【塔罗会】的独特装备。"] = "· Характеристики мест ×<HighLight>300%</>.\n· Усиливает уникальное снаряжение [Клуб Таро].",
+    ["<DecH>Craftsmanship:</> Stiff Thick Velvet · Classic Formal Wear\nThis world needs mystery and miracles, but it also needs someone to ensure that tomorrow's Bread arrives as promised—with the simplest of incantations and the most silent of Guards."] = "<DecH>Работа:</> плотный бархат, классический костюм\nЭтому миру нужны тайны и чудеса, но нужны и те, кто позаботится, чтобы завтрашний хлеб пришёл в срок, — с помощью простейших заклинаний и безмолвной защиты.",
+    ["<HighLight>Decay</> maximum duration increased by 15 seconds.\n<HyperLink stylename=\"M_Link\" u=\"86061020\" color=\"#f4a067\">Demon Hunter Instant Slash</> grants 2 seconds of <HighLight>Super Armor</> upon landing."] = "Максимальная длительность <HighLight>Упадка</> увеличена на 15 сек.\n<HyperLink stylename=\"M_Link\" u=\"86061020\" color=\"#f4a067\">Мгновенный удар охотника на демонов</> после приземления даёт 2 сек. <HighLight>суперброни</>.",
     ["罗塞尔Boss终局-镜像数据-护盾表现"] = "Босс Розель, финал: данные зеркала, эффект щита",
     ["Wait time  Player plays story dialogue"] = "Время ожидания. Игрок воспроизводит сюжетный диалог.",
     ["Eliam"] = "Элиам",

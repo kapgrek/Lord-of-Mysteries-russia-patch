@@ -248,6 +248,7 @@ return {
     ["方案覆盖成功"] = "Схема успешно перезаписана",
     ["Distribute"] = "Распределить",
     ["寻找团长"] = "Найти руководителя труппы",
+    ["Fiddling with the hands of time, wandering in the shadows of fate, the avatar of deception and pranks—what does this have to do with a crow?"] = "Перебирает стрелки времени, странствует в тени судьбы, воплощение обмана и проказ — какое отношение всё это имеет к ворону?",
     ["<Assistant_Title1>宣战屠夫·战略服</>\n<Assistant_Title2>成就分类：</>以战养战-势力\n<Assistant_Title2>解锁条件：</>世界服俱乐部宣战累计击杀敌方玩家15人。"] = "<Assistant_Title1>Мясник объявления войны · Стратегический сервер</>\n<Assistant_Title2>Категория достижения: </>Война ради войны - Фракция\n<Assistant_Title2>Условие разблокировки: </>Накопить 15 убийств вражеских игроков в объявлениях войны клуба на мировом сервере.",
     ["开启所有黄铜书，困难副本全通且累计战斗总时长不超1200秒。"] = "Откройте все Латунные книги, пройдите все сложные подземелья, а суммарное время боя не должно превышать 1200 секунд.",
     ["<DecH>工艺：</>湖光细纱·丰饶祝福\n    纱翼飞舞着唱诵赞歌，它说大地的赐福就在每一次收获与播种之中，就如母亲的轻吻总伴随在孩童之侧。"] = "<DecH>Материал:</> Тонкий газ отблеска озера · Благословение изобилия\nКрылья из газа танцуют, распевая гимны. Они говорят, что благословение земли — в каждом урожае и посеве, подобно тому, как лёгкий поцелуй матери всегда сопровождает её дитя.",
@@ -273,6 +274,8 @@ return {
     ["Final Hunt Bush Invisibility; Bush Group 11"] = "«Финальная охота»: невидимость в траве; группа травы 11",
     ["薄纱披风"] = "Газовая накидка",
     ["Gang Commission"] = "Заказ банды",
+    ["Purchase and log in <Highlight> 5 </> days to get your principal back\nContinuous <Highlight> 5 </> days of login rewards"] = "Покупка: возврат вложений за <Highlight>5</> дней входа\nНаграды за <Highlight>5</> дней подряд",
+    ["After use, you can choose any golden marionette you own with a lower cultivation level to swap cultivation levels with the marionette <Highlight>Worm of Star · Slash</>."] = "После использования можно выбрать любую имеющуюся золотую Марионетку с меньшим уровнем развития и обменяться уровнем развития с Марионеткой <Highlight>Звёздный червь · Удар</>.",
     ["嘻嘻，塞西尔，别再逗我啦！你认真的样子……真让人分不清是玩笑还是真的了。"] = "Хи-хи, Сесил, хватит меня дразнить! То, как ты выглядишь таким серьезным... действительно, трудно понять, шутка это или правда.",
     ["I used a bottle of milk you gave me to get the neighbor's child to write this for me. \n Please forgive my presumption; your appearance has become the thing I look forward to most every week—a friend made of fragrance. \n I don't know your name, and I will never know your appearance, but I hope to have a chance to get to know you. \n\n If you are willing, could you stay a little longer next time you come? Let me offer you a glass of water and ask your name?"] = "　　Я отдала бутылку молока, полученную от вас, чтобы соседский ребенок записал эти строки под мою диктовку.\n　　Простите мне эту дерзость, но ваше появление стало для меня главным ожиданием каждой недели — друг, сотканный из благоухания.\n　　Я не знаю вашего имени и никогда не увижу вашего лица, но всем сердцем надеюсь познакомиться с вами поближе.\n\n　　Если вы не против, задержитесь ненадолго в следующий раз, когда придете. Позвольте мне угостить вас стаканом воды и спросить ваше имя.",
 }

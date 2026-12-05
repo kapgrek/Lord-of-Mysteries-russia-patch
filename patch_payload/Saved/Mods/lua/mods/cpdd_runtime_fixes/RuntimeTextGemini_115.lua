@@ -253,6 +253,7 @@ return {
     ["Gain 3 Sealed Equipment Chests; each can be opened to select one piece of equipment of the corresponding quality."] = "Даёт 3 запечатанных ларца снаряжения; открыв каждый, можно выбрать один предмет снаряжения этого качества.",
     ["Fool's Gambit Quest"] = "Задания «Гамбита Шута»",
     ["<HighLight> Restores Mana after casting </>"] = "<HighLight>Восстанавливает ману после применения навыка</>",
+    ["Can be used after reaching divinity Level 20. Increases Attack by 90 and Skill Enhancement by 18 for 1800 seconds (a maximum of two attribute potions can be active simultaneously)."] = "Можно использовать по достижении 20 уровня Божественности. Увеличивает атаку на 90 и усиление умений на 18 на 1800 сек. (одновременно может действовать не более двух зелий характеристик)",
     ["Equipment Task 1"] = "Задание снаряжения 1",
     ["Highland Battle Redemption Box"] = "Ящик повторной выдачи: Нагорная битва",
     ["红色旋风"] = "Красный вихрь",

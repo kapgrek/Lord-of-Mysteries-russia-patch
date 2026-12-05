@@ -303,6 +303,8 @@ return {
     ["This is living corpse oil, isn't it? Why would it be on him?"] = "Это же масло живого трупа? Почему оно оказалось у него?",
     ["非凡战况"] = "Потусторонние сводки",
     ["终末猎杀-草丛01逐簇隐匿02"] = "End-of-Days Hunt - Bush 01 Cluster-by-Cluster Concealment 02",
+    ["Liu Yifei 001"] = "Лю Ифэй 001",
+    ["· All units recover <HighLight>2</> Mana per second. [Arcane] grants an additional <HighLight>5</> points.\n· <HighLight>The Merchant will offer [Featured: Arcane] pieces.</>"] = "· Все каждую секунду восстанавливают <HighLight>2</> ед. маны. 【Тайная магия】 дополнительно <HighLight>5</> ед.\n· <HighLight>В торговой палате появятся фигуры 【Избранный·Тайная магия】.</>",
     ["使用后获得环身特效:<Highlight>蝠影与猫步・手部</>"] = "После использования вы получите эффект вокруг тела: <Highlight>Тень летучей мыши и шаг кошки · Руки</>",
     ["Sabrina"] = "Сабрина",
 }

@@ -252,6 +252,7 @@ return {
     ["The time I spent painting with Simon Tot in Tingen back then is truly nostalgic."] = "Время, что я тогда провёл, рисуя с Саймоном Тотом в Тингене, действительно навевает воспоминания.",
     ["不如用卜杖占卜试一试吧。"] = "Может, стоит попробовать погадать с помощью гадательного жезла?",
     ["Where to Find Beyonder Creatures"] = "Где найти потусторонних существ",
+    ["<Highlight>Craft:</> Gorgeous Drape - Court Gown"] = "<Highlight>Материал:</> Роскошный шлейф из газа · Придворное платье",
     ["集齐15个可以获得秘偶西尔维娅，也可用于秘偶西尔维娅的培养。"] = "Соберите 15 штук, чтобы получить марионетку «Сильвия». Также используется для её развития.",
     ["<Highlight>简介</>：可以将物体封印于真实与虚幻之间的梦境。\n<Highlight>持有者</>：黑夜教会。\n<Highlight>负面效果</>：成为真实与虚幻之间那个梦境的一部分。"] = "<Highlight>Описание</>: может запечатывать предметы в сон между реальностью и иллюзией.\n<Highlight>Владелец</>: Церковь Ночи.\n<Highlight>Негативный эффект</>: превращение в часть того сна между реальностью и иллюзией.",
     ["Id(Injury Modifier)"] = "Id(Модификатор получаемого урона)",
@@ -276,4 +277,5 @@ return {
     ["终末猎杀-草丛10逐簇隐匿03"] = "Final Hunt - Bush 10 Cluster-by-Cluster Concealment 03",
     ["终末猎杀草丛;草丛组14"] = "End-of-Days Hunt Thicket; Thicket Group 14",
     ["<Assistant_Title1>【海月盈】</>\n<Assistant_Title2>描述：</>商城礼包饰品\n<Assistant_Title2>使用：</>使用后获得海月盈，可点击<Assistant_System>外观-换装</>查看并使用。\n<Assistant_Title2>获取：</>通过<Assistant_System>商城</>购买礼包开启获取"] = "<Assistant_Title1>【Полнолуние над морем】</>\n<Assistant_Title2>Описание:</> аксессуар из подарочного набора магазина\n<Assistant_Title2>Использование:</> после использования вы получите «Полнолуние над морем»; его можно посмотреть и надеть в <Assistant_System>Внешний вид — Переодевание</>.\n<Assistant_Title2>Получение:</> выпадает при открытии подарочного набора, купленного в <Assistant_System>Магазине</>",
+    ["Use to obtain the <Highlight>Forbidden Hunting Zone Hairstyle</>.\nCan also be exchanged for <Highlight>1</> God-Favored Card."] = "После использования вы получите <Highlight>прическу «Запретная охотничья зона»</>\nМожно также обменять на <Highlight>1</> Карту Божьей милости",
 }

@@ -267,5 +267,6 @@ return {
     ["脚踏车铃突然响起"] = "Внезапно звонит велосипедный звонок",
     ["获得【绯红信徒】共鸣。"] = "Получен резонанс «Багровый последователь».",
     ["歌颂者团队副本推荐方案"] = "Бард — Командное подземелье: рекомендуемая сборка",
+    ["<M_Default>Dear Beyonder:</>\n<M_Default>We regret to inform you that the Club you created did not meet the requirements for establishment as it failed to attract at least 4 members within 24 hours. The creation has failed.</>"] = "<M_Default>Дорогой Потусторонний:</>\n<M_Default>С сожалением сообщаем, что созданный вами клуб не набрал 4 откликнувшихся за 24 часа и не выполнил условия создания. Создание не удалось.</>",
     ["[Auto Chess Equipment] Other Forsaken Land of the Gods ally with the lowest Health on the field, bond 10"] = "【Автошахматы: снаряжение】Другой союзник из Заброшенной земли богов с наименьшим здоровьем на поле, резонанс 10",
 }

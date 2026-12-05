@@ -289,6 +289,7 @@ return {
     ["邓恩伦纳德谈话"] = "Разговор Дана и Леонарда",
     ["【自走棋英雄强化】- 蘑菇农场；已启用导出，待实机验收"] = "[Auto Chess Hero Strengthening] - Mushroom Farm; export enabled, pending in-game verification",
     ["窥秘人-岁月的棋局-击飞"] = "Mystery Pryer - Gambit of the Ages - Knockup",
+    ["All units gain <HighLight>10%</> Attack Speed. [Swift Hunter] stacks Attack Speed with each Attack, up to <HighLight>10</> stacks. High tiers gain Damage Reduction.\n\n[Swift Hunter] (4): The probability of [Swift Hunter] pieces in the Chamber of Commerce changes to [Special·Swift Hunter].\n<HighLight>[Special·Swift Hunter]</>: Provides an additional 1 stack of [Swift Hunter] Resonance. A maximum of 2 [Special] pieces can exist at the same time."] = "Все получают <HighLight>10%</> скорости атаки. 【Быстрая охота】 накапливает скорость атаки с каждой атакой, до <HighLight>10</> уровней. На высоких уровнях даёт снижение урона.\n\n【Быстрая охота】(4): шанс появления фигур 【Быстрая охота】 в торговой палате заменяется на 【Избранный·Быстрая охота】.\n<HighLight>【Избранный·Быстрая охота】</>: дополнительно даёт 1 уровень резонанса 【Быстрая охота】. Одновременно может быть не более 2 фигур 【Избранный】.",
     ["外侧"] = "Внешняя сторона",
     ["断线重连"] = "Переподключение после обрыва",
     ["· 获得<HighLight>10%</>暴击率和<HighLight>15%</>暴击伤害。流血持续<HighLight>3</>秒，每秒造成<HighLight>20%</>攻击伤害。"] = "· Получает <HighLight>10%</> шанса крита и <HighLight>15%</> крит. урона. Кровотечение длится <HighLight>3</> сек., каждую секунду наносит <HighLight>20%</> урона атаки.",

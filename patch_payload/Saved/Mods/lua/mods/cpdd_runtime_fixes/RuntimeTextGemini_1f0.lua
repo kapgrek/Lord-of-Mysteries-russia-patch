@@ -296,6 +296,7 @@ return {
     ["Chess Piece Innate Mana Regen: Profane Witch"] = "Врожд. восст. маны фигуры·Кощунственная демоница",
     ["Idiot! Idiot!"] = "Дурак! Дурак!",
     ["Players required: %s/2"] = "Нужно игроков: %s/2",
+    ["[Absolute Shield] When Health is below <HighLight>40%</>, gain a Shield equal to maximum Health and gain Damage Reduction for <HighLight>10</> seconds.\n\n[Absolute Shield] (4): The probability of Absolute Shield pieces in the Chamber of Commerce becoming [Selected Absolute Shield] increases.\n<HighLight>[Selected Absolute Shield]</>: Provides an additional 1 stack of Absolute Shield Resonance. A maximum of 2 [Selected] pieces can exist simultaneously."] = "Когда ОЗ ниже <HighLight>40%</>, 【Абсолютный щит】 получает щит на максимальные ОЗ и на <HighLight>10</> сек. получает снижение урона.\n\n【Абсолютный щит】(4): шанс появления фигур 【Абсолютный щит】 в торговой палате заменяется на 【Избранный·Абсолютный щит】.\n<HighLight>【Избранный·Абсолютный щит】</>: дополнительно даёт 1 уровень резонанса 【Абсолютный щит】. Одновременно может быть не более 2 фигур 【Избранный】.",
     ["胜负判定"] = "Определение победы",
     ["扣钱"] = "Списание денег",
     ["塔罗·奥黛丽·霍尔·塔罗8"] = "Таро: Одри Холл, Таро 8",

@@ -245,6 +245,7 @@ return {
     ["Sub-package download failed. Please check your network connection."] = "Загрузка дополнительного пакета не удалась. Пожалуйста, проверьте ваше сетевое соединение.",
     ["Utilizing the physical coordination brought by Sequence abilities, control your behavior and demeanor to present an exaggerated and comical performance that exceeds the capabilities of an ordinary person.\nGrants +3 Charisma and +1 Knowledge."] = "Благодаря улучшенной координации движений от способностей Последовательности, контролируйте свои повадки и мимику, чтобы устроить гротескное комическое представление, выходящее за рамки человеческих возможностей.\nПовышает собственное Обаяние на 3 и Знание на 1.",
     ["Bounty Catastrophe"] = "Бедствие изобилия",
+    ["Defense reduced by <HighLight>24%</> until the end of the battle. Each turn, charm up to <HighLight>2</> enemy pieces defeated by our side in the previous battle and add them to our side as <HighLight>1</>-star units."] = "Снижает защиту на <HighLight>24%</> до конца боя. Каждый раунд очаровывает до <HighLight>2</> вражеских фигур из побеждённых вами в прошлом бою, и они присоединяются к вам с <HighLight>1</> звездой.",
     ["Add friend from duel room"] = "Добавление друга в комнате поединка",
     ["黑王座"] = "Чёрный трон",
     ["Great Tarot Club"] = "Великий клуб Таро",

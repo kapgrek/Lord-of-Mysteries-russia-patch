@@ -303,6 +303,8 @@ return {
     ["钻头守护"] = "Защита бура",
     ["第四轮野怪2"] = "Монстры 4-го раунда 2",
     ["教学关卡"] = "Обучающий уровень",
+    ["· Seat Attribute ×<HighLight>300%</>。\n· Strengthening the unique Equipment of [Tarot Club]."] = "· Характеристики мест ×<HighLight>300%</>.\n· Усиливает уникальное снаряжение [Клуб Таро].",
+    ["Golden light flashes, fortune smiles upon you! {{player.name}} opens <Chat_Highlight>Savings Fortune Gift Box</>, obtaining <Chat_Highlight>12,000 Bound Gold Pounds</>. Patient waiting has finally brought the echo of fate."] = "Золотой свет вспыхнул, удача улыбнулась! {{player.name}} открывает <Chat_Highlight>сберегательную шкатулку удачи</> и получает <Chat_Highlight>12,000 привязанных золотых фунтов</>. Терпеливое ожидание наконец отозвалось эхом судьбы.",
     ["前往指定Trigger位置  玩家发送任务道具"] = "Перейдите в указанное место триггера; игрок отправляет квестовый предмет.",
     ["铁路大亨变幻远征难度获得%d/15次【铁路大亨】评价。"] = "Получите рейтинг 【Железнодорожный магнат】 %d/15 раз на уровне сложности «Смена экспедиции».",
 }

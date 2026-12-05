@@ -686,13 +686,13 @@
   {
     "id": "133087",
     "source_cn": "如果下一站<LightHighlight>是【食铺】</>，本局<LightHighlight>酒类、艺术品</>卖出价<LightHighlight>+25%</>，但下一站卖出价<LightHighlight>-60%</>",
-    "ref_en": "",
+    "ref_en": "If the next stop <LightHighlight>is [Food Shop]</>, the selling price of <LightHighlight>Alcohol and Art</> for this round is <LightHighlight>+25%</>, but the selling price at the next stop is <LightHighlight>-60%</>.",
     "target_ru": "Если следующая станция <LightHighlight>— «Продовольственный магазин»</>, в этой партии цена продажи <LightHighlight>алкоголя и предметов искусства</> <LightHighlight>+25%</>, но цена продажи на следующей станции <LightHighlight>-60%</>"
   },
   {
     "id": "133088",
     "source_cn": "每4个<LightHighlight>酒类、食品</>金色物品转为5个<HyperLink stylename=\"Underline\" u=\"trainTradeItem=30508\">【鎏银宫廷茶具】</>",
-    "ref_en": "",
+    "ref_en": "Every 4 <LightHighlight>Alcohol, Food</> golden items are converted into 5 <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30508\">【Gilded Court Tea Set】</>",
     "target_ru": "Каждые 4 золотых предмета категорий <LightHighlight>«алкоголь» и «еда»</> превращаются в 5 шт. <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30508\">«Придворный чайный сервиз с серебрением»</>"
   },
   {
@@ -704,7 +704,7 @@
   {
     "id": "133090",
     "source_cn": "立即获得<HighLight>10金币</>，此后<HighLight>每回合开始时</>再获得<HighLight>8金币</>。",
-    "ref_en": "",
+    "ref_en": "Immediately gain <HighLight>10 Gold</>, then gain <HighLight>at the start of each round</> another <HighLight>8 Gold</>.",
     "target_ru": "Сразу даёт <HighLight>10 золота</>, затем <HighLight>в начале каждого раунда</> — ещё <HighLight>8 золота</>."
   },
   {
@@ -716,13 +716,13 @@
   {
     "id": "133092",
     "source_cn": "防御降低<HighLight>24%</>至战斗结束。每回合从上一场被我方击败的敌方棋子中魅惑至多<HighLight>2</>个，以<HighLight>1</>星加入我方。",
-    "ref_en": "",
+    "ref_en": "Defense reduced by <HighLight>24%</> until the end of the battle. Each turn, charm up to <HighLight>2</> enemy pieces defeated by our side in the previous battle and add them to our side as <HighLight>1</>-star units.",
     "target_ru": "Снижает защиту на <HighLight>24%</> до конца боя. Каждый раунд очаровывает до <HighLight>2</> вражеских фигур из побеждённых вами в прошлом бою, и они присоединяются к вам с <HighLight>1</> звездой."
   },
   {
     "id": "133093",
     "source_cn": "战斗开始时降低敌方全体防御。更高共鸣可魅惑敌方棋子加入我方。",
-    "ref_en": "",
+    "ref_en": "Reduces the Defense of all enemies at the start of battle. Higher Resonance can Charm enemy pieces to join our side.",
     "target_ru": "В начале боя снижает защиту всех врагов. Более высокий резонанс позволяет очаровывать вражеские фигуры и переманивать их к себе."
   },
   {
@@ -788,7 +788,7 @@
   {
     "id": "133104",
     "source_cn": "如果下一站<LightHighlight>是【酒庄】</>,当前持有的<HyperLink stylename=\"Underline\" u=\"trainTradeItem=30508\">【鎏银宫廷茶具】</>数量增加<LightHighlight>150%</>，否则，物产出售价格<LightHighlight>-40%</>",
-    "ref_en": "",
+    "ref_en": "If the next stop <LightHighlight>is [Winery]</>, the quantity of <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30508\">[Silver-Gilt Palace Tea Set]</> currently held increases by <LightHighlight>150%</>; otherwise, the selling price of goods is <LightHighlight>-40%</>.",
     "target_ru": "Если следующая станция <LightHighlight>— «Винодельня»</>, количество имеющихся <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30508\">«Придворный чайный сервиз с серебрением»</> увеличивается на <LightHighlight>150%</>, иначе цена продажи товаров <LightHighlight>-40%</>"
   },
   {
@@ -818,7 +818,7 @@
   {
     "id": "133109",
     "source_cn": "随机获得词条数量为1-2条的<Highlight>可交易</>的金色攻击物质或防守物质，珍品词条出现概率大幅提高。",
-    "ref_en": "",
+    "ref_en": "Randomly obtain 1-2 <Highlight>tradable</> golden Attack or Defense materials, with a significantly increased chance of obtaining rare affixes.",
     "target_ru": "Случайно получаете <Highlight>обмениваемое</> золотое атакующее или защитное вещество с 1-2 характеристиками; вероятность появления редких характеристик значительно повышена."
   },
   {
@@ -854,7 +854,7 @@
   {
     "id": "133115",
     "source_cn": "伞撑开的那一刻，雨便成了背景。",
-    "ref_en": "",
+    "ref_en": "The moment the umbrella opens, the rain becomes the background.",
     "target_ru": "В миг, когда раскрывается зонт, дождь становится лишь фоном."
   },
   {
@@ -878,31 +878,31 @@
   {
     "id": "133119",
     "source_cn": "神性等级达到20级后可使用，增加11点所有五维，持续1800秒（最多同时生效两种属性药剂）",
-    "ref_en": "",
+    "ref_en": "Usable after reaching level 20 divinity. Increases all five attributes by 11 points for 1800 seconds (a maximum of two attribute potions can be active simultaneously).",
     "target_ru": "Можно использовать по достижении 20 уровня Божественности. Увеличивает все пять базовых характеристик на 11 пунктов на 1800 сек. (одновременно может действовать не более двух зелий характеристик)"
   },
   {
     "id": "133120",
     "source_cn": "神性等级达到20级后可使用，增加90点攻击，18点技能增强，持续1800秒（最多同时生效两种属性药剂）",
-    "ref_en": "",
+    "ref_en": "Can be used after reaching divinity Level 20. Increases Attack by 90 and Skill Enhancement by 18 for 1800 seconds (a maximum of two attribute potions can be active simultaneously).",
     "target_ru": "Можно использовать по достижении 20 уровня Божественности. Увеличивает атаку на 90 и усиление умений на 18 на 1800 сек. (одновременно может действовать не более двух зелий характеристик)"
   },
   {
     "id": "133121",
     "source_cn": "参加各种竞技玩法均可获得，可在凯旋商店中使用。\n<Highlight>众神之巅玩法</>中获得的凯旋徽章不计入周上限。\n凯旋徽章周上限2000，最多累积2周，每周一早上八点刷新获得上限。",
-    "ref_en": "",
+    "ref_en": "Earned by participating in various competitive activities. Spend these in the Triumph Shop.\nTriumph Badges earned in <Highlight>Summit of the Gods</> do not count toward the weekly cap.\nThe weekly Triumph Badge earning cap is 2000, with up to 2 weeks of allowance carried over. The earning cap resets every Monday at eight in the morning.",
     "target_ru": "Можно получить, участвуя в различных PvP-режимах; используется в Магазине Триумфа.\nЗначки Триумфа, полученные в <Highlight>режиме «Вершина богов»</>, не учитываются в недельном лимите.\nНедельный лимит значков Триумфа — 2000, можно накопить максимум за 2 недели, лимит обновляется каждый понедельник в 8:00 утра."
   },
   {
     "id": "133122",
     "source_cn": "参加各种同行组队玩法均可获得，可在同行商店中使用。\n同行纹章周上限2000，最多累积2周，每周一早上八点刷新获得上限。",
-    "ref_en": "",
+    "ref_en": "Earned by participating in various Companion team activities. Spend these in the Companion Shop.\nThe weekly Companion Emblem earning cap is 2000, with up to 2 weeks of allowance carried over. The earning cap resets every Monday at eight in the morning.",
     "target_ru": "Можно получить, участвуя в различных групповых режимах «Соратники»; используется в Магазине соратников.\nНедельный лимит эмблем соратника — 2000, можно накопить максимум за 2 недели, лимит обновляется каждый понедельник в 8:00 утра."
   },
   {
     "id": "133123",
     "source_cn": "每<Highlight>20进度</>获得1个养成资源箱，打开可随机获得一件<Highlight>当前开启装等</>的<Highlight>可交易</>橙色或金色品质装备，以及可在<Highlight>交易集市</>兑换<Highlight>可交易物品</>的交易之契，<Highlight>可交易</>非凡橙色装备箱、灰雾尘埃匣、灰雾晶砾匣、金纺线、非凡物质、药品食物等。",
-    "ref_en": "",
+    "ref_en": "Gain 1 Development Resource Chest for every <Highlight>20 progress</>. Opening it grants a random <Highlight>tradable</> orange or gold quality Equipment of the <Highlight>currently unlocked gear level</>, as well as a Contract of Trade that can be used to exchange for <Highlight>tradable items</> at the <Highlight>Trading Bazaar</>, such as <Highlight>tradable</> Orange Beyonder Equipment Chests, Gray Fog Dust Boxes, Gray Fog Crystal Boxes, Gold Thread, Beyonder material, medicine, food, and more.",
     "target_ru": "За каждые <Highlight>20 очков прогресса</> вы получаете 1 сундук ресурсов развития. При открытии можно случайно получить 1 <Highlight>обмениваемый</> предмет экипировки оранжевого или золотого качества <Highlight>текущего открытого ранга</>, а также Договор обмена, который можно обменять на <Highlight>обмениваемые предметы</> на <Highlight>Рынке обмена</>, а также <Highlight>обмениваемые</> сундуки с необычной оранжевой экипировкой, шкатулки серой пыли, шкатулки серых кристаллов, золотую нить, необычные материалы, зелья, еду и прочее."
   },
   {
@@ -950,7 +950,7 @@
   {
     "id": "133131",
     "source_cn": "制作神话武器的核心材料。<Highlight>使用</>道具可接取任务“隐秘之拥”，探寻铸造神话武器的方法。\n\n开启神话铸造仪式时，需要消耗1个<Highlight>神话织茧</>和60个<Highlight>织茧游丝</>，完成仪式后，获得神话武器<Highlight>【隐秘之拥】</>。",
-    "ref_en": "",
+    "ref_en": "Core material for crafting a Mythical weapon. <Highlight>Use</> the item to accept the Quest \"Embrace of Concealment\" and explore the method of forging a Mythical weapon.\n\nWhen starting the Mythical forging ritual, it requires 1 <Highlight>Mythical Cocoon</> and 60 <Highlight>Cocoon Filaments</>. After completing the ritual, you will obtain the Mythical weapon <Highlight>【Embrace of Concealment】</>.",
     "target_ru": "Ключевой материал для создания мифического оружия. <Highlight>Использование</> предмета позволяет взять задание «Тайные объятия», чтобы узнать способ ковки мифического оружия.\n\nПри начале ритуала мифической ковки требуется потратить 1 <Highlight>Мифический кокон</> и 60 <Highlight>Нитей кокона</>; по завершении ритуала вы получите мифическое оружие <Highlight>[Тайные объятия]</>."
   },
   {
@@ -962,7 +962,7 @@
   {
     "id": "133133",
     "source_cn": "发射星辉弹，对<HighLight>4</>格内当前目标造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Fires a Starlight Bullet, dealing <HighLight>100% Attack damage</> to the current target within <HighLight>4</> tiles.",
     "target_ru": "Выпускает снаряд звёздного сияния, нанося текущей цели в пределах <HighLight>4</> клеток <HighLight>100% урона от атаки</>."
   },
   {
@@ -998,7 +998,7 @@
   {
     "id": "133139",
     "source_cn": "对<HighLight>1</>格内当前目标造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Deals <HighLight>100% Attack damage</> to the current target within <HighLight>1</> grid.",
     "target_ru": "Наносит текущей цели в пределах <HighLight>1</> клетки <HighLight>100% урона от атаки</>."
   },
   {
@@ -1016,13 +1016,13 @@
   {
     "id": "133142",
     "source_cn": "对周围敌人造成<HighLight>127%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Deals <HighLight>127%</> Attack damage to surrounding enemies.",
     "target_ru": "Наносит находящимся вокруг врагам <HighLight>127%</> урона от атаки."
   },
   {
     "id": "133143",
     "source_cn": "对当前目标造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Deals <HighLight>100% Attack damage</> to the current target.",
     "target_ru": "Наносит текущей цели <HighLight>100%</> урона от атаки."
   },
   {
@@ -1058,7 +1058,7 @@
   {
     "id": "133149",
     "source_cn": "轰击目标区域，造成<HighLight>162%</>攻击伤害。治疗生命最低的<HighLight>1</>名友军<HighLight>16%</>最大生命。",
-    "ref_en": "",
+    "ref_en": "Bombard the target area, dealing <HighLight>162%</> Attack damage. Heal <HighLight>1</> ally with the lowest Health for <HighLight>16%</> of their maximum Health.",
     "target_ru": "Обстреливает целевую область, нанося <HighLight>162%</> урона от атаки. Лечит <HighLight>1</> союзника с наименьшим запасом здоровья на <HighLight>16%</> максимального здоровья."
   },
   {
@@ -1136,13 +1136,13 @@
   {
     "id": "133162",
     "source_cn": "对<HighLight>2</>格内当前目标造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Deals <HighLight>100% Attack damage</> to the current target within <HighLight>2</> grid.",
     "target_ru": "Наносит текущей цели в пределах <HighLight>2</> клеток <HighLight>100% урона от атаки</>."
   },
   {
     "id": "133163",
     "source_cn": "连续发射五枚能量弹，每段伤害逐次变化，平均每段造成<HighLight>132%</>攻击伤害，五段合计造成<HighLight>660%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Continuously fire five Energy Bullets. Each hit's damage varies, dealing an average of <HighLight>132%</> Attack damage per hit, for a total of <HighLight>660%</> Attack damage across five hits.",
     "target_ru": "Выпускает подряд пять энергетических снарядов, урон каждого выстрела меняется, в среднем каждый наносит <HighLight>132%</> урона от атаки, суммарно пять выстрелов наносят <HighLight>660%</> урона от атаки."
   },
   {
@@ -1184,7 +1184,7 @@
   {
     "id": "133170",
     "source_cn": "进入霸体，持续<HighLight>4</>秒，并挥砍六次，合计造成<HighLight>256%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Enter Super Armor, Continuous for <HighLight>4</> seconds, and perform six Slashes, dealing a total of <HighLight>256%</> Attack damage.",
     "target_ru": "Входит в состояние суперброни на <HighLight>4</> сек. и наносит шесть рубящих ударов, суммарно причиняя <HighLight>256%</> урона от атаки."
   },
   {
@@ -1208,7 +1208,7 @@
   {
     "id": "133174",
     "source_cn": "投掷两张厄运牌，每张造成<HighLight>328%</>攻击伤害。随后随机获得<HighLight>20%</>攻速或<HighLight>10%</>攻击强化，持续<HighLight>4</>秒。",
-    "ref_en": "",
+    "ref_en": "Throw two Cards of Misfortune, each dealing <HighLight>328%</> Attack damage. Subsequently, randomly gain <HighLight>20%</> Attack Speed or <HighLight>10%</> Attack Enhancement for <HighLight>4</> seconds.",
     "target_ru": "Бросает две карты злого рока, каждая наносит <HighLight>328%</> урона от атаки. Затем случайным образом получает усиление <HighLight>20%</> скорости атаки или <HighLight>10%</> силы атаки на <HighLight>4</> сек."
   },
   {
@@ -1244,7 +1244,7 @@
   {
     "id": "133180",
     "source_cn": "连续喷吐九次，每次造成<HighLight>48%</>攻击伤害。命中施加灼烧，每秒损失<HighLight>1%</>最大生命，持续<HighLight>4</>秒。",
-    "ref_en": "",
+    "ref_en": "Continuously spit nine times, each dealing <HighLight>48%</> Attack damage. Hits apply Burn, causing a loss of <HighLight>1%</> of Max Health per second for <HighLight>4</> seconds.",
     "target_ru": "Изрыгает пламя девять раз подряд, каждый раз нанося <HighLight>48%</> урона от атаки. При попадании накладывает поджог, отнимающий <HighLight>1%</> максимального здоровья в секунду в течение <HighLight>4</> сек."
   },
   {
@@ -1256,7 +1256,7 @@
   {
     "id": "133182",
     "source_cn": "跃起砸击自身周围敌人，造成<HighLight>215%</>攻击伤害并使其眩晕<HighLight>1</>秒。",
-    "ref_en": "",
+    "ref_en": "Leap up and slam the ground, dealing <HighLight>215%</> Attack damage to surrounding enemies and causing them to be Stunned for <HighLight>1</> second.",
     "target_ru": "Взмывает вверх и обрушивается на окружающих врагов, нанося <HighLight>215%</> урона от атаки и оглушая их на <HighLight>1</> сек."
   },
   {
@@ -1274,7 +1274,7 @@
   {
     "id": "133185",
     "source_cn": "连续爪击当前目标<HighLight>2</>次，共造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Claws the current target <HighLight>2</> times, dealing a total of <HighLight>100% Attack damage</>.",
     "target_ru": "Наносит текущей цели <HighLight>2</> удара когтями подряд, суммарно причиняя <HighLight>100% урона от атаки</>."
   },
   {
@@ -1286,13 +1286,13 @@
   {
     "id": "133187",
     "source_cn": "震击周围敌人，造成<HighLight>116%</>攻击伤害。获得<HighLight>25%</>最大生命护盾和<HighLight>12%</>伤害减免，持续<HighLight>3</>秒。",
-    "ref_en": "",
+    "ref_en": "Shocks surrounding enemies, dealing <HighLight>116%</> Attack damage. Grants a <HighLight>25%</> max Health Shield and <HighLight>12%</> Damage Reduction, lasting for <HighLight>3</> seconds.",
     "target_ru": "Наносит удар по окружающим врагам, причиняя <HighLight>116%</> урона от атаки. Получает щит в размере <HighLight>25%</> максимального здоровья и <HighLight>12%</> снижения урона на <HighLight>3</> сек."
   },
   {
     "id": "133188",
     "source_cn": "释放星空洪流横扫前方120度扇形，并在原地追加一次冲击。",
-    "ref_en": "",
+    "ref_en": "Release Starry Sky Torrent to sweep a 120-degree sector in front, and add an additional Impact at the original position.",
     "target_ru": "Высвобождает звёздный поток, поражающий сектор 120 градусов впереди, и наносит дополнительный удар на месте."
   },
   {
@@ -1328,7 +1328,7 @@
   {
     "id": "133194",
     "source_cn": "连续挥镰<HighLight>4</>次，合计造成<HighLight>205%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Swing the scythe <HighLight>4</> times in succession, dealing a total of <HighLight>205%</> Attack damage.",
     "target_ru": "Взмахивает косой <HighLight>4</> раза подряд, суммарно нанося <HighLight>205%</> урона от атаки."
   },
   {
@@ -1364,7 +1364,7 @@
   {
     "id": "133200",
     "source_cn": "快速连斩三次，合计造成<HighLight>575%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Perform three rapid slashes in succession, dealing a total of <HighLight>575%</> Attack damage.",
     "target_ru": "Быстро наносит три рубящих удара подряд, суммарно причиняя <HighLight>575%</> урона от атаки."
   },
   {
@@ -1394,13 +1394,13 @@
   {
     "id": "133205",
     "source_cn": "对<HighLight>1</>格内当前目标造成<HighLight>34%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Deals <HighLight>34% Attack damage</> to the current target within <HighLight>1</> grid.",
     "target_ru": "Наносит текущей цели в радиусе <HighLight>1</> клетки <HighLight>34% урона от атаки</>."
   },
   {
     "id": "133206",
     "source_cn": "对当前目标造成<HighLight>536%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Deals <HighLight>536%</> Attack damage to the current target.",
     "target_ru": "Наносит текущей цели <HighLight>536%</> урона от атаки."
   },
   {
@@ -1418,7 +1418,7 @@
   {
     "id": "133209",
     "source_cn": "攻击当前目标<HighLight>1</>次，造成<HighLight>100%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Attacks the current target <HighLight>1</> time, dealing <HighLight>100%</> Attack damage.",
     "target_ru": "Атакует текущую цель <HighLight>1</> раз, нанося <HighLight>100%</> урона от атаки."
   },
   {
@@ -1430,7 +1430,7 @@
   {
     "id": "133211",
     "source_cn": "以血焰横扫自身周围<HighLight>1</>格内的全部敌人，造成<HighLight>288%</>攻击伤害。自身攻速提高<HighLight>30%</>，持续<HighLight>4</>秒。",
-    "ref_en": "",
+    "ref_en": "Sweep all enemies within <HighLight>1</> grid around you with blood flames, dealing <HighLight>288%</> Attack damage. Gain <HighLight>30%</> Attack Speed Increased for <HighLight>4</> seconds.",
     "target_ru": "Кровавым пламенем поражает всех врагов в радиусе <HighLight>1</> клетки вокруг себя, нанося <HighLight>288%</> урона от атаки. Скорость атаки увеличивается на <HighLight>30%</>, эффект длится <HighLight>4</> сек."
   },
   {
@@ -1490,7 +1490,7 @@
   {
     "id": "133221",
     "source_cn": "挥镰造成<HighLight>180%</>攻击伤害。生命不高于<HighLight>35%</>的敌人额外受到<HighLight>90%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Swing the scythe to deal <HighLight>180%</> Attack damage. Enemies with Health no higher than <HighLight>35%</> take an additional <HighLight>90%</> Attack damage.",
     "target_ru": "Взмах косой наносит <HighLight>180%</> урона от атаки. Враги со здоровьем не выше <HighLight>35%</> получают дополнительно <HighLight>90%</> урона от атаки."
   },
   {
@@ -1514,7 +1514,7 @@
   {
     "id": "133225",
     "source_cn": "以裹挟潮水的重拳攻击<HighLight>1</>格内当前目标，造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Attack the current target within <HighLight>1</> grid with a Heavy Punch imbued with tidal force, dealing <HighLight>100% Attack damage</>.",
     "target_ru": "Тяжёлым ударом, несущим прилив, атакует текущую цель в радиусе <HighLight>1</> клетки, нанося <HighLight>100% урона от атаки</>."
   },
   {
@@ -1544,7 +1544,7 @@
   {
     "id": "133230",
     "source_cn": "绯红信徒(2)",
-    "ref_en": "",
+    "ref_en": "Crimson Believer (2)",
     "target_ru": "Алый последователь (2)"
   },
   {
@@ -1652,49 +1652,49 @@
   {
     "id": "133248",
     "source_cn": "作为边框的繁花装饰，以盛放的姿态温柔环绕，在边缘处静听微风与花香的呢喃。",
-    "ref_en": "",
+    "ref_en": "Floral decorations as a frame, gently surrounding in a blooming posture, listening to the whispers of the breeze and floral fragrance at the edges.",
     "target_ru": "Цветочное украшение рамки нежно обрамляет её в полном цвету, тихо внимая шёпоту ветра и аромату цветов у края."
   },
   {
     "id": "133249",
     "source_cn": "使用后获得<Highlight>展台动作·抱胸</>\n重复获取将自动分解为绑定金镑×100",
-    "ref_en": "",
+    "ref_en": "Using this grants <Highlight>Display Stand Action: Arms Crossed</>\nDuplicate acquisitions will be automatically dismantled into 100 Bound Gold Pounds",
     "target_ru": "После использования вы получите <Highlight>Поза на подиуме: скрещенные руки</>\nПри повторном получении будет автоматически разложено на 100 привязанных золотых фунтов"
   },
   {
     "id": "133250",
     "source_cn": "双臂交抱，进入旁观模式，并不急于参与其中。",
-    "ref_en": "",
+    "ref_en": "Arms crossed, entering spectator mode, not in a hurry to participate.",
     "target_ru": "Скрещивает руки на груди, переходя в режим наблюдателя, не спеша вмешиваться."
   },
   {
     "id": "133251",
     "source_cn": "使用后获得<Highlight>名片主题·满月呓语</>\n重复获取将自动分解为绑定金镑×150",
-    "ref_en": "",
+    "ref_en": "Use to obtain <Highlight>Namecard Theme: Full Moon Whispers</>\nDuplicate acquisitions will be automatically dismantled into 150 Bound Gold Pounds",
     "target_ru": "После использования вы получите <Highlight>Тема визитки: Бормотание полной луны</>\nПри повторном получении будет автоматически разложено на 150 привязанных золотых фунтов"
   },
   {
     "id": "133252",
     "source_cn": "使用后获得<Highlight>喵呜贼顶饰</>\n重复获取将自动分解为绑定金镑×100",
-    "ref_en": "",
+    "ref_en": "Use to obtain <Highlight>Meow Thief Head Ornament</>\nDuplicate acquisitions will be automatically dismantled into 100 Bound Gold Pounds",
     "target_ru": "После использования вы получите <Highlight>Головной убор «Мяу-воришка»</>\nПри повторном получении будет автоматически разложено на 100 привязанных золотых фунтов"
   },
   {
     "id": "133253",
     "source_cn": "使用后获得<Highlight>展台动作·耸肩</>\n重复获取将自动分解为绑定金镑×100",
-    "ref_en": "",
+    "ref_en": "Using this grants <Highlight>Display Stand Action: Shrug</>\nDuplicate acquisitions will be automatically dismantled into 100 Bound Gold Pounds",
     "target_ru": "После использования вы получите <Highlight>Поза на подиуме: пожатие плечами</>\nПри повторном получении будет автоматически разложено на 100 привязанных золотых фунтов"
   },
   {
     "id": "133254",
     "source_cn": "一个标准的耸肩。常用于表达“解释起来太麻烦，不如就这样吧”。",
-    "ref_en": "",
+    "ref_en": "A standard shrug. Often used to express 'It's too troublesome to explain, let's just leave it at that.'",
     "target_ru": "Стандартное пожатие плечами. Часто используется, чтобы выразить: «объяснять слишком долго, пусть будет так»."
   },
   {
     "id": "133255",
     "source_cn": "使用后获得<Highlight>暖意蹲蹲顶饰</>\n重复获取将自动分解为绑定金镑×100",
-    "ref_en": "",
+    "ref_en": "Using this grants <Highlight>Warm Squat Topper</>\nDuplicate acquisitions will be automatically dismantled into 100 Bound Gold Pounds",
     "target_ru": "После использования вы получите <Highlight>наголовное украшение «Тёплое приседание»</>\nПри повторном получении предмет автоматически распадётся на 100 привязанных Золотых фунтов"
   },
   {
@@ -1712,37 +1712,37 @@
   {
     "id": "133258",
     "source_cn": "为自身及自身周围6米范围内的最多5名友方玩家附加<HighLight>真知之眼</>。\n\n<FaintYellow>真知之眼</>\n持续期间目标的移动速度不会低于自身基础移动速度的100%，持续3秒。",
-    "ref_en": "",
+    "ref_en": "Applies <HighLight>Eye of True Knowledge</> to yourself and up to 5 friendly players within a 6-meter radius.\n\n<FaintYellow>Eye of True Knowledge</>\nDuring the duration, the target's movement speed will not fall below 100% of their base movement speed for 3 seconds.",
     "target_ru": "Накладывает <HighLight>«Око истины»</> на себя и не более чем на 5 союзных игроков в радиусе 6 метров вокруг себя.\n\n<FaintYellow>Око истины</>\nВ течение действия эффекта скорость передвижения цели не будет ниже 100% от её базовой скорости передвижения, длительность 3 сек."
   },
   {
     "id": "133259",
     "source_cn": "使用后获得<Highlight>展台动作·催眠</>\n重复获取将自动分解为绑定金镑×100",
-    "ref_en": "",
+    "ref_en": "Using this grants <Highlight>Display Stand Action: Hypnosis</>\nDuplicate acquisitions will be automatically dismantled into 100 Bound Gold Pounds",
     "target_ru": "После использования вы получите <Highlight>Позу на подиуме: Гипноз</>\nПри повторном получении предмет автоматически распадётся на 100 привязанных Золотых фунтов"
   },
   {
     "id": "133260",
     "source_cn": "思维钝化，意识漂浮。身体进入一种被“托管”的恍惚状态，顺从着外来的指引。",
-    "ref_en": "",
+    "ref_en": "Thinking dulls, consciousness floats. The body enters a trance state of being 'hosted,' complying with external guidance.",
     "target_ru": "Мышление притупляется, сознание словно плывёт. Тело впадает в транс, будто отданное под «опеку», подчиняясь чужим указаниям."
   },
   {
     "id": "133261",
     "source_cn": "使用后获得<Highlight>阳光普照顶饰</>\n重复获取将自动分解为绑定金镑×100",
-    "ref_en": "",
+    "ref_en": "Obtain <Highlight>Sunshine Headpiece</> after use\nDuplicate acquisitions will be automatically dismantled into 100 Bound Gold Pounds",
     "target_ru": "После использования вы получите <Highlight>наголовное украшение «Солнце светит на всех»</>\nПри повторном получении предмет автоматически распадётся на 100 привязанных Золотых фунтов"
   },
   {
     "id": "133262",
     "source_cn": "使用后获得<Highlight>展台动作·咏叹</>\n重复获取将自动分解为绑定金镑×100",
-    "ref_en": "",
+    "ref_en": "Using this grants <Highlight>Display Stand Action: Aria</>\nDuplicate acquisitions will be automatically dismantled into 100 Bound Gold Pounds",
     "target_ru": "После использования вы получите <Highlight>Позу на подиуме: Ода</>\nПри повторном получении предмет автоматически распадётся на 100 привязанных Золотых фунтов"
   },
   {
     "id": "133263",
     "source_cn": "夸张的肢体语言，戏剧性的情感表达。真相往往比戏剧更加荒诞。",
-    "ref_en": "",
+    "ref_en": "Exaggerated body language, dramatic emotional expression. The truth is often more absurd than drama.",
     "target_ru": "Преувеличенная жестикуляция, драматичное выражение эмоций. Правда зачастую нелепее любой драмы."
   },
   {
@@ -1766,13 +1766,13 @@
   {
     "id": "133267",
     "source_cn": "向<HighLight>2</>格内当前目标投射暗影弹，造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Project a shadow bullet at the current target within <HighLight>2</> tiles, dealing <HighLight>100% Attack damage</>.",
     "target_ru": "Выпускает снаряд тени по текущей цели в пределах <HighLight>2</> клеток, нанося <HighLight>100% урона от атаки</>."
   },
   {
     "id": "133268",
     "source_cn": "对当前目标及其<HighLight>1</>格范围敌人造成<HighLight>51%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Deals <HighLight>51% Attack damage</> to the current target and enemies within a <HighLight>1</>-tile radius.",
     "target_ru": "Наносит <HighLight>51% урона от атаки</> текущей цели и врагам в радиусе <HighLight>1</> клетки."
   },
   {
@@ -1802,7 +1802,7 @@
   {
     "id": "133273",
     "source_cn": "巨型尸骸挥击近身敌人，对<HighLight>1</>格内当前目标造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Giant Corpse swings at nearby enemies, dealing <HighLight>100% Attack Damage</> to current targets within <HighLight>1</> grid.",
     "target_ru": "Гигантский труп наносит удар по ближним врагам, нанося <HighLight>100% урона от атаки</> текущей цели в пределах <HighLight>1</> клетки."
   },
   {
@@ -1814,7 +1814,7 @@
   {
     "id": "133275",
     "source_cn": "对<HighLight>3</>格内当前目标进行手枪射击，造成<HighLight>100%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Performs a Pistol Shot on the current target within <HighLight>3</> grids, dealing <HighLight>100% Attack damage</>.",
     "target_ru": "Производит выстрел из пистолета по текущей цели в пределах <HighLight>3</> клеток, нанося <HighLight>100% урона от атаки</>."
   },
   {
@@ -1856,7 +1856,7 @@
   {
     "id": "133282",
     "source_cn": "向<HighLight>2</>格内当前目标投递账单，造成<HighLight>115%攻击伤害</>。",
-    "ref_en": "",
+    "ref_en": "Deliver a bill to the current target within <HighLight>2</> tiles, dealing <HighLight>115% Attack damage</>.",
     "target_ru": "Доставляет счёт текущей цели в пределах <HighLight>2</> клеток, нанося <HighLight>115% урона от атаки</>."
   },
   {

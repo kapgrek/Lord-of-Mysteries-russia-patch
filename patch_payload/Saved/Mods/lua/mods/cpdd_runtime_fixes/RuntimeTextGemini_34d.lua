@@ -288,6 +288,7 @@ return {
     ["Earl Colton!"] = "Граф Колтон!",
     ["Ranged Strike Badge Delayed Attack"] = "Значок дальнего удара: отложенная атака",
     ["黄铜书_子嗣守护_1目标_Buff84007624"] = "Brass Book_Offspring Protection_1 Target_Buff84007624",
+    ["Opening this grants a random <Highlight>Item Level 65</> or <Highlight>Item Level 66</> <Highlight>Adventure-inclined</> orange-quality set piece, or one piece of gold-quality equipment.\nOpening this grants a certain amount of Beyonder material, aggregation factors, and bound soli. There is a chance to obtain 1 Gray Fog Dust, with a maximum of 3 per week; unobtained amounts can be carried over to the following week."] = "После открытия можно случайно получить один комплект оранжевого качества с <Highlight>уровнем снаряжения 65</> или <Highlight>66</> с <Highlight>уклоном на приключения</>, либо одну золотую экипировку.\nПосле открытия можно получить некоторое количество потусторонней материи, факторов слияния, привязанных суле, а также с некоторым шансом 1 Серую пыль тумана, не более 3 в неделю; неполученное количество переносится на следующую неделю.",
     ["战略服军衔属性十二"] = "Стратегический сервер: атрибуты звания 12",
     ["· 召唤<HighLight>1</>星【月之污染】。"] = "· Призывает [Лунную скверну] <HighLight>1</>★.",
     ["家族成员<Highlight>3人</>及以上组队挑战副本通过会有额外<Highlight>奖励</>，加入家族会有额外<Highlight>增益效果</>"] = "За прохождение подземелий группой из <Highlight>3 и более</> членов семьи полагается дополнительная <Highlight>награда</>, а вступление в семью даёт дополнительные <Highlight>бонусы</>",

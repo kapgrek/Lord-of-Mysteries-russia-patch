@@ -256,6 +256,7 @@ return {
     ["GVG Tower effect buff - Underworld Emperor"] = "Эффект башни GVG — Император преисподней",
     ["8-4 Draft"] = "8-4 Выбор фигур",
     ["挥爪撕咬，近身攻击当前目标。"] = "Взмах когтями и укус, атака ближнего боя по текущей цели.",
+    ["Sentence the furthest enemy, dealing <HighLight>733%</> Attack damage and causing Stun for <HighLight>1</> second, reducing their mana regeneration by <HighLight>8</> points for <HighLight>3</> seconds."] = "Выносит приговор самому дальнему врагу, наносит <HighLight>733%</> урона от атаки и оглушает на <HighLight>1</> сек., снижая восстановление маны на <HighLight>8</> ед. в течение <HighLight>3</> сек.",
     ["战略增伤+3%、战略减伤+3%、最大生命+3000、攻击+750、技能增强+150、破防+360、穿刺+360、暴击+240"] = "Усиление стратегического урона +3%, снижение стратегического урона +3%, максимальное здоровье +3000, атака +750, усиление умений +150, прорыв защиты +360, пронзание +360, критический удар +240",
     ["全体每秒恢复3点法力。"] = "Все союзники восстанавливают 3 ед. маны в секунду.",
     ["<Assistant_Title1>【Mystery Pryer Resistance】</>\nWhen attacked by a Beyonder of the Mystery Pryer pathway, negate their Suppression. (Reduces the attacker's Suppression to 0 at most)\n<Assistant_Title3>Recommended search:</>{SendAnswer:[Damage Calculation]|1499}"] = "<Assistant_Title1>【Сопротивление Соглядатая】</>\nПри получении атаки от Потустороннего Пути Соглядатая снижает его подавление. (Снижает подавление атакующего максимум до 0)\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Расчёт урона]|1499}",

@@ -276,6 +276,7 @@ return {
     ["Advancement Quest - The Long Way Home - Mary Suddenly Turns Around"] = "Задание на повышение: Путь домой неизбежен — Мэри внезапно оборачивается",
     ["Officer {{gentleman|lady}}, is there anything else you would like to ask?"] = "Офицер {{господин|госпожа}}, хотите ещё о чём-нибудь спросить?",
     ["查看返利"] = "Смотреть возврат",
+    ["Complete 2 matches of Fighting Evil"] = "Завершить 2 партии «Битвы со злом»",
     ["斗邪恶发牌"] = "Раздача в «Битве со злом»",
     ["非凡物质评分"] = "Рейтинг Потусторонней материи",
     ["可加入"] = "Можно присоединиться",

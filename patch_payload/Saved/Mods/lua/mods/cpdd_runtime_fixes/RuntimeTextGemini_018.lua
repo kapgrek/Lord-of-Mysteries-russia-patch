@@ -279,8 +279,10 @@ return {
     ["该说再见了……但别担心，我们还会再次重逢。"] = "Пора прощаться... Но не волнуйтесь, мы ещё встретимся.",
     ["限时时装过期"] = "Срок временного костюма истёк",
     ["木桩训练"] = "Тренировка на манекене",
+    ["Opening this grants a random <Highlight>Item Level 66</> or <Highlight>Item Level 68</> <Highlight>Adventure-inclined</> orange-quality set piece, or one piece of gold-quality equipment.\nOpening this grants a certain amount of Beyonder material, aggregation factors, and bound soli. There is a chance to obtain 1 Gray Fog Dust, with a maximum of 3 per week; unobtained amounts can be carried over to the following week."] = "При открытии случайно выпадает одна оранжевая комплектная экипировка <Highlight>66 ур.</> или <Highlight>68 ур.</> с <Highlight>приключенческим уклоном</> либо одна золотая экипировка.\nПри открытии вы получите некоторое количество необыкновенной материи, факторов слияния и привязанных суле; с некоторой вероятностью выпадает 1 пыль Серого тумана (не более 3 в неделю, неполученные накапливаются на следующую неделю).",
     ["基础属性：攻速+50%、攻击+30%"] = "Базовые характеристики: скорость атаки +50%, атака +30%",
     ["Завершите 30 матчей в Dominator's Clash."] = "Завершите 30 матчей в «Схватке Властителей».",
+    ["Heal when death immunity is triggered Tier 4"] = "Лечение при срабатывании защиты от смерти, ур. 4",
     ["收获%d/100个优质食坊物产。"] = "Соберите %d/100 первоклассных продуктов кулинарной лавки.",
     ["Roxanne"] = "Роксана",
 }

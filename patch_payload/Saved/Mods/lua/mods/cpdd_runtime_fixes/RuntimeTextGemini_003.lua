@@ -290,4 +290,6 @@ return {
     ["战法技能2档"] = "Умение тактики, ур. 2",
     ["Exploration - Shadow-Stealing Camera"] = "Исследование: камера кражи теней",
     ["Reality Line Chapter 6 - Ask the ticket collector about the boat ticket"] = "Реальная линия, глава 6 - Спросить кассира о билете на корабль",
+    ["Why can't I start matchmaking in Fighting Evil?"] = "Почему в «Битве со злом» нельзя начать подбор игроков?",
+    ["Title: Witness of the Era (60 Days)"] = "Звание · Свидетель эпохи (60 дн.)",
 }

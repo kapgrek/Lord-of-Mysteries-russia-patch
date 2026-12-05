@@ -293,6 +293,7 @@ return {
     ["Wrong, I value them very much. Ants trying to carry food heavier than themselves is more spectacular than any drama."] = "Неверно, я очень ценю их. Муравьи, пытающиеся утащить еду тяжелее себя, зрелищнее любой драмы.",
     ["The carriage has arrived at %s"] = "Карета прибыла в %s",
     ["【自走棋】-\"律令师\"休·迪尔查-囚禁"] = "[Auto Chess] - \"Lawyer\" Xio Derecha - Imprisonment",
+    ["[Long Shot] deals additional damage when attacking. The further the distance from the target, the higher the additional damage.\n\n[Long Shot] (4): The probability of [Long Shot] pieces in the Chamber of Commerce changes to [Selected · Long Shot].\n<HighLight>[Selected · Long Shot]</>: Provides an additional 1 stack of [Long Shot] Resonance. A maximum of 2 [Selected] pieces can exist at the same time."] = "При нанесении урона 【Дальнобойный удар】 наносит дополнительный урон. Чем дальше цель, тем выше дополнительный урон.\n\n【Дальнобойный удар】(4): шанс появления фигур 【Дальнобойный удар】 в торговой палате заменяется на 【Избранный·Дальнобойный удар】.\n<HighLight>【Избранный·Дальнобойный удар】</>: дополнительно даёт 1 уровень резонанса 【Дальнобойный удар】. Одновременно может быть не более 2 фигур 【Избранный】.",
     ["柱子·教堂"] = "Колонна · Церковь",
     ["运镜未保存，是否退出？"] = "Движение камеры не сохранено. Выйти?",
     ["Dawson"] = "Доусон",

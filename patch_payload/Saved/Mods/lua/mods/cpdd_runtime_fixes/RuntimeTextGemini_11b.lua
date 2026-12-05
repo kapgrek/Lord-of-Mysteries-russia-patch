@@ -252,6 +252,7 @@ return {
     ["AuraOnly: Defense reduced by 30%"] = "AuraOnly: Защита снижена на 30%",
     ["Restore 10% of Max Health the first time Health drops below 50% per battle."] = "При первом падении здоровья ниже 50% за бой восстанавливает 10% максимального здоровья.",
     ["丰饶之树-普通-西尔维娅风尚决斗"] = "Древо изобилия - Обычный - Поединок стиля «Сильвия»",
+    ["Participate in the <Highlight>Emperor's Return (Normal)</> dungeon for a chance to obtain <Highlight>Item Level 65</> <Highlight>Orange-quality Brand Equipment</>."] = "Участвуйте в подземелье <Highlight>«Император возвращается» (обычный)</>, чтобы с некоторым шансом получить <Highlight>оранжевое клеймёное снаряжение</> с <Highlight>уровнем экипировки 65</>.",
     ["使用后获得<Highlight>踏浪而来下装</>"] = "После использования вы получите <Highlight>Низ «Идущий по волнам»</>",
     ["If you don't know how to have fun, go find Ms. Peloze!"] = "Если не знаешь, как развлечься, найди госпожу Пелоз!",
     ["展台・虔信者"] = "Подиум: верующий",

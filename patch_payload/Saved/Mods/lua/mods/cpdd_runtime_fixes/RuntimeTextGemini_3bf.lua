@@ -313,6 +313,8 @@ return {
     ["【自走棋内部效果技能】- 日炎棋盘-敌方全体灼烧与重伤"] = "[Auto Chess Internal Effect Skill] - Solar Flare Board - All enemies Burn and Grievous Injury",
     ["当前处于入战状态，无法传送至俱乐部场景。"] = "Вы находитесь в бою и не можете телепортироваться в сцену клуба.",
     ["艾米莉亚·克拉克"] = "Эмилия Кларк",
+    ["1. <Highlight>Ranking Rules</>: If your Divine Forged vehicle's style value reaches 3000 points in the current season and ranks in the top 6 within the Club, you will qualify for a Club display slot. Each player can obtain a maximum of one display slot.\n2. <Highlight>Refresh Timing</>: Vehicle rankings and display qualifications will be refreshed when you equip a vehicle, or join/leave a Club."] = "1. <Highlight>Правила попадания в рейтинг</>: если мода по тюнингу божественно кованого автомобиля в текущем сезоне достигла 3000 очков, а мода этого автомобиля входит в шестёрку лучших в клубе, он получает право на показ на парковочном месте клуба. Каждый игрок может получить не более одного такого права.\n2. <Highlight>Время обновления</>: рейтинг автомобилей и право на показ обновляются при установке автомобиля, вступлении в клуб или выходе из него.",
+    ["A maximum of 5 entries can be active in the Strategic Server slots."] = "В слоте стратегического сервера действует не более 5 эффектов",
     ["Вы только что купили новую одежду; перейдите в <Orange> Сменить наряд </>."] = "Вы только что купили новую одежду; перейдите в <Orange> Сменить наряд </>.",
     ["Назначение большего количества марионеток может <Highlight> сократить время строительства</>."] = "Назначение большего количества марионеток может <Highlight> сократить время строительства</>.",
     ["随机获得1个紫色秘偶碎片。"] = "Случайно выдаёт 1 фиолетовый осколок Марионетки.",

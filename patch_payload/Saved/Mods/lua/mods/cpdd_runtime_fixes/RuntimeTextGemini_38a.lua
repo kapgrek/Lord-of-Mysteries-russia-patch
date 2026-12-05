@@ -295,6 +295,7 @@ return {
     ["终末猎杀-草丛19逐簇隐匿04"] = "Final Hunt - Bush 19 Cluster-by-Cluster Concealment 04",
     ["观众：心灵灯塔5筛选"] = "Spectator: Beacon of Destiny 5 Filter",
     ["通用-神降翅膀-范围加增益"] = "General-Divine Descent Wings-Area Buff",
+    ["Opening this grants <Highlight>Refined Beyonder material x20</>."] = "При открытии вы получите <Highlight>крайне чистая необыкновенная материя ×20</>.",
     ["学徒主宰争锋推荐方案"] = "Ученик — Битва Мастеров: рекомендуемая сборка",
     ["首通详情"] = "Подробности первого прохождения",
     ["技能伤害提升24%。"] = "Урон умения повышается на 24%.",

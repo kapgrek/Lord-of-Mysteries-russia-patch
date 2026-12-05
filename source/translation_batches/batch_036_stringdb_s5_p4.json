@@ -8,7 +8,7 @@
   {
     "id": "135701",
     "source_cn": "获得<HighLight>1个魅欲女妖</>。其技能强化为：连续攻击目标<HighLight>7次</>，施法期间共恢复自身<HighLight>20%最大生命值</>。",
-    "ref_en": "",
+    "ref_en": "Gain <HighLight>1 Charm Succubus</>. Enhanced skill: attacks the target <HighLight>7 times</>, restoring a total of <HighLight>20% of maximum Health</> during the cast.",
     "target_ru": "Получите <HighLight>1 Суккуба</>. Его умение усиливается: он непрерывно атакует цель <HighLight>7 раз</>, за время применения восстанавливая себе в общей сложности <HighLight>20% максимальных ОЗ</>."
   },
   {
@@ -26,7 +26,7 @@
   {
     "id": "135704",
     "source_cn": "第3名",
-    "ref_en": "",
+    "ref_en": "3st Place",
     "target_ru": "3-е место"
   },
   {
@@ -50,7 +50,7 @@
   {
     "id": "135708",
     "source_cn": "欢迎您，尊敬的小姐。我们随时准备装载物产发车，或者您是想保养一下车厢和引擎？",
-    "ref_en": "",
+    "ref_en": "Welcome, respected Ms. We are ready to load goods and depart at any time, or would you like to maintain the carriage and engine?",
     "target_ru": "Добро пожаловать, уважаемая госпожа. Мы готовы в любой момент загрузить товар и отправиться в путь — или, может быть, вы хотите провести обслуживание вагона и двигателя?"
   },
   {
@@ -104,7 +104,7 @@
   {
     "id": "138235",
     "source_cn": "如果下一站<LightHighlight>是【酒庄】</>，本局<LightHighlight>艺术品、食品</>卖出价<LightHighlight>+25%</>，但下一站卖出价<LightHighlight>-60%</>",
-    "ref_en": "",
+    "ref_en": "If the next stop <LightHighlight>is [Winery]</>, the selling price of <LightHighlight>Art and Food</> for this round is <LightHighlight>+25%</>, but the selling price at the next stop is <LightHighlight>-60%</>.",
     "target_ru": "Если следующая станция <LightHighlight>— [Винодельня]</>, цена продажи <LightHighlight>произведений искусства и еды</> в этом раунде <LightHighlight>+25%</>, но цена продажи на следующей станции <LightHighlight>-60%</>"
   },
   {
@@ -116,13 +116,13 @@
   {
     "id": "138237",
     "source_cn": "宣判最远敌人，造成<HighLight>733%</>攻击伤害并眩晕<HighLight>1</>秒，使其法力恢复降低<HighLight>8</>点，持续<HighLight>3</>秒。",
-    "ref_en": "",
+    "ref_en": "Sentence the furthest enemy, dealing <HighLight>733%</> Attack damage and causing Stun for <HighLight>1</> second, reducing their mana regeneration by <HighLight>8</> points for <HighLight>3</> seconds.",
     "target_ru": "Выносит приговор самому дальнему врагу, наносит <HighLight>733%</> урона от атаки и оглушает на <HighLight>1</> сек., снижая восстановление маны на <HighLight>8</> ед. в течение <HighLight>3</> сек."
   },
   {
     "id": "138238",
     "source_cn": "对目标区域造成<HighLight>502%</>攻击伤害。",
-    "ref_en": "",
+    "ref_en": "Deals <HighLight>502%</> Attack damage to the target area.",
     "target_ru": "Наносит <HighLight>502%</> урона от атаки по целевой области."
   },
   {
@@ -134,13 +134,13 @@
   {
     "id": "138240",
     "source_cn": "锁定最远敌人，造成<HighLight>782%</>攻击伤害并拉到身前。",
-    "ref_en": "",
+    "ref_en": "Lock onto the farthest enemy, deal <HighLight>782%</> Attack damage, and pull them in front of you.",
     "target_ru": "Захватывает самого дальнего врага, наносит <HighLight>782%</> урона от атаки и притягивает его к себе."
   },
   {
     "id": "138241",
     "source_cn": "魔女教派4人破防",
-    "ref_en": "",
+    "ref_en": "Demoness Sect 4-person Armor Break",
     "target_ru": "4 участника Культа Демониц совершили прорыв защиты"
   },
   {
@@ -152,7 +152,7 @@
   {
     "id": "138243",
     "source_cn": "扑向生命最低的敌人，通常造成<HighLight>500%</>攻击伤害。目标生命不高于<HighLight>35%</>时改为<HighLight>700%</>攻击伤害，并恢复自身<HighLight>8%</>最大生命。",
-    "ref_en": "",
+    "ref_en": "Pounces on the enemy with the lowest Health, typically dealing <HighLight>500%</> Attack damage. If the target's Health is not higher than <HighLight>35%</>, it deals <HighLight>700%</> Attack damage instead and restores <HighLight>8%</> of your own maximum Health.",
     "target_ru": "Бросается на врага с наименьшим запасом здоровья, обычно нанося <HighLight>500%</> урона от атаки. Если здоровье цели не превышает <HighLight>35%</>, урон увеличивается до <HighLight>700%</> от атаки, и восстанавливает себе <HighLight>8%</> максимального здоровья."
   },
   {
@@ -176,13 +176,13 @@
   {
     "id": "138247",
     "source_cn": "使用后获得<Highlight>丰穰之冠顶饰</>\n也可兑换为<Highlight>1</>张神眷牌",
-    "ref_en": "",
+    "ref_en": "Use to obtain the <Highlight>Crown of Fertility Headpiece</>.\nIt can also be exchanged for <Highlight>1</> God's Favor Card.",
     "target_ru": "После использования вы получите <Highlight>Головной убор Венца изобилия</>\nЕго также можно обменять на <Highlight>1</> Карту Божьей милости"
   },
   {
     "id": "138248",
     "source_cn": "拨弄时光的指针，遨游命运的影子，欺诈与恶作剧的化身——这些和鸦有什么关系呢？",
-    "ref_en": "",
+    "ref_en": "Fiddling with the hands of time, wandering in the shadows of fate, the avatar of deception and pranks—what does this have to do with a crow?",
     "target_ru": "Перебирает стрелки времени, странствует в тени судьбы, воплощение обмана и проказ — какое отношение всё это имеет к ворону?"
   },
   {

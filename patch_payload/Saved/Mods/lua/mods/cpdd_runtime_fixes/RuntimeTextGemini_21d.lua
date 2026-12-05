@@ -261,6 +261,7 @@ return {
     ["通常伤害：<img id=\"03\" width=\"40\" height=\"40\"/>攻击 × <HighLight>160%</> = {*d,F1690001,atkMin,1.6}点，低生命目标伤害：<img id=\"03\" width=\"40\" height=\"40\"/>攻击 × <HighLight>240%</> = {*d,F1690001,atkMin,2.4}点"] = "Обычный урон: <img id=\"03\" width=\"40\" height=\"40\"/>Атака × <HighLight>160%</> = {*d,F1690001,atkMin,1.6}, урон по цели с низким здоровьем: <img id=\"03\" width=\"40\" height=\"40\"/>Атака × <HighLight>240%</> = {*d,F1690001,atkMin,2.4}",
     ["Throw a Miracle Card to attack distant targets."] = "Метает Карту чудес в дальние цели.",
     ["饼干雨轰击敌人，治疗生命最低的友军。"] = "Дождь из печенья обрушивается на врагов и лечит союзника с наименьшим здоровьем.",
+    ["Earned by participating in various competitive activities. Spend these in the Triumph Shop.\nTriumph Badges earned in <Highlight>Summit of the Gods</> do not count toward the weekly cap.\nThe weekly Triumph Badge earning cap is 2000, with up to 2 weeks of allowance carried over. The earning cap resets every Monday at eight in the morning."] = "Можно получить, участвуя в различных PvP-режимах; используется в Магазине Триумфа.\nЗначки Триумфа, полученные в <Highlight>режиме «Вершина богов»</>, не учитываются в недельном лимите.\nНедельный лимит значков Триумфа — 2000, можно накопить максимум за 2 недели, лимит обновляется каждый понедельник в 8:00 утра.",
     ["<CostRed>{1,2,（烙印已失效）}</>技能增强提高<Mark>45</>。守护附近的队友，使附近小队成员技能抵挡增加<Mark>10</>。\n激活套装<Mark>铁与血誓约</>时不生效。"] = "<CostRed>{1,2,(срок истёк)}</>Усиление навыков повышается на <Mark>45</>. Защищает находящихся рядом союзников, повышая блокировку навыков ближайших членов отряда на <Mark>10</>.\nНе действует при активном сете <Mark>Клятва Железа и Крови</>.",
     ["Main body of pants"] = "Основа брюк",
     ["枪柄"] = "Рукоятка ружья",
@@ -302,5 +303,6 @@ return {
     ["So, you're not performing? Your performance is still being advertised on the poster."] = "Выходит, ты не выступаешь? А на афише всё ещё объявлено твоё выступление.",
     ["攻击小幅提升"] = "Небольшое повышение атаки",
     ["终末猎杀暂不可进入，请稍后重试。"] = "«Финальная охота» пока недоступна, повторите попытку позже.",
+    ["Perform Requiem on John, the dog at Golden Autumn Lake, a total of 20 times"] = "Упокоить душу пса Джона с озера Золотой осени в сумме 20 раз",
     ["巨龙后裔"] = "Наследие Дракона",
 }

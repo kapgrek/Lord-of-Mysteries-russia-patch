@@ -274,6 +274,8 @@ return {
     ["门后余生"] = "Жизнь за дверью",
     ["【战略技能】学徒传送之门-B端传A端"] = "[Strategic Skill] Apprentice Teleport Door - End B to End A",
     ["歌颂者：勇气之歌3筛选"] = "Bard: Song of Courage 3 Filter",
+    ["Opening this grants a <Highlight>bound</> <Highlight>Item Level 68</> orange-quality set Amulet (randomly assigned Adventure or Competition inclination), with at least <Highlight>1 Beyonder Affix</>, and a small chance of having <Highlight>2 Beyonder Affixes</>."] = "При открытии вы получите <Highlight>персональный</> оранжевый комплектный амулет <Highlight>68 ур.</> (случайно с приключенческим или соревновательным уклоном) не менее чем с <Highlight>1 необыкновенным свойством</>, с небольшой вероятностью — с <Highlight>2 необыкновенными свойствами</>.",
+    ["Tarot Club Fors Wall Tarot 8"] = "Таро: Форс Уолл, Таро 8",
     ["牌桌狒狒"] = "Павиан за карточным столом",
     ["与Npc进行对话  玩家发送任务道具  玩家播放单句黑屏字幕  延迟执行  玩家播放单句黑屏字幕"] = "Поговорить с NPC; игрок отправляет квестовый предмет; проигрыватель воспроизводит однострочные субтитры на черном экране; отложенное исполнение; плеер воспроизводит однострочные субтитры с черным экраном.",
     ["Gather collection item with specified TemplateID  Player plays story dialogue  Player removes public group (does not take effect in open world)"] = "Собрать предмет коллекции с указанным TemplateID. Игрок воспроизводит сюжетный диалог. Игрок удаляет общедоступную группу (не действует в открытом мире).",

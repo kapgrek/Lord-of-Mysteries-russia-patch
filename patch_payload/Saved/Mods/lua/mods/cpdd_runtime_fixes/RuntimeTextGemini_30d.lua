@@ -282,6 +282,7 @@ return {
     ["This post has been deleted"] = "Эта запись удалена",
     ["Hidden Space - Timed Hunt - Destroy Mechanism"] = "Скрытое пространство - Охота на время - Разрушение механизма",
     ["隐秘空间-破晓防线-笔记武器激光目标筛选1级"] = "Hidden Space-Dawn Defense Line-Note Weapon Laser Target Selection Level 1",
+    ["In the drawing room, Ted explained the Healing plan to the Viscountess. He held up an apple, its vibrant red exuding an eerie Beyonder aura.\nThe Viscountess's firm refusal only made Ted reach a certain resolution."] = "В гостиной Тед излагает виконтессе план лечения. Он поднимает яблоко, чьё алое сияние таит жутковатое потустороннее дыхание.\nРезкий отказ виконтессы лишь укрепил решимость Теда.",
     ["Aries"] = "Овен:",
     ["任务自定义事件  玩家发送任务自定义事件"] = "Пользовательское событие квеста; игрок отправляет пользовательское событие квеста.",
     ["How should I describe you,\nwith eyes, with voice.\nLike flickering Flame Fire,\nSnowflakes in the lake.\nI hear you."] = "Как описать тебя,\nВзглядом ли, голосом.\nСловно мерцающие огни костра,\nСнежинки на глади озера.\nЯ слышу тебя.",

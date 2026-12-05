@@ -275,6 +275,7 @@ return {
     ["Such a daily life is quite remarkable too!"] = "Такие будни тоже по-своему замечательны!",
     ["The Torrent of Error will sweep everything away!"] = "Поток Ошибки сметёт всё!",
     ["【自走棋内部效果技能】- 治疗法球2-敌方全体阵亡监听"] = "[Auto Chess Internal Effect Skill] - Healing Orb 2 - All enemies death monitor",
+    ["· <HighLight>10</> [Night Tiles], execute enemies with less than <HighLight>24%</> Health.\n· <HighLight>The shop will now stock [Special Selection: Church of the Evernight Goddess] pieces.</>"] = "· <HighLight>10</>【Ночных клеток】, добивает врагов с ОЗ ниже <HighLight>24%</>.\n· <HighLight>В Торговой палате появится фигура【Избранный·Церковь Богини Вечной Ночи】.</>",
     ["恭喜您在本次众神之巅巅峰挑战赛中累计获得15胜场，以下是您的奖励，请查收。"] = "Поздравляем! В этом Пиковом турнире «Вершина богов» вы одержали 15 побед. Ваша награда ниже, пожалуйста, заберите её.",
     ["攻击+150"] = "Атака +150",
     ["巨龙分线"] = "Линия Дракона",

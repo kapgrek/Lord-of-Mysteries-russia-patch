@@ -266,6 +266,7 @@ return {
     ["Thank you for helping me... If you hadn't come over, I really wouldn't have known what to do."] = "Спасибо, что помогли мне... Если бы вы не пришли, я бы совсем не знал, что делать.",
     ["饕餮成长体型13档"] = "Рост Обжоры: стадия 13",
     ["波姬·克莉丝特·卡蜜儿·小丝"] = "Поджи·Крист·Камилла·Сяосы",
+    ["[True Form] Every time Brand of Death or Grasp of Death. hits a target, it absorbs one Soul Fragment from the target. After absorbing 6 Soul Fragments, you gain a 5% increase in Pathway Suppression effect for 8 seconds.\nIf the skills Brand of Death or Grasp of Death kill the target, you absorb up to 1 additional fragment."] = "[Истинная форма] Каждое попадание «Клейма смерти» и «Хватки смерти» по цели вытягивает один осколок души. После 6 осколков вы получаете на 8 сек. усиление подавления Пути на 5%.\nЕсли «Клеймо смерти» или «Хватка смерти» убивает цель уроном, дополнительно вытягивается не более 1 осколка.",
     ["使用后获得环身特效:<Highlight>晨晖与荣光・手部</>"] = "После использования вы получите эффект вокруг тела: <Highlight>Рассвет и слава · Руки</>",
     ["等待时间  玩家播放仅自己可见的说话文本"] = "Подождите время. Игрок воспроизводит текст диалога, видимый только ему самому.",
     ["Lanny"] = "Лэнни",

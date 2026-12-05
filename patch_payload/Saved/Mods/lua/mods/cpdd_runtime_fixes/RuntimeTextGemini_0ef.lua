@@ -252,6 +252,7 @@ return {
     ["Memory has been restored..."] = "Память восстановлена…",
     ["The postman has disappeared..."] = "Почтальон исчез...",
     ["South Snowy Mountain Merchant Route"] = "Торговый караван Южных снежных гор",
+    ["Roselle Boss Finale - Mirror Data - Shield Mark 4 Stacks - 24% Damage Reduction per stack"] = "Босс Розель, финал: данные зеркала, метка щита, 4 стака, снижение урона 24% за стак",
     ["前往指定坐标交互并进入位面  玩家根据InstanceID列表创建公有对象（大世界不生效）"] = "Перейдите к указанным координатам, чтобы взаимодействовать и войти в самолет. Игроки создают общедоступные объекты на основе списка InstanceID (недопустимо в большом мире).",
     ["Melly"] = "Мелли",
 }

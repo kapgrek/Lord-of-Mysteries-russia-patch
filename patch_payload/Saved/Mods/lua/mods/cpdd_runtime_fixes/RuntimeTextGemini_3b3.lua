@@ -231,6 +231,8 @@ return {
     ["What, don't like what you see?"] = "Что, не нравится то, что видишь?",
     ["Close it"] = "Закрой это",
     ["Gain a gift pack containing 1 5-cost piece<HighLight></>, 1 2-star 1-cost piece<HighLight></>, and 7 Gold Coins<HighLight></>. At the start of the next 2 stages<HighLight></>, gain 1 identical gift pack each time<HighLight></>."] = "Даёт подарочный набор: 1 фигура за 5 золотых<HighLight></>, 1 2-звёздочная фигура за 1 золотой<HighLight></> и 7 золотых монет<HighLight></>. В начале следующих 2 этапов<HighLight></> даёт по 1 такому же набору<HighLight></>.",
+    ["Randomly obtain 1-2 <Highlight>tradable</> golden Attack or Defense materials, with a significantly increased chance of obtaining rare affixes."] = "Случайно получаете <Highlight>обмениваемое</> золотое атакующее или защитное вещество с 1-2 характеристиками; вероятность появления редких характеристик значительно повышена.",
+    ["Attack the current target within <HighLight>1</> grid with a Heavy Punch imbued with tidal force, dealing <HighLight>100% Attack damage</>."] = "Тяжёлым ударом, несущим прилив, атакует текущую цель в радиусе <HighLight>1</> клетки, нанося <HighLight>100% урона от атаки</>.",
     ["Base Stats: Health +500"] = "Базовые характеристики: здоровье +500",
     ["了解经营内容"] = "Узнать о деятельности",
     ["趣斗段位达到血色亲王"] = "Ранг Весёлой битвы достиг Кровавого принца",
@@ -269,5 +271,6 @@ return {
     ["【自走棋装备】全场生命最低的其他神弃之地友军，羁绊8"] = "【Автошахматы: снаряжение】Другой союзник из Заброшенной земли богов с наименьшим здоровьем на поле, резонанс 8",
     ["Roselle Boss Endgame - Circle 700"] = "Босс Розель, финал — круг 700",
     ["将死亡骑士煽动至此，完成一次对“死亡”本身的征服。"] = "Заманите сюда Рыцаря Смерти, совершив победу над самой «Смертью».",
+    ["\"So, are you containing a survivor or an invitation? How boring. Why don't you... play with me?\"\n        \"There is still a lot to prepare to complete the final prank. But don't worry, don't be in a hurry, 'we' will be ready soon. Please look forward to this grand performance—'I' will ring the bells over Backlund as a prophecy for the Showtime!\""] = "«Так кого вы держите под стражей: выжившего или приглашение? Скукотища. Может, сыграете со мной?»\n        «Чтобы завершить последнюю шутку, нужно многое подготовить. Но не волнуйтесь, не торопитесь, „мы“ скоро будем готовы. Ждите этого грандиозного представления: „я“ ударю в колокол над Бэкландом как пророчество о начале славного шоу!»",
     ["5 At the start of player combat:\nRestore 2 Health to the player."] = "5 В начале боя с игроком:\nВосстанавливает 2 ед. здоровья игроку.",
 }

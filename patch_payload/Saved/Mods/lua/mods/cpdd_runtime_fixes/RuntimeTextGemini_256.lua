@@ -277,6 +277,9 @@ return {
     ["Finch, are you practicing? I hope I'm not disturbing you."] = "Финч, ты тренируешься? Надеюсь, я не помешал.",
     ["That is indeed too much of a coincidence... By the way, don't you need to deliver letters?"] = "Какое совпадение... Кстати, тебе разве не нужно разносить письма?",
     ["雪山古堡商路"] = "Торговый путь к древнему замку в Снежных горах",
+    ["· Gain an additional <HighLight>65%</> Max Health.\n· Gain <HighLight>one</> unique Equipment."] = "· Дополнительно получает <HighLight>65%</> макс. ОЗ.\n· Получает <HighLight>один</> уникальный предмет.",
+    ["[Leisure] Fighting Evil, 1302584"] = "【Отдых】Борьба со злом,1302584",
+    ["Players who have not joined the art troupe may remain in the current scene for 5 minutes."] = "Игроки, не состоящие в труппе, могут оставаться в текущей сцене 5 мин.",
     ["但是妈妈不让我和芬妮一起玩。"] = "Но моя мать не разрешила мне играть с Фанни.",
     ["等待时间  对象同场景传送到指定Trigger"] = "Время ожидания; объект телепортируется к указанному триггеру в той же сцене",
 }

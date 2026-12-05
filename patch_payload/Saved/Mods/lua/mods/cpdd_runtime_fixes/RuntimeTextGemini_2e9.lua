@@ -292,6 +292,7 @@ return {
     ["Snowy Mountain Manager"] = "Управляющий Снежных гор",
     ["终末猎杀-草丛19合并隐匿02（含4块原范围）"] = "Final Hunt - Bush 19 Merged Concealment 02 (Includes 4 Original Ranges)",
     ["斗邪恶纯玩场"] = "Свободная лига «Битвы со злом»",
+    ["Will assets still be deducted if I exit Fighting Evil?"] = "Спишут ли активы, если выйти из «Битвы со злом»?",
     ["重新录制"] = "Записать заново",
     ["图片处理失败"] = "Не удалось обработать изображение",
     ["展台锁定"] = "Стенд заблокирован",

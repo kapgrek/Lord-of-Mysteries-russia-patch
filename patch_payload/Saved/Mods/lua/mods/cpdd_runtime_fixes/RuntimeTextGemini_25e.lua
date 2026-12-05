@@ -229,6 +229,7 @@ return {
     ["Combat Workshop"] = "Боевая мастерская",
     ["Layer Erosion"] = "Эрозия слоя",
     ["Obtain Secret Information"] = "Получить секретную информацию",
+    ["Deals <HighLight>536%</> Attack damage to the current target."] = "Наносит текущей цели <HighLight>536%</> урона от атаки.",
     ["Brain-entangled"] = "Мозги набекрень",
     ["荣耀展示积分"] = "Очки демонстрации славы",
     ["Position 4 Animation"] = "Анимация позиции 4",

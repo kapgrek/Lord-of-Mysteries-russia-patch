@@ -289,6 +289,7 @@ return {
     ["Hidden Space - Torch"] = "Тайное пространство — факел",
     ["Hidden Space Before Dawn - Death Knell Weapon God Might Buff - Level 1 - Burn"] = "Тайное пространство «Перед рассветом» — бафф «Божественная мощь» оружия «Похоронный звон» — ур. 1 — ожог",
     ["取得5局斗邪恶胜利"] = "Одержать 5 побед в «Битве со злом»",
+    ["All units gain <HighLight>15</> Defense. [Bulwark] gains additional Defense, and Defense is further increased for the first <HighLight>10</> seconds after combat begins.\n\n[Bulwark] (4): The probability of [Bulwark] pieces in the Chamber of Commerce changes to [Special·Bulwark].\n<HighLight>[Special·Bulwark]</>: Provides an additional 1 stack of [Bulwark] Resonance. A maximum of 2 [Special] pieces can exist at the same time."] = "Все получают <HighLight>15</> ед. защиты. 【Оплот】 дополнительно получает защиту, а в первые <HighLight>10</> сек. после начала боя защита повышается ещё больше.\n\n【Оплот】(4): шанс появления фигур 【Оплот】 в торговой палате заменяется на 【Избранный·Оплот】.\n<HighLight>【Избранный·Оплот】</>: дополнительно даёт 1 уровень резонанса 【Оплот】. Одновременно может быть не более 2 фигур 【Избранный】.",
     ["AI path:"] = "Путь ИИ:",
     ["祝您聚会愉快。"] = "Желаю вам приятной встречи.",
     ["呵呵，好有什么用？没人演，没人听，没人……<P_Heart>（停顿）</>没人要。"] = "Хех, какой смысл быть хорошим? Никто этого не выполняет, никто не слушает, никто... <P_Heart>(Пауза)</> никому это не нужно.",

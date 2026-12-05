@@ -275,6 +275,7 @@ return {
     ["终末猎杀-草丛12逐簇隐匿03"] = "End Hunt - Bush 12 Cluster-by-Cluster Concealment 03",
     ["使用后，回复20点本次贸易战玩法中的商队体力，下次贸易战无法再使用"] = "После использования восстанавливает 20 ед. выносливости каравана в текущей торговой войне. В следующей торговой войне использовать нельзя.",
     ["单次"] = "Однократно",
+    ["Summon a marionette transformed from a Star Worm to cast the Star Trace skill, opening a Star Door to attack enemies in a range in front of it. If you do not possess <HighLight>Arcane Energy</> when casting, you will gain <HighLight>Arcane Energy</> for 70 seconds. If you already possess <HighLight>Arcane Energy</>, you will open an additional Star Door and refresh the duration of <HighLight>Arcane Energy</>."] = "Призывает марионетку, воплощённую Звёздным червём, для применения навыка «След звезды»: раскрывает звёздные врата и атакует врагов в области перед собой. Если при применении у вас нет <HighLight>Тайной энергии</>, вы получаете <HighLight>Тайную энергию</> на 70 сек. Если <HighLight>Тайная энергия</> есть, дополнительно раскрываются ещё одни звёздные врата и обновляется длительность <HighLight>Тайной энергии</>.",
     ["完成当前步骤的所有子目标  玩家发送任务道具  玩家移除任务道具（全部删除）"] = "Выполните все подцели текущего шага; игрок отправляет квестовый предмет; игрок удаляет квестовый предмет (удалить все).",
     ["流程图路径:"] = "Путь к блок-схеме:",
     ["任务自定义事件  玩家停止自动寻路"] = "Пользовательское событие квеста; игрок прекращает автоматический поиск пути.",

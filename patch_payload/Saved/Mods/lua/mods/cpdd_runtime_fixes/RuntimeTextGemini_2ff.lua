@@ -282,6 +282,7 @@ return {
     ["基础属性：攻击+40%、暴击+25%"] = "Базовые характеристики: атака +40%, крит. удар +25%",
     ["亲爱的，你不想重振家族的荣光了吗？在战争中失去的声誉和财富，只有在贝克兰德的上流社会里，才有可能拿回来。"] = "Дорогой, ты больше не хочешь вернуть славу нашей семье? Репутацию и богатство, потерянные во время войны, можно вернуть только в высшем свете Бэкланда.",
     ["You seem to be in a lot of pain?"] = "Тебе, кажется, очень больно?",
+    ["Converts every 4 <LightHighlight>Artwork or Food</> gold-tier items into 5 <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30108\">[Premium Mist Champagne]</>."] = "Каждые 4 золотых предмета категорий <LightHighlight>«Предметы искусства, Еда»</> превращаются в 5 <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30108\">【Редкого туманного шампанского】</>",
     ["不对，应该先说尤瑟夫先生您好，很高兴能有这次面试的机会。"] = "Нет, сначала надо сказать: «Здравствуйте, господин Юсуф, я очень рад возможности пройти это собеседование».",
     ["Go to the water theater to have your ticket checked"] = "Идти в водный театр на проверку билетов",
     ["On the edge of the abyss of the Extraordinary World, piety is the final rein. When all certain things dissolve in madness, only faith can anchor a person within the boundaries of humanity."] = "На краю бездны Мира Потусторонних набожность — последние поводья. Когда всё определенное растворяется в безумии, лишь вера может удержать человека в границах человеческого.",

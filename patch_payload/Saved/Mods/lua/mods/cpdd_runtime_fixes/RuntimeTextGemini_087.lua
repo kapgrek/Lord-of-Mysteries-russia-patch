@@ -288,5 +288,6 @@ return {
     ["Timed Shoot_Normal Chest Unlocked_C"] = "Стрельба на время_Обычный сундук открыт_C",
     ["齿轮发射器距离过近，将持续对附近造成伤害！"] = "Шестерёночная пушка слишком близко и будет непрерывно наносить урон окружающим!",
     ["{{player.name}}的神降仪式获得了愚者先生的恩赐——<Chat_Highlight>圣光的真知</>！赞美祂！<HyperLink stylename=\"Chat_Hyperlink\" u=\"luxuryNavigationWithAward={{eventMessageParams.worldID}},444460680,{{eventMessageParams.expireTime}}\">[前往赞美]</>"] = "Ритуал божественного нисхождения {{player.name}} получил милость господина Шута — <Chat_Highlight>Истинное знание Святого света</>! Славьте Его! <HyperLink stylename=\"Chat_Hyperlink\" u=\"luxuryNavigationWithAward={{eventMessageParams.worldID}},444460680,{{eventMessageParams.expireTime}}\">[Отправиться славить]</>",
+    ["· All units recover <HighLight>4</> Mana per second. [Arcane] grants an additional <HighLight>15</> points.\n· Unique Equipment that strengthens [Arcane]."] = "· Все восстанавливают <HighLight>4</> ед. маны в секунду. [Тайное искусство] — дополнительно <HighLight>15</> ед.\n· Усиливает уникальное снаряжение [Тайное искусство].",
     ["迷茫的灵，将归往何方？"] = "Заблудшая душа, куда ты вернёшься?",
 }

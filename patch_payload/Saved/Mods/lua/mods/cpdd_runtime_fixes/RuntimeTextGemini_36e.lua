@@ -310,5 +310,6 @@ return {
     ["祝你顺利"] = "Желаю тебе удачи",
     ["稀有·机巧疯帽"] = "Редкое·Механический Безумный Шляпник",
     ["计算成功2/2，全队攻速提升！"] = "Расчёт удался 2/2, скорость атаки всей команды повышена!",
+    ["<DecH>Crafting:</> Satin Lining · Patterned Vest · Nighthawk Long Coat\nA fountain pen, a child of an evil God who was nearly born—they changed the fate of countless people. In Tingen, some left, some died, and some still remain in their old home, guarding memories that cannot be forgotten."] = "<DecH>Ремесло: </>Атласная подкладка・Жилет с узором・Длинный плащ Ночного Ястреба\nОдно перо и едва не родившееся дитя злого бога изменили судьбы бесчисленных людей. Кто-то покинул Тинген, кто-то умер, а кто-то остался на прежнем месте, храня воспоминания, которые не забыть.",
     ["为门洞留出空隙的砖墙，门开时是归途，门关时是家宅。"] = "Кирпичная стена с проёмом для двери: открытая дверь — путь домой, закрытая — родной дом.",
 }

@@ -277,6 +277,7 @@ return {
     ["Hidden Space Element - Test Brazier"] = "Элемент скрытого пространства - Тестовая жаровня",
     ["王一博"] = "Ван Ибо",
     ["· 席位属性×<HighLight>120%</>"] = "· Атрибуты места ×<HighLight>120%</>",
+    ["· Gain an additional <HighLight>30</> points of Defense, further increased by <HighLight>10%</> for the first <HighLight>10</> seconds."] = "· Дополнительно получает <HighLight>30</> ед. защиты; первые <HighLight>10</> сек. повышается ещё на <HighLight>10%</>.",
     ["Miley"] = "Майли",
     ["Lee"] = "Ли",
 }

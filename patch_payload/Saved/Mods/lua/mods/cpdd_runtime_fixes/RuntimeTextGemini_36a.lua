@@ -227,6 +227,7 @@ return {
     ["Little Vera, what legend were they talking about just now?"] = "Маленькая Вера, о какой легенде они только что говорили?",
     ["Some people even threw the magazine on the ground after reading a few pages, so rude!"] = "Некоторые даже бросали журнал на землю, прочитав несколько страниц, как невежливо!",
     ["他们是贝克兰德教区的同行，护送着封印物“2-049”过来，同时支援我们完成任务。"] = "Они коллеги из епархии Бэкланда, сопровождают сюда Запечатанный Артефакт «2-049» и одновременно помогают нам выполнить задание.",
+    ["<Highlight>Craft:</> Lake-Light Fine Gauze · Blessing of Abundance\nThe gauze wings flutter as they chant hymns, saying that the earth's blessings are found in every harvest and Sowing, just as a mother's light kiss always accompanies her child."] = "<Highlight>Ремесло:</> Озёрная тонкая вуаль · Благословение изобилия\nКрылышки вуали порхают, напевая гимн: благословение земли — в каждом урожае и каждом посеве, как лёгкий материнский поцелуй всегда рядом с ребёнком.",
     ["【编号】135407-00-01-6910"] = "[Номер] 135407-00-01-6910",
     ["A mini figurine modeled after Frye, whose reticent and cold expression is recreated with vivid detail. Standing quietly to the side, it gives a small shape to that inexpressible thoughtfulness."] = "Мини-фигурка по образу Фрая: его немногословное, холодное выражение лица передано с поразительной точностью. Он тихо стоит в стороне, и его неумело выражаемая забота обретает небольшую форму.",
     ["仪典的见证者"] = "Свидетель церемонии",

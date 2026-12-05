@@ -262,6 +262,7 @@ return {
     ["Where is the entrance to Fool's Gambit?"] = "Где вход в «Гамбит Шута»?",
     ["吃块蛋糕"] = "Съесть кусочек торта",
     ["<HighLight> Increases Attack range </>"] = "<HighLight>Повышает дальность атаки</>",
+    ["The moment the umbrella opens, the rain becomes the background."] = "В миг, когда раскрывается зонт, дождь становится лишь фоном.",
     ["ᴘᴛᴍf¸cи"] = "ᴘᴛᴍf¸cи",
     ["Head to Four-Way League (Not Started)"] = "Перейти в Лигу четырёх сторон (не открыто)",
     ["特别酒单"] = "Специальное меню напитков",
@@ -299,5 +300,6 @@ return {
     ["Stomp forward, dealing <HighLight>3000%</> Attack damage and knocking back enemies. Gain <HighLight>70%</> Damage Reduction for <HighLight>6</> seconds."] = "Тяжело топает вперёд, нанося <HighLight>3000%</> урона от атаки и отбрасывая врагов. Даёт себе <HighLight>70%</> снижения урона на <HighLight>6</> сек.",
     ["Gluttony Growth Stage 3"] = "Рост Обжоры: стадия 3",
     ["· 额外造成<HighLight>25%</>攻击伤害。\n· <HighLight>商会将出现【特选·噬血】棋子。</>"] = "· Наносит на <HighLight>25%</> больше урона атаками.\n· <HighLight>В Торговой палате появится фигура【Избранный·Кровожадность】.</>",
+    ["Tributary Crystal x750"] = "Кристаллы притока, 750 шт.",
     ["Cullen"] = "Каллен",
 }

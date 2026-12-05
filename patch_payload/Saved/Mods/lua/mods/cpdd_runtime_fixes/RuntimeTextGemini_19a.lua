@@ -301,6 +301,7 @@ return {
     ["未满足领奖条件"] = "Условия получения награды не выполнены",
     ["· 随机获得<HighLight>一件</>【蒸汽时代】装备。"] = "· Вы получаете <HighLight>одно</> случайное снаряжение [Эпохи пара].",
     ["需要<Disable>具有智力减退效果的非凡者</>有序与法术书交互。"] = "Нужно, чтобы <Disable>Потусторонние со сниженным интеллектом</> по очереди взаимодействовали с книгой заклинаний.",
+    ["Earned from Fun Combat activities and exchanged for rewards in the Fun Combat Shop.\n\nThe weekly Placement cap is 1200, with up to 2 weeks of allowance accumulated. The earning cap resets every Monday at eight in the morning. From eight on Saturday morning until eight on Monday morning, Placement earned beyond the cap continues accumulating as overflow. This overflow is received when the cap resets on Monday, up to a maximum of 1200."] = "Можно получить, участвуя в забавных поединках; на награды можно обменять в магазине забавных поединков.\n\nЛимит ходов в неделю: 1200, копится не более 2 недель, лимит обновляется каждый понедельник в 8 утра. Ходы, превысившие лимит с 8:00 субботы до 8:00 понедельника, продолжают копиться как излишек, и после обновления лимита в понедельник вы получите излишек, но не более 1200.",
     ["萨多"] = "Садо",
     ["但在此之前，请记得我，一个与你们一样来自异乡的灵魂，一个曾经想要回到故乡的人。"] = "Но прежде запомните меня: душу из чужих краев, подобную вам, человека, который когда-то отчаянно стремился вернуться домой.",
     ["Keaton"] = "Китон",
