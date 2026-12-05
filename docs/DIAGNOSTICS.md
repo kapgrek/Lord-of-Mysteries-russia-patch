@@ -445,6 +445,29 @@ Dev-only генератор файла маппингов `.usmap` (UE5) **из�
 - **Проверка результата — офлайн, в `D:\gameDev\c7extract`** (не в игре): `$env:USMAP="…\C7.usmap"; dotnet run -c Release -- probe "<путь к SK_…>"`. Успех = пакет грузится, экспорты (USkeletalMesh и т.п.) перечислены. Если `C7.usmap` побит игровым API — пересобрать из `C7.usmap.hex`.
 - **Первый прогон в игре — калибровочный:** смещения UE5.7 и опознание `GNames`/`GUObjectArray` подтверждаются только на живом процессе. Если `usmap_error.txt`/`usmap_probe.txt` показывают, что якоря или глобалы не сошлись, — скорректировать `UsmapOffsets` по `usmap_probe.txt` и повторить (как TASK-055→056).
 
+## KsbcTextDump (TASK-061)
+
+Dev-only **выгрузка текста таблиц KSBC** изнутри игры. Сюжетные реплики кат-сцен и часть диалогов лежат не в StringDB, а в `Data/Excel/ksbc/TableData.ksbc` (второй слой — собственный формат NetEase, его разбирает только нативный `ksbc_load`, офлайн не читается, см. TASK-061). Модуль берёт уже разобранные данные из `Game.KsbcMgr.entry` и записывает все строковые значения с CJK. Сверка с батчами — `tools\KsbcTextAudit.ps1`.
+
+- Флаги в `absoluteru_dev.lua`:
+  - `KsbcTextDump = true` — включает выгрузку. Модули `AbsruKsbcDump.lua` и `AbsruKsbcTables.lua` (список 1346 таблиц) в `patch_payload/Saved/Mods/lua/mods/cpdd_runtime_fixes/`, подключение в `Init.lua` в блоке `if Loader.DevFlags`. Без флага модуль не грузится.
+  - `KsbcBudgetMs` (по умолчанию `2`) — бюджет на кадр, мс. `KsbcDelaySec` (`20`) — пауза после входа в мир. `KsbcMaxDepth` (`6`) — глубина обхода полей строки таблицы; `KsbcDialogueDepth` (`16`) — для ассетов диалогов. `KsbcPartKB` (`1024`) — размер части JSONL.
+  - `KsbcTextDumpRestart = true` — начать заново, даже если `ksbc_progress.txt` говорит `status=done` (старые части лучше удалить вручную).
+  - Только для мок-прогона: `KsbcNodesPerTick` (жёсткий лимит шагов обхода за тик), `KsbcFlushMs` (период сброса).
+- Как работает: после первого `UIComponent.Open` модуль ставит таймер `NewUIManager:AddTimerWithFunction`, ждёт `Game.me` и `Game.KsbcMgr.entry`, через `KsbcDelaySec` пишет `ksbc_probe.txt` и начинает обход. Список таблиц: перечисление `entry` (`ksbcpairs`/`pairs`), если удалось (≥ 50 строковых ключей), иначе `AbsruKsbcTables.lua`. `KSBC_Dialogue` (все ассеты DialogueV2, как их читает `DialogueLoader.LoadKSBCAsset`) обходится последним. Строки и поля перебираются игровым `ksbcpairs` (userdata KSBC) и `next` (таблицы Lua); обход — один стек, прерывается в любом узле, не больше `KsbcBudgetMs` за тик. Дополнительно каждый ассет диалога, который игра загружает во время игры, пишется в `ksbc_dialogue_loaded-NNN.jsonl` (обёртка `DialogueLoader.LoadKSBCAsset`, результаты не меняет).
+- Вывод — в `…\C7\Saved\Mods\logs\ksbc\` через `SaveStringContentToFile`:
+  - `ksbc_text-NNN.jsonl` — `{"t":таблица,"r":ключ строки,"f":путь поля,"s":текст}`, тексты уникальны в пределах таблицы (после возобновления несколько строк таблицы могут повториться);
+  - `ksbc_progress.txt` — курсор (таблица, сколько строк пройдено, номер части). При перезапуске игры обход продолжается с этой таблицы в новую часть; `status=done` — повторно не запускается;
+  - `ksbc_tables.tsv` — по таблице на строку: тип, строк, уникальных CJK, статус (`ok`/`missing`/`not_iterable`), ошибки итератора;
+  - `ksbc_done.txt` — сводка по окончании (таблиц ok/missing, строк, записей, частей, сессий). `cjk_unique_sum` для возобновлённой таблицы считает только последнюю сессию, точное число — `records_written`;
+  - `ksbc_probe.txt` — что отдаёт игра: тип `entry`, результат перечисления, наличие `ksbcpairs`/`ksbc2TableDeeply`, образцы ключей `KSBC_Dialogue`, первая строка `CutSceneDialogData` и `DialogueTalkData`;
+  - `ksbc_dialogue_loaded-NNN.jsonl`, `ksbc_dialogue_state.txt` — загруженные во время игры диалоги (`t="dialogue_loaded"`, `r` = имя ассета);
+  - `ksbc_error.txt` — ошибки в `pcall` (игра продолжает работать); служебные `ksbc_load.txt`, `ksbc_load_init.txt`, `ksbc_start.txt`.
+- Сверка: `powershell -File tools\KsbcTextAudit.ps1 -Build <билд>` копирует `logs\ksbc\` в `reference\ksbc_dump\<билд>\raw\` и пишет `REPORT.md` (по таблицам и шаблонам полей, маркеры TASK-061), `summary.json`, `groups\{green,yellow,orange,red}.json`. `-NoCopy` — без копирования; `-Emit batch_NNN_*.json [-EmitGroups red,orange] [-Tables A,B] [-Limit N]` — дописать строки в батч на перевод.
+- Мок-прогон: `temp\ksbc_mock\run.lua` на `temp\luacheck\LuaRun.exe` (сценарии `resume`, `entry`, `dialogue`).
+- Список таблиц `AbsruKsbcTables.lua` сгенерирован из `D:\gameDev\c7extract\out\all_files.txt` (файлы `Data/Excel/Annotation/Anno_*.luac`); после обновления игры пересоздать тем же способом (имена после `Anno_`, по алфавиту, `return { ... }`).
+- Выключить: убрать `KsbcTextDump` из `absoluteru_dev.lua`. Папку `logs\ksbc\` можно удалить после `KsbcTextAudit.ps1`.
+
 ## Чек-лист проверки в игре
 1. Установить сборку v2.9.9-RU (`build\Lord-of-Mysteries-Russian-Patch.exe`: он возьмёт `patch_payload` из репозитория).
 2. **Сначала без флагов:** запустить игру, пройти пару экранов. В `Saved\Logs\C7.log` должна быть строка `v2.9.9-RU active hooks_installed=` и **не должно быть** `[AbsruDiag]`; строк `[CPDDRuntimeFix]`, кроме этой, `cyrillic font mode=…`, `text fit mode=…` (и, возможно, `text fit prepass=…`) и ошибок, быть не должно. Папка `Saved\Mods\logs\` не появилась. Субъективно подвисаний не больше, чем на v2.9.0.

@@ -223,6 +223,9 @@ $errors += Test-LuaModule (Join-Path $shardsDir "AbsruAssetExport.lua") 180
 # Общие хелперы выгрузок и проба моделей (TASK-050), dev-only.
 $errors += Test-LuaModule (Join-Path $shardsDir "AbsruExportUtil.lua") 60
 $errors += Test-LuaModule (Join-Path $shardsDir "AbsruModelProbe.lua") 180
+# Выгрузка текста KSBC (TASK-061), dev-only.
+$errors += Test-LuaModule (Join-Path $shardsDir "AbsruKsbcDump.lua") 120
+$errors += Test-LuaModule (Join-Path $shardsDir "AbsruKsbcTables.lua") 10
 
 if ($errors -eq 0) {
     Write-Host "`nВсе ключевые компоненты русской локализации успешно проверены и готовы к установке!" -ForegroundColor Green

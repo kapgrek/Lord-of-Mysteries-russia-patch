@@ -1652,6 +1652,41 @@ if Loader.DevFlags then
             end)
         end
     end
+
+    -- TASK-061: KsbcTextDump = true in absoluteru_dev.lua. Dev-only dumper of CJK text from the
+    -- decoded KSBC tables (Game.KsbcMgr.entry, incl. KSBC_Dialogue) and from dialogue assets as
+    -- they load (DialogueLoader.LoadKSBCAsset). Frame-budgeted walk after entering the world,
+    -- resumable, output to logs/ksbc/. Log not up here -> load outcome goes to a file.
+    do
+        local df = Loader.DevFlags
+        local flag = type(df) == "table" and df.KsbcTextDump
+        if flag then
+            local okKsbc, ksbc = pcall(require, "mods.cpdd_runtime_fixes.AbsruKsbcDump")
+            local ksbcStarted, ksbcErr = false, ksbc
+            if okKsbc and type(ksbc) == "table" then
+                ksbcStarted, ksbcErr = pcall(ksbc.Start, Loader, runtimeFixes, VERSION)
+            end
+            runtimeFixes.ksbcDumpLoad = "flag=" .. tostring(flag)
+                .. " requireOk=" .. tostring(okKsbc) .. " type=" .. type(ksbc)
+                .. " startOk=" .. tostring(ksbcStarted) .. " ret=" .. tostring(ksbcErr)
+            if ksbcStarted and ksbcErr == true then
+                runtimeFixes.KsbcDump = ksbc
+            else
+                runtimeFixes.ksbcDumpLoad = runtimeFixes.ksbcDumpLoad .. " (unavailable)"
+            end
+            pcall(function()
+                local root = type(Loader) == "table" and Loader.Root or nil
+                local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
+                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                    and type(root) == "string" and root ~= "" then
+                    local base = (root:gsub("(.)//+", "%1/"))
+                    pcall(lib.SaveStringContentToFile,
+                        "[AbsruKsbcDump] ksbc load " .. tostring(runtimeFixes.ksbcDumpLoad) .. "\n",
+                        base .. "logs/ksbc/ksbc_load_init.txt")
+                end
+            end)
+        end
+    end
 end
 
 -- Release logs keep failures and one startup summary. Routine install,
@@ -12903,6 +12938,7 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.UsmapDump then runtimeFixes.UsmapDump.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.TocDump then runtimeFixes.TocDump.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.MeshDump then runtimeFixes.MeshDump.OnPanelOpen(self) end
+                if methodName == "Open" and runtimeFixes.KsbcDump then runtimeFixes.KsbcDump.OnPanelOpen(self) end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end
