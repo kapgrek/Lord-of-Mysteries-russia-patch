@@ -1499,7 +1499,7 @@ if Loader.DevFlags then
         pcall(function()
             local root = type(Loader) == "table" and Loader.Root or nil
             local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
-            if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+            if okLib and lib ~= nil and type(lib.SaveStringContentToFile) == "function"
                 and type(root) == "string" and root ~= "" then
                 local base = (root:gsub("(.)//+", "%1/"))
                 pcall(lib.SaveStringContentToFile,
@@ -1532,7 +1532,7 @@ if Loader.DevFlags then
             pcall(function()
                 local root = type(Loader) == "table" and Loader.Root or nil
                 local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
-                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                if okLib and lib ~= nil and type(lib.SaveStringContentToFile) == "function"
                     and type(root) == "string" and root ~= "" then
                     local base = (root:gsub("(.)//+", "%1/"))
                     pcall(lib.SaveStringContentToFile,
@@ -1566,7 +1566,7 @@ if Loader.DevFlags then
             pcall(function()
                 local root = type(Loader) == "table" and Loader.Root or nil
                 local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
-                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                if okLib and lib ~= nil and type(lib.SaveStringContentToFile) == "function"
                     and type(root) == "string" and root ~= "" then
                     local base = (root:gsub("(.)//+", "%1/"))
                     pcall(lib.SaveStringContentToFile,
@@ -1604,7 +1604,7 @@ if Loader.DevFlags then
             pcall(function()
                 local root = type(Loader) == "table" and Loader.Root or nil
                 local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
-                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                if okLib and lib ~= nil and type(lib.SaveStringContentToFile) == "function"
                     and type(root) == "string" and root ~= "" then
                     local base = (root:gsub("(.)//+", "%1/"))
                     pcall(lib.SaveStringContentToFile,
@@ -1642,7 +1642,7 @@ if Loader.DevFlags then
             pcall(function()
                 local root = type(Loader) == "table" and Loader.Root or nil
                 local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
-                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                if okLib and lib ~= nil and type(lib.SaveStringContentToFile) == "function"
                     and type(root) == "string" and root ~= "" then
                     local base = (root:gsub("(.)//+", "%1/"))
                     pcall(lib.SaveStringContentToFile,
@@ -1677,7 +1677,7 @@ if Loader.DevFlags then
             pcall(function()
                 local root = type(Loader) == "table" and Loader.Root or nil
                 local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
-                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                if okLib and lib ~= nil and type(lib.SaveStringContentToFile) == "function"
                     and type(root) == "string" and root ~= "" then
                     local base = (root:gsub("(.)//+", "%1/"))
                     pcall(lib.SaveStringContentToFile,
@@ -1707,12 +1707,14 @@ if Loader.DevFlags then
             if trapStarted and trapErr == true then
                 runtimeFixes.DisplayTrap = trap
             else
-                outcome = outcome .. " (unavailable)"
+                local reason = okTrap and type(trap) == "table" and type(trap.State) == "table"
+                    and trap.State.disabledReason or nil
+                outcome = outcome .. " reason=" .. tostring(reason) .. " (unavailable)"
             end
             pcall(function()
                 local root = type(Loader) == "table" and Loader.Root or nil
                 local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
-                if okLib and type(lib) == "table" and type(lib.SaveStringContentToFile) == "function"
+                if okLib and lib ~= nil and type(lib.SaveStringContentToFile) == "function"
                     and type(root) == "string" and root ~= "" then
                     local base = (root:gsub("(.)//+", "%1/"))
                     pcall(lib.SaveStringContentToFile,

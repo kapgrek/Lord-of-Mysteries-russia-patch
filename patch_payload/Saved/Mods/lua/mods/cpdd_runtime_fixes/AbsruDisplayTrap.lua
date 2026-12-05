@@ -1014,28 +1014,40 @@ function M.Start(loader, runtimeFixes, version)
     if S.started then
         return not S.disabled
     end
+    -- Every early exit leaves S.disabledReason: Init.lua puts it into display_trap_load_init.txt.
+    local function off(reason)
+        S.disabled, S.disabledReason = true, reason
+        return false
+    end
     local df = type(loader) == "table" and loader.DevFlags or nil
     if type(df) ~= "table" or not df.DisplayTrap then
-        S.disabled = true
-        return false
+        return off("flag")
     end
     if type(import) ~= "function" then
-        S.disabled = true
-        return false
+        return off("no import")
     end
+    -- In game import() returns LuaFunctionLibrary as userdata, not a table (first run 05.12):
+    -- check only that the functions exist, like AbsruDiagnostics and AbsruKsbcDump do.
     local okLib, library = pcall(import, "LuaFunctionLibrary")
-    if not okLib or type(library) ~= "table" or type(library.SaveStringContentToFile) ~= "function" then
-        S.disabled = true
-        return false
+    if not okLib or library == nil then
+        return off("import LuaFunctionLibrary failed: " .. tostring(library))
+    end
+    local okSave, save = pcall(function() return library.SaveStringContentToFile end)
+    if not okSave or type(save) ~= "function" then
+        return off("SaveStringContentToFile unavailable (library " .. type(library) .. ")")
     end
     local root = loader.Root
-    if type(root) ~= "string" or root == "" or type(loader.AfterLoad) ~= "function" then
-        S.disabled = true
-        return false
+    if type(root) ~= "string" or root == "" then
+        return off("no Loader.Root")
     end
-    S.save = library.SaveStringContentToFile
-    if type(library.LoadFile) == "function" then
-        S.load = library.LoadFile
+    if type(loader.AfterLoad) ~= "function" then
+        return off("no Loader.AfterLoad")
+    end
+    S.save = save
+    S.libraryType = type(library)
+    local okLoad, load = pcall(function() return library.LoadFile end)
+    if okLoad and type(load) == "function" then
+        S.load = load
     end
     S.dir = (root:gsub("(.)//+", "%1/")) .. "logs/display/"
     S.version = tostring(version)
@@ -1055,7 +1067,7 @@ function M.Start(loader, runtimeFixes, version)
     writeFile("display_trap_load.txt", "[AbsruDisplayTrap] load " .. M.TRAP .. " part=" .. S.part
         .. " budget_ms=" .. S.budgetMs .. " max_records=" .. S.maxRecords .. " hotfix_hook=" .. tostring(S.hotfixHook)
         .. " ksbcpairs=" .. tostring(S.ksbcpairs ~= nil) .. " load_file=" .. tostring(S.load ~= nil)
-        .. " dir=" .. S.dir .. " at=" .. stamp() .. "\n")
+        .. " library=" .. tostring(S.libraryType) .. " dir=" .. S.dir .. " at=" .. stamp() .. "\n")
     pcall(arm)
     M.FlushMaybe(true)
     return true
