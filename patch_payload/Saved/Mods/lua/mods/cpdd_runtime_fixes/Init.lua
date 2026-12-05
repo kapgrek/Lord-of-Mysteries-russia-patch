@@ -1724,6 +1724,43 @@ if Loader.DevFlags then
             end)
         end
     end
+
+    -- TASK-063: ServerTextCorpus = true in absoluteru_dev.lua. Dev-only collector of server quest
+    -- text (FlowchartActionComponent.RetMsgFlowchartSay, black-screen subtitles, step descriptions):
+    -- every CJK string with say type, speaker and quest fields goes to the corpus kept across
+    -- sessions in logs/server_text/. Log not up here -> load outcome goes to a file.
+    do
+        local df = Loader.DevFlags
+        local flag = type(df) == "table" and df.ServerTextCorpus
+        if flag then
+            local okText, collector = pcall(require, "mods.cpdd_runtime_fixes.AbsruServerText")
+            local textStarted, textErr = false, collector
+            if okText and type(collector) == "table" then
+                textStarted, textErr = pcall(collector.Start, Loader, runtimeFixes, VERSION)
+            end
+            local outcome = "flag=" .. tostring(flag)
+                .. " requireOk=" .. tostring(okText) .. " type=" .. type(collector)
+                .. " startOk=" .. tostring(textStarted) .. " ret=" .. tostring(textErr)
+            if textStarted and textErr == true then
+                runtimeFixes.ServerText = collector
+            else
+                local reason = okText and type(collector) == "table" and type(collector.State) == "table"
+                    and collector.State.disabledReason or nil
+                outcome = outcome .. " reason=" .. tostring(reason) .. " (unavailable)"
+            end
+            pcall(function()
+                local root = type(Loader) == "table" and Loader.Root or nil
+                local okLib, lib = pcall(function() return import("LuaFunctionLibrary") end)
+                if okLib and lib ~= nil and type(lib.SaveStringContentToFile) == "function"
+                    and type(root) == "string" and root ~= "" then
+                    local base = (root:gsub("(.)//+", "%1/"))
+                    pcall(lib.SaveStringContentToFile,
+                        "[AbsruServerText] load " .. outcome .. "\n",
+                        base .. "logs/server_text/server_text_load_init.txt")
+                end
+            end)
+        end
+    end
 end
 
 -- Release logs keep failures and one startup summary. Routine install,
@@ -12983,6 +13020,7 @@ local function installEventDrivenPanelRepair(value, environment)
                 if methodName == "Open" and runtimeFixes.MeshDump then runtimeFixes.MeshDump.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.KsbcDump then runtimeFixes.KsbcDump.OnPanelOpen(self) end
                 if methodName == "Open" and runtimeFixes.DisplayTrap then runtimeFixes.DisplayTrap.OnPanelOpen(self) end
+                if methodName == "Open" and runtimeFixes.ServerText then runtimeFixes.ServerText.OnPanelOpen(self) end
                 return unpack(results)
             end, { module = "Framework.KGFramework.KGUI.Core.UIComponent" })
         end

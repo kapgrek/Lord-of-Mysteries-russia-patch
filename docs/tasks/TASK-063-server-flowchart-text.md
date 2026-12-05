@@ -1,6 +1,6 @@
 # TASK-063: серверный текст квестов (флоучарты) — весь класс, а не один квест
 
-Статус: анализ (05.12.2026). Продолжение TASK-061 (ловушка показа `AbsruDisplayTrap`).
+Статус: этапы 1–2 реализованы (05.12.2026), в игре не проверены. Продолжение TASK-061 (ловушка показа `AbsruDisplayTrap`).
 
 ## Симптом
 В квестах часть реплик остаётся китайской, хотя имя говорящего переведено: «Чак: 也不用担心酒钱，她是这里的老客户，下次我们会连本带利一起收取的。», «賽琳娜夫人：“魔术师”小姐？！？» (боковая строка внизу экрана, `WBP_HUDAside`). То же с облачками NPC над головой: Эдит «麦克斯受什么刺激了，最近疯疯癫癫的。», Макс «啊！啊！血……血！», Эстер, Гильчи, «Таинственный покупатель». `賽琳娜夫人` — ник персонажа игрока, его не переводим.
@@ -57,6 +57,13 @@
 - `VerifyPatch.ps1`: `Test-LuaModule` для нового модуля.
 - Чек-лист для пользователя (этап 1): скопировать `Init.lua` и `AbsruServerText.lua`. Флаг ставит агент. Поиграть в любой квест с репликами. Должны появиться `logs/server_text/server_text_state.txt` (хук `RetMsgFlowchartSay` в состоянии `installed`, `calls` > 0) и `corpus-001.jsonl`. Агент сразу проверяет, что пойманы реплики, которые пользователь видел по-китайски.
 - После этапа 4: те же квесты или похожие облачка показывают русский текст. Квест в баре разовый, поэтому проверять на любых облачках NPC (Эдит, Макс, «Таинственный покупатель» повторяются).
+
+## Итоги исполнения (этапы 1–2, 05.12.2026)
+- Код: `AbsruServerText.lua` (dev-only, флаг `ServerTextCorpus`), подключение в `Init.lua` (dev-блок после `DisplayTrap`, `OnPanelOpen`), `VerifyPatch.ps1` проверяет модуль, раздел «ServerTextCorpus (TASK-063)» в `docs/DIAGNOSTICS.md`, `tools/ServerTextHarvest.ps1`.
+- Параметры `RetMsgFlowchartSay` в байткоде без имён (13 с `self`), поэтому пишутся все скалярные аргументы, а тип реплики определяется сопоставлением с `SAY_TEXT_TYPE`. Говорящий — `NpcInfo.Name` числового аргумента. Квест — скалярные поля `Game.QuestSystem` с Quest/Ring/Step/Task в имени; байткода `QuestSystem` в выгрузке нет, поэтому раз за сессию пишется `server_text_quest_keys.txt` для выбора точных полей.
+- Отклонение от плана: если `LoadFile` не прочитал прошлое состояние, часть корпуса называется `corpus-001-<дата-время>.jsonl` (а не `corpus-001.jsonl`), чтобы не затереть прошлые сессии. Чтение через `LoadFile` в игре ещё не проверялось.
+- Контекст для перевода (говорящий, квест, соседние реплики) `-Emit` кладёт в `reference/server_text/<билд>/emit_<батч>.tsv`: в батч его положить нельзя (строгий формат, `ref_en` идёт в ключи шардов). `/translate-pack` этот файл пока не читает.
+- Проверено: мок 41/0 (noflag, nolib, main — две сессии с дедупом, limit, error, noload, latelang), `VerifyPatch.ps1` зелёный, `Init.lua` компилируется LuaJIT, `ServerTextHarvest.ps1 -Emit` на поддельной папке игры из мока (known/new, отчёт, батч, контекст). В игре не проверено.
 
 ## Промпт для чата исполнения
 > Выполни этапы 1–2 из `docs/tasks/TASK-063-server-flowchart-text.md`. Нужен dev-only сборщик серверного текста `AbsruServerText.lua` (флаг `ServerTextCorpus`). Он оборачивает методы `FlowchartActionComponent`: `RetMsgFlowchartSay`, `PlaySingleBlackScreenSubtitles`, `PlayMultiBlackScreenSubtitles`, `OnMsgChangeTaskStepDescription`, `OnMsgPlayNoCutDialog` (байткод в `D:\gameDev\c7extract\out\raw\C7\Content\ScriptOPCode\Gameplay\NetEntities\Comps\FlowchartActionComponent.luac`, разбор констант: `temp/bcdump/bcdump.lua`). Каждую строку с CJK писать с типом сообщения, говорящим, активным квестом и `inShards` в накопительный корпус `Saved/Mods/logs/server_text/` через `SaveStringContentToFile`. Нужны дедуп между сессиями и бюджет. `LuaFunctionLibrary` в игре — userdata, проверять только наличие функций (LESSONS.md). Подключение — dev-блок в `Init.lua`, как у `AbsruDisplayTrap`. Затем мок на `temp/luacheck/LuaRun.exe`, `VerifyPatch.ps1`, раздел в `docs/DIAGNOSTICS.md`, `tools/ServerTextHarvest.ps1` (копия в `reference/server_text/<билд>/`, сверка с батчами, `REPORT.md`, `-Emit`). Перевод не делать. Папку игры только читать, исключение — `absoluteru_dev.lua` и `Saved\Mods\logs\` (AGENTS.md §1). В конце дать пользователю чек-лист из раздела «Проверка» и закоммитить.

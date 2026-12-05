@@ -498,6 +498,25 @@ Dev-only **ловушка на этапе показа** (этап 1b TASK-061).
 - Мок-прогон: `temp\display_mock\run.lua` на `temp\luacheck\LuaRun.exe`, сценарии `noflag`, `main`, `limit`.
 - Выключить: убрать `DisplayTrap` из `absoluteru_dev.lua`.
 
+## ServerTextCorpus (TASK-063)
+
+Dev-only **сборщик серверного текста квестов** ([tasks/TASK-063-server-flowchart-text.md](tasks/TASK-063-server-flowchart-text.md)). Боковые реплики «Имя: текст», облачка NPC из флоучартов, титры на чёрном экране и описания шагов присылает сервер готовым китайским текстом, на клиенте его нет. Модуль ловит каждое такое сообщение и копит корпус **между сессиями**.
+
+- Флаги в `absoluteru_dev.lua`:
+  - `ServerTextCorpus = true` включает сборщик. Модуль `AbsruServerText.lua` лежит рядом с `Init.lua` и подключается в блоке `if Loader.DevFlags`. Без флага модуль не грузится и ни одного хука не ставит (мок, сценарий `noflag`).
+  - `ServerTextMaxRecords` (по умолчанию `5000`): новых записей за сессию. `ServerTextBudgetMs` (`2`): мс на обход аргументов одного вызова (глубина 3, до 200 узлов). `ServerTextFlushSec` (`2`): период перезаписи файлов.
+- Что оборачивается (методы класса `FlowchartActionComponent`, модуль `Gameplay.NetEntities.Comps.FlowchartActionComponent`, имена из байткода): `RetMsgFlowchartSay` (13 параметров с `self`; внутри `TableDataManager:GetLangStr` → `SayFun[тип]`: `ASIDE_TALK` → `TalkSystem:ShowCustomAsideTalk`, `BUBBLE` → `GossipSystem:PlayBubbleByEidOrUid`, `BOTTOM_BUBBLE` → `GossipSystem:PlayBottomBubble`), `PlaySingleBlackScreenSubtitles` / `PlayMultiBlackScreenSubtitles` (поле `Text`), `OnMsgChangeTaskStepDescription`, `OnMsgPlayNoCutDialog`. Приоритет `999000`.
+  - Запись строится до вызова оригинала, пишется после. Оригинал идёт в `pcall`: запись сохранится, даже если он упадёт, а ошибка пробрасывается дальше. Результаты не меняются.
+  - Пока идёт `RetMsgFlowchartSay`, наблюдается `TableDataManager.GetLangStr` (снаружи нашего ремонта, `3000000`): первые 4 вызова (`index`, `result`) прикладываются к записи как `lang`. Так видно, что сервер шлёт именно сырой текст, а не ID, и что вернул ремонт.
+- Вывод идёт в `…\C7\Saved\Mods\logs\server_text\`:
+  - `corpus-NNN.jsonl`: запись `{"at","session","hook","path","s","inShards","tr"?,"args","type"?,"speaker"?,"quest"?,"lang"?}`. `args` — скалярные аргументы (`<cjk>` вместо текста), `type` — имя `SAY_TEXT_TYPE` (из `Shared.Const.FlowchartConst`), совпавшее с аргументом, `speaker` — `Name`/`Title` строки `NpcInfo` для числового аргумента, `quest` — скалярные поля `Game.QuestSystem` с Quest/Ring/Step/Task в имени. Каждая сессия пишет новую часть, на 512 КБ часть делится (`corpus-NNN-1.jsonl`). Если прочитать прошлое состояние не удалось (первая сессия или не работает `LoadFile`), часть называется `corpus-001-<дата-время>.jsonl` и прошлые не затираются;
+  - `seen.txt`: хэш каждого текста, уже попавшего в корпус. Повтор считается как `dup` и не пишется. Без чтения `seen.txt` дедуп только внутри сессии (`seen_loaded=false` в состоянии), сводный дедуп делает `ServerTextHarvest.ps1`;
+  - `server_text_state.txt`: `part`, `previous_state_read`, `seen_loaded`, `class`, `lang_hook`, `say_types` и по хуку статус (`installed` / `pending` / `no_method` / `no_class`), `calls`, `cjk`, `records`, `dups`, `in_shards`, `lang`, `aborted`, `max_ms`;
+  - `server_text_quest_keys.txt`: ключи и типы `Game.QuestSystem` (раз за сессию), чтобы выбрать точные геттеры квеста; `server_text_error.txt`; служебные `server_text_load.txt`, `server_text_load_init.txt`.
+- Сбор: `powershell -ExecutionPolicy Bypass -File tools\ServerTextHarvest.ps1` копирует файлы в `reference\server_text\<билд>\raw\` (билд — наибольший числовой в `Saved\kscache`, или `-Build`), сводит части с дедупом, сверяет с батчами (точный ключ, как `lookupGeminiText`): `known` / `pending` / `new`. Пишет `REPORT.md` и `corpus_unique.tsv`. `-Emit batch_NNN_*.json` дописывает `new`-строки в батч для `/translate-pack` и кладёт `emit_<батч>.tsv` (id, тип, говорящий, квест, соседние реплики) рядом с корпусом.
+- Мок-прогон: `temp\servertext_mock\mock.lua <AbsruServerText.lua>` на `temp\luacheck\LuaRun.exe`: сценарии `noflag`, `nolib`, `main` (две сессии, дедуп между ними), `limit`, `error`, `noload`, `latelang`; `dump <папка>` пишет одну сессию на диск для проверки `ServerTextHarvest.ps1`.
+- Выключить: `ServerTextCorpus = false` или убрать строку из `absoluteru_dev.lua`.
+
 ## Чек-лист проверки в игре
 1. Установить сборку v2.9.9-RU (`build\Lord-of-Mysteries-Russian-Patch.exe`: он возьмёт `patch_payload` из репозитория).
 2. **Сначала без флагов:** запустить игру, пройти пару экранов. В `Saved\Logs\C7.log` должна быть строка `v2.9.9-RU active hooks_installed=` и **не должно быть** `[AbsruDiag]`; строк `[CPDDRuntimeFix]`, кроме этой, `cyrillic font mode=…`, `text fit mode=…` (и, возможно, `text fit prepass=…`) и ошибок, быть не должно. Папка `Saved\Mods\logs\` не появилась. Субъективно подвисаний не больше, чем на v2.9.0.
