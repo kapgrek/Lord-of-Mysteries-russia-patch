@@ -123,3 +123,14 @@
 - Проверено моком (`temp/display_mock/run.lua`, LuaJIT из OBS): `noflag` (без флага ни одной регистрации и ни одного файла), `main` (26 проверок: результаты не меняются, включая `nil`; строка на глубине 3 записана; повтор не дублируется; inner/outer; бюджет и лимит узлов; печать по буквам даёт одну запись; TableData; хотфикс с маркером; `ctx`=10038034), `limit` (5 из 10). JSONL разбирается `ConvertFrom-Json`. `VerifyPatch.ps1` зелёный, `Init.lua` и модуль компилируются LuaJIT.
 - **Не проверено в игре:** встают ли хуки на живые классы (статусы в `display_trap_state.txt`), вызывается ли `DialogueManagerV2.PlayDialogue` через метод класса, читаются ли тексты виджетов через `GetText`, нагрузка.
 - Флаги: агент выставил в `absoluteru_dev.lua` `DisplayTrap = true` и `KsbcTextDump = false`, остальное не трогал.
+
+## Первый прогон ловушки (05.12.2026 21:42–21:53): файлов нет
+- В игре стоят новые `Init.lua` и `AbsruDisplayTrap.lua` (хэши совпадают с репозиторием), в `absoluteru_dev.lua` включён `DisplayTrap = true`. Игра прочитала модуль: `LastAccessTime` 21:42:09, сессия началась в 21:41:53. Сценка `10038034` в сессии была (`C7.log`: `PlayDialogue SeqAssetID: 10038034 successed`).
+- Папки `Saved\Mods\logs\display\` нет. Нет даже `display_trap_load.txt`, который `Start` пишет сразу после регистрации. В `C7.log` нет ни одной строки про ловушку.
+- **Причина (по коду):** `AbsruDisplayTrap.lua:1027` выключает модуль без записи в файл, если `type(library) ~= "table"` для `import("LuaFunctionLibrary")`. Модули, которые в игре пишут файлы, этого не требуют: им достаточно, чтобы у результата была функция `SaveStringContentToFile` (`AbsruDiagnostics.lua:3161-3162`, `AbsruKsbcDump.lua:1171-1172`). Значит, в игре библиотека приходит не таблицей (userdata). Косвенное подтверждение: `ksbc_load_init.txt` из `Init.lua:1680` (там та же проверка `type(lib) == "table"`) не появился ни разу, а `ksbc_load.txt` из модуля появился (17:37:50). Тип библиотеки напрямую не проверен.
+- Исправление:
+  1. В `AbsruDisplayTrap.lua:1027` заменить `type(library) ~= "table"` на `library == nil`.
+  2. Ту же проверку убрать из записи `*_load_init.txt` во всех dev-блоках `Init.lua` (usmap, toc, mesh, ksbc, display).
+  3. Каждый ранний `return false` в `Start` должен оставлять причину в `runtimeFixes`, чтобы её было видно в `*_load_init.txt`.
+  4. В мок добавить сценарий, где библиотека приходит как userdata (`newproxy`).
+  5. Записать урок в `docs/LESSONS.md`.
