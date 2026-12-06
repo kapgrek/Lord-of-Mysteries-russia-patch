@@ -188,7 +188,7 @@ return {
     ["Auto-pathfinding"] = "Автоматический поиск пути",
     ["Seed of Sigh Monster 7100700-7100799"] = "Семя вздоха монстра 7100700-7100799",
     ["Dunn Alley Positioning"] = "Позиционирование Данн-Элли",
-    ["If I had the talent like Miss Fors, my new work could have been performed at the Backlund Grand Theater for a long time..."] = "Если бы у меня был такой талант, как у мисс Форс, мое новое произведение еще долго могло бы ставиться в Большом театре Баклунда...",
+    ["If I had the talent like Miss Fors, my new work could have been performed at the Backlund Grand Theater for a long time..."] = "Если бы у меня был такой талант, как у мисс Форс, мое новое произведение еще долго могло бы ставиться в Большом театре Бэклунда...",
     ["Blood Emperor Spawn Point"] = "Точка возрождения Кровавого Императора",
     ["Coffee, Bread"] = "Кофе, Хлеб",
     ["Aya "] = "Ая",

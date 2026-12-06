@@ -78,7 +78,7 @@ return {
     ["The club's new photographer, Palid, wants to record the members' style..."] = "Новый фотограф клуба Палид хочет запечатлеть стиль участников...",
     ["Whether to enable fashion contest"] = "Включить ли конкурс моды",
     ["Select in the order of the five epochs, carefully sort them out."] = "Выберите по порядку пять эпох, внимательно разберите их.",
-    ["Street - Golden Indus Avenue - Iron Cross Street Right Street"] = "Улица – проспект Золотой Инд – улица Айрон-Кросс Правая улица",
+    ["Street - Golden Indus Avenue - Iron Cross Street Right Street"] = "Улица – проспект Золотой Инд – улица Железного Креста Правая улица",
     ["Transfigured"] = "Преображенный",
     ["Grace of the Brass Book"] = "Благодать медной книги",
     ["Golden Indus Avenue\r\n<LeonSubTitle size=\"38\">Golden Indus Avenue</>"] = "Проспект Золотого Платана\r\n<LeonSubTitle size=\"38\">Golden Indus Avenue</>",

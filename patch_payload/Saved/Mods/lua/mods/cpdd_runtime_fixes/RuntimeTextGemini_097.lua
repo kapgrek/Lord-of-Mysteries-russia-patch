@@ -274,7 +274,7 @@ return {
     ["Unlocked when Old Neil's favorability reaches level 4"] = "Открывается при 4 уровне расположения старого Нила",
     ["Dancing King Recovery"] = "Восстановление Короля танца",
     ["Bush Concealment Aura - Bush 20"] = "Аура скрытности в кустах - куст 20",
-    ["Backlund Sandbox"] = "Песочница Бэкланда",
+    ["Backlund Sandbox"] = "Песочница Бэклунда",
     ["通过正确传送门前往佛尔思所在平台，击破她的护盾！"] = "Пройдите через правильный портал на платформу Форс и разбейте её щит!",
     ["随机获得<HighLight>一件</>【蒸汽时代】装备。"] = "Вы получаете <HighLight>1 случайный предмет</> снаряжения «Века пара».",
     ["终末猎杀-草丛20逐簇隐匿04"] = "Final Hunt - Bush 20 Cluster-by-Cluster Concealment 04",

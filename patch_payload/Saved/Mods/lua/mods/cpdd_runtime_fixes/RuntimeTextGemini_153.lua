@@ -185,7 +185,7 @@ return {
     ["%s has joined the team."] = "%s присоединился к команде.",
     ["Obtained through dungeons; can be used to acquire equipment for the corresponding level range."] = "Получается через подземелья; можно использовать для приобретения снаряжения соответствующего диапазона уровней.",
     ["Unlock Expression *1"] = "Разблокировать выражение *1",
-    ["We can't live! Unless... unless the vegetables on Iron Cross Street can be cheaper..."] = "Мы не можем жить! Если только... если овощи на Айрон-Кросс-стрит не станут дешевле...",
+    ["We can't live! Unless... unless the vegetables on Iron Cross Street can be cheaper..."] = "Мы не можем жить! Если только... если овощи на улице Железного Креста не станут дешевле...",
     ["[Air Wall] From Central Plaza back to the left road"] = "[Воздушная стена] От Центральной площади обратно на левую дорогу.",
     ["Gameplay activation trigger"] = "Триггер активации игрового процесса",
     ["Switch Scene"] = "Переключить сцену",

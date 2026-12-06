@@ -249,7 +249,7 @@ return {
     ["Xiangqing"] = "Сянцин",
     ["Deter the snow and wind with aura"] = "Сдерживание снега и ветра с помощью ауры",
     ["Promoted to Knowledge Emperor"] = "Повышен до Императора Знаний.",
-    ["Friend, the musical score remains incomplete. Please head to three locations in the Hornacis Sea of Flowers, find the \"Bard,\" and help him trace the echoes of the past."] = "Друг, музыкальная партитура остается неполной. Пожалуйста, отправляйтесь в три места Моря Цветов Хорнациса, найдите «Барда» и помогите ему отследить отголоски прошлого.",
+    ["Friend, the musical score remains incomplete. Please head to three locations in the Hornacis Sea of Flowers, find the \"Bard,\" and help him trace the echoes of the past."] = "Друг, музыкальная партитура остается неполной. Пожалуйста, отправляйтесь в три места Моря Цветов Хорнакиса, найдите «Барда» и помогите ему отследить отголоски прошлого.",
     ["In the dense forest..."] = "В густом лесу...",
     ["Spirituality Effect"] = "Эффект духовности",
     ["Huh? But my astrology books are all handwritten copies that I went to great lengths to acquire..."] = "Хм? Но все мои книги по астрологии — это рукописные копии, ради приобретения которых я приложил немало усилий…",

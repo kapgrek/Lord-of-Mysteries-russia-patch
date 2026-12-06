@@ -268,7 +268,7 @@ return {
     ["Carson did have a conflict with the tobacco merchant Vicklor a few days ago, but it shouldn't have reached the point of throwing himself into the river..."] = "У Карсона несколько дней назад действительно был конфликт с торговцем табачными изделиями Виклором, но до броска в реку дело доходить не должно было...",
     ["St. Samuel Cathedral Atmosphere - Giving flowers to the bride"] = "Атмосфера собора Святого Самуила - Дарение цветов невесте",
     ["Pretend to consider"] = "Притворись, что обдумываешь",
-    ["Backlund pet biscuit healing increased by 10%."] = "Эффективность лечения печеньем для питомцев Баклунда увеличена на 10%.",
+    ["Backlund pet biscuit healing increased by 10%."] = "Эффективность лечения печеньем для питомцев Бэклунда увеличена на 10%.",
     ["Equip to gain the [Rock] resonance"] = "Экипируйте, чтобы получить резонанс [Скала]",
     ["2 [Long-Shot] [Long-Range Strike] Deals additional damage when dealing damage. The further the distance to the target, the higher the additional damage."] = "2 [Дальний выстрел] [Дальнобойный удар] Наносит дополнительный урон при атаке. Чем больше дистанция до цели, тем выше дополнительный урон.",
     ["首次冲击将敌人牵引至区域中心，二次冲击造成眩晕。"] = "Первый удар стягивает врагов к центру области, второй оглушает.",

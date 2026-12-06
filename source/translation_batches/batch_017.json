@@ -4125,7 +4125,7 @@
     "id": "080690",
     "source_cn": "贝克兰德被塔索克河分成了两个部分，由贝克兰德桥连接。",
     "ref_en": "Backlund is divided into two parts by the Tussock River, connected by the Backlund Bridge.",
-    "target_ru": "Баклунд разделен на две части рекой Туссок, соединенной мостом Баклунд."
+    "target_ru": "Бэклунд разделен на две части рекой Туссок, соединенной мостом Бэклунд."
   },
   {
     "id": "080691",
@@ -4557,7 +4557,7 @@
     "id": "080763",
     "source_cn": "嘘——还是别乱说话，小心这句话传到斯维因耳朵里。",
     "ref_en": "Shh—better not talk nonsense, be careful that this reaches Swain's ears.",
-    "target_ru": "Тсс, лучше не говори чепухи, будь осторожен, чтобы это не дошло до ушей Суэйна."
+    "target_ru": "Тсс, лучше не говори чепухи, будь осторожен, чтобы это не дошло до ушей Свейна."
   },
   {
     "id": "080764",
@@ -5403,7 +5403,7 @@
     "id": "080906",
     "source_cn": "好吧、好吧！我承认！我是在给这些雕像做旧……先埋进土里几天，再挖出来，沾点潮气和泥腥味，贝克兰德的买家就肯出高价…… ",
     "ref_en": "Fine, fine! I admit it! I'm aging these statues... bury them in the soil for a few days, then dig them up, get them damp and muddy, and buyers in Backlund will pay a high price...",
-    "target_ru": "Хорошо, хорошо! Я признаю это! Я состариваю эти статуи... закопайте их в землю на несколько дней, затем выкопайте, промокните и испачкайте, и покупатели в Баклунде заплатят высокую цену..."
+    "target_ru": "Хорошо, хорошо! Я признаю это! Я состариваю эти статуи... закопайте их в землю на несколько дней, затем выкопайте, промокните и испачкайте, и покупатели в Бэклунде заплатят высокую цену..."
   },
   {
     "id": "080907",
@@ -5745,7 +5745,7 @@
     "id": "080963",
     "source_cn": "而且，你的状态并不稳定，我需要尽快将你带回贝克兰德教会重新封印。",
     "ref_en": "And your state is not stable. I need to take you back to the Backlund Church as soon as possible to be resealed.",
-    "target_ru": "И ваше состояние не стабильно. Мне нужно как можно скорее отвезти тебя обратно в церковь Баклунда, чтобы тебя снова запечатали."
+    "target_ru": "И ваше состояние не стабильно. Мне нужно как можно скорее отвезти тебя обратно в церковь Бэклунда, чтобы тебя снова запечатали."
   },
   {
     "id": "080964",
@@ -5889,7 +5889,7 @@
     "id": "080987",
     "source_cn": "<Assistant_Title1>【霍纳奇斯花海】</>\\n<Assistant_Title2>地图简介：</>盛放的花木沿湖岸绵延，与群山相映成趣。这里是热恋中的人们最钟爱的胜地。当你从高空俯视这片草原时，可以看到爱心形状的公路。\\n<Assistant_Title2>【秩序世界】：</>\\n<Assistant_Title3>①原著旧梦：</>\\n{JumpToUI:足迹追寻|1301927}\\n<Assistant_Title3>②世界玩法：</>\\n{JumpToUI:时虫宝藏|1301933}  {JumpToUI:灵体之线|1301930}  {JumpToUI:吟游诗人|1301928}  {JumpToUI:风暴追逐|1301934}  {JumpToUI:风尚沙龙|1301937}  {JumpToUI:诡变宝箱|1301931}  {JumpToUI:异象之物|1301931}  {JumpToUI:非凡扮演|1301977}\\n<Assistant_Title2>【时代任务】：</>\\n{JumpToUI:时代百态|1302439}  {JumpToUI:时代逸闻|1302440}  {JumpToUI:扮演故事|1302441}",
     "ref_en": "<Assistant_Title1> [Hornacis Sea of Flowers] </>\\n<Assistant_Title2> Map Introduction: </> Blooming flowers and trees stretch along the lake shore, complementing the mountains. This is the most beloved destination for people in love. When you look down at this grassland from a high altitude, you can see a heart-shaped road. \\n<Assistant_Title2> [Order World]: </>\\n<Assistant_Title3> ① Old Dreams of the Original Work: </>\\n{JumpToUI: Footprint Tracking | 1301927 } \\n <Assistant_Title3> ② World Gameplay: </>\\n{JumpToUI: Worm of Time Treasure | 1301933 } {JumpToUI: spirit body threads | 1301930 } {JumpToUI: Bard | 1301928 } {JumpToUI: Storm Chasing | 1301934 } {JumpToUI: Fashion Salon | 1301937 } {JumpToUI: Mysterious Treasure Chest | 1301931 } {JumpToUI: Object of Phenomenon | 1301931 } {JumpToUI: Extraordinary Roleplay | 1301977 } \\n <Assistant_Title2> [Era Quests]: </> \\n {JumpToUI: Life in the Era | 1302439 } {JumpToUI: Anecdotes of the Era | 1302440 } {JumpToUI: Acting Story | 1302441 }",
-    "target_ru": "<Assistant_Title1>【Цветочное море Хонакис】</>\n<Assistant_Title2> Описание карты: </>Пышно цветущие деревья тянутся вдоль берега озера, гармонично сочетаясь с горами. Это самое любимое место для влюблённых пар. Если посмотреть на этот луг с высоты птичьего полёта, можно увидеть дорогу в форме сердца. \n<Assistant_Title2>【Мир порядка】: </>\n<Assistant_Title3>① Сны первоисточника: </>\n{JumpToUI: Погоня по следам|1301927}\n<Assistant_Title3>② Мировой геймплей: </>\n{JumpToUI: Сокровище Временного Червя|1301933} {JumpToUI:Нить духовного тела|1301930} {JumpToUI:Бард|1301928} {JumpToUI:Погоня за бурей|1301934} {JumpToUI:Салон моды|1301937} {JumpToUI:Причудливый сундук|1301931} {JumpToUI: Объект феномена|1301931} {JumpToUI:Необычайный отыгрыш|1301977}\n<Assistant_Title2>【Задания эпохи】:</>\n{JumpToUI:Жизнь эпохи|1302439} {JumpToUI:Анекдоты эпохи|1302440} {JumpToUI:Истории отыгрыша|1302441}"
+    "target_ru": "<Assistant_Title1>【Цветочное море Хорнакис】</>\n<Assistant_Title2> Описание карты: </>Пышно цветущие деревья тянутся вдоль берега озера, гармонично сочетаясь с горами. Это самое любимое место для влюблённых пар. Если посмотреть на этот луг с высоты птичьего полёта, можно увидеть дорогу в форме сердца. \n<Assistant_Title2>【Мир порядка】: </>\n<Assistant_Title3>① Сны первоисточника: </>\n{JumpToUI: Погоня по следам|1301927}\n<Assistant_Title3>② Мировой геймплей: </>\n{JumpToUI: Сокровище Временного Червя|1301933} {JumpToUI:Нить духовного тела|1301930} {JumpToUI:Бард|1301928} {JumpToUI:Погоня за бурей|1301934} {JumpToUI:Салон моды|1301937} {JumpToUI:Причудливый сундук|1301931} {JumpToUI: Объект феномена|1301931} {JumpToUI:Необычайный отыгрыш|1301977}\n<Assistant_Title2>【Задания эпохи】:</>\n{JumpToUI:Жизнь эпохи|1302439} {JumpToUI:Анекдоты эпохи|1302440} {JumpToUI:Истории отыгрыша|1302441}"
   },
   {
     "id": "080988",
@@ -6033,7 +6033,7 @@
     "id": "081011",
     "source_cn": "你很快就会习惯的。贝克兰德发生了一件案子，需要你前去调查。",
     "ref_en": "You will get used to it soon. A case has occurred in Backlund, and you need to go investigate it.",
-    "target_ru": "Скоро ты к этому привыкнешь. В Баклунде произошел случай, и вам нужно отправиться его расследовать."
+    "target_ru": "Скоро ты к этому привыкнешь. В Бэклунде произошел случай, и вам нужно отправиться его расследовать."
   },
   {
     "id": "081012",
@@ -6315,7 +6315,7 @@
     "id": "081058",
     "source_cn": "斯维因看向",
     "ref_en": "Swain Looking At",
-    "target_ru": "Суэйн смотрит на"
+    "target_ru": "Свейн смотрит на"
   },
   {
     "id": "081059",
@@ -6663,7 +6663,7 @@
     "id": "081116",
     "source_cn": "《安提哥努斯家族笔记》在瑞尔·比伯手里，但他却彻底失踪了！",
     "ref_en": "The \"Antigonus Family Notebook\" is in Riel Bieber's hands, but he has completely disappeared!",
-    "target_ru": "«Семейная тетрадь Антигона» находится в руках Риэля Бибера, но он полностью исчез!"
+    "target_ru": "«Семейная тетрадь Антигона» находится в руках Рэя Бибера, но он полностью исчез!"
   },
   {
     "id": "081117",
@@ -6891,7 +6891,7 @@
     "id": "081156",
     "source_cn": "困难·瑞尔比伯",
     "ref_en": "Difficulty·Riel Bieber",
-    "target_ru": "Сложность · Райэль Бибер"
+    "target_ru": "Сложность · Рэй Бибер"
   },
   {
     "id": "081157",
@@ -8007,7 +8007,7 @@
     "id": "081342",
     "source_cn": "贝克兰德 100%",
     "ref_en": "Backlund 100%",
-    "target_ru": "Баклунд 100%"
+    "target_ru": "Бэклунд 100%"
   },
   {
     "id": "081343",
@@ -8409,7 +8409,7 @@
     "id": "081410",
     "source_cn": "她很瘦，衣服又破又旧，连双鞋都没穿，这样的孩子在铁十字街太多了。我当时急着卖货，确实没细看。",
     "ref_en": "She was very thin, her clothes were tattered and old, and she wasn't even wearing shoes. There are too many children like that on Iron Cross Street. I was in a hurry to sell my goods at the time, so I didn't look closely.",
-    "target_ru": "Она была очень худая, ее одежда была изорванной и старой, и на ней даже не было обуви. На Айрон-Кросс-стрит слишком много таких детей. Я тогда спешил продать свой товар, поэтому не присматривался."
+    "target_ru": "Она была очень худая, ее одежда была изорванной и старой, и на ней даже не было обуви. На улице Железного Креста слишком много таких детей. Я тогда спешил продать свой товар, поэтому не присматривался."
   },
   {
     "id": "081411",
@@ -8631,7 +8631,7 @@
     "id": "081447",
     "source_cn": "瑞尔比伯投技(Player)",
     "ref_en": "Riel Bieber throw (Player)",
-    "target_ru": "Бросок Риэля Бибера (Игрок)"
+    "target_ru": "Бросок Рэя Бибера (Игрок)"
   },
   {
     "id": "081448",
@@ -8649,7 +8649,7 @@
     "id": "081450",
     "source_cn": "相比起贝克兰德，作为“大学之城”的廷根在服饰的流行风向上，似乎有一些微妙的差异。",
     "ref_en": "Compared to Backlund, Tingen, as a \"City of Universities,\" seems to have some subtle differences in fashion trends.",
-    "target_ru": "По сравнению с Баклундом, Тинген, как «город университетов», похоже, имеет некоторые тонкие различия в модных тенденциях."
+    "target_ru": "По сравнению с Бэклундом, Тинген, как «город университетов», похоже, имеет некоторые тонкие различия в модных тенденциях."
   },
   {
     "id": "081451",
@@ -9297,7 +9297,7 @@
     "id": "081558",
     "source_cn": "我要写一本军事巨著！论证因蒂斯应该趁鲁恩和弗萨克开战，轻取霍纳奇斯攻入鲁恩！",
     "ref_en": "I'm going to write a military masterpiece! Arguing that Intis should take advantage of the war between Loen and Feysac to easily capture Hornacis and invade Loen!",
-    "target_ru": "Я напишу военный шедевр! Утверждая, что Интис должен воспользоваться войной между Лоэном и Фейсаком, чтобы легко захватить Хорнациса и вторгнуться в Лоэн!"
+    "target_ru": "Я напишу военный шедевр! Утверждая, что Интис должен воспользоваться войной между Лоэном и Фейсаком, чтобы легко захватить Хорнакис и вторгнуться в Лоэн!"
   },
   {
     "id": "081559",
@@ -10539,7 +10539,7 @@
     "id": "081768",
     "source_cn": "仰望星空派！名字取自鱼群跃出海面，仰望繁星的意象。采用间海郡新鲜河鱼佐以贝克兰德上等黄油与凛冬郡面粉……",
     "ref_en": "Looking-at-the-Stars Pie! The name is taken from the imagery of fish leaping out of the sea to gaze at the stars. It uses fresh river fish from Midseashire County, seasoned with top-quality butter from Winter County and flour from Backlund...",
-    "target_ru": "Пирог, смотрящий на звезды! Название взято из изображения рыб, выпрыгивающих из моря, чтобы посмотреть на звезды. В нем используется свежая речная рыба из графства Мидсишир, приправленная высококачественным сливочным маслом из округа Уинтер и мукой из Баклунда..."
+    "target_ru": "Пирог, смотрящий на звезды! Название взято из изображения рыб, выпрыгивающих из моря, чтобы посмотреть на звезды. В нем используется свежая речная рыба из графства Мидсишир, приправленная высококачественным сливочным маслом из округа Уинтер и мукой из Бэклунда..."
   },
   {
     "id": "081769",
@@ -10791,7 +10791,7 @@
     "id": "081810",
     "source_cn": "戴里克二阶段-15m小圆区域",
     "ref_en": "Derrick Phase 2 - 15m Small Circle Area",
-    "target_ru": "Вышка, Фаза 2 – Малый круг площадью 15 м."
+    "target_ru": "Деррик, Фаза 2 – Малый круг площадью 15 м."
   },
   {
     "id": "081811",
@@ -11163,7 +11163,7 @@
     "id": "081872",
     "source_cn": "铁十字街东北角氛围",
     "ref_en": "Iron Cross Street Northeast Corner Atmosphere",
-    "target_ru": "Атмосфера на северо-восточном углу улицы Айрон-Кросс-стрит"
+    "target_ru": "Атмосфера на северо-восточном углу улицы Железного Креста"
   },
   {
     "id": "081873",
@@ -12663,7 +12663,7 @@
     "id": "082123",
     "source_cn": "触发器·瑞尔比伯家",
     "ref_en": "Trigger - Riel Bieber's House",
-    "target_ru": "Триггер - Дом Риэля Бибера"
+    "target_ru": "Триггер - Дом Рэя Бибера"
   },
   {
     "id": "082124",
@@ -12675,7 +12675,7 @@
     "id": "082125",
     "source_cn": "贝克兰德（124，989）",
     "ref_en": "Backlund (124, 989)",
-    "target_ru": "Баклунд (124, 989)"
+    "target_ru": "Бэклунд (124, 989)"
   },
   {
     "id": "082126",
@@ -13773,7 +13773,7 @@
     "id": "082311",
     "source_cn": "你们一定是搞错了什么，我向女神发誓，我没有做任何坏事，我的玫瑰也只是普通的玫瑰。我只是从廷根来贝克兰德找姐姐的……",
     "ref_en": "You must have misunderstood something. I swear to the Goddess, I haven't done anything bad, and my roses are just ordinary roses. I just came from Tingen to Backlund to look for my sister...",
-    "target_ru": "Вы, должно быть, что-то неправильно поняли. Клянусь Богиней, я не сделала ничего плохого, а мои розы — обычные розы. Я только что приехал из Тингена в Бэкланд искать сестру..."
+    "target_ru": "Вы, должно быть, что-то неправильно поняли. Клянусь Богиней, я не сделала ничего плохого, а мои розы — обычные розы. Я только что приехал из Тингена в Бэклунд искать сестру..."
   },
   {
     "id": "082312",
@@ -13785,7 +13785,7 @@
     "id": "082313",
     "source_cn": "你问谁寄的？嘘，还能有谁，就住在贝克兰德西区的那些贵族老爷们呗！ ",
     "ref_en": "You ask who sent it? Shh, who else could it be, those noble lords living in the West District of Backlund!",
-    "target_ru": "Вы спрашиваете, кто это послал? Тсс, кто же еще это могли быть эти благородные лорды, живущие в Западном округе Баклунда!"
+    "target_ru": "Вы спрашиваете, кто это послал? Тсс, кто же еще это могли быть эти благородные лорды, живущие в Западном округе Бэклунда!"
   },
   {
     "id": "082314",
@@ -14721,7 +14721,7 @@
     "id": "082469",
     "source_cn": "反正啊，等我有了钱，一定要离开铁十字街，去个更好的地方……到时候，你也一起来！",
     "ref_en": "Anyway, when I have money, I must leave Iron Cross Street and go to a better place... When that time comes, you come with me!",
-    "target_ru": "В любом случае, когда у меня будут деньги, я должен покинуть Айрон-Кросс-стрит и отправиться в лучшее место... Когда это время придет, ты пойдешь со мной!"
+    "target_ru": "В любом случае, когда у меня будут деньги, я должен покинуть улицу Железного Креста и отправиться в лучшее место... Когда это время придет, ты пойдешь со мной!"
   },
   {
     "id": "082470",
@@ -16635,7 +16635,7 @@
     "id": "082791",
     "source_cn": "铁十字街，琼妮",
     "ref_en": "Iron Cross Street, Joni.",
-    "target_ru": "Айрон-Кросс-стрит, Джони."
+    "target_ru": "Улица Железного Креста, Джони."
   },
   {
     "id": "082792",
@@ -18453,7 +18453,7 @@
     "id": "083094",
     "source_cn": "参与副本<Highlight>安提哥努斯笔记（困难）</>，完成阶段<Highlight>瑞尔比伯</>后，有概率获得下列道具。",
     "ref_en": "Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</>, after completing the stage <Highlight>Riel Bieber</>, there is a chance to obtain the following items.",
-    "target_ru": "Участвуйте в подземелье <Highlight>Антигон Notebook (Hard)</>, после прохождения этапа <Highlight>Райэль Бибер</> есть шанс получить следующие предметы."
+    "target_ru": "Участвуйте в подземелье <Highlight>Тетрадь Антигона (сложный)</>, после прохождения этапа <Highlight>Рэй Бибер</> есть шанс получить следующие предметы."
   },
   {
     "id": "083095",
@@ -18957,7 +18957,7 @@
     "id": "083178",
     "source_cn": "贝克兰德舞会之星的忠告：记住，亲爱的，邀请函比情书更有分量。",
     "ref_en": "Advice from the Star of the Backlund Ball: Remember, my dear, an invitation is weightier than a love letter.",
-    "target_ru": "Совет от звезды бала Бэкланд: помни, дорогая, приглашение тяжелее любовного письма."
+    "target_ru": "Совет от звезды бала Бэклунда: помни, дорогая, приглашение тяжелее любовного письма."
   },
   {
     "id": "083179",
@@ -19527,7 +19527,7 @@
     "id": "083274",
     "source_cn": "由贝克兰德的顶尖珠宝匠耗时三年打造，每一颗宝石都经过严格挑选。",
     "ref_en": "Crafted by Backlund's top jeweler over three years, every gemstone has been strictly selected.",
-    "target_ru": "Каждый драгоценный камень, созданный лучшим ювелиром Баклунда на протяжении трех лет, подвергался строгому отбору."
+    "target_ru": "Каждый драгоценный камень, созданный лучшим ювелиром Бэклунда на протяжении трех лет, подвергался строгому отбору."
   },
   {
     "id": "083275",
@@ -20355,7 +20355,7 @@
     "id": "083413",
     "source_cn": "贝克兰德！万都之都！快看那些马车！",
     "ref_en": "Backlund! The City of Cities! Look at those carriages!",
-    "target_ru": "Бэкланд! Город городов! Посмотрите на эти вагоны!"
+    "target_ru": "Бэклунд! Город городов! Посмотрите на эти вагоны!"
   },
   {
     "id": "083414",
@@ -22107,7 +22107,7 @@
     "id": "083706",
     "source_cn": "　　我的兄弟，<Letter_Highlight_HW>艾拉的死</>让我们都很心碎。她在湖里溺亡的那个夜晚，我们都曾试图挽救，但她还是回到了睡莲的怀抱。\\n　　你去贝克兰德打工期间，艾拉总说，她很想念你笑起来时眼角的皱纹，像她已经和你过了一辈子，十分安心。如今她走了，我知道你也随她一同死去了大半，但里埃尔，艾拉不会希望你这样活着。\\n　　振作起来吧，回到生活里，<Letter_Highlight_HW>变回那个会大笑的里埃尔，而不是……</>",
     "ref_en": "　　My brother, <Letter_Highlight_HW>Ella's death</> has left us all heartbroken. On that night she drowned in the lake, we all tried to save her, but she still returned to the embrace of the water lilies.\\n　　While you were working in Backlund, Ella always said she missed the wrinkles at the corners of your eyes when you smiled, as if she had already spent a lifetime with you and felt completely at ease. Now that she is gone, I know that a large part of you has died along with her, but Riel, Ella would not want you to live like this.\\n　　Pull yourself together, return to your life, and <Letter_Highlight_HW>become that Riel who could laugh out loud again, instead of...</>",
-    "target_ru": "　　Брат мой, <Letter_Highlight_HW>смерть Эллы</> разбила нам сердца. В ту ночь, когда она утонула в озере, мы все пытались спасти ее, но она все же упокоилась в объятиях кувшинок.\n　　Пока ты работал в Бэкланде, Элла часто говорила, как скучает по лучикам морщинок у твоих глаз, когда ты улыбаешься, словно она прожила с тобой целую вечность и обрела безмятежный покой. Теперь ее нет, и я знаю, что большая часть тебя умерла вместе с ней, но, Риэль, Элла не пожелала бы тебе такой жизни.\n　　Возьми себя в руки, вернись к жизни, <Letter_Highlight_HW>стань вновь тем веселым и смеющимся Риэлем, а не...</>"
+    "target_ru": "　　Брат мой, <Letter_Highlight_HW>смерть Эллы</> разбила нам сердца. В ту ночь, когда она утонула в озере, мы все пытались спасти ее, но она все же упокоилась в объятиях кувшинок.\n　　Пока ты работал в Бэклунде, Элла часто говорила, как скучает по лучикам морщинок у твоих глаз, когда ты улыбаешься, словно она прожила с тобой целую вечность и обрела безмятежный покой. Теперь ее нет, и я знаю, что большая часть тебя умерла вместе с ней, но, Риэль, Элла не пожелала бы тебе такой жизни.\n　　Возьми себя в руки, вернись к жизни, <Letter_Highlight_HW>стань вновь тем веселым и смеющимся Риэлем, а не...</>"
   },
   {
     "id": "083707",
@@ -23343,7 +23343,7 @@
     "id": "083912",
     "source_cn": "瑞尔比伯单人版副本ID段末尾",
     "ref_en": "Riel Bieber Solo Dungeon ID Segment End",
-    "target_ru": "Конец сегмента идентификатора одиночного подземелья Риэля Бибера"
+    "target_ru": "Конец сегмента идентификатора одиночного подземелья Рэя Бибера"
   },
   {
     "id": "083913",
@@ -24891,7 +24891,7 @@
     "id": "084171",
     "source_cn": "贝克兰德六字",
     "ref_en": "Backlund Six Characters",
-    "target_ru": "Бэкланд Шесть Персонажей"
+    "target_ru": "Бэклунд Шесть Персонажей"
   },
   {
     "id": "084172",
@@ -25479,7 +25479,7 @@
     "id": "084269",
     "source_cn": "梅高欧丝-重伤",
     "ref_en": "Megose-Severe Injury",
-    "target_ru": "Мегос — тяжелая травма"
+    "target_ru": "Мегосе — тяжелая травма"
   },
   {
     "id": "084270",
@@ -25665,7 +25665,7 @@
     "id": "084300",
     "source_cn": "贝克兰德探索提升至16%，解开了32的谜题",
     "ref_en": "Backlund exploration increased to 16%, solved 32 puzzles",
-    "target_ru": "Исследование Баклунда увеличено до 16%, решено 32 головоломки."
+    "target_ru": "Исследование Бэклунда увеличено до 16%, решено 32 головоломки."
   },
   {
     "id": "084301",
@@ -27291,7 +27291,7 @@
     "id": "084572",
     "source_cn": "“霍纳奇斯……弗雷格拉……”",
     "ref_en": "\"Hornacis... Flegrea...\"",
-    "target_ru": "«Горнацис... Флегрея...»"
+    "target_ru": "«Хорнакис... Флегрея...»"
   },
   {
     "id": "084573",
@@ -27939,7 +27939,7 @@
     "id": "084681",
     "source_cn": "铁十字街东北角",
     "ref_en": "Northeast Corner of Iron Cross Street",
-    "target_ru": "Северо-восточный угол улицы Айрон-Кросс-стрит"
+    "target_ru": "Северо-восточный угол улицы Железного Креста"
   },
   {
     "id": "084682",
@@ -29649,7 +29649,7 @@
     "id": "084967",
     "source_cn": "<Assistant_Title1>【餐食改良计划】</>\\n<Assistant_Title2>任务类型：</><Assistant_Property2>时代百态</>\\n<Assistant_Title2>任务描述：</>铁十字街人头攒动，似乎正在举办什么活动。\\n<Assistant_Title2>领取方式：</>扮演等级达到<Assistant_Red>64级</>后，前往{Location:[廷根(771,1144)]|-22840;14440;-2220;2;5200002;0}使用动作表情【四处观察】可触发任务\\n<Assistant_Title2>任务奖励</>：认知经验、绑定苏勒、发票单据、冒险勋章、世界冒险秘宝进度",
     "ref_en": "<Assistant_Title1>【Meal Improvement Plan】</>\\n<Assistant_Title2>Quest Type: </><Assistant_Property2>Life in the Era</>\\n<Assistant_Title2>Quest Description: </>Iron Cross Street is bustling with people; it seems some kind of event is being held.\\n<Assistant_Title2>How to Accept: </>After your Acting level reaches <Assistant_Red>Level 64</>, head to {Location:[Tingen(771,1144)]|-22840;14440;-2220;2;5200002;0} and use the emote [Look Around] to trigger the quest.\\n<Assistant_Title2>Quest Rewards</>: Cognitive Experience, Bound Sol, invoices, Adventure Medals, World Adventure Treasure progress",
-    "target_ru": "<Assistant_Title1>[План улучшения питания]</>\n<Assistant_Title2>Тип задачи: </><Assistant_Property2>В разное время</>\n<Assistant_Title2>Описание задачи: </>Айрон-Кросс-стрит переполнена, и кажется, что проводится какое-то мероприятие. \n<Assistant_Title2>Как получить: </>После того, как уровень роли достигнет <Assistant_Red>64</>, перейдите в {Location:[Tinggen(771,1144)]|-22840;14440 ;-2220;2;5200002;0} Используйте выражение действия [Оглянитесь вокруг], чтобы запустить задачу \n<Assistant_Title2>Награда за задание</>: познавательный опыт, привязанные суле, счета-фактуры, медали приключений, прогресс в тайных сокровищах мировых приключений."
+    "target_ru": "<Assistant_Title1>[План улучшения питания]</>\n<Assistant_Title2>Тип задачи: </><Assistant_Property2>В разное время</>\n<Assistant_Title2>Описание задачи: </>Улица Железного Креста переполнена, и кажется, что проводится какое-то мероприятие. \n<Assistant_Title2>Как получить: </>После того, как уровень роли достигнет <Assistant_Red>64</>, перейдите в {Location:[Tinggen(771,1144)]|-22840;14440 ;-2220;2;5200002;0} Используйте выражение действия [Оглянитесь вокруг], чтобы запустить задачу \n<Assistant_Title2>Награда за задание</>: познавательный опыт, привязанные суле, счета-фактуры, медали приключений, прогресс в тайных сокровищах мировых приключений."
   },
   {
     "id": "084968",

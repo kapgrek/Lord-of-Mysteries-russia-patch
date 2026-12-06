@@ -37,7 +37,7 @@ return {
     ["[Plane Boundary] From entry point to rock wall behind flower field"] = "[Граница самолета] От точки входа до каменной стены за цветочным полем.",
     ["Poor Child"] = "Бедный ребенок",
     ["What a heartbreaking event..."] = "Какое душераздирающее событие...",
-    ["Here, no one has ever praised my paintings. Perhaps the art critics in Backlund will appreciate my style."] = "Здесь никто никогда не хвалил мои картины. Возможно, искусствоведы в Баклунде оценят мой стиль.",
+    ["Here, no one has ever praised my paintings. Perhaps the art critics in Backlund will appreciate my style."] = "Здесь никто никогда не хвалил мои картины. Возможно, искусствоведы в Бэклунде оценят мой стиль.",
     ["Those who have become dance partners must not move too far apart!"] = "Те, кто стал партнерами по танцу, не должны отходить слишком далеко друг от друга!",
     ["Nothing... I searched everywhere, and there are no mystical items in this room. \n<P_Yellow>(Obtained a clue: No mystical item found)</>"] = "Ничего... Я искал везде, в этой комнате нет предметов Потусторонний.\n<P_Yellow> (получена подсказка: предметы Потусторонний не найдены) </>",
     ["Haha, isn't it interesting? It's just like a plot from a theater!"] = "Хаха, разве это не интересно? Это прямо как сюжет из театра!",

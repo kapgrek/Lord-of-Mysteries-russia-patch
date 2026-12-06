@@ -95,7 +95,7 @@ return {
     ["Legal threat"] = "Юридическая угроза",
     ["Same Scene Teleport-In Jail"] = "Та же сцена: Телепорт в тюрьме",
     ["In this crisis, I saw the figures of many former colleagues, Captain Dunn, Old Neil, Kenley..."] = "В этом кризисе я увидел фигуры многих бывших коллег: капитана Данна, Старины Нила, Кенли...",
-    ["Discount! Half price! Sell it to me for 1 penny! — The poor wretches of Iron Cross Street\nKeep dreaming! — The other poor wretches of Iron Cross Street"] = "Цена снижена! Полцены! Продай меня за 1 копейку! —— Бедные призраки на улице Айрон-Кросс\nМечтайте! —— Другие бедняки на улице Айрон Кросс.",
+    ["Discount! Half price! Sell it to me for 1 penny! — The poor wretches of Iron Cross Street\nKeep dreaming! — The other poor wretches of Iron Cross Street"] = "Цена снижена! Полцены! Продай меня за 1 копейку! —— Бедные призраки с улицы Железного Креста\nМечтайте! —— Другие бедняки с улицы Железного Креста.",
     ["Rear right steam monster 3"] = "Задний правый паровой монстр 3",
     ["Gehrman Sparrow"] = "Герман Воробей",
     ["Derrick Circular Slash Right Hand - 14m Large Circle Area"] = "Деррик Круговой удар правой рукой – площадь большого круга 14 м",

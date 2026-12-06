@@ -3111,13 +3111,13 @@
     "id": "133816",
     "source_cn": "风尚决斗-瑞尔比伯",
     "ref_en": "Fashion Duel - Riel Bieber",
-    "target_ru": "Модный поединок — Риэль Бибер"
+    "target_ru": "Модный поединок — Рэй Бибер"
   },
   {
     "id": "133817",
     "source_cn": "拒绝风尚决斗-瑞尔比伯",
     "ref_en": "Refuse Fashion Duel - Riel Bieber",
-    "target_ru": "Отклонить модный поединок — Риэль Бибер"
+    "target_ru": "Отклонить модный поединок — Рэй Бибер"
   },
   {
     "id": "133818",
@@ -3459,25 +3459,25 @@
     "id": "133874",
     "source_cn": "瑞尔比伯风尚决斗",
     "ref_en": "Riel Bieber Fashion Duel",
-    "target_ru": "Риэл Бибер: модная дуэль"
+    "target_ru": "Рэй Бибер: модная дуэль"
   },
   {
     "id": "133875",
     "source_cn": "瑞尔比伯风尚决斗激活",
     "ref_en": "Riel Bieber Fashion Duel Activated",
-    "target_ru": "Риэл Бибер: модная дуэль (активировано)"
+    "target_ru": "Рэй Бибер: модная дуэль (активировано)"
   },
   {
     "id": "133876",
     "source_cn": "瑞尔比伯拒绝风尚决斗",
     "ref_en": "Riel Bieber Refuse Fashion Duel",
-    "target_ru": "Риэл Бибер: отказ от модной дуэли"
+    "target_ru": "Рэй Бибер: отказ от модной дуэли"
   },
   {
     "id": "133877",
     "source_cn": "瑞尔比伯拒绝风尚决斗激活",
     "ref_en": "Riel Bieber Refuse Fashion Duel Activated",
-    "target_ru": "Риэл Бибер: отказ от модной дуэли (активировано)"
+    "target_ru": "Рэй Бибер: отказ от модной дуэли (активировано)"
   },
   {
     "id": "133878",
@@ -3609,7 +3609,7 @@
     "id": "133899",
     "source_cn": "拒绝_瑞尔比伯",
     "ref_en": "Refuse_Riel Bieber",
-    "target_ru": "Отказ_Риэль Бибер"
+    "target_ru": "Отказ_Рэй Бибер"
   },
   {
     "id": "133900",
@@ -5499,7 +5499,7 @@
     "id": "134214",
     "source_cn": "<Assistant_Title1>【愚者棋局-非凡世界】</>\n<Assistant_Title2>玩法说明：</>凑出<Assistant_System>非凡世界</>共鸣后即可接取任务。棋盘共有<Assistant_Red>56种任务目标</>、<Assistant_Red>19档馈赠节点</>，每档三选一，组成直观的收菜路线。\n<Assistant_Title2>收菜循环：</>接任务 → 完成目标攒积分 → 积分到达节点 → 从三份<Assistant_Property1>命运馈赠</>中挑一份。\n<Assistant_Title2>任务内容：</>任务不只看输赢，还会要求调整经济、阵容和棋子养成方式，例如：\n1. 累计购买经验或刷新商店。\n2. 同时激活一定数量的共鸣。\n3. 上阵2星梅丽莎或3星瑞尔·比伯。\n4. 让指定角色存活多场玩家对战。\n5. 使用指定角色参与击败多名敌人。\n6. 拥有一名或多名3星棋子。\n7. 以0金币状态开战，或把棋手生命值控制到恰好1点。\n<Assistant_Title2>命运馈赠：</>金币、棋子、非凡装备、自选箱、低级棋子记录仪和高级棋子记录仪等资源。顺路做任务可稳定拿资源，主动追特殊目标可能换来更高收益。\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[愚者棋局-阵容应用]|1765}",
     "ref_en": "<Assistant_Title1>【Fool's Gambit - Extraordinary World】</>\n<Assistant_Title2>Gameplay Explanation:</> After assembling the <Assistant_System>Extraordinary World</> Resonance, you can accept Quests. There are <Assistant_Red>56 types of quest objectives</> and <Assistant_Red>19 tiers of rewards</> on the board, with three choices per tier, forming an intuitive path for resource collection.\n<Assistant_Title2>Collection Loop:</> Accept a quest → Complete the objective to accumulate points → Points reach a node → Choose one of three <Assistant_Property1>Fate's Gifts</>.\n<Assistant_Title2>Quest Content:</> Quests are not just about winning or losing; they also require adjusting your economy, lineup, and piece cultivation methods, for example:\n1. Accumulate purchases of experience or refresh the shop.\n2. Simultaneously activate a certain number of Resonances.\n3. Deploy a 2-star Melissa or 3-star Ray Bieber.\n4. Have a designated character survive multiple player battles.\n5. Use a designated character to participate in defeating multiple enemies.\n6. Possess one or more 3-star pieces.\n7. Start a battle with 0 Gold Coins, or control your player health to exactly 1 point.\n<Assistant_Title2>Fate's Gifts:</> Resources such as Gold Coins, pieces, Extraordinary Equipment, selection boxes, Low-Level Piece Recorders, and High-Level Piece Recorders. Completing quests along the way provides stable resources, while actively chasing special objectives may yield higher returns.\n<Assistant_Title3>Recommended Searches:</>{SendAnswer:[Fool's Gambit - Lineup Application]|1765}",
-    "target_ru": "<Assistant_Title1>【Гамбит Шута - Потусторонний мир】</>\n<Assistant_Title2>Описание игрового процесса: </>После набора резонанса <Assistant_System>Потусторонний мир</> можно брать задания. На доске всего <Assistant_Red>56 типов целей заданий</> и <Assistant_Red>19 уровней наград</>, на каждом уровне выбор один из трёх, что образует наглядный маршрут сбора ресурсов.\n<Assistant_Title2>Цикл сбора: </>Взять задание → выполнить цель и накопить очки → очки достигают уровня → выбрать один из трёх <Assistant_Property1>Даров Судьбы</>.\n<Assistant_Title2>Содержание заданий: </>Задания оценивают не только победу или поражение, но и требуют корректировать экономику, состав и способ развития фигур, например:\n1. Накопить покупки опыта или обновления магазина.\n2. Одновременно активировать определённое число резонансов.\n3. Выставить 2-звёздную Мелиссу или 3-звёздного Райла Бибера.\n4. Дать указанному персонажу пережить несколько боёв с игроками.\n5. Победить нескольких врагов, используя указанного персонажа.\n6. Иметь одну или несколько 3-звёздных фигур.\n7. Начать бой с 0 золотых монет или удерживать Очки Здоровья игрока ровно на 1 очке.\n<Assistant_Title2>Дары Судьбы: </>Золотые монеты, фигуры, Потустороннее снаряжение, сундук на выбор, Записывающее устройство низкого уровня и Записывающее устройство высокого уровня и другие ресурсы. Выполнение заданий по пути даёт стабильные ресурсы, а целенаправленное преследование особых целей может принести более высокую выгоду.\n<Assistant_Title3>Рекомендуемые запросы: </>{SendAnswer:[Гамбит Шута - Применение составов]|1765}"
+    "target_ru": "<Assistant_Title1>【Гамбит Шута - Потусторонний мир】</>\n<Assistant_Title2>Описание игрового процесса: </>После набора резонанса <Assistant_System>Потусторонний мир</> можно брать задания. На доске всего <Assistant_Red>56 типов целей заданий</> и <Assistant_Red>19 уровней наград</>, на каждом уровне выбор один из трёх, что образует наглядный маршрут сбора ресурсов.\n<Assistant_Title2>Цикл сбора: </>Взять задание → выполнить цель и накопить очки → очки достигают уровня → выбрать один из трёх <Assistant_Property1>Даров Судьбы</>.\n<Assistant_Title2>Содержание заданий: </>Задания оценивают не только победу или поражение, но и требуют корректировать экономику, состав и способ развития фигур, например:\n1. Накопить покупки опыта или обновления магазина.\n2. Одновременно активировать определённое число резонансов.\n3. Выставить 2-звёздную Мелиссу или 3-звёздного Рэя Бибера.\n4. Дать указанному персонажу пережить несколько боёв с игроками.\n5. Победить нескольких врагов, используя указанного персонажа.\n6. Иметь одну или несколько 3-звёздных фигур.\n7. Начать бой с 0 золотых монет или удерживать Очки Здоровья игрока ровно на 1 очке.\n<Assistant_Title2>Дары Судьбы: </>Золотые монеты, фигуры, Потустороннее снаряжение, сундук на выбор, Записывающее устройство низкого уровня и Записывающее устройство высокого уровня и другие ресурсы. Выполнение заданий по пути даёт стабильные ресурсы, а целенаправленное преследование особых целей может принести более высокую выгоду.\n<Assistant_Title3>Рекомендуемые запросы: </>{SendAnswer:[Гамбит Шута - Применение составов]|1765}"
   },
   {
     "id": "134215",
@@ -7353,7 +7353,7 @@
     "id": "134523",
     "source_cn": "贝克兰德市政卫生局",
     "ref_en": "Backlund Municipal Health Bureau",
-    "target_ru": "Городское управление здравоохранения Бэкланда"
+    "target_ru": "Городское управление здравоохранения Бэклунда"
   },
   {
     "id": "134524",
@@ -10347,7 +10347,7 @@
     "id": "135022",
     "source_cn": "IEM贝克兰德",
     "ref_en": "IEM Backlund",
-    "target_ru": "IEM Бэкланд"
+    "target_ru": "IEM Бэклунд"
   },
   {
     "id": "135023",
@@ -12189,7 +12189,7 @@
     "id": "135329",
     "source_cn": "回到贝克兰德街道",
     "ref_en": "Return to the streets of Backlund",
-    "target_ru": "Вернуться на улицы Бэкланда"
+    "target_ru": "Вернуться на улицы Бэклунда"
   },
   {
     "id": "135330",
@@ -12327,7 +12327,7 @@
     "id": "135352",
     "source_cn": "前往<h>贝克兰德游乐场</>",
     "ref_en": "Go to <h>Backlund Amusement Park</>",
-    "target_ru": "Отправиться в <h>парк развлечений Бэкланда</>"
+    "target_ru": "Отправиться в <h>парк развлечений Бэклунда</>"
   },
   {
     "id": "135353",

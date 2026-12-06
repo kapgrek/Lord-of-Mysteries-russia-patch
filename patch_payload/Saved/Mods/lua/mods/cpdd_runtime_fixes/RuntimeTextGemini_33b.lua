@@ -99,7 +99,7 @@ return {
     ["Travel guide"] = "Путеводитель",
     ["Hidden Space Entrance - Relics of the God War"] = "Вход в скрытое пространство — реликвии войны богов",
     ["Unlock all systems, add buffs, adjust skills, reach level 62 of CBT2."] = "Разблокируйте все системы, добавьте баффы, настройте навыки, достигните 62 уровня ЗБТ2.",
-    ["Ask Swain for Help"] = "Попросите Суэйна о помощи",
+    ["Ask Swain for Help"] = "Попросите Свейна о помощи",
     ["Security Company Accountant"] = "Бухгалтер охранной компании",
     ["Continuously tap the button to remove the Stagnation state."] = "Постоянно нажимайте кнопку, чтобы удалить состояние стагнации.",
     ["Maximum selection:"] = "Максимальный выбор:",

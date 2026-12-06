@@ -244,7 +244,7 @@ return {
     ["Seal of Immortality"] = "Печать бессмертия",
     ["水晶球映照着命运的丝线,启示在烛火中无声浮现。"] = "Хрустальный шар отражает нити судьбы, откровения безмолвно проступают в свете свечей.",
     ["荐是什么？"] = "Что означает «Рекомендовано»?",
-    ["When I was six, the Backlund Orchestra came to my hometown for a tour. Unable to afford a ticket, I climbed a tree outside the theater and listened to the whole performance. From that day on, I knew that compared to that tree, there were places in the world I longed for more."] = "Когда мне было шесть лет, Оркестр Бэкланда приехал с гастролями в мой родной город. Не имея денег на билет, я забрался на дерево у театра и прослушал всё выступление целиком. С того дня я понял: в мире есть места, куда я стремлюсь больше, чем на то дерево.",
+    ["When I was six, the Backlund Orchestra came to my hometown for a tour. Unable to afford a ticket, I climbed a tree outside the theater and listened to the whole performance. From that day on, I knew that compared to that tree, there were places in the world I longed for more."] = "Когда мне было шесть лет, Оркестр Бэклунда приехал с гастролями в мой родной город. Не имея денег на билет, я забрался на дерево у театра и прослушал всё выступление целиком. С того дня я понял: в мире есть места, куда я стремлюсь больше, чем на то дерево.",
     ["What a vulgar statement. How easy it is to obtain bread, and how difficult it is to pluck happiness."] = "Какая пошлая фраза. Как легко добыть хлеб и как трудно обрести счастье.",
     ["The owner of this place allows me to help them clean the roof."] = "Хозяева этого дома разрешили мне помочь им почистить крышу.",
     ["是的，我们最近重新装修了店面，很快就会重新开始营业。"] = "Да, недавно мы сделали ремонт в помещении, скоро снова откроемся.",

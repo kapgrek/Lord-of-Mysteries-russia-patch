@@ -269,7 +269,7 @@ return {
     ["During this state, Sylvia's Vine Flower Poison Sting will deal more damage to you."] = "Пока действует этот эффект, «Ядовитое жало лианоцвета» Сильвии наносит вам больше урона.",
     ["历史沙漏活动"] = "Мероприятие «Песочные часы истории»",
     ["Klein Transform - Demon Hunter Bullet Ready State"] = "Трансформация Клейна — Охотник на демонов: пуля в боевой готовности",
-    ["Their blooming period is twice as long as the local Backlund ones, and the fragrance is just right."] = "Они цветут в два раза дольше местных, бэкландских, и аромат у них правильный.",
+    ["Their blooming period is twice as long as the local Backlund ones, and the fragrance is just right."] = "Они цветут в два раза дольше местных, бэклундских, и аромат у них правильный.",
     ["Uploading connections to the display stand is not supported; the corresponding connection character will be removed after uploading."] = "Загрузка контактов на стенд временно не поддерживается: после загрузки соответствующий персонаж-контакт будет удалён.",
     ["I really love those exquisite and beautiful dolls in the display window."] = "Мне очень нравятся эти изящные красивые куклы в витрине.",
     ["I wonder if there are any Beyonder cases to handle recently. Let's head back to Blackthorn Security to check."] = "Не знаю, есть ли недавно Потусторонние дела для расследования, загляну-ка в «Чёрный Терновник».",

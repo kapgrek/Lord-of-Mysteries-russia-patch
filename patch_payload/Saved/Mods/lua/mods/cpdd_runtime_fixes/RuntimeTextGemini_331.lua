@@ -96,7 +96,7 @@ return {
     ["Minimum Physical Attack"] = "Минимальная физическая атака",
     ["Floor Tile 2-7"] = "Напольная плитка 2-7",
     ["A page torn from an ancient prophecy book, rewritten because of your battle achievements."] = "Страница, вырванная из древней книги пророчеств, переписанная благодаря вашим боевым достижениям.",
-    ["Tell me, is she really a noble lady from Backlund?"] = "Скажите мне, она действительно благородная дама из Баклунда?",
+    ["Tell me, is she really a noble lady from Backlund?"] = "Скажите мне, она действительно благородная дама из Бэклунда?",
     ["[Bubbling]"] = "[пузырится]",
     ["Do you know me?"] = "Ты меня знаешь?",
     ["Club member achieves 1st place in the previous week's division Battle for the Throne of God rank"] = "Член клуба занял 1-е место в рейтинге дивизиона «Битва за Трон Божий» на прошлой неделе.",

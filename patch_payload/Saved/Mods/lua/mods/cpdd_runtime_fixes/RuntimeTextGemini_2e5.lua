@@ -45,7 +45,7 @@ return {
     ["All players dead or left dungeon"] = "Все игроки мертвы или покинули подземелье",
     ["Essential Oil Bottle - Round"] = "Бутылка эфирного масла - круглая",
     ["Combat resurrection point"] = "Боевая точка воскрешения",
-    ["Sweet? That's cloying! Drinking one sip can make someone march in step all the way to Backlund!"] = "Сладкий? Это приторно! Один глоток может заставить кого-то идти в ногу до самого Баклунда!",
+    ["Sweet? That's cloying! Drinking one sip can make someone march in step all the way to Backlund!"] = "Сладкий? Это приторно! Один глоток может заставить кого-то идти в ногу до самого Бэклунда!",
     ["Yes, you guessed right, very accurate."] = "Да, вы правильно угадали, очень точно.",
     ["Pure Black Domain"] = "Чистый черный домен",
     ["And you? Which one do you choose?"] = "А ты? Какой из них вы выберете?",

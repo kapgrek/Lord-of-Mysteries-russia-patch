@@ -172,7 +172,7 @@ return {
     ["Harrison - Street Performance Audience"] = "Харрисон - Аудитория уличных выступлений",
     ["However, \"The Night Approaches\"... Heh, perhaps it's not entirely a coincidence. I have always been a devout believer of the Goddess. If it is said that I have received some slight favor from the night in the dark, it is reasonable."] = "Однако «Ночь приближается»… Хех, возможно, это не совсем совпадение. Я всегда был ревностным поклонником Богини. Если говорят, что ночь в темноте оказала мне какую-то небольшую услугу, то это разумно.",
     ["Dragon Hunter Chronicles - Meeting Thugs at the Station"] = "Хроники охотника на драконов — Встреча с бандитами на станции",
-    ["Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</>. After defeating <Highlight>Riel Bieber</>, there is a chance to obtain the following equipment."] = "Участвуйте в подземелье <Highlight>Антигон Notebook (Hard)</>. После победы над <Highlight>Райэль Бибер</> есть шанс получить следующее снаряжение.",
+    ["Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</>. After defeating <Highlight>Riel Bieber</>, there is a chance to obtain the following equipment."] = "Участвуйте в подземелье <Highlight>Записная книжка Антигона (Сложный)</>. После победы над <Highlight>Рэем Бибером</> есть шанс получить следующее снаряжение.",
     ["Server Disconnected"] = "Сервер отключен",
     ["It's comfortable to sit on. A great invention, a nice toilet!"] = "Сидеть удобно. Прекрасное изобретение, хороший унитаз!",
     ["Judgment Day"] = "Судный день",

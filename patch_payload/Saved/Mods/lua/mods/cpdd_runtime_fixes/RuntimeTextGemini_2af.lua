@@ -31,7 +31,7 @@ return {
     ["We're out of the dream? This spirit bird is... Captain Carol?"] = "Мы вышли из сна? Эта птица-призрак... Капитан Кэрол?",
     ["Arm Guard"] = "рука охранника",
     ["Confession Time! The Priest Has Gone to the Kingdom of God"] = "Время исповеди! Священник ушел в Царство Божие",
-    ["It's because those business consultants told Captain Barnaby that Hornacis has treasures left behind by ancient civilizations."] = "Это потому, что эти бизнес-консультанты сказали капитану Барнаби, что у Хорнациса есть сокровища, оставленные древними цивилизациями.",
+    ["It's because those business consultants told Captain Barnaby that Hornacis has treasures left behind by ancient civilizations."] = "Это потому, что эти бизнес-консультанты сказали капитану Барнаби, что у Хорнакиса есть сокровища, оставленные древними цивилизациями.",
     ["Phased Deduction"] = "Поэтапный вычет",
     ["Freelance critic"] = "Критик-фрилансер",
     ["Xinrui"] = "Синьруй",

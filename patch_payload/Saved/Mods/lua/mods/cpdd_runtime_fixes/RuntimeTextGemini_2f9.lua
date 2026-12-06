@@ -268,7 +268,7 @@ return {
     ["通过斯蒂姆宫副本战斗解锁。"] = "Разблокируется в бою подземелья «Дворец Стима».",
     ["[Tarot Club] (4) Team +15% Attack +400 Health"] = "[Клуб Таро] (4) Вся команда +15% к атаке, +400 здоровья",
     ["解锁所有系统，加buff获取对应等级PVP向属性，达到80级"] = "Разблокировать все системы, получить бафф для характеристик PvP соответствующего уровня, достигнуть 80 уровня",
-    ["I have lived in Backlund for too long; its recurring overcast and rain have numbed my nerves."] = "Я слишком долго живу в Бэкланде — его постоянные дожди и пасмурная погода притупили мои чувства.",
+    ["I have lived in Backlund for too long; its recurring overcast and rain have numbed my nerves."] = "Я слишком долго живу в Бэклунде — его постоянные дожди и пасмурная погода притупили мои чувства.",
     ["In addition to ordinary believers, many fishermen and sailors also come here to pray."] = "Сюда приходят молиться не только обычные верующие, но и многие рыбаки и моряки.",
     ["我，我也要被骂吗？"] = "Я, меня тоже будут ругать?",
     ["可以填:LightHit,HitBack,HitDown,HitFloat,HitFly,HitStiff, HitDrag, "] = "Можно заполнить: LightHit,HitBack,HitDown,HitFloat,HitFly,HitStiff, HitDrag, ",

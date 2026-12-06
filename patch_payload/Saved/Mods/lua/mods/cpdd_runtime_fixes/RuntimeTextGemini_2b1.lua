@@ -275,7 +275,7 @@ return {
     ["Shields and buffs provided by Spirit Body possession increased by 60%."] = "Щит и положительные эффекты, предоставляемые вселением Духовного Тела, усиливаются на 60%.",
     ["Hitchcock zoom - Dolly In"] = "Эффект Хичкока — наезд камеры",
     ["当前可能出现的最高品质为<Quality_7>神铸</>"] = "Максимальное качество, которое может выпасть в данный момент: <Quality_7>Богокованое</>",
-    ["Sister Samina wanted to take me away from Backlund two weeks ago, but I refused her for other reasons."] = "Сестра Самина две недели назад хотела увезти меня из Бэкланда, но я отказалась по другим причинам.",
+    ["Sister Samina wanted to take me away from Backlund two weeks ago, but I refused her for other reasons."] = "Сестра Самина две недели назад хотела увезти меня из Бэклунда, но я отказалась по другим причинам.",
     ["土豆……你是说这些包裹里全是土豆？"] = "Картофель... вы хотите сказать, что во всех этих свёртках картофель?",
     ["Lily of the valley represents happiness and good luck. I hope you and those around you are blessed with good fortune."] = "Ландыши символизируют счастье и удачу. Пусть вы и те, кто рядом с вами, будете под покровительством судьбы.",
     ["Sigh, shall I go find your true love then?"] = "Эх, тогда мне пойти найти твою истинную любовь?",

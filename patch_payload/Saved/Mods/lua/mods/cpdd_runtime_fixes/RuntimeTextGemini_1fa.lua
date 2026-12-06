@@ -240,7 +240,7 @@ return {
     ["Upper Eyelid Overall"] = "Верхнее веко в целом",
     ["Holy Armor - Rapid Press Protection"] = "Holy Armor - Быстрая защита от пресса",
     ["Strange... The direction indicated isn't the wealthy district, but the commoner district to the west?"] = "Странно... Указано направление не на богатый район, а на западный район простолюдинов?",
-    ["Hornacis Sea of Flowers"] = "Хорнацис Море цветов",
+    ["Hornacis Sea of Flowers"] = "Цветочное море Хорнакис",
     ["The Sun - Reversed"] = "Солнце – перевернутое",
     ["Achieve a perfect victory in a Hunting City Battle"] = "Одержите идеальную победу в битве в Охотничьем городе.",
     ["You do, it's just that I feel... a bit too much like one?"] = "Да, просто я чувствую себя... слишком похожим на него?",

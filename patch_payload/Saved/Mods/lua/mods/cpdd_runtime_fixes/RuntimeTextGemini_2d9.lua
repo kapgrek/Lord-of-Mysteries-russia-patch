@@ -61,7 +61,7 @@ return {
     ["Baboon stone pillar 1"] = "Каменный столб павиана 1",
     ["The Extraordinary World is dangerous and crazy, just as you once warned us."] = "Необыкновенный мир опасен и безумен, как вы нас когда-то предупреждали.",
     ["Fight Evil"] = "Борьба со злом",
-    ["For example, Mr. Haines Vincent; back then, the people lining up to ask him for a divination could stretch from Tingen to Backlund!"] = "Например, г-н Хейнс Винсент; тогда люди, выстроившиеся в очередь, чтобы попросить его о гадании, могли простираться от Тингена до Баклунда!",
+    ["For example, Mr. Haines Vincent; back then, the people lining up to ask him for a divination could stretch from Tingen to Backlund!"] = "Например, г-н Хейнс Винсент; тогда люди, выстроившиеся в очередь, чтобы попросить его о гадании, могли простираться от Тингена до Бэклунда!",
     ["Layered Gate will detonate the Stacked Mark on the target to deal extra damage; each detonation grants 3 stacks of Wanderer Inscription."] = "Многослойные врата взорвут сложенную метку на цели, чтобы нанести дополнительный урон; каждый взрыв дает 3 стака Надписи Странника.",
     ["Order World · Foot of the Mountain · Outside the Village"] = "Мир порядка · Подножие горы · За пределами деревни",
     ["Examine <h>this notebook</>"] = "Изучите <h>этот блокнот</>",

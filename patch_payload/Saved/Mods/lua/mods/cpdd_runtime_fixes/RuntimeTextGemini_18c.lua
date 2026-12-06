@@ -219,7 +219,7 @@ return {
     ["Our factory has set up a night school, and I signed up. Next year... maybe the year after, I can look for a job as a typist."] = "На нашем заводе открылась вечерняя школа, и я записался. В следующем году... может быть, через год я смогу найти работу машинисткой.",
     ["The other person is currently performing an action; please try again later."] = "Другой человек в данный момент выполняет действие; пожалуйста, попробуйте еще раз позже.",
     ["As a Sleepless, he only needs two hours of rest every day. Factory owners and bankers must love this potion."] = "Как Неспящему, ему нужно всего два часа отдыха каждый день. Владельцы фабрик и банкиры наверняка полюбят это зелье.",
-    ["In the original main story, recover the Antigonus Notebook from Riel Bieber."] = "В оригинальном основном сюжете заберите у Риэля Бибера записную книжку Антигона.",
+    ["In the original main story, recover the Antigonus Notebook from Riel Bieber."] = "В оригинальном основном сюжете заберите у Рэя Бибера записную книжку Антигона.",
     ["[A Placeholder] First, there was the red-dyed seawater and the sounds of slaughter, then the scene shifted, the weather cleared, and Joyce walked into a house with a toy windmill."] = "[Заполнитель] Сначала была окрашенная в красный цвет морская вода и звуки бойни, затем сцена изменилась, погода прояснилась, и Джойс вошла в дом с игрушечной ветряной мельницей.",
     ["Grinder"] = "Гриндер",
     ["Retirement Plan"] = "Пенсионный план",

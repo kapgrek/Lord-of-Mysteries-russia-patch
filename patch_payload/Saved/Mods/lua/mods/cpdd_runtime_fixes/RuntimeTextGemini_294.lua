@@ -243,7 +243,7 @@ return {
     ["Increase movement speed by 50% for 3 seconds and gain invincibility."] = "Увеличьте скорость передвижения на 50% на 3 секунды и получите непобедимость.",
     ["Something bad? Specifically, what should I put..."] = "Что-то плохое? Конкретно что поставить...",
     ["Passionate Rhythm"] = "Страстный ритм",
-    ["However, steam trains can also bring newspapers and magazines from other places, such as the Backlund Daily. Family magazines, story reviews, and the Tussock Times are also good."] = "Однако паровозы также могут привозить газеты и журналы из других мест, например, из Бэкланд Daily. Семейные журналы, обзоры историй и Тасок Times тоже хороши.",
+    ["However, steam trains can also bring newspapers and magazines from other places, such as the Backlund Daily. Family magazines, story reviews, and the Tussock Times are also good."] = "Однако паровозы также могут привозить газеты и журналы из других мест, например «Бэклундскую ежедневную газету». «Семейный журнал», «Обзор историй» и «Тассок Таймс» тоже неплохи.",
     ["Confirm consuming <Img tex2d=\"%s\"/>%s to bid on %s?"] = "Подтвердите использование <Img tex2d=\"%s\"/>%s для ставки на %s?",
     ["Divination of the boy's tracks again"] = "Снова гадание по следам мальчика",
     ["Your Finishing Move has been unleashed."] = "Ваш завершающий ход уже использован.",

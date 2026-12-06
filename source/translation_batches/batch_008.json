@@ -3117,7 +3117,7 @@
     "id": "035519",
     "source_cn": "我们的游览路线自北向南覆盖了诸如河与海教堂、大学城和铁十字街等关键交通节点，为您省下脚力的同时还能带您领略廷根市内百般风情。",
     "ref_en": "Our tour route covers key transportation nodes from north to south, such as the Church of the River and Sea, the University District, and Iron Cross Street, saving you legwork while allowing you to enjoy the various charms of Tingen city.",
-    "target_ru": "Наш маршрут тура охватывает ключевые транспортные узлы с севера на юг, такие как Церковь Реки и Моря, Университетский район и улицу Айрон-Кросс, что избавляет вас от работы и позволяет насладиться различными прелестями города Тинген."
+    "target_ru": "Наш маршрут тура охватывает ключевые транспортные узлы с севера на юг, такие как Церковь Реки и Моря, Университетский район и улицу Железного Креста, что избавляет вас от работы и позволяет насладиться различными прелестями города Тинген."
   },
   {
     "id": "035520",
@@ -5541,7 +5541,7 @@
     "id": "035926",
     "source_cn": "要是穿这些衣服去贝克兰德参加俱乐部晚会，我的脸就都丢尽了！更别提陪会长一起出席“贝克兰德社交季”！",
     "ref_en": "If I wore these clothes to the club party in Backlund, I would lose all my face! Not to mention attending the 'Backlund Social Season' with the president!",
-    "target_ru": "Если бы я надел эту одежду на клубную вечеринку в Баклунде, я бы потерял все свое лицо! Не говоря уже о посещении «Социального сезона в Баклунде» вместе с президентом!"
+    "target_ru": "Если бы я надел эту одежду на клубную вечеринку в Бэклунде, я бы потерял все свое лицо! Не говоря уже о посещении «Социального сезона в Бэклунде» вместе с президентом!"
   },
   {
     "id": "035927",
@@ -7215,7 +7215,7 @@
     "id": "036206",
     "source_cn": "唉，我最近在想，或许像斯维因队长那样早点退休，找份安稳的工作，会是更好的选择。",
     "ref_en": "Sigh, I've been thinking lately that perhaps retiring early like Captain Swain and finding a stable job would be a better choice.",
-    "target_ru": "Эх, в последнее время я подумал, что, возможно, лучше уйти на пенсию раньше, чем капитан Суэйн, и найти стабильную работу."
+    "target_ru": "Эх, в последнее время я подумал, что, возможно, лучше уйти на пенсию раньше, чем капитан Свейн, и найти стабильную работу."
   },
   {
     "id": "036207",
@@ -8361,7 +8361,7 @@
     "id": "036398",
     "source_cn": "霍纳奇斯山脉-风暴竞逐-载具",
     "ref_en": "Hornacis Mountains - Storm Chase - Vehicle",
-    "target_ru": "Горы Хорнацис - Погоня за штормом - Транспортное средство"
+    "target_ru": "Горы Хорнакис - Погоня за штормом - Транспортное средство"
   },
   {
     "id": "036399",
@@ -8433,7 +8433,7 @@
     "id": "036410",
     "source_cn": "<Assistant_Title1>【霍纳奇斯山脉】</>\\n<Assistant_Title2>地图简介：</>终年覆雪的群山间，古老遗迹依山而立。传说这里藏着安提哥努斯家族复兴的秘密宝藏。 \\n<Assistant_Title2>【秩序世界】：</>\\n<Assistant_Title3>①原著旧梦：</>\\n{JumpToUI:足迹追寻|1301914}\\n<Assistant_Title3>②世界玩法：</>\\n{JumpToUI:隐秘空间|1301919}  {JumpToUI:时虫宝藏|1301920}  {JumpToUI:灵体之线|1301917}  {JumpToUI:风暴追逐|1301921}  {JumpToUI:风尚沙龙|1301924}  {JumpToUI:诡变宝箱|1301918}  {JumpToUI:异象之物|1301912}  {JumpToUI:非凡扮演|1301978}\\n<Assistant_Title2>【时代任务：】</>\\n{JumpToUI:时代逸闻|1302438}",
     "ref_en": "<Assistant_Title1>【Hornacis Mountain Range】</>\\n<Assistant_Title2>Map Introduction:</>Among the snow-capped mountains, ancient ruins stand against the slopes. Legend has it that the secret treasure of the Antigonus Family's revival is hidden here. \\n<Assistant_Title2>【Order World】:</>\\n<Assistant_Title3>① Original Work Old Dreams:</>\\n{JumpToUI:Footprint Tracking|1301914}\\n<Assistant_Title3>② World Gameplay:</>\\n{JumpToUI:Hidden Space|1301919}  {JumpToUI:Worm of Time Treasure|1301920}  {JumpToUI:spirit body threads|1301917}  {JumpToUI:Storm Chasing|1301921}  {JumpToUI:Fashion Salon|1301924}  {JumpToUI:Mysterious Treasure Chest|1301918}  {JumpToUI:Object of Phenomenon|1301912}  {JumpToUI:Extraordinary Roleplay|1301978}  \\n  <Assistant_Title2>【Era Quests:】</>\\n{JumpToUI:Era Anecdotes|1302438}",
-    "target_ru": "<Assistant_Title1>【Горы Хонакис】</>\\n<Assistant_Title2> Описание карты: </> Среди гор, покрытых снегом круглый год, на горах стоят древние руины. Легенда гласит, что здесь спрятано тайное сокровище возрождения семьи Антигона. \\n<Assistant_Title2>【Мир порядка】: </>\\n<Assistant_Title3>①Original Old Dream: </>\\n{JumpToUI: Footprint Pursuit|1301914}\\n<Assistant_Title3>②Мировой игровой процесс: </>\\n{JumpToUI: Secret Space|1301919} {JumpToUI:Time Bug Treasure|1301920} {JumpToUI:Spirit Thread|1301917} {JumpToUI:Storm Chase|1301921} {JumpToUI:Салон мод|1301924} {JumpToUI:Сундук с сокровищами|1301918} {JumpToUI:Visual Объект|1301912} {JumpToUI: Выдающаяся производительность|1301978}\\n<Assistant_Title2>[Миссия времени:]</>\\n{JumpToUI: Анекдоты времени|1302438}"
+    "target_ru": "<Assistant_Title1>【Горы Хорнакис】</>\\n<Assistant_Title2>Описание карты:</>Среди круглый год заснеженных гор на склонах стоят древние руины. Легенда гласит, что здесь спрятано тайное сокровище возрождения семьи Антигона. \\n<Assistant_Title2>【Мир порядка】:</>\\n<Assistant_Title3>①Старые сны оригинала:</>\\n{JumpToUI:Поиск следов|1301914}\\n<Assistant_Title3>②Мировой игровой процесс:</>\\n{JumpToUI:Тайное пространство|1301919}  {JumpToUI:Сокровище червя времени|1301920}  {JumpToUI:Нити духовного тела|1301917}  {JumpToUI:Погоня за штормом|1301921}  {JumpToUI:Салон моды|1301924}  {JumpToUI:Причудливый сундук|1301918}  {JumpToUI:Предмет аномалии|1301912}  {JumpToUI:Необыкновенная игра|1301978}\\n<Assistant_Title2>【Задания эпохи:】</>\\n{JumpToUI:Анекдоты эпохи|1302438}"
   },
   {
     "id": "036411",
@@ -8817,7 +8817,7 @@
     "id": "036475",
     "source_cn": "整个铁十字街区就数这一块热闹。摊主都往这儿凑。",
     "ref_en": "The whole Iron Cross Street area is the liveliest here. The stall owners all gather here.",
-    "target_ru": "Весь район Айрон-Кросс-стрит здесь самый оживленный. Здесь собираются все владельцы ларьков."
+    "target_ru": "Весь район улицы Железного Креста здесь самый оживленный. Здесь собираются все владельцы ларьков."
   },
   {
     "id": "036476",
@@ -9141,7 +9141,7 @@
     "id": "036529",
     "source_cn": "<P_Heart>（贝尔纳黛殿下，我知道了霍纳奇斯山脉更东边是鲁恩王国，还不知道迷雾海的更西边是哪里。）</>",
     "ref_en": "<P_Heart> (Your Highness Bernadette, I know that east of the Hornacis Mountain Range is the Loen Kingdom, but I don't know where it is further west than the Fog Sea.) </>",
-    "target_ru": "<P_Heart> (Ваше Высочество Бернадетт, я знаю, что к востоку от горного хребта Хорнацис находится Королевство Лоен, но я не знаю, где оно находится дальше на запад, чем Туманное море.) </>"
+    "target_ru": "<P_Heart> (Ваше Высочество Бернадетт, я знаю, что к востоку от горного хребта Хорнакис находится Королевство Лоен, но я не знаю, где оно находится дальше на запад, чем Туманное море.) </>"
   },
   {
     "id": "036530",
@@ -10317,7 +10317,7 @@
     "id": "036728",
     "source_cn": "我只好向另一位绅士求助，他指给我一个截然相反的地址，然后略带同情地告诉我：“去那里吧，那才能称得上是真正的贝克兰德，南面那一块并不值得一去。”",
     "ref_en": "I had to ask another gentleman for help. He pointed me to a completely opposite address and then told me with a hint of sympathy: 'Go there, that can be called the real Backlund; the southern part is not worth visiting.'",
-    "target_ru": "Мне пришлось обратиться за помощью к другому джентльмену. Он указал мне на совершенно противоположный адрес и затем сказал мне с ноткой сочувствия: «Идите туда, это можно назвать настоящим Баклундом; южную часть посещать не стоит»."
+    "target_ru": "Мне пришлось обратиться за помощью к другому джентльмену. Он указал мне на совершенно противоположный адрес и затем сказал мне с ноткой сочувствия: «Идите туда, это можно назвать настоящим Бэклундом; южную часть посещать не стоит»."
   },
   {
     "id": "036729",
@@ -10917,7 +10917,7 @@
     "id": "036830",
     "source_cn": "发生什么事了？斯维因先生是酒吧老板，说不定他知道些什么。",
     "ref_en": "What happened? Mr. Swain is the bar owner; maybe he knows something.",
-    "target_ru": "Что случилось? Мистер Суэйн — владелец бара; возможно, он что-то знает."
+    "target_ru": "Что случилось? Мистер Свейн — владелец бара; возможно, он что-то знает."
   },
   {
     "id": "036831",
@@ -12177,7 +12177,7 @@
     "id": "037043",
     "source_cn": "走出了下午镇，没想到却在贝克兰德迷路了。",
     "ref_en": "I walked out of Tingen, but I didn't expect to get lost in Backlund.",
-    "target_ru": "Я вышел из Тингена, но не ожидал, что заблудюсь в Баклунде."
+    "target_ru": "Я вышел из Тингена, но не ожидал, что заблудюсь в Бэклунде."
   },
   {
     "id": "037044",
@@ -12351,7 +12351,7 @@
     "id": "037072",
     "source_cn": "【自走棋】-梅高欧丝-第三脉冲",
     "ref_en": "[Auto Chess] - Megose - Third Pulse",
-    "target_ru": "[Автошахматы] — Мегос — Третий импульс"
+    "target_ru": "[Автошахматы] — Мегосе — Третий импульс"
   },
   {
     "id": "037073",
@@ -13311,7 +13311,7 @@
     "id": "037232",
     "source_cn": "我是铁十字街之王！",
     "ref_en": "I am the King of Iron Cross Street!",
-    "target_ru": "Я король Айрон-Кросс-стрит!"
+    "target_ru": "Я король улицы Железного Креста!"
   },
   {
     "id": "037233",
@@ -13611,7 +13611,7 @@
     "id": "037282",
     "source_cn": "装备·瑞尔比伯",
     "ref_en": "Equipment: Riel Bieber",
-    "target_ru": "Оборудование: Райэль Бибер"
+    "target_ru": "Оборудование: Рэй Бибер"
   },
   {
     "id": "037283",
@@ -15603,7 +15603,7 @@
     "id": "037614",
     "source_cn": "击杀普通难度瑞尔比伯",
     "ref_en": "Kill Riel Bieber on Normal difficulty",
-    "target_ru": "Убейте Райэль Бибер на обычном уровне сложности."
+    "target_ru": "Убейте Рэя Бибера на обычном уровне сложности."
   },
   {
     "id": "037615",
@@ -16125,7 +16125,7 @@
     "id": "037701",
     "source_cn": "——贝克兰德脚踏车股份有限公司",
     "ref_en": "—Backlund Bicycle Co., Ltd.",
-    "target_ru": "—Бэкланд Bicycle Co., Ltd."
+    "target_ru": "—Бэклундская велосипедная компания"
   },
   {
     "id": "037702",
@@ -16539,7 +16539,7 @@
     "id": "037770",
     "source_cn": "水仙花街2号",
     "ref_en": "2 Daffodil Street",
-    "target_ru": "улица Даффодил, 2"
+    "target_ru": "улица Нарциссов, 2"
   },
   {
     "id": "037771",
@@ -17133,7 +17133,7 @@
     "id": "037869",
     "source_cn": "好像叫海莉。就在铁十字街拐角，一棵梧桐树下面。",
     "ref_en": "I think her name is Hali. Right at the corner of Iron Cross Street, under a plane tree.",
-    "target_ru": "Я думаю, ее зовут Хали. Прямо на углу Айрон-Кросс-стрит, под платаном."
+    "target_ru": "Я думаю, ее зовут Хали. Прямо на углу улицы Железного Креста, под платаном."
   },
   {
     "id": "037870",
@@ -17301,7 +17301,7 @@
     "id": "037897",
     "source_cn": "是呀，特别是我的好朋友们都开启各自的生活后，准确的说，是从学校毕业后，梅丽莎去了贝克兰德，伊丽莎白在廷根大学……",
     "ref_en": "Yes, especially after my good friends started their own lives. To be precise, after graduating from school, Melissa went to Backlund, and Elizabeth is at Tingen University...",
-    "target_ru": "Да, особенно после того, как мои хорошие друзья начали свою собственную жизнь. Если быть точным, после окончания школы Мелисса уехала в Бэкланд, а Элизабет учится в Тингенском университете..."
+    "target_ru": "Да, особенно после того, как мои хорошие друзья начали свою собственную жизнь. Если быть точным, после окончания школы Мелисса уехала в Бэклунд, а Элизабет учится в Тингенском университете..."
   },
   {
     "id": "037898",
@@ -18885,7 +18885,7 @@
     "id": "038162",
     "source_cn": "<Assistant_Title1>【带上你的亲爱的】</>\\n<Assistant_Title2>任务类型：</><Assistant_Property2>扮演故事</>\\n<Assistant_Title2>任务描述：</>霍纳奇斯花海，一位女士站在许愿树下，着急地四处张望着……\\n<Assistant_Title2>领取方式：</>完成主线剧情第二章《时代的浪潮》，晋升至序列9，前往{Location:[霍纳奇斯花海(470,567)]|37096;46700;15483;2;5202005;0}可触发任务\\n<Assistant_Title2>任务奖励</>：认知经验、绑定苏勒、发票单据、冒险勋章、世界冒险秘宝进度",
     "ref_en": "<Assistant_Title1>[Bring Your Dear One]</>\\n<Assistant_Title2>Quest Type: </><Assistant_Property2>Acting Story</>\\n<Assistant_Title2>Quest Description: </>In the Hornacis Sea of Flowers, a lady stands beneath the Wishing Tree, looking around anxiously...\\n<Assistant_Title2>How to Accept: </>Complete Chapter 2 of the main storyline, \"Tides of the Era,\" reach Sequence 9, and head to {Location:[Hornacis Sea of Flowers(470,567)]|37096;46700;15483;2;5202005;0}Triggerable Quest\\n<Assistant_Title2>Quest Rewards</>: Cognition EXP, Bound Sols, Invoices, Adventure Medals, World Adventure Treasure Progress",
-    "target_ru": "<Assistant_Title1>【Принеси любимого】</>\\n<Assistant_Title2>Тип задания: </><Assistant_Property2>Разыграть историю</>\\n<Assistant_Title2>Описание задания: </>Хонакис Цветочное море, дама стояла под деревом желаний и с тревогой оглядывалась по сторонам...\\n<Assistant_Title2>Как получить: </>Выполнить основное задание Глава 2 онлайн-игры сюжет «Волна времени», повышен до эпизода 9, перейдите в {Местоположение:[Хонакис Цветочное море (470,567)]|37096;46700;15483;2;5202005;0}, чтобы активировать задание \\n<Assistant_Title2>Награды за задание</>: познавательный опыт, привязанные суле, счета-фактуры, медали приключений, прогресс секретного сокровища мирового приключения"
+    "target_ru": "<Assistant_Title1>【Принеси любимого】</>\\n<Assistant_Title2>Тип задания: </><Assistant_Property2>Разыграть историю</>\\n<Assistant_Title2>Описание задания: </>В Цветочном море Хорнакис дама стояла под деревом желаний и с тревогой оглядывалась по сторонам...\\n<Assistant_Title2>Как получить: </>Выполнить основное задание Глава 2 онлайн-игры сюжет «Волна времени», повышен до эпизода 9, перейдите в {Местоположение:[Цветочное море Хорнакис (470,567)]|37096;46700;15483;2;5202005;0}, чтобы активировать задание \\n<Assistant_Title2>Награды за задание</>: познавательный опыт, привязанные суле, счета-фактуры, медали приключений, прогресс секретного сокровища мирового приключения"
   },
   {
     "id": "038163",
@@ -19527,7 +19527,7 @@
     "id": "038269",
     "source_cn": "铁十字街·相机",
     "ref_en": "Iron Cross Street · Camera",
-    "target_ru": "Айрон-Кросс-стрит · Камера"
+    "target_ru": "Улица Железного Креста · Камера"
   },
   {
     "id": "038270",
@@ -19833,7 +19833,7 @@
     "id": "038320",
     "source_cn": "啊，不必拘谨。从码头区的卸货劳工，到贝克兰德王宫中的贵人们，风暴之主的教堂对所有人开放。",
     "ref_en": "Ah, no need to be reserved. From the unloading laborers in the dock area to the nobles in the Backlund palace, the Church of the Lord of Storms is open to everyone.",
-    "target_ru": "Ах, не нужно быть зарезервированным. От разгружающих рабочих в порту до дворян во дворце Бэкланд — Церковь Повелителя Штормов открыта для всех."
+    "target_ru": "Ах, не нужно быть зарезервированным. От разгружающих рабочих в порту до дворян во дворце Бэклунда — Церковь Повелителя Штормов открыта для всех."
   },
   {
     "id": "038321",
@@ -20631,7 +20631,7 @@
     "id": "038453",
     "source_cn": "你在铁十字街试餐活动中偶遇罗珊，一同品尝各店新菜。绯月派造型惊悚、罗勒牛尾汤清新美味，老维尔餐厅却记得每位值夜者的口味——弗莱少吃莴笋、伦纳德不吃花椰菜、邓恩爱黑胡椒、克莱恩偏好甜食。罗珊在香草白酱煎肉中怀念故人，感慨有些东西无法替代。",
     "ref_en": "You run into Rozanne during a food-tasting event on Iron Cross Street and taste new dishes from various shops together. The Crimson Moon style is terrifying, the basil oxtail soup is fresh and delicious, but Old Will's restaurant remembers the tastes of every Nighthawk—Frye eats less lettuce, Leonard doesn't eat broccoli, Dunn loves black pepper, and Klein prefers sweets. Rozanne misses old friends while eating the herb white sauce fried meat, sighing that some things cannot be replaced.",
-    "target_ru": "Вы встречаете Розанну во время дегустации еды на улице Айрон-Кросс и вместе пробуете новые блюда из разных магазинов. Стиль «Багровой луны» устрашает, суп из бычьих хвостов с базиликом свежий и вкусный, но ресторан Старого Уилла помнит вкусы каждого «Ночного ястреба»: Фрай ест меньше салата, Леонард не ест брокколи, Данн любит черный перец, а Клейн предпочитает сладости. Розанна скучает по старым друзьям, пока ест жареное мясо с белым соусом с травами и вздыхает, что некоторые вещи невозможно заменить."
+    "target_ru": "Вы встречаете Розанну во время дегустации еды на улице Железного Креста и вместе пробуете новые блюда из разных магазинов. Стиль «Багровой луны» устрашает, суп из бычьих хвостов с базиликом свежий и вкусный, но ресторан Старого Уилла помнит вкусы каждого «Ночного ястреба»: Фрай ест меньше салата, Леонард не ест брокколи, Данн любит черный перец, а Клейн предпочитает сладости. Розанна скучает по старым друзьям, пока ест жареное мясо с белым соусом с травами и вздыхает, что некоторые вещи невозможно заменить."
   },
   {
     "id": "038454",
@@ -21603,7 +21603,7 @@
     "id": "038616",
     "source_cn": "快跑！租车到城外码头 再坐船顺河而下 去贝克兰德藏起来",
     "ref_en": "Run! Rent a carriage to the dock outside the city, then take a boat down the river to hide in Backlund.",
-    "target_ru": "Бегать! Арендуйте повозку до причала за городом, затем сядьте на лодку по реке и спрячьтесь в Баклунде."
+    "target_ru": "Бегать! Арендуйте повозку до причала за городом, затем сядьте на лодку по реке и спрячьтесь в Бэклунде."
   },
   {
     "id": "038617",
@@ -21891,7 +21891,7 @@
     "id": "038664",
     "source_cn": "铁十字街码头氛围",
     "ref_en": "Iron Cross Street Dock Atmosphere",
-    "target_ru": "Атмосфера в доке Айрон-Кросс-стрит"
+    "target_ru": "Атмосфера в доке улицы Железного Креста"
   },
   {
     "id": "038665",
@@ -22059,7 +22059,7 @@
     "id": "038693",
     "source_cn": "他就是恶龙酒吧的老板 斯维因先生？",
     "ref_en": "He is the owner of the Evil Dragon Bar, Mr. Swain?",
-    "target_ru": "Он владелец бара «Злой дракон», мистер Суэйн?"
+    "target_ru": "Он владелец бара «Злой дракон», мистер Свейн?"
   },
   {
     "id": "038694",
@@ -22659,7 +22659,7 @@
     "id": "038793",
     "source_cn": "2026鲁恩风尚-霍纳奇斯花海",
     "ref_en": "2026 Loen Fashion - Hornacis Sea of Flowers",
-    "target_ru": "Лоэн Fashion 2026 – Hornacis Море цветов"
+    "target_ru": "Мода Лоэна 2026 – Цветочное море Хорнакис"
   },
   {
     "id": "038794",
@@ -22923,7 +22923,7 @@
     "id": "038838",
     "source_cn": "发生什么事了？斯维因先生是酒吧老板，他也许知道些什么。",
     "ref_en": "What happened? Mr. Swain is the bar owner; he might know something.",
-    "target_ru": "Что случилось? Мистер Суэйн — владелец бара; он может что-то знать."
+    "target_ru": "Что случилось? Мистер Свейн — владелец бара; он может что-то знать."
   },
   {
     "id": "038839",
@@ -24255,7 +24255,7 @@
     "id": "039060",
     "source_cn": "5200006   瑞尔比伯之家   大世界",
     "ref_en": "5200006 Rylbir's Home Open World",
-    "target_ru": "5200006 Дом Рылбира с открытым миром"
+    "target_ru": "5200006 Дом Рэя Бибера (открытый мир)"
   },
   {
     "id": "039061",
@@ -24561,7 +24561,7 @@
     "id": "039111",
     "source_cn": "廷根人喜欢在日常对话中加入“鲁恩式幽默”的元素，某只具有非凡能力的小猫正在想办法收集这些对话。去廷根的铁十字街找找这只小猫吧！",
     "ref_en": "Tingen people like to add elements of \"Loen-style humor\" to their daily conversations, and a certain kitten with extraordinary abilities is trying to collect these conversations. Go to Iron Cross Street in Tingen and find this kitten!",
-    "target_ru": "Люди Тингена любят добавлять в свои повседневные разговоры элементы «юмора в стиле Лоен», и некий котенок с необыкновенными способностями пытается собрать эти разговоры. Отправляйтесь на улицу Айрон-Кросс в Тингене и найдите этого котенка!"
+    "target_ru": "Люди Тингена любят добавлять в свои повседневные разговоры элементы «юмора в стиле Лоен», и некий котенок с необыкновенными способностями пытается собрать эти разговоры. Отправляйтесь на улицу Железного Креста в Тингене и найдите этого котенка!"
   },
   {
     "id": "039112",
@@ -24597,7 +24597,7 @@
     "id": "039117",
     "source_cn": "我们对铁十字街很熟悉，能帮您找人和送信，需要吗？",
     "ref_en": "We are very familiar with Iron Cross Street and can help you find people or deliver letters. Do you need that?",
-    "target_ru": "Мы хорошо знакомы с улицей Айрон-Кросс и можем помочь вам найти людей или доставить письма. Вам это нужно?"
+    "target_ru": "Мы хорошо знакомы с улицей Железного Креста и можем помочь вам найти людей или доставить письма. Вам это нужно?"
   },
   {
     "id": "039118",
@@ -24609,7 +24609,7 @@
     "id": "039119",
     "source_cn": "我对这个故事感到十分的困惑，可是她讲完后再也没有出现……我去过贝克兰德，她们说在埃德萨克的宴会曾见过类似的人，但王子早已经死了。",
     "ref_en": "I am very confused about this story, but she never appeared again after she finished telling it... I have been to Backlund, and they said they had seen someone similar at Eder's banquet, but the prince had already died long ago.",
-    "target_ru": "Меня очень смущает эта история, но она так и не появилась после того, как закончила ее рассказывать... Я был в Баклунде, и там сказали, что видели кого-то похожего на банкете Эдера, но принц уже давно умер."
+    "target_ru": "Меня очень смущает эта история, но она так и не появилась после того, как закончила ее рассказывать... Я был в Бэклунде, и там сказали, что видели кого-то похожего на банкете Эдера, но принц уже давно умер."
   },
   {
     "id": "039120",
@@ -25275,7 +25275,7 @@
     "id": "039232",
     "source_cn": "工人之家，铁十字街最实惠的住处！",
     "ref_en": "Workers' Home, the most affordable place on Iron Cross Street!",
-    "target_ru": "Дом рабочих, самое доступное место на Айрон-Кросс-стрит!"
+    "target_ru": "Дом рабочих, самое доступное место на улице Железного Креста!"
   },
   {
     "id": "039233",
@@ -26469,7 +26469,7 @@
     "id": "039431",
     "source_cn": "2-049和笔记都是安提哥努斯家族遗物，瑞尔·比伯和猎龙帮也有牵连。",
     "ref_en": "Both 2-049 and the notebook are relics of the Antigonus Family, and Riel Bieber is also involved with the Dragon Hunter Gang.",
-    "target_ru": "И 2-049, и блокнот являются реликвиями семьи Антигона, а Райэль Бибер также участвует в банде охотников на драконов."
+    "target_ru": "И 2-049, и блокнот являются реликвиями семьи Антигона, а Рэй Бибер также участвует в банде охотников на драконов."
   },
   {
     "id": "039432",
@@ -28119,7 +28119,7 @@
     "id": "039707",
     "source_cn": "不过去贝克兰德的确是个好主意。",
     "ref_en": "However, going to Backlund is indeed a good idea.",
-    "target_ru": "Однако поехать в Бэкланд — действительно хорошая идея."
+    "target_ru": "Однако поехать в Бэклунд — действительно хорошая идея."
   },
   {
     "id": "039708",
@@ -28323,7 +28323,7 @@
     "id": "039741",
     "source_cn": "她的成绩很好，很有希望。学派的老师建议她去考贝克兰德技术大学。",
     "ref_en": "Her grades are very good, and she has a lot of hope. The school teacher suggested she take the exam for Backlund Technical University.",
-    "target_ru": "У нее очень хорошие оценки, и она подает много надежд. Школьная учительница предложила ей сдать экзамен в Технический университет Баклунда."
+    "target_ru": "У нее очень хорошие оценки, и она подает много надежд. Школьная учительница предложила ей сдать экзамен в Технический университет Бэклунда."
   },
   {
     "id": "039742",
@@ -28641,7 +28641,7 @@
     "id": "039794",
     "source_cn": "相机·瑞尔比伯家",
     "ref_en": "Camera - Riel Bieber's House",
-    "target_ru": "Камера — Дом Риэля Бибера"
+    "target_ru": "Камера — Дом Рэя Бибера"
   },
   {
     "id": "039795",
@@ -28791,7 +28791,7 @@
     "id": "039819",
     "source_cn": "过去与<h>斯维因</>交涉",
     "ref_en": "Go over and negotiate with <h>Swain</>",
-    "target_ru": "Подойдите и договоритесь с <h>Swain</>."
+    "target_ru": "Подойдите и договоритесь со <h>Свейном</>."
   },
   {
     "id": "039820",

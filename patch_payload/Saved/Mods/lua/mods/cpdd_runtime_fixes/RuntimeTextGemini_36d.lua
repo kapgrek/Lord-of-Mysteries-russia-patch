@@ -73,7 +73,7 @@ return {
     ["Drop Reward"] = "Выпадение награды",
     ["Pressure Plate 48"] = "Нажимная пластина 48",
     ["Dodge Prohibited"] = "Уклонение запрещено",
-    ["And your state is not stable. I need to take you back to the Backlund Church as soon as possible to be resealed."] = "И ваше состояние не стабильно. Мне нужно как можно скорее отвезти тебя обратно в церковь Баклунда, чтобы тебя снова запечатали.",
+    ["And your state is not stable. I need to take you back to the Backlund Church as soon as possible to be resealed."] = "И ваше состояние не стабильно. Мне нужно как можно скорее отвезти тебя обратно в церковь Бэклунда, чтобы тебя снова запечатали.",
     ["\n \n A literary classic returns! A reprint of the masterpiece by \"The Great Adventurer\" author Ms. Fors Wall, taking you to appreciate a different kind of suspenseful romance! \n \n"] = "\n\n　 литературной классики! Переиздание шедевра госпожи Форс Уолл, автора «Великого авантюриста», откроет для вас мир таинственной романтики!\n\n",
     ["Adult business, you mind your own!"] = "Взрослое дело, ты не забывай о себе!",
     ["City of Silver resident"] = "Житель Города Серебра",

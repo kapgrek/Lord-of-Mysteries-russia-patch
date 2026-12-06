@@ -205,7 +205,7 @@ return {
     ["Identify Butler John"] = "Опознать Батлера Джона",
     ["No display needed, mark only"] = "Отображение не требуется, только маркировка",
     ["Maid - 3 Star"] = "Горничная - 3 звезды",
-    ["Well, go back and enjoy your dinner. I will ask Swain to compensate for the Sleep Charm that was consumed just now; he is a rich man. Of course, not today; I have to consider his mood."] = "Что ж, возвращайтесь и наслаждайтесь ужином. Я попрошу Суэйна компенсировать только что использованное заклинание сна; он богатый человек. Конечно, не сегодня; Я должен учитывать его настроение.",
+    ["Well, go back and enjoy your dinner. I will ask Swain to compensate for the Sleep Charm that was consumed just now; he is a rich man. Of course, not today; I have to consider his mood."] = "Что ж, возвращайтесь и наслаждайтесь ужином. Я попрошу Свейна компенсировать только что использованное заклинание сна; он богатый человек. Конечно, не сегодня; Я должен учитывать его настроение.",
     ["All the conditions required for advancement have been met."] = "Все условия для продвижения созданы.",
     ["Barney Ground Slam"] = "Сотрясение земли Барни",
     ["Gift: Shop activated, received 25 [Fine Oil Painting Miniatures]"] = "Подарок: Лавка Снеди срабатывает, получено 25 [прекрасных миниатюрных картин маслом]",

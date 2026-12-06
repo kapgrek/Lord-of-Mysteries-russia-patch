@@ -1251,7 +1251,7 @@
     "id": "105209",
     "source_cn": "\\n诸君！请勿让求学的孩子蒙尘！\\n诚邀尊贵的绅士淑女以金镑铺就求学阶梯。\\n\\n凡捐赠者，皆可登入《黑夜烛光》名录，\\n您的善心会获得女神赐福。\\n\\n捐赠处：<Highlight>当地黑夜教堂</>\\n\\n附注：本会会计师系贝克兰德大学认证，\\n收支账目每月刊登于《廷根日报》第三版",
     "ref_en": "\\nGentlemen! Please do not let the children seeking knowledge be covered in dust!\\nWe cordially invite noble gentlemen and ladies to pave the way for education with gold pounds.\\n\\nAll donors can be entered into the \"Evernight Candlelight\" directory,\\nand your kindness will be blessed by the Goddess.\\n\\nDonation location: <Highlight>Local Evernight Church</>\\n\\nNote: Our association's accountant is certified by Backlund University,\\nand the income and expenditure accounts are published in the third edition of the \"Tingen Daily\" every month.",
-    "target_ru": "\nВсем! Не позволяйте детям, которые учатся, покрыты пылью! \n Мы искренне призываем уважаемых господ и дам проложить путь к образованию золотыми фунтами. \n\nЛюбой донор может войти в каталог «Свечи в темноте», \nваша доброта будет благословлена ​​богиней. \n\n Офис пожертвований: <Highlight> Местная ночная церковь </>\n\n Примечание: Наш бухгалтер сертифицирован Беклундским университетом, \n Счета доходов и расходов публикуются ежемесячно на третьей странице «Tingen Daily»."
+    "target_ru": "\nВсем! Не позволяйте детям, которые учатся, покрыты пылью! \n Мы искренне призываем уважаемых господ и дам проложить путь к образованию золотыми фунтами. \n\nЛюбой донор может войти в каталог «Свечи в темноте», \nваша доброта будет благословлена богиней. \n\n Офис пожертвований: <Highlight> Местная ночная церковь </>\n\n Примечание: Наш бухгалтер сертифицирован Бэклундским университетом, \n Счета доходов и расходов публикуются ежемесячно на третьей странице «Тингенской ежедневной газеты»."
   },
   {
     "id": "105210",
@@ -2523,7 +2523,7 @@
     "id": "105421",
     "source_cn": "拾取4块贝克兰德宠物饼干后自身获得5%最大生命值的护盾，持续8秒。",
     "ref_en": "After picking up 4 Backlund pet biscuits, gain a shield equal to 5% of max Health, lasting 8 seconds.",
-    "target_ru": "Собрав 4 печенья для питомцев Баклунда, вы получите щит, равный 5% от максимального запаса здоровья, длительностью 8 секунд."
+    "target_ru": "Собрав 4 печенья для питомцев Бэклунда, вы получите щит, равный 5% от максимального запаса здоровья, длительностью 8 секунд."
   },
   {
     "id": "105422",
@@ -2631,7 +2631,7 @@
     "id": "105439",
     "source_cn": "特蕾莎和我说过，他们来铁十字街是为了找一种神奇的食物。",
     "ref_en": "Theresa told me they came to Iron Cross Street to find a kind of magical food.",
-    "target_ru": "Тереза ​​рассказала мне, что они пришли на Айрон-Кросс-стрит в поисках волшебной еды."
+    "target_ru": "Тереза рассказала мне, что они пришли на улицу Железного Креста в поисках волшебной еды."
   },
   {
     "id": "105440",
@@ -3537,7 +3537,7 @@
     "id": "105590",
     "source_cn": "贝克兰德有着众多隐秘组织，拥有强大的工业和经济基础。",
     "ref_en": "Backlund has numerous secret organizations and possesses a strong industrial and economic foundation.",
-    "target_ru": "Баклунд имеет множество секретных организаций и обладает мощной промышленной и экономической базой."
+    "target_ru": "Бэклунд имеет множество секретных организаций и обладает мощной промышленной и экономической базой."
   },
   {
     "id": "105591",
@@ -3555,7 +3555,7 @@
     "id": "105593",
     "source_cn": "轨道车贯穿了贝克兰德城区。",
     "ref_en": "The rail car runs through the Backlund urban area.",
-    "target_ru": "Вагон курсирует по городской территории Баклунда."
+    "target_ru": "Вагон курсирует по городской территории Бэклунда."
   },
   {
     "id": "105594",
@@ -4245,7 +4245,7 @@
     "id": "105711",
     "source_cn": "贝克兰德时常下雨，该地区拥有先进的下水道系统。",
     "ref_en": "It rains often in Backlund, and the area has an advanced sewage system.",
-    "target_ru": "В Баклунде часто идут дожди, и в этом районе имеется развитая канализационная система."
+    "target_ru": "В Бэклунде часто идут дожди, и в этом районе имеется развитая канализационная система."
   },
   {
     "id": "105712",
@@ -5751,7 +5751,7 @@
     "id": "105963",
     "source_cn": "还有贝克兰德大桥，横跨塔索克河的钢铁桥。",
     "ref_en": "And the Backlund Bridge, the steel bridge spanning the Tussock River.",
-    "target_ru": "И мост Бэкланд, стальной мост через реку Тассок."
+    "target_ru": "И Бэклундский мост, стальной мост через реку Тассок."
   },
   {
     "id": "105964",
@@ -7761,7 +7761,7 @@
     "id": "106300",
     "source_cn": "梅高欧丝骨灰光环",
     "ref_en": "Megose Ashes Aura",
-    "target_ru": "Аура пепла Мегозе"
+    "target_ru": "Аура пепла Мегосе"
   },
   {
     "id": "106301",
@@ -10419,7 +10419,7 @@
     "id": "106749",
     "source_cn": "击败普通难度瑞尔比伯，拾取<Highlight>破旧的日记</>(%s/%s)",
     "ref_en": "Defeat Normal difficulty Riel Bieber, pick up <Highlight>Tattered Diary</>(%s/%s)",
-    "target_ru": "Победите Риэля Бибера на обычном уровне сложности, возьмите <Highlight>Tистёртый дневник</>(%s/%s)"
+    "target_ru": "Победите Рэя Бибера на обычном уровне сложности, возьмите <Highlight>Истёртый дневник</>(%s/%s)"
   },
   {
     "id": "106750",
@@ -10731,7 +10731,7 @@
     "id": "106802",
     "source_cn": "没错，霍纳奇斯！你们知道吗，最最有趣的是，遗迹内没有发现这个国家的墓葬！这是为什么呢？",
     "ref_en": "Exactly, Hornacis! Do you know what the most interesting part is? No burials from this country have been found in the ruins! Why is that?",
-    "target_ru": "Точно, Хорнацис! Знаете, что самое интересное? Никаких захоронений из этой страны в руинах обнаружено не было! Почему это?"
+    "target_ru": "Точно, Хорнакис! Знаете, что самое интересное? Никаких захоронений из этой страны в руинах обнаружено не было! Почему это?"
   },
   {
     "id": "106803",
@@ -10761,7 +10761,7 @@
     "id": "106807",
     "source_cn": "班森·莫雷蒂，莫雷蒂家的长兄，一个用幽默包裹责任感的顶梁柱。\\n\\n他永远记得父母离世后，自己是如何扛起这个家的。他省吃俭用供克莱恩读大学，支持梅丽莎去技术学校学机械。他在进出口公司忍受裁员和加班，后来通过考试成为贝克兰德财政部的政府雇员，只为给弟妹更好的生活。\\n他嘴硬心软，从不说“我担心你”，只会吐槽“卷毛狒狒都比你强”；他敏感精明，对物价和房租斤斤计较，但只为让家人过得更好；他擅长用“卷毛狒狒”抨击社会不公，却从不对弟弟和妹妹发火。\\n当克莱恩找到工作时，他说“有种看见孩子长大的感觉”；当空袭警报响起时，他在混乱中寻找梅丽莎，确认她“没事就好”。\\n他最终成为了财政部的公务人员，还有了自己的家庭……但他永远是那个在煤气灯下计算房租、在餐桌前讲笑话的班森。\\n\\n他是普通人中的“非凡者”，用自己的方式，在时代的洪流中守护最珍贵的东西——家人。",
     "ref_en": "Benson Moretti, the eldest brother of the Moretti family, a pillar who wraps his sense of responsibility in humor. \\n \\n He always remembers how he shouldered the burden of this family after his parents passed away. He lived frugally to support Klein through university and supported Melissa to go to technical school to learn mechanics. He endured layoffs and overtime at the import and export company, and later became a government employee in the Backlund Ministry of Finance after passing an exam, just to give his younger brother and sister a better life. \\n He is tough-mouthed but soft-hearted, never saying “I’m worried about you,” only complaining that “even a Curly-Haired Baboon is better than you”; he is sensitive and shrewd, haggling over prices and rent, but only to let his family live better; he is good at using “Curly-Haired Baboon” to criticize social injustice, but never gets angry at his brother and sister. \\n When Klein found a job, he said, “I have a feeling of watching a child grow up”; when the air raid siren sounded, he searched for Melissa in the chaos, confirming that she was “fine.” \\n He eventually became a civil servant in the Ministry of Finance and had his own family… but he will always be the Benson who calculates rent under the gas lamp and tells jokes at the dinner table. \\n \\n He is a “Beyonder” among ordinary people, using his own way to guard the most precious things in the torrent of the era—his family.",
-    "target_ru": "Бенсон Моретти, старший брат семьи Моретти, является столпом ответственности, окутанным юмором. \n\nОн всегда будет помнить, как поддерживал семью после смерти родителей. Он накопил денег, чтобы поддержать Кляйн в колледже, и помог Мелиссе пойти в техникум на факультет механики. Он пережил увольнения и сверхурочную работу в импортно-экспортной компании, а позже сдал экзамен, чтобы стать государственным служащим Министерства финансов Баклунда, просто чтобы дать своим младшим братьям и сестрам лучшую жизнь. \n У него жесткий рот и мягкое сердце, и он никогда не говорит: «Я волнуюсь за тебя», а только жалуется, что «кудрявые павианы лучше тебя»; он чувствителен и проницателен, его заботят цены и арендная плата, но только для того, чтобы его семья жила лучше; он хорошо умеет использовать «кудрявых бабуинов» для критики социальной несправедливости, но никогда не злится на своих младших брата и сестру. \n Когда Кляйн нашел работу, он сказал: «Мне казалось, что я вижу, как растет ребенок»; когда прозвучала сирена воздушной тревоги, он поискал Мелиссу в хаосе и убедился, что с ней «все в порядке». \n В конце концов он стал государственным служащим в Министерстве финансов и обзавелся собственной семьей... но он всегда оставался тем Бенсоном, который подсчитывал арендную плату под газовым освещением и рассказывал анекдоты за обеденным столом. \n\n Он «необыкновенный» среди обычных людей. Он использует свой способ, чтобы защитить самое дорогое — свою семью в волне времени."
+    "target_ru": "Бенсон Моретти, старший брат семьи Моретти, является столпом ответственности, окутанным юмором. \n\nОн всегда будет помнить, как поддерживал семью после смерти родителей. Он накопил денег, чтобы поддержать Кляйн в колледже, и помог Мелиссе пойти в техникум на факультет механики. Он пережил увольнения и сверхурочную работу в импортно-экспортной компании, а позже сдал экзамен, чтобы стать государственным служащим Министерства финансов Бэклунда, просто чтобы дать своим младшим братьям и сестрам лучшую жизнь. \n У него жесткий рот и мягкое сердце, и он никогда не говорит: «Я волнуюсь за тебя», а только жалуется, что «кудрявые павианы лучше тебя»; он чувствителен и проницателен, его заботят цены и арендная плата, но только для того, чтобы его семья жила лучше; он хорошо умеет использовать «кудрявых бабуинов» для критики социальной несправедливости, но никогда не злится на своих младших брата и сестру. \n Когда Кляйн нашел работу, он сказал: «Мне казалось, что я вижу, как растет ребенок»; когда прозвучала сирена воздушной тревоги, он поискал Мелиссу в хаосе и убедился, что с ней «все в порядке». \n В конце концов он стал государственным служащим в Министерстве финансов и обзавелся собственной семьей... но он всегда оставался тем Бенсоном, который подсчитывал арендную плату под газовым освещением и рассказывал анекдоты за обеденным столом. \n\n Он «необыкновенный» среди обычных людей. Он использует свой способ, чтобы защитить самое дорогое — свою семью в волне времени."
   },
   {
     "id": "106808",
@@ -12999,7 +12999,7 @@
     "id": "107182",
     "source_cn": "成就-瑞尔比伯",
     "ref_en": "Achievement: Riel Bieber",
-    "target_ru": "Достижение: Райэль Бибер"
+    "target_ru": "Достижение: Рэй Бибер"
   },
   {
     "id": "107183",
@@ -13623,7 +13623,7 @@
     "id": "107286",
     "source_cn": "我认识这个代罚者，他跟随斯维因多年，曾经清理过水鬼、也抓捕过逃走的邪恶非凡者……可如今……",
     "ref_en": "I know this Punisher. He followed Swain for many years and has cleared out water ghosts and captured escaped evil Beyonders... but now...",
-    "target_ru": "Я знаю этого Карателя. Он следовал за Суэйном много лет, уничтожал водных призраков и ловил сбежавших злых Потусторонних... но теперь..."
+    "target_ru": "Я знаю этого Карателя. Он следовал за Свейном много лет, уничтожал водных призраков и ловил сбежавших злых Потусторонних... но теперь..."
   },
   {
     "id": "107287",
@@ -13779,7 +13779,7 @@
     "id": "107312",
     "source_cn": "老爷都一把年纪了，去贝克兰德上议院当个议员不好吗，非要竞选廷根市长。",
     "ref_en": "The old gentleman is already at such an age; wouldn't it be better to be a member of the House of Lords in Backlund? Why must he run for mayor of Tingen?",
-    "target_ru": "Старый господин уже в таком возрасте; не лучше ли быть членом Палаты лордов в Баклунде? Почему он должен баллотироваться на пост мэра Тингена?"
+    "target_ru": "Старый господин уже в таком возрасте; не лучше ли быть членом Палаты лордов в Бэклунде? Почему он должен баллотироваться на пост мэра Тингена?"
   },
   {
     "id": "107313",
@@ -13935,7 +13935,7 @@
     "id": "107339",
     "source_cn": "霍纳奇斯山脉的馈赠，沉重如命运。",
     "ref_en": "The gift of the Hornacis Mountain Range, heavy as fate.",
-    "target_ru": "Дар горного хребта Хорнацис, тяжёлый, как судьба."
+    "target_ru": "Дар горного хребта Хорнакис, тяжёлый, как судьба."
   },
   {
     "id": "107340",
@@ -16257,7 +16257,7 @@
     "id": "107727",
     "source_cn": "贝克兰德中产家庭出身，家住圣乔治区。\\n气质慵懒，原诊所外科医生，现为畅销作家，以拖稿闻名。\\n\"塔罗会\"创始成员，代号\"魔术师\"，帮助亚伯拉罕家族拜托满月诅咒的重要人物。",
     "ref_en": "Born into a middle-class family in Backlund, living in the Saint George District.\\n She has a lazy temperament, was originally a clinic surgeon, and is now a bestselling author known for missing deadlines.\\n A founding member of the \"Tarot Club\" with the codename \"The Magician,\" she is an important figure in helping the Abraham Family get rid of the full moon curse.",
-    "target_ru": "Баклунд происходит из семьи среднего класса и живет в районе Сент-Джордж. У \n ленивый темперамент. Он был бывшим хирургом клиники, а теперь автором бестселлеров. Он известен своей прокрастинацией. \n Член-основатель «Общества Таро» под кодовым названием «Маг». Он является важной фигурой, помогающей семье Авраама снять проклятие полнолуния."
+    "target_ru": "Родом из семьи среднего класса Бэклунда, живет в районе Сент-Джордж.\nЛенивая по характеру, бывший хирург клиники, а теперь автор бестселлеров, известная срывами сроков сдачи рукописей.\nЧлен-основатель «Общества Таро» с кодовым именем «Маг», важная фигура, помогшая семье Авраама снять проклятие полнолуния."
   },
   {
     "id": "107728",
@@ -16785,7 +16785,7 @@
     "id": "107816",
     "source_cn": "挑战《瑞尔比伯》",
     "ref_en": "Challenge: Riel Bieber",
-    "target_ru": "Вызов: Риль Бибер"
+    "target_ru": "Вызов: Рэй Бибер"
   },
   {
     "id": "107817",
@@ -17877,7 +17877,7 @@
     "id": "108001",
     "source_cn": "<P_Heart>（哽咽）</>我们家在铁十字街……父亲辛苦把我养成大学生。我却天天在这里喝个烂醉，像块在墙上粘不住的泥巴。",
     "ref_en": "<P_Heart>(Choking with sobs)</> Our family is on Iron Cross Street... Father worked hard to raise me as a university student. Yet I get drunk here every day, like mud that can't stick to the wall.",
-    "target_ru": "<P_Heart> (задыхаясь от рыданий) </> Наша семья живет на улице Айрон-Кросс... Отец много работал, чтобы вырастить меня студентом университета. А я здесь каждый день напиваюсь, как грязь, которая не прилипает к стене."
+    "target_ru": "<P_Heart> (задыхаясь от рыданий) </> Наша семья живет на улице Железного Креста... Отец много работал, чтобы вырастить меня студентом университета. А я здесь каждый день напиваюсь, как грязь, которая не прилипает к стене."
   },
   {
     "id": "108002",
@@ -19377,7 +19377,7 @@
     "id": "108252",
     "source_cn": "重生点·铁十字街",
     "ref_en": "Spawn Point: Iron Cross Street",
-    "target_ru": "Точка появления: улица Айрон-Кросс."
+    "target_ru": "Точка появления: улица Железного Креста."
   },
   {
     "id": "108253",
@@ -19623,7 +19623,7 @@
     "id": "108294",
     "source_cn": "值夜者小队利用封印物2-049寻找安提哥努斯后裔的特性，驾车寻找瑞尔比伯的下落……\\n\\n<Notice>组队模式下和</><Highlight>家族</><Notice>成员一起进入副本，若未达到推荐战力，可获得属性增益补正。补正效果与队伍同家族成员数目和家族等级相关。</>",
     "ref_en": "The Nighthawk squad uses the Sealed Artifact 2-049 to locate the characteristics of the Antigonus family descendants, driving to find the whereabouts of Riel Bieber... \\n\\n<Notice> Enter the dungeon in team mode with </><Highlight> Family </><Notice> members. If the recommended combat power is not met, you can receive attribute bonus adjustments. The adjustment effect is related to the number of family members in the team and the family level. </>",
-    "target_ru": "Команда «Ночных ястребов» использовала Запечатанный Артефакт 2-049, чтобы узнать характеристики потомков Антигона, и отправилась на поиски местонахождения Риэля Бибера... \n\n<Notice> В командном режиме войдите в подземелье вместе с членами </><Highlight> семьи</><Notice>. Если рекомендуемая боевая мощь не достигнута, можно получить коррекцию усиления атрибутов. Эффект коррекции связан с количеством членов семьи в коллективе и уровнем семьи. </>"
+    "target_ru": "Команда «Ночных ястребов» использовала Запечатанный Артефакт 2-049, чтобы узнать характеристики потомков Антигона, и отправилась на поиски местонахождения Рэя Бибера... \n\n<Notice> В командном режиме войдите в подземелье вместе с членами </><Highlight> семьи</><Notice>. Если рекомендуемая боевая мощь не достигнута, можно получить коррекцию усиления атрибутов. Эффект коррекции связан с количеством членов семьи в коллективе и уровнем семьи. </>"
   },
   {
     "id": "108295",
@@ -20241,7 +20241,7 @@
     "id": "108398",
     "source_cn": "8月11日晚上8点，铁十字街下街以糊制火柴盒为生的劳维斯太太突发疾病死亡。\\n8月11日晚上10点，码头工人齐德跳入塔索克河，结束了贫穷的生命。\\n8月11日晚上11点，西区济贫院内，破产的索尔斯企图纵火，制造惨案，但最终只烧死了自己。\\n8月12号下午3点，码头工厂区海莉叶突然倒地死亡。\\n……",
     "ref_en": "August 11th, 8 PM, Mrs. Lauvis, who made a living making matchboxes on Lower Street, Iron Cross Street, died of a sudden illness. \\nAugust 11th, 10 PM, dock worker Zide jumped into the Tussock River, ending his impoverished life. \\nAugust 11th, 11 PM, inside the West District Poorhouse, the bankrupt Sols attempted arson to create a tragedy, but ended up only burning himself to death. \\nAugust 12th, 3 PM, Harriet suddenly collapsed and died in the dock factory area. \\n...",
-    "target_ru": "В 8 часов вечера 11 августа миссис Лоуз, зарабатывавшая на жизнь изготовлением спичечных коробков в нижних улицах Айрон-Кросс-стрит, умерла от внезапной болезни. \n11 августа в 22:00 докер Зиде прыгнул в реку Тасок и покончил с собой. \nВ 11 часов вечера 11 августа в работном доме Вест-Энда обанкротившийся Сауэрс попытался поджечь, чтобы устроить трагедию, но в итоге лишь сжег себя заживо. \n 12 августа в 15:00 Хай Лие внезапно упала на землю и скончалась на территории докового завода. \n……"
+    "target_ru": "В 8 часов вечера 11 августа миссис Лоуз, зарабатывавшая на жизнь изготовлением спичечных коробков в нижней части улицы Железного Креста, умерла от внезапной болезни. \n11 августа в 22:00 докер Зиде прыгнул в реку Тасок и покончил с собой. \nВ 11 часов вечера 11 августа в работном доме Вест-Энда обанкротившийся Сауэрс попытался поджечь, чтобы устроить трагедию, но в итоге лишь сжег себя заживо. \n 12 августа в 15:00 Хай Лие внезапно упала на землю и скончалась на территории докового завода. \n……"
   },
   {
     "id": "108399",
@@ -20883,7 +20883,7 @@
     "id": "108505",
     "source_cn": "聊聊贝克兰德",
     "ref_en": "Talk about Backlund",
-    "target_ru": "Поговорим о Баклунде"
+    "target_ru": "Поговорим о Бэклунде"
   },
   {
     "id": "108506",
@@ -22533,7 +22533,7 @@
     "id": "108783",
     "source_cn": "亲爱的姐姐，我已经到达贝克兰德……",
     "ref_en": "Dear sister, I have arrived in Backlund...",
-    "target_ru": "Дорогая сестра, я прибыл в Баклунд..."
+    "target_ru": "Дорогая сестра, я прибыл в Бэклунд..."
   },
   {
     "id": "108784",
@@ -22929,7 +22929,7 @@
     "id": "108849",
     "source_cn": "殿下一定能带我去比霍纳奇斯山脉更东，比迷雾海更西的地方！",
     "ref_en": "Your Highness will surely be able to take me to a place further east than the Hornacis Mountain Range and further west than the Fog Sea!",
-    "target_ru": "Ваше Высочество наверняка сможет отвезти меня куда-нибудь дальше на восток, чем горный хребет Хорнацис, и дальше на запад, чем Туманное море!"
+    "target_ru": "Ваше Высочество наверняка сможет отвезти меня куда-нибудь дальше на восток, чем горный хребет Хорнакис, и дальше на запад, чем Туманное море!"
   },
   {
     "id": "108850",
@@ -25323,7 +25323,7 @@
     "id": "109251",
     "source_cn": "霍纳奇斯花海秩序世界完成度达到80%%",
     "ref_en": "Hornacis Sea of Flowers Order World completion reaches 80%%",
-    "target_ru": "Завершение мира Ордена Моря Цветов Хорнациса достигло 80%%"
+    "target_ru": "Завершение мира Ордена Моря Цветов Хорнакиса достигло 80%%"
   },
   {
     "id": "109252",
@@ -25875,7 +25875,7 @@
     "id": "109343",
     "source_cn": "水仙花街2号\\r\\n莫雷蒂家",
     "ref_en": "2 Daffodil Street\\r\\nMoretti Residence",
-    "target_ru": "улица Даффодил № 2\nДом Моретти"
+    "target_ru": "улица Нарциссов № 2\nДом Моретти"
   },
   {
     "id": "109344",
@@ -26121,7 +26121,7 @@
     "id": "109384",
     "source_cn": "1.<Highlight>大地图</>上实时显示旗帜所在位置。\\n2.<Highlight>右上角小地图</>也会持续显示旗帜方向，可根据指引方向寻找旗帜。\\n3.<Highlight>集结·俱乐部宣战</>:俱乐部宣战期间，<Highlight>会长、副会长、理事</>可在霍纳奇斯山脉使用该道具，使用该道具将向<Highlight>地图内的本俱乐部成员</>发起集结。使用后，将以俱乐部为单位，使该道具全部进入 <Highlight>360</> 秒冷却。该道具可从 <Highlight>百货-同行商店-俱乐部</> 获取。",
     "ref_en": "1.<Highlight>The location of the Flag is displayed in real-time on the </>World Map\\n. 2.<Highlight>The mini-map in the top right corner</> will also continuously show the direction of the Flag; you can follow the guidance to find it.\\n 3.<Highlight>Assemble · Club Declaration of War</>: During a Club Declaration of War, the <Highlight>President, Vice President, and Councilors</> can use this item within the Hornacis Mountain Range. Using this item will initiate an assembly for <Highlight>members of this club within the map</>. Once used, the item will enter a <Highlight>360</>-second cooldown for the entire club. This item can be obtained from <Highlight>Department Store - Peer Shop - Club</>.",
-    "target_ru": "1. Расположение флага отображается в режиме реального времени на большой карте <Highlight></>. \n2.<Highlight>Мини-карта </> в правом верхнем углу также продолжит отображать направление флага. Вы можете найти флаг в соответствии с направлением движения. \n3.<Highlight> Ассамблея·Клуб объявляет войну</>: Во время объявления войны клубом президент <Highlight>, вице-президент и директор</> могут использовать этот реквизит в горах Хонакис. Использование этой опоры инициирует сбор членов клуба </> на карте <Highlight>. После использования весь реквизит будет охлаждаться в течение <Highlight>360</> секунд в клубных единицах. Этот реквизит можно получить в универмаге <Highlight> — Peer Store — клубе </>."
+    "target_ru": "1. Расположение флага отображается в режиме реального времени на большой карте <Highlight></>. \n2.<Highlight>Мини-карта </> в правом верхнем углу также продолжит отображать направление флага. Вы можете найти флаг в соответствии с направлением движения. \n3.<Highlight> Ассамблея·Клуб объявляет войну</>: Во время объявления войны клубом президент <Highlight>, вице-президент и директор</> могут использовать этот реквизит в горах Хорнакис. Использование этой опоры инициирует сбор членов клуба </> на карте <Highlight>. После использования весь реквизит будет охлаждаться в течение <Highlight>360</> секунд в клубных единицах. Этот реквизит можно получить в универмаге <Highlight> — Peer Store — клубе </>."
   },
   {
     "id": "109385",
@@ -28335,7 +28335,7 @@
     "id": "109754",
     "source_cn": "\\n提供最贴心的房屋租赁服务！\\n\\n<Letter_Highlight>信誉保障</>\\n廷根市公证所公证的租赁合同\\n\\n<Letter_Highlight>房型多样</>\\n适宜小家庭和大家庭的多种户型供您选择\\n\\n<Letter_Highlight>配置齐全</>\\n房屋配备基础家具、独立盥洗室和瓦斯管道\\n\\n欢迎您前往<Mark id=\"#159\">水仙花街2至6号</>参观我们的房屋！",
     "ref_en": "\\nProviding the most thoughtful housing rental services!\\n\\n<Letter_Highlight>Reputation Guaranteed</>\\nRental contracts notarized by the Tingen Notarization Office\\n\\n<Letter_Highlight>Diverse Housing Types</>\\nVarious layouts suitable for small and large families for you to choose from\\n\\n<Letter_Highlight>Fully Equipped</>\\nHouses are equipped with basic furniture, independent washrooms, and gas pipelines\\n\\nWe welcome you to visit our houses at <Mark id=\"#159\">2-6 Daffodil Street</>!",
-    "target_ru": "\n предоставляет самые выгодные услуги по аренде дома! \n\n<Letter_Highlight>Кредитная гарантия</>\nДоговор аренды, нотариально заверенный нотариальной конторой города Тинген\n\n<Letter_Highlight>Различные типы номеров</>\nРазличные типы номеров, подходящие для маленьких и больших семей, на ваш выбор\n\n<Letter_Highlight>Полностью оборудованная</>\nДом оборудован всем необходимым мебель, отдельная ванная комната и газовые трубы\n\nДобро пожаловать в <Mark id=\"#159\">Nos. От 2 до 6 Daffodil Street</>, посетите наш дом!"
+    "target_ru": "\n предоставляет самые выгодные услуги по аренде дома! \n\n<Letter_Highlight>Кредитная гарантия</>\nДоговор аренды, нотариально заверенный нотариальной конторой города Тинген\n\n<Letter_Highlight>Различные типы номеров</>\nРазличные типы номеров, подходящие для маленьких и больших семей, на ваш выбор\n\n<Letter_Highlight>Полностью оборудованная</>\nДом оборудован всем необходимым мебель, отдельная ванная комната и газовые трубы\n\nДобро пожаловать на <Mark id=\"#159\">улицу Нарциссов, дома со 2 по 6</>, посетите наш дом!"
   },
   {
     "id": "109755",
@@ -28719,7 +28719,7 @@
     "id": "109820",
     "source_cn": "安提哥努斯家族笔记案件暂告一段落，但穿越的真相、霍纳奇斯山脉这些谜题都还没解开……",
     "ref_en": "The Antigonus Family Notebook case has come to a temporary end, but the truth behind my transmigration, the Hornacis Mountain Range, and other mysteries remain unsolved...",
-    "target_ru": "Дело о «Семейной записной книжке Антигонов» временно подошло к концу, но правда о моем переселении, горном хребте Хорнацис и других тайнах остается неразгаданной..."
+    "target_ru": "Дело о «Семейной записной книжке Антигонов» временно подошло к концу, но правда о моем переселении, горном хребте Хорнакис и других тайнах остается неразгаданной..."
   },
   {
     "id": "109821",

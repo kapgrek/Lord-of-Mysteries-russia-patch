@@ -187,7 +187,7 @@ return {
     ["Give the Radiance of Knowledge to Bernadette"] = "Подарите Бернадетт сияние знаний",
     ["Complete 21 Railway Tycoon games"] = "Завершите 21 игру «Железнодорожный магнат».",
     ["Atmospheric Pigeon"] = "Атмосферный голубь",
-    ["<Team_Target>[Secret Realm] Riel Bieber·Hard</> Riel Bieber come, Riel Bieber come, Riel Bieber come"] = "<Team_Target>[Secret Realm] Риэль Бибер·Hard</> Риэль Бибер, приди, Риэль Бибер, приди, Риэль Бибер, приди",
+    ["<Team_Target>[Secret Realm] Riel Bieber·Hard</> Riel Bieber come, Riel Bieber come, Riel Bieber come"] = "<Team_Target>[Тайный мир] Рэй Бибер·Сложно</> Рэй Бибер, приди, Рэй Бибер, приди, Рэй Бибер, приди",
     ["Nighthawks Patrol"] = "Патруль «Ночные ястребы»",
     ["Immune"] = "Иммунитет",
     ["Poor middle-aged man"] = "Бедный мужчина средних лет",

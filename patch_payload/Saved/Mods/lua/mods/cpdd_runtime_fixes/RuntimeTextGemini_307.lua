@@ -263,7 +263,7 @@ return {
     ["Garment"] = "Одежда",
     ["<P_Heart> (Ms. \"Justice\" looks young, but is highly respected, like a big shot...) </>"] = "<P_Heart> (Г-жа «Справедливость» выглядит молодо, но пользуется большим уважением, как большая шишка...) </>",
     ["May Manor Boss 2"] = "Босс Мэйского поместья № 2",
-    ["Hornacis Mountain Range Order World completion reached 100%."] = "Завершение заказа горного хребта Хорнацис достигло 100%.",
+    ["Hornacis Mountain Range Order World completion reached 100%."] = "Завершение заказа горного хребта Хорнакис достигло 100%.",
     ["Activated Resonance: 1"] = "Активирован резонанс: 1",
     ["[Spellcraft] gains an additional <HighLight>55%</> Attack, and each time a skill is cast: self gains <HighLight>2%</> Attack."] = "[Колдовство] дает дополнительно <HighLight>55%</> атаки, и при каждом применении навыка: сам персонаж получает <HighLight>2%</> атаки.",
     ["对自身周围<HighLight>2</>格内的敌人造成{*d,F1690001,atkMin,1.93}点攻击伤害。自身获得<HighLight>20%</>伤害减免，持续<HighLight>4</>秒。"] = "Наносит врагам в пределах <HighLight>2</> клеток вокруг себя {*d,F1690001,atkMin,1.93} ед. урона от атаки. Получает <HighLight>20%</> снижения урона на <HighLight>4</> сек.",

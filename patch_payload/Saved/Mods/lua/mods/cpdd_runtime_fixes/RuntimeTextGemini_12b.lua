@@ -37,7 +37,7 @@ return {
     ["Subconscious of the Mind Island and Its Musicality"] = "Подсознание острова разума и его музыкальность",
     ["Club Atmosphere-Bar Counter"] = "Клубная атмосфера-Барная стойка",
     ["First foothold"] = "Первая точка опоры",
-    ["[Auto-Chess] - Riel Bieber - Single - Basic Attack 1"] = "[Авто-шахматы] - Райэль Бибер - Одиночный - Базовая атака 1",
+    ["[Auto-Chess] - Riel Bieber - Single - Basic Attack 1"] = "[Авто-шахматы] - Рэй Бибер - Одиночный - Базовая атака 1",
     ["Use to obtain <Highlight> Avatar: Bounty Hunter </>"] = "Используйте, чтобы получить <Highlight> Аватар: Охотник за головами </>.",
     ["\"Collar\"…"] = "\"Воротник\"…",
     ["Meteorite"] = "Метеорит",

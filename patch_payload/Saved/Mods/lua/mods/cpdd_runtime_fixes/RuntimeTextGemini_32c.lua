@@ -76,7 +76,7 @@ return {
     ["Change state of interactive object"] = "Изменить состояние интерактивного объекта",
     ["When this place was still the Will Restaurant, my parents often brought me here to eat."] = "Когда это место еще называлось рестораном «Уилл», родители часто приводили меня сюда поесть.",
     ["Talk to Valerie"] = "Поговорите с Валери",
-    ["Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</> in party mode. After defeating <Highlight>Riel Bieber</>, you can participate in the distribution and auction of public drops. There is a chance to obtain tradable equipment."] = "Примите участие в подземелье <Highlight>Антигон Notebook (Hard)</> в режиме вечеринки. После победы над <Highlight>Райэль Бибер</> вы сможете участвовать в раздаче и аукционе публичных дропов. Есть шанс получить торговое снаряжение.",
+    ["Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</> in party mode. After defeating <Highlight>Riel Bieber</>, you can participate in the distribution and auction of public drops. There is a chance to obtain tradable equipment."] = "Примите участие в подземелье <Highlight>Тетрадь Антигона (сложный)</> в режиме вечеринки. После победы над <Highlight>Рэем Бибером</> вы сможете участвовать в раздаче и аукционе публичных дропов. Есть шанс получить торговое снаряжение.",
     ["I hope my mistakes do not bring punishment."] = "Надеюсь, мои ошибки не повлекут за собой наказания.",
     ["The Best Breakfast"] = "Лучший завтрак",
     ["EXP + %s"] = "ОПЫТ + %s",

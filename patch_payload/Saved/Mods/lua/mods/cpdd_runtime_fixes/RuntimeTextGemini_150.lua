@@ -18,7 +18,7 @@ return {
     ["Ruxue"] = "Жусюэ",
     ["Hidden Challenge"] = "Скрытое испытание",
     ["A replica of 'Grey Valley' by Feynapotter sketch master David; soft and delicate brushstrokes render the hazy morning light in the valley."] = "Реплика картины мастера зарисовок из Фейнапоттера Дэвида «Серая долина»: мягкие и тонкие мазки передают туманный утренний свет в долине реки.",
-    ["Later, I heard that Backlund was going to reform and use exams to select staff. I thought... why not give it a try? Klein also advised me to do so."] = "Позже я услышал, что в Бэкланде грядут реформы и госслужащих будут набирать по экзаменам. И я подумал... почему бы не попробовать? Клейн тоже советовал мне это сделать.",
+    ["Later, I heard that Backlund was going to reform and use exams to select staff. I thought... why not give it a try? Klein also advised me to do so."] = "Позже я услышал, что в Бэклунде грядут реформы и госслужащих будут набирать по экзаменам. И я подумал... почему бы не попробовать? Клейн тоже советовал мне это сделать.",
     ["...You'd better not know."] = "...Вам лучше этого не знать.",
     ["Confident"] = "Уверенный",
     ["Playing house child 2"] = "Ребенок, играющий в дочки-матери 2",

@@ -171,7 +171,7 @@ return {
     ["Gliding in the darkness, using wings to Mark every inch of the territory it flies over."] = "Скользит в темноте, используя крылья, чтобы отмечать каждый дюйм территории, над которой он пролетает.",
     ["Ring of Requiem Tides"] = "Кольцо Реквиемных Волн",
     ["One, two... there are seven dark holy emblems on this door..."] = "Раз, два... на этой двери семь темных священных символов...",
-    ["Megose releases multiple stages of area damage; pay attention to dodging."] = "Мегос наносит несколько уровней урона по области; обратите внимание на уклонение.",
+    ["Megose releases multiple stages of area damage; pay attention to dodging."] = "Мегосе наносит несколько уровней урона по области; обратите внимание на уклонение.",
     ["Southwest 9"] = "Юго-Запад 9",
     ["Earthquake Slam"] = "Сотрясение земли",
     ["When it is raised, the paths underfoot intersect; when it falls, all journeys are journeys home."] = "Когда он поднят, пути под ногами пересекаются; когда он падает, все путешествия становятся поездками домой.",

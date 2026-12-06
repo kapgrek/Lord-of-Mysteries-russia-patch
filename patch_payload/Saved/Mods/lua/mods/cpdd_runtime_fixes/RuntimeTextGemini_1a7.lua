@@ -203,7 +203,7 @@ return {
     ["Maoming"] = "Маомин",
     ["Go to the <h>desk</> to think about the incantation"] = "Подойдите к <h>desk</>, чтобы подумать о заклинании.",
     ["Babbling"] = "болтовня",
-    ["【Tarot Club · Derrick】Tier 3 increment (+15%) → cumulative 114%"] = "【Клуб Таро · Вышка】Прирост 3-го уровня (+15%) → совокупно 114%",
+    ["【Tarot Club · Derrick】Tier 3 increment (+15%) → cumulative 114%"] = "【Клуб Таро · Деррик】Прирост 3-го уровня (+15%) → совокупно 114%",
     ["Alien! Anyone who likes eating Balam cilantro is a monster."] = "Чужак! Любой, кто любит есть кинзу Балам, — монстр.",
     ["Possess Marionette Essence:"] = "Обладать эссенцией марионетки:",
     ["The more you fight, the more it proves I'm right."] = "Чем больше ты ссоришься, тем больше это доказывает, что я прав.",

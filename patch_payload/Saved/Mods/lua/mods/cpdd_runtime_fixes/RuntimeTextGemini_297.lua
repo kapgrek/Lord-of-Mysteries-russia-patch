@@ -13,7 +13,7 @@ return {
     ["What is rolled up is not just paper, but folded space-time and taboos."] = "Свернута не просто бумага, а сжатое пространство-время и запретные тайны.",
     ["Help me collect the fragments of spirituality traces here; I need to distinguish and piece together the target's true movements."] = "Помогите мне собрать здесь осколки духовных следов — мне нужно различить их и восстановить истинный маршрут цели.",
     ["Answer me, does loving someone need a reason?"] = "Ответь мне:\nразве любви к человеку нужна причина?",
-    ["Hornacis... Flegrea... Hornacis... Flegrea..."] = "Хорнацис... Флегрея... Хорнацис... Флегрея...",
+    ["Hornacis... Flegrea... Hornacis... Flegrea..."] = "Хорнакис... Флегрея... Хорнакис... Флегрея...",
     ["Yeah, restaurants in Tingen are all developing new dishes lately, and we can't fall behind."] = "Да, в последнее время все рестораны Тингена разрабатывают новые блюда, и нам нельзя отставать.",
     ["New Dowsing Rod Navigation (Failure)"] = "Поиск пути лозой (неудача)",
     ["Judge if the tags of the Skill that caused my death include 104 (Knockup)"] = "Проверяет, содержат ли теги навыка, вызвавшего гибель, метку 104 (подкидывание)",

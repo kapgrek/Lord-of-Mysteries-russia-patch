@@ -232,7 +232,7 @@ return {
     ["Newton"] = "Ньютон",
     ["Talent Point - Special Point"] = "Очко таланта – Особое очко",
     ["Is she also a Beyonder?"] = "Она тоже Потусторонняя?",
-    ["This has the most popular styles in Backlund!"] = "Здесь самые популярные стили в Баклунде!",
+    ["This has the most popular styles in Backlund!"] = "Здесь самые популярные стили в Бэклунде!",
     ["Moment of Fate - Item Drop (Heal)"] = "Момент судьбы — выпадение предметов (исцеление)",
     ["Auto Chess Skill Effect - Raging Tide Shield"] = "Эффект навыка Auto Chess — Щит бушующего прилива",
     ["Old Wallet"] = "Старый кошелек",

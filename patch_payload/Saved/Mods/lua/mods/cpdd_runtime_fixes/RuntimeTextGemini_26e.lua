@@ -50,7 +50,7 @@ return {
     ["Process Save File"] = "Обработать файл сохранения",
     ["During this time, I, him, and Naya met frequently to interpret and discuss a Fourth Epoch document he had recently obtained."] = "В это время я, он и Найя часто встречались, чтобы интерпретировать и обсудить документ Четвертой Эпохи, который он недавно получил.",
     ["Hideout"] = "Убежище",
-    ["2026 Loen Fashion - Hornacis Sea of Flowers"] = "Лоэн Fashion 2026 – Hornacis Море цветов",
+    ["2026 Loen Fashion - Hornacis Sea of Flowers"] = "Мода Лоэна 2026 – Цветочное море Хорнакис",
     ["Used to distribute rewards for the strategic server's God-chosen seats."] = "Используется для распределения наград за богоизбранные места стратегического сервера.",
     ["Please be careful, don't step on the altar I set up for the God of Armor."] = "Пожалуйста, будьте осторожны, не наступайте на алтарь, который я установил для Бога Доспехов.",
     ["War declared"] = "Объявлена ​​война",

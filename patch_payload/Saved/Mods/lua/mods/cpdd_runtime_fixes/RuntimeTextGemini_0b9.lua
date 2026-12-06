@@ -98,7 +98,7 @@ return {
     ["未装备封印物"] = "Нет запечатанного предмета",
     ["来，请您拿起我给您的斧子，向这堆瓦砾轰击！"] = "_\n\nПодойди, пожалуйста, возьми топор, который я тебе дал, и разбомби эту кучу обломков!",
     ["查看侠盗的状态……"] = "Проверьте статус Rogue...",
-    ["查询队伍《瑞尔比伯》限次"] = "Запрос команды «Рейл Бибер» ограниченное количество раз.",
+    ["查询队伍《瑞尔比伯》限次"] = "Запрос команды «Рэй Бибер» ограниченное количество раз.",
     ["桑杜"] = "Сандху",
     ["正在等待对方接受邀请。"] = "Ожидание, пока другая сторона примет приглашение.",
     ["沈知微 is attempting to awaken you from the Subconscious Ocean. Do you accept?"] = "Шэнь Живэй пытается пробудить вас из океана подсознания. Вы принимаете?",
@@ -296,6 +296,6 @@ return {
     ["“我在梦里见过这座古堡。”"] = "«Я видел этот старый замок во сне».",
     ["【黄铜书】丰饶之树·困难,1250303"] = "【Медная книга】Древо изобилия · Сложно,1250303",
     ["每层攻击+1%"] = "Атака +1% за каждый уровень",
-    ["Daily schedule: Wake up at 7, arrive at the Fool Church for prayer at 8, breakfast from 8:15 to 8:45, lunch and exercise from 12 to 3.\nMonday morning Algebra, afternoon Advanced Geometry; Tuesday morning Physics, afternoon Mechanical Science; Wednesday mentor meeting, Thursday and Friday practical courses. Saturday and Sunday off.\n\n\nAhhh, school is really tiring, but I must work hard and strive to live in Backlund in the future!"] = "Распорядок дня: подъём в 7:00, в 8:00 приход в Церковь Шута на молитву, с 8:15 до 8:45 завтрак, с 12:00 до 15:00 обед и тренировки.\nПонедельник утро — алгебра, день — начертательная геометрия; вторник утро — физика, день — машиностроение; среда — встреча с наставником, четверг и пятница — практические занятия. Суббота и воскресенье — выходные.\n\n\nА-а-а-а, учёба так выматывает, но я должен усердно стараться, чтобы в будущем перебраться в Бэкланд!",
+    ["Daily schedule: Wake up at 7, arrive at the Fool Church for prayer at 8, breakfast from 8:15 to 8:45, lunch and exercise from 12 to 3.\nMonday morning Algebra, afternoon Advanced Geometry; Tuesday morning Physics, afternoon Mechanical Science; Wednesday mentor meeting, Thursday and Friday practical courses. Saturday and Sunday off.\n\n\nAhhh, school is really tiring, but I must work hard and strive to live in Backlund in the future!"] = "Распорядок дня: подъём в 7:00, в 8:00 приход в Церковь Шута на молитву, с 8:15 до 8:45 завтрак, с 12:00 до 15:00 обед и тренировки.\nПонедельник утро — алгебра, день — начертательная геометрия; вторник утро — физика, день — машиностроение; среда — встреча с наставником, четверг и пятница — практические занятия. Суббота и воскресенье — выходные.\n\n\nА-а-а-а, учёба так выматывает, но я должен усердно стараться, чтобы в будущем перебраться в Бэклунд!",
     ["街头书摊旁，一位愁容满面的中年男人来回踱步，手里拿着一本翻开的书。"] = "Возле уличного книжного ларька взад и вперед ходит мужчина средних лет с обеспокоенным выражением лица, держа в руке раскрытую книгу.",
 }

@@ -310,7 +310,7 @@ return {
     ["<h>Look forward</>"] = "<h>Осмотреться</> впереди",
     ["<P_Heart>（到底是演员还是舞台的问题？继续听下去也没有意义，还是去剧场内看看吧……）</>"] = "<P_Heart>(Дело в актёрах или в сцене? Слушать дальше нет смысла, лучше посмотреть внутри театра…)</>",
     ["1-star and 2-star total damage: <img id=\"03\" width=\"40\" height=\"40\"/>Attack × <HighLight>125%</> = {*d,F1690001,atkMin,1.25} points, 3-star total damage: <img id=\"03\" width=\"40\" height=\"40\"/>Attack × <HighLight>340%</> = {*d,F1690001,atkMin,3.4} points, Shield: <img id=\"01\" width=\"40\" height=\"40\"/>Max Health × <HighLight>25%</> = {*d,F1690001,maxHp,0.25} points"] = "Общий урон на 1–2 звезды: <img id=\"03\" width=\"40\" height=\"40\"/>Атака × <HighLight>125%</> = {*d,F1690001,atkMin,1.25} ед., на 3 звезды: <img id=\"03\" width=\"40\" height=\"40\"/>Атака × <HighLight>340%</> = {*d,F1690001,atkMin,3.4} ед., щит: <img id=\"01\" width=\"40\" height=\"40\"/>Макс. здоровье × <HighLight>25%</> = {*d,F1690001,maxHp,0.25} ед.",
-    ["从这儿看贝克兰德大桥有不一样的感觉啊。"] = "Отсюда мост Бэкланда выглядит совсем иначе.",
+    ["从这儿看贝克兰德大桥有不一样的感觉啊。"] = "Отсюда мост Бэклунда выглядит совсем иначе.",
     ["He is Dylan himself, so why does he call you Dylan? Is it a bug? Did the designers configure it wrong?"] = "Он сам Дилан, так почему он называет Диланом тебя? Это баг? Разработчики неправильно настроили?",
     ["使用后获得<Highlight>头像・邓恩</>"] = "После использования вы получите <Highlight>Аватар: Данн</>",
     ["Externally grant a Skill or damage the ability to pierce shields"] = "Внешне дарует некий навык или способность урона пробивать щиты",

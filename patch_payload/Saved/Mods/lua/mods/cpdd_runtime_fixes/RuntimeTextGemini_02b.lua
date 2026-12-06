@@ -175,7 +175,7 @@ return {
     ["Start"] = "Начинать",
     ["Strange, why is this place..."] = "Странно, почему это место...",
     ["Express your intentions to <h>Dunn</>"] = "Выразите свои намерения <h>Данн</>.",
-    ["Tingen Iron Cross Street"] = "Тинген-Айрон-Кросс-стрит",
+    ["Tingen Iron Cross Street"] = "Улица Железного Креста, Тинген",
     ["Downloading %s"] = "Загрузка %s",
     ["Little orange cat"] = "Маленький оранжевый кот",
     ["Increase <Yellow>*f**</> maximum Health, and restore <Yellow>{CheckStar(Type=\"sealed\",ID=2085021)=1?*f**}{CheckStar(Type=\"sealed\",ID=2085021)=2?*f**}{CheckStar(Type=\"sealed\",ID=2085021)=3?*f**}</> lost Health."] = "Увеличьте максимальное здоровье <Yellow>*f**</> и восстановите потерянное здоровье <Yellow>{CheckStar(Type=\"sealed\",ID=2085021)=1?*f**}{CheckStar(Type=\"sealed\",ID=2085021)=2?*f**}{CheckStar(Type=\"sealed\",ID=2085021)=3?*f**}</>.",

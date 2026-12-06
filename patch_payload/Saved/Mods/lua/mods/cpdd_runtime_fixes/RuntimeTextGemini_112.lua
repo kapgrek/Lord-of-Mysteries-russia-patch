@@ -194,7 +194,7 @@ return {
     ["%s seconds"] = "%s секунд",
     ["Box Extent"] = "Размер поля",
     ["Witch and Beast - Auction"] = "Ведьма и Чудовище - Аукцион",
-    ["Buff given to players by Riel Bieber dungeon Clown Arcane Crit skill"] = "Усиление, которое дает игрокам навык «Клоун» и «Чародейский крит» в подземелье Риэля Бибера.",
+    ["Buff given to players by Riel Bieber dungeon Clown Arcane Crit skill"] = "Усиление, которое дает игрокам навык «Клоун» и «Чародейский крит» в подземелье Рэя Бибера.",
     ["Accessory Collection"] = "Коллекция аксессуаров",
     ["Path Under the Night"] = "Путь под ночью",
     ["The exit has been sealed... this black fog—is it some kind of Beyonder power? I can't see anything!"] = "Выход запечатан... этот черный туман — это какая-то Потусторонняя сила? Я ничего не вижу!",

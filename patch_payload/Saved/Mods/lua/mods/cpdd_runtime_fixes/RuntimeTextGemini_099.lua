@@ -238,7 +238,7 @@ return {
     ["Obtain 500 Aggregation Factors, which can be used for Beyonder material aggregation."] = "Получите 500 коэффициентов агрегации, которые можно использовать для агрегации материалов Потусторонний.",
     ["...I wonder if she received the invitation?"] = "...Интересно, получила ли она приглашение?",
     ["Head to the sniping position (Hint: Use the wind field to quickly reach the rooftop)"] = "Направляйтесь на снайперскую позицию (Подсказка: используйте поле ветра, чтобы быстро добраться до крыши).",
-    ["Take a photo at the designated location on Iron Cross Street"] = "Сфотографируйтесь в указанном месте на улице Айрон-Кросс.",
+    ["Take a photo at the designated location on Iron Cross Street"] = "Сфотографируйтесь в указанном месте на улице Железного Креста.",
     ["Utopia Theater dungeon is in progress, cannot join midway."] = "Подземелье Театра Утопия находится в стадии разработки, невозможно присоединиться на полпути.",
     ["Storm Prayer"] = "Штормовая молитва",
     ["Say two sentences after completing all puzzles"] = "Скажите два предложения после завершения всех головоломок.",

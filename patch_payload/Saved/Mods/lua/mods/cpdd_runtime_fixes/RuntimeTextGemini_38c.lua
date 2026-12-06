@@ -83,7 +83,7 @@ return {
     ["I... forgot."] = "Я... забыл.",
     ["The two password entries do not match, please re-enter"] = "Два ввода пароля не совпадают, введите еще раз.",
     ["Large Sanity Loss Potion"] = "Большое зелье потери рассудка",
-    ["Riel Bieber Solo Dungeon ID Segment End"] = "Конец сегмента идентификатора одиночного подземелья Риэля Бибера",
+    ["Riel Bieber Solo Dungeon ID Segment End"] = "Конец сегмента идентификатора одиночного подземелья Рэя Бибера",
     ["Each brawl has 32 phantom projections participating and lasts 5 minutes. You can earn points by killing and surviving. If there is no winner at 4 minutes and 30 seconds, the final ranking points will be settled."] = "В каждой драке участвуют 32 фантомные проекции и она длится 5 минут. Вы можете зарабатывать очки, убивая и выживая. Если по истечении 4 минут 30 секунд не будет победителя, будут подсчитаны окончательные рейтинговые очки.",
     ["Activate \"spirit vision\" to find the traces behind the mist"] = "Активируйте «духовное зрение», чтобы найти следы за туманом.",
     ["Tommy "] = "Томми",

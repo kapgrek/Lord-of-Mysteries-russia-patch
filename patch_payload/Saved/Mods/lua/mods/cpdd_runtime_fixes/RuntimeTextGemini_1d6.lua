@@ -232,7 +232,7 @@ return {
     ["Don't mention it... Yesterday I saw two homeless people lying on these two chairs..."] = "Не упоминай об этом... Вчера я видел двух бездомных, лежащих на этих двух стульях...",
     ["But things are quite good now—reading books, studying mysticism, and teaching you young people."] = "Но сейчас дела обстоят неплохо: читаю книги, изучаю мистику, обучаю вас, молодежь.",
     ["Haines Vincent is dead... what was the cause of death?"] = "Хейнс Винсент мертв... какова причина смерти?",
-    ["The rail car runs through the Backlund urban area."] = "Вагон курсирует по городской территории Баклунда.",
+    ["The rail car runs through the Backlund urban area."] = "Вагон курсирует по городской территории Бэклунда.",
     ["Bard Lute Spot No-Mirror Dialogue"] = "Бард-лютня Spot, диалог без зеркала",
     ["Edwin caught up"] = "Эдвин догнал",
     ["I, I'll wait for him to come home!"] = "Я, я буду ждать, пока он придет домой!",

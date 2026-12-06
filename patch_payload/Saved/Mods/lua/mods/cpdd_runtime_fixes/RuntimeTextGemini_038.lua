@@ -247,7 +247,7 @@ return {
     ["Day 22"] = "День 22",
     ["Except for you, I've never seen another factory owner willing to provide them with a free meal."] = "Кроме вас, я никогда не видел другого владельца фабрики, готового предоставить им бесплатную еду.",
     ["The Twelfth One"] = "Двенадцатый",
-    ["The capital, Backlund, is called the \"City of Hope,\" but its social atmosphere is much more conservative than Intis; extramarital affairs would become shocking gossip."] = "Столицу Бэкланд называют «Городом надежды», но ее социальная атмосфера гораздо более консервативна, чем в Интисе; внебрачные связи стали бы шокирующими сплетнями.",
+    ["The capital, Backlund, is called the \"City of Hope,\" but its social atmosphere is much more conservative than Intis; extramarital affairs would become shocking gossip."] = "Столицу Бэклунд называют «Городом надежды», но ее социальная атмосфера гораздо более консервативна, чем в Интисе; внебрачные связи стали бы шокирующими сплетнями.",
     ["Card-playing Benson"] = "Карточная игра Бенсон",
     ["Shh! Keep it down! The master can understand us!"] = "Тсс! Держи это в покое! Мастер может нас понять!",
     ["<M_Default>Dear Beyonder:</>\nYou participated in the World Calamity event and did not claim your rewards. The reissued rewards have been automatically sent to your mailbox."] = "<M_Default>Дорогой Необыкновенный:</>\nВы участвовали в событии «Всемирная катастрофа» и не получили награду. Перевыпущенное вознаграждение автоматически отправлено на ваш почтовый ящик.",

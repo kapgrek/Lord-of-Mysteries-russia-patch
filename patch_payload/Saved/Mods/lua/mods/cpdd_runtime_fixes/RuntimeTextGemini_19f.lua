@@ -1,7 +1,7 @@
 -- Generated for Lord of the Mysteries Russian Translation (v2.6-RU)
 -- Lazy exact-text shard 19f/3ff.
 return {
-    ["Can't I come to Tingen without a quest? Although the coffee here isn't as good as in Backlund, the maids... ahem, are still quite nice."] = "Разве я не могу приехать в Тинген без поручения? Хоть местный кофе и уступает бэкландскому, но горничные... кхм-кхм, очень даже ничего.",
+    ["Can't I come to Tingen without a quest? Although the coffee here isn't as good as in Backlund, the maids... ahem, are still quite nice."] = "Разве я не могу приехать в Тинген без поручения? Хоть местный кофе и уступает бэклундскому, но горничные... кхм-кхм, очень даже ничего.",
     ["Being able to distinguish the authenticity of the royal painter Ramsay's work at a glance, and effortlessly defeating several Sequence 8 experts. Looking at the entire Intis, I'm afraid you won't find a second person."] = "С первого взгляда определить подлинность картины королевского художника Рамси и без всяких усилий одолеть нескольких мастеров Последовательности 8... Во всем Интисе вряд ли найдется второй такой человек.",
     ["Sigh... what should I do? These books can't be piled up here."] = "Эх... и что же теперь делать? Нельзя ведь сваливать эти книги здесь.",
     ["Female Clergy Member 2"] = "Служительница Церкви 2",

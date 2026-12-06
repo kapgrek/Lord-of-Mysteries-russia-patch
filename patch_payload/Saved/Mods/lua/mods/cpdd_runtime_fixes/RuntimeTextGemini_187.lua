@@ -223,7 +223,7 @@ return {
     ["Central Plaza to Blackthorn"] = "Центральная площадь до «Чёрного Терновника»",
     ["Mo"] = "Мо",
     ["The combined leather makes the feeling of stepping on it softer, which is why it is more popular with children."] = "Комбинированная кожа делает ощущение наступления на нее мягче, поэтому она больше нравится детям.",
-    ["<Highlight> Craft: </> Emerald Brocade · Pearl Ornament · Elegant Indoor Skirt \n \"We have a gem bright enough to illuminate all of Backlund; her wisdom, her beauty, her character, and her etiquette are all impeccable.\""] = "<Highlight>Мастерство: </>Изумрудная парча · Жемчужная отделка · Изящное домашнее платье\n«У нас есть драгоценный камень, способный озарить весь Баклунд. Её ум, её красота, её благородство и манеры — безупречны во всём».",
+    ["<Highlight> Craft: </> Emerald Brocade · Pearl Ornament · Elegant Indoor Skirt \n \"We have a gem bright enough to illuminate all of Backlund; her wisdom, her beauty, her character, and her etiquette are all impeccable.\""] = "<Highlight>Мастерство: </>Изумрудная парча · Жемчужная отделка · Изящное домашнее платье\n«У нас есть драгоценный камень, способный озарить весь Бэклунд. Её ум, её красота, её благородство и манеры — безупречны во всём».",
     ["Sell %s price %s%d%%"] = "Продать %s по цене %s%d%%",
     ["Fairy Tale - Push Dining Cart - Filter Out Dining Cart"] = "Сказка - Толкаемая обеденная тележка - Обеденная тележка с фильтром",
     ["Index 'FightProp' Table"] = "Индексная таблица FightProp",

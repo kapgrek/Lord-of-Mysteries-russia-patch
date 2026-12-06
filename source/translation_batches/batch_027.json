@@ -1443,7 +1443,7 @@
     "id": "130241",
     "source_cn": "贝克兰德宠物饼干的治疗量提升10%。",
     "ref_en": "Backlund pet biscuit healing increased by 10%.",
-    "target_ru": "Эффективность лечения печеньем для питомцев Баклунда увеличена на 10%."
+    "target_ru": "Эффективность лечения печеньем для питомцев Бэклунда увеличена на 10%."
   },
   {
     "id": "130242",
@@ -3729,7 +3729,7 @@
     "id": "130624",
     "source_cn": "俱乐部宣战期间，<Highlight>会长、外交官、理事</>可在霍纳奇斯山脉使用该道具，使用该道具将向<Highlight>地图内的本俱乐部成员</>发起集结。使用后，将以俱乐部为单位，使该道具全部进入 <Highlight>360</> 秒冷却。",
     "ref_en": "During a Club declaration of war, the <Highlight>President, Diplomat, or Director</> may use this item in the Hornacis Mountain Range to initiate a rally for <Highlight>members of this Club within the map</>. Upon use, this item will enter a <Highlight>360</> second Cooldown for the entire Club.",
-    "target_ru": "Во время войны клубов <Highlight>глава, дипломат или советник</> могут использовать этот предмет в горах Хорнацис, чтобы объявить сбор <Highlight>членов своего клуба на карте</>. После использования предмет уходит на общую перезарядку для всего клуба длительностью <Highlight>360</> сек."
+    "target_ru": "Во время войны клубов <Highlight>глава, дипломат или советник</> могут использовать этот предмет в горах Хорнакис, чтобы объявить сбор <Highlight>членов своего клуба на карте</>. После использования предмет уходит на общую перезарядку для всего клуба длительностью <Highlight>360</> сек."
   },
   {
     "id": "130625",

@@ -113,7 +113,7 @@ return {
     ["Unlock conditions for this template not met."] = "Условия разблокировки для этого шаблона не выполнены.",
     ["Ha, no wonder they always generously proclaim that those machines are 'faith devices'—it turns out it's because these devices can bring in quite a few pennies!"] = "Ха, неудивительно, что они всегда щедро заявляют, что эти машины являются «устройствами веры» — оказывается, это потому, что эти устройства могут принести немало денег!",
     ["Test Attribute Buff"] = "Тестовое усиление атрибута",
-    ["Backlund has numerous secret organizations and possesses a strong industrial and economic foundation."] = "Баклунд имеет множество секретных организаций и обладает мощной промышленной и экономической базой.",
+    ["Backlund has numerous secret organizations and possesses a strong industrial and economic foundation."] = "Бэклунд имеет множество секретных организаций и обладает мощной промышленной и экономической базой.",
     ["Go to the starting point of the ritual and set up a wall of spirituality."] = "Идите к отправной точке ритуала и установите стену духовности.",
     ["Cancel Matchmaking (%s:%s)"] = "Отменить подбор игроков (%s:%s)",
     ["(伦纳德爷爷)"] = "(Дедушка Леонард)",

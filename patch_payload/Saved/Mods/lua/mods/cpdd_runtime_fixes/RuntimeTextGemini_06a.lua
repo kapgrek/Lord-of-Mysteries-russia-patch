@@ -149,7 +149,7 @@ return {
     ["Manipulating spirit body!"] = "Манипулирование духовным телом!",
     ["A teammate is being stagnated by 2-049; attack 2-049 to rescue your teammate!"] = "Товарищ по команде застопорился на 2-049; атакуйте 2-049, чтобы спасти своего товарища по команде!",
     ["Leonard - Ending"] = "Леонард - Концовка",
-    ["5200034 Ruerbibo (Elite) Instance"] = "5200034 Руэрбибо (Элитный) Экземпляр",
+    ["5200034 Ruerbibo (Elite) Instance"] = "5200034 Рэй Бибер (Элитный) Экземпляр",
     ["Gain 35% Damage Reduction for 3 seconds when casting Nebula Aria."] = "Получите 35% Снижение урона на 3 секунды при использовании Nebula Aria.",
     ["Candlelight 2"] = "При свечах 2",
     ["Buff stacks meet conditions"] = "Стеки баффов соответствуют условиям",

@@ -27,7 +27,7 @@ return {
     ["Psychotherapy healing increased by 10%. When Psychotherapy is available, it is automatically cast when using a healing Sequence skill."] = "Эффективность исцеления от «Психотерапии» повышается на 10%. Когда «Психотерапия» готова к применению, использование исцеляющего навыка Последовательности автоматически активирует ее.",
     ["Downloading hotfix resources %.2f MB / %.2f MB"] = "Загрузка ресурсов горячего обновления %.2f МБ / %.2f МБ",
     ["It means: I will do what I can do in my own way."] = "Это значит: я сделаю то, что смогу, по-своему.",
-    ["<P_Heart> (hesitating) </> Are you still doing well financially? I heard Benson works in the finance department in Backlund; is his work going smoothly?"] = "<P_Heart>(колеблется)</>Ты все еще богат? Я слышал, что Бенсон работает в финансовом отделе Баклунда. Работа идет хорошо?",
+    ["<P_Heart> (hesitating) </> Are you still doing well financially? I heard Benson works in the finance department in Backlund; is his work going smoothly?"] = "<P_Heart>(колеблется)</>Ты все еще богат? Я слышал, что Бенсон работает в финансовом отделе Бэклунда. Работа идет хорошо?",
     ["Projection Memory"] = "Проецируемые воспоминания",
     ["Go downstairs first to take a test on worldviews."] = "Давайте спустимся вниз и сначала пройдем тест на мировоззрение.",
     ["I'm a bit homesick... My friends and family are so far away. It's hard for me to return to my hometown, yet I cannot integrate here."] = "Я немного тоскую по дому... Мои друзья и семья так далеко. Мне тяжело возвращаться в родной город, но интегрироваться здесь я не могу.",

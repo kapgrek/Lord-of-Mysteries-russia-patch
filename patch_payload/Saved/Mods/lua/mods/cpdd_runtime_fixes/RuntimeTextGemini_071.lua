@@ -175,7 +175,7 @@ return {
     ["[Roadblock] Central Area Right Side Road Closure"] = "[Контроль] Перекрытие правой стороны дороги в центральном районе",
     ["<P_Heart> (Bitter smile) </> At that time, I really felt cursed, even the weather favored the Feysacians."] = "<P_Heart> (Горькая улыбка) </> В тот момент я действительно чувствовал себя проклятым, даже погода благоприятствовала фейсакианцам.",
     ["I must track down the \"Crown of Knowledge\" to prevent it from further animating. I would like to entrust the task of destroying the \"Magic Mirror of Despair\" to you and Frye."] = "Я должен выследить «Корону знаний», чтобы предотвратить ее дальнейшее оживление. Я хотел бы поручить задачу уничтожения «Волшебного зеркала отчаяния» вам и Фраю.",
-    ["Respected {{Mr.|Ms.}}, you can take the long-distance carriage to the Hornacis Sea of Flowers here!"] = "Уважаемый {{Mr.|Ms.}}, вы можете сесть в междугороднюю повозку к Морю Цветов Хорнациса здесь!",
+    ["Respected {{Mr.|Ms.}}, you can take the long-distance carriage to the Hornacis Sea of Flowers here!"] = "Уважаемый {{Mr.|Ms.}}, вы можете сесть в междугороднюю повозку к Цветочному морю Хорнакис здесь!",
     ["Ningxing"] = "Нинсин",
     ["The mad female worker hears the young worker's voice, her face filled with terror, and she turns to flee into the fog."] = "Сумасшедшая работница слышит голос молодой работницы, ее лицо наполнено ужасом, и она поворачивается, чтобы бежать в туман.",
     ["Billy ➡️ Thomas Trigger"] = "Билли ➡️ Томас Триггер",

@@ -14,7 +14,7 @@ return {
     ["Index the \"BattleInteract\" table; 0 or blank means listen for any button interaction event"] = "Индексирует таблицу BattleInteract; 0 или пустое поле означает отслеживание нажатия любой кнопки",
     ["Yaoxing"] = "Яосин",
     ["But he didn't scream in fear, he was willing to talk to me..."] = "Но он не закричал от страха, он согласился поговорить со мной...",
-    ["Throw it out! Feed it to Riel Bieber!"] = "Вышвырните его! Скормите Райэлу Биберу!",
+    ["Throw it out! Feed it to Riel Bieber!"] = "Вышвырните его! Скормите Рэю Биберу!",
     ["Can you craft mystical items?"] = "Ты умеешь создавать магические предметы?",
     ["Enno"] = "Энно",
     ["Torrent Death Identifier"] = "Идентификатор гибели от потока",

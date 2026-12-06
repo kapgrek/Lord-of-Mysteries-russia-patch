@@ -262,7 +262,7 @@ return {
     ["{{player.name}}Submerged under the absolute charm of {{targetPlayer.name}}, willing to become a captive of {{targetPlayer.name}}. (Status lasts for <Chat_Highlight>15</> minutes)"] = "{{player.name}} пал(а) под абсолютным очарованием {{targetPlayer.name}} и готов(а) стать пленником {{targetPlayer.name}}. (Статус действует <Chat_Highlight>15</> минут)",
     ["Account already logged in on another device."] = "Учётная запись уже вошла с другого устройства.",
     ["You ate an hour ago."] = "Ты ел час назад.",
-    ["<P_Heart>（笑）</>你看起来不像贝克兰德人，没有过头的骄傲。但是感谢你的提议。"] = "<P_Heart>(Смеётся)</>Вы не похожи на бэкландца — в вас нет излишней гордыни. Но спасибо за предложение.",
+    ["<P_Heart>（笑）</>你看起来不像贝克兰德人，没有过头的骄傲。但是感谢你的提议。"] = "<P_Heart>(Смеётся)</>Вы не похожи на бэклундца — в вас нет излишней гордыни. Но спасибо за предложение.",
     ["Sometimes he stares at the laughing crowd with a dazed expression, letting out a long sigh..."] = "Иногда он смотрит на смеющуюся толпу отсутствующим взглядом и глубоко вздыхает...",
     ["他已经去世有一段时间了。明明是一位很厉害的占卜大师，却也无法探知自己的命运呀。"] = "Он уже некоторое время как скончался. Он был весьма могущественным мастером гадания, но так и не смог предвидеть собственную судьбу.",
     ["Of course! {{PlayerName}}, go tell Zoe about this immediately."] = "Конечно! {{PlayerName}}, скорее расскажи об этом Зои.",

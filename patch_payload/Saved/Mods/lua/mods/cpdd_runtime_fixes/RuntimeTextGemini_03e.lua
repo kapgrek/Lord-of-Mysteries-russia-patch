@@ -203,7 +203,7 @@ return {
     ["Leonard has chanted a poem, restoring vitality to the weakened teammates!"] = "Леонард пропел стихотворение, возвращая жизненные силы ослабленным товарищам по команде!",
     ["The three from the 'Gou' family easily win"] = "Трое из семьи Гоу легко побеждают.",
     ["Oh, um, I think (chew chew chew), is it a bit too sticky?"] = "Ох, я думаю (жуй, жуй, жуй), оно слишком липкое?",
-    ["Haha, later she went to Backlund for her dreams, and we only correspond occasionally."] = "Ха-ха, позже она отправилась в Бэкланд ради своих мечтаний, и мы переписываемся лишь изредка.",
+    ["Haha, later she went to Backlund for her dreams, and we only correspond occasionally."] = "Ха-ха, позже она отправилась в Бэклунд ради своих мечтаний, и мы переписываемся лишь изредка.",
     ["A Good Night's Sleep - Introduction"] = "Хороший ночной сон – Введение",
     ["02 Darkness Shuttle"] = "02 Шаттл Тьмы",
     ["Function_Lock"] = "Функция_Lock",

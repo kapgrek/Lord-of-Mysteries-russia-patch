@@ -216,7 +216,7 @@ return {
     ["After use, unlock the <Highlight>solo action: Fear</>. If obtained repeatedly, it will automatically be dismantled into bound Sol upon use."] = "После использования разблокируйте одиночное действие <Highlight>: Fear</>. Если его получить повторно, он будет автоматически разобран на привязанные суле при использовании.",
     ["A Fun Mini-game: Fake Option"] = "Веселая мини-игра: фальшивый вариант",
     ["Follow the guidance of the Dowsing Rod Navigation"] = "Следуйте указаниям навигационной стержня-биолокатора.",
-    ["Riel Bieber <Disable>summons the City of Night from his memory to trap players and turn them into puppets</>, then begins to release the skill <Disable>Shield of Loss of Control</>."] = "Райэль Бибер <Disable> вызывает Город Ночи из своей памяти, чтобы ловить игроков и превращать их в марионеток</>, а затем начинает использовать навык <Disable>Щит потери контроля</>.",
+    ["Riel Bieber <Disable>summons the City of Night from his memory to trap players and turn them into puppets</>, then begins to release the skill <Disable>Shield of Loss of Control</>."] = "Рэй Бибер <Disable> вызывает Город Ночи из своей памяти, чтобы ловить игроков и превращать их в марионеток</>, а затем начинает использовать навык <Disable>Щит потери контроля</>.",
     ["Victory, Defeat"] = "Победа, Поражение",
     ["Large fan-shaped damage in front."] = "Урон в широком секторе перед собой.",
     ["Billy's wheelchair"] = "Инвалидная коляска Билли",

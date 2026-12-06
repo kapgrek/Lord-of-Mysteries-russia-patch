@@ -591,7 +591,7 @@
     "id": "015098",
     "source_cn": "那可是托人从贝克兰德最有名的钓具店买回来的！",
     "ref_en": "That was bought from the most famous fishing tackle shop in Backlund!",
-    "target_ru": "Её же специально заказывали в самом знаменитом рыболовном магазине Бэкланда!"
+    "target_ru": "Её же специально заказывали в самом знаменитом рыболовном магазине Бэклунда!"
   },
   {
     "id": "015099",
@@ -1287,7 +1287,7 @@
     "id": "015214",
     "source_cn": "贝克兰德的医生都对此束手无策？",
     "ref_en": "The doctors in Backlund are helpless against this?",
-    "target_ru": "И даже врачи Бэкланда бессильны перед этим?"
+    "target_ru": "И даже врачи Бэклунда бессильны перед этим?"
   },
   {
     "id": "015215",
@@ -1563,7 +1563,7 @@
     "id": "015260",
     "source_cn": "参与副本<Highlight>安提哥努斯笔记（困难）</>，击败<Highlight>瑞尔比伯</>后，有概率获得下列道具。",
     "ref_en": "Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</>. After defeating <Highlight>Riel Bieber</>, there is a chance to obtain the following items.",
-    "target_ru": "Участвуйте в прохождении подземелья <Highlight>«Записная книжка семьи Антигон (сложн.)»</> и одолейте <Highlight>Райэла Бибера</>, чтобы получить шанс на следующие предметы."
+    "target_ru": "Участвуйте в прохождении подземелья <Highlight>«Записная книжка семьи Антигон (сложн.)»</> и одолейте <Highlight>Рэя Бибера</>, чтобы получить шанс на следующие предметы."
   },
   {
     "id": "015261",
@@ -4791,7 +4791,7 @@
     "id": "015798",
     "source_cn": "梅高欧丝-2星",
     "ref_en": "Megose - 2 Star",
-    "target_ru": "Мегоуз — 2 звезды"
+    "target_ru": "Мегосе — 2 звезды"
   },
   {
     "id": "015799",
@@ -6135,7 +6135,7 @@
     "id": "016022",
     "source_cn": "叉出去！喂瑞尔比伯！",
     "ref_en": "Throw it out! Feed it to Riel Bieber!",
-    "target_ru": "Вышвырните его! Скормите Райэлу Биберу!"
+    "target_ru": "Вышвырните его! Скормите Рэю Биберу!"
   },
   {
     "id": "016023",
@@ -6405,7 +6405,7 @@
     "id": "016067",
     "source_cn": "梅高欧丝释放亵渎之语",
     "ref_en": "Megose releases Blasphemous Words.",
-    "target_ru": "Мегоза произносит Слова Богохульства"
+    "target_ru": "Мегосе произносит Слова Богохульства"
   },
   {
     "id": "016068",
@@ -7329,7 +7329,7 @@
     "id": "016221",
     "source_cn": "贝克兰德有什么好？除了大点，简直……简直……",
     "ref_en": "What's so good about Backlund? Besides being big, it's simply... simply...",
-    "target_ru": "Что хорошего в Бэкланде? Кроме размеров, он просто... просто..."
+    "target_ru": "Что хорошего в Бэклунде? Кроме размеров, он просто... просто..."
   },
   {
     "id": "016222",
@@ -9633,7 +9633,7 @@
     "id": "016605",
     "source_cn": "5231289   霍纳奇斯花海   单人位面",
     "ref_en": "5231289 Hornacis Sea of Flowers Single-Player Instance",
-    "target_ru": "5231289   Цветочное море Хорнацис   Одиночный план"
+    "target_ru": "5231289   Цветочное море Хорнакис   Одиночный план"
   },
   {
     "id": "016606",
@@ -10479,7 +10479,7 @@
     "id": "016746",
     "source_cn": "<Highlight>工艺：</>珍珠华饰\\n“我们有一颗足以照亮整座贝克兰德的宝石，她的智慧，她的美貌，她的品格，她的礼仪，都无可挑剔。”",
     "ref_en": "<Highlight> Craft: </> Pearl Ornament \\n \"We have a gem bright enough to illuminate all of Backlund; her wisdom, her beauty, her character, and her etiquette are all impeccable.\"",
-    "target_ru": "<Highlight>Мастерство исполнения:</> Жемчужные украшения\n«У нас есть драгоценный камень, сияющий ярче всего Бэкланда. Ее ум, ее красота, ее благородство и ее манеры безупречны во всем»."
+    "target_ru": "<Highlight>Мастерство исполнения:</> Жемчужные украшения\n«У нас есть драгоценный камень, сияющий ярче всего Бэклунда. Ее ум, ее красота, ее благородство и ее манеры безупречны во всем»."
   },
   {
     "id": "016747",
@@ -11535,7 +11535,7 @@
     "id": "016922",
     "source_cn": "在目标位置召唤梅高欧丝之影，对前方进行双重攻击。第一段攻击造成*d伤害和<Highlight>滞涩</>；第二段攻击造成*d伤害并产生<Highlight>重伤</>，被第一段击中的敌人，会受到额外的50%伤害；第二段攻击同时为周围友方单位提供一段时间内的伤害增幅。",
     "ref_en": "Summon a Megose Phantom at the target location to perform a double attack in front. The first hit deals *d damage and <Highlight>Stagnation</>; the second hit deals *d damage and inflicts <Highlight>Grievous Injury</>. Enemies hit by the first strike take an additional 50% damage; the second strike also provides a temporary damage boost to surrounding friendly units.",
-    "target_ru": "Призывает тень Мегоз в указанную область, наносящую двойной удар перед собой. Первый удар наносит *d урона и накладывает эффект <Highlight>«Замедление»</>; второй удар наносит *d урона и вызывает <Highlight>«Тяжелое ранение»</>, при этом пораженные первым ударом враги получают на 50% больше урона. Второй удар также временно увеличивает наносимый урон союзников поблизости."
+    "target_ru": "Призывает тень Мегосе в указанную область, наносящую двойной удар перед собой. Первый удар наносит *d урона и накладывает эффект <Highlight>«Замедление»</>; второй удар наносит *d урона и вызывает <Highlight>«Тяжелое ранение»</>, при этом пораженные первым ударом враги получают на 50% больше урона. Второй удар также временно увеличивает наносимый урон союзников поблизости."
   },
   {
     "id": "016923",
@@ -11955,7 +11955,7 @@
     "id": "016992",
     "source_cn": "贝克兰德大雾霾事件过后，王国开始治理空气污染，现在明显好转。",
     "ref_en": "After the Great Smog of Backlund, the kingdom began to manage air pollution, and it has now significantly improved.",
-    "target_ru": "После Великого Смога Бэкланда королевство начало бороться с загрязнением воздуха, и сейчас ситуация заметно улучшилась."
+    "target_ru": "После Великого Смога Бэклунда королевство начало бороться с загрязнением воздуха, и сейчас ситуация заметно улучшилась."
   },
   {
     "id": "016993",
@@ -12483,7 +12483,7 @@
     "id": "017080",
     "source_cn": "我对未来的一切都充满希望，相信很快我们就能在贝克兰德见面。",
     "ref_en": "I am full of hope for everything in the future, and I believe we will be able to meet in Backlund soon.",
-    "target_ru": "Я полон надежд на будущее и верю, что совсем скоро мы встретимся в Бэкланде."
+    "target_ru": "Я полон надежд на будущее и верю, что совсем скоро мы встретимся в Бэклунде."
   },
   {
     "id": "017081",
@@ -12543,7 +12543,7 @@
     "id": "017090",
     "source_cn": "来自贝克兰德的美味！",
     "ref_en": "Delicacies from Backlund!",
-    "target_ru": "Деликатесы из Бэкланда!"
+    "target_ru": "Деликатесы из Бэклунда!"
   },
   {
     "id": "017091",
@@ -13305,7 +13305,7 @@
     "id": "017217",
     "source_cn": "梅高欧丝maxhp修改_每层减少1%",
     "ref_en": "Megose Max HP Modification_Reduce 1% per layer",
-    "target_ru": "Изменение макс. HP Мегоз: уменьшение на 1% за уровень"
+    "target_ru": "Изменение макс. HP Мегосе: уменьшение на 1% за уровень"
   },
   {
     "id": "017218",
@@ -15099,7 +15099,7 @@
     "id": "017516",
     "source_cn": "玩家·出生点·贝克兰德",
     "ref_en": "Player - Spawn Point - Backlund",
-    "target_ru": "Игрок: Точка появления: Бэкланд"
+    "target_ru": "Игрок: Точка появления: Бэклунд"
   },
   {
     "id": "017517",
@@ -16437,7 +16437,7 @@
     "id": "017739",
     "source_cn": "戴莉女士，您更喜欢廷根还是贝克兰德？",
     "ref_en": "Ms. Daly, do you prefer Tingen or Backlund?",
-    "target_ru": "Госпожа Дэйли, что вам больше по душе — Тинген или Бэкланд?"
+    "target_ru": "Госпожа Дэйли, что вам больше по душе — Тинген или Бэклунд?"
   },
   {
     "id": "017740",
@@ -17331,7 +17331,7 @@
     "id": "017888",
     "source_cn": "梅高欧丝-法术代理-捶地",
     "ref_en": "Megose - Spell Agent - Hammer Ground",
-    "target_ru": "Мегоза — Магический прокси — Удар о землю"
+    "target_ru": "Мегосе — Магический прокси — Удар о землю"
   },
   {
     "id": "017889",
@@ -18069,7 +18069,7 @@
     "id": "018011",
     "source_cn": "斗邪恶赢到了一张去贝克兰德的船票，这是女神的指引吗？",
     "ref_en": "I won a boat ticket to Backlund by fighting evil, is this the Goddess's guidance?",
-    "target_ru": "В борьбе со злом я выиграл билет на пароход до Бэкланда... Неужели это знак Богини?"
+    "target_ru": "В борьбе со злом я выиграл билет на пароход до Бэклунда... Неужели это знак Богини?"
   },
   {
     "id": "018012",
@@ -19161,7 +19161,7 @@
     "id": "018193",
     "source_cn": "5231159   贝克兰德   单人位面",
     "ref_en": "5231159 Backlund - Single-player Instance",
-    "target_ru": "5231159   Бэкланд   Одиночное измерение"
+    "target_ru": "5231159   Бэклунд   Одиночное измерение"
   },
   {
     "id": "018194",
@@ -22131,7 +22131,7 @@
     "id": "018688",
     "source_cn": "近六万人因为贝克兰德大雾霾失去生命，包括年幼的孩子，健壮的青年。",
     "ref_en": "Nearly sixty thousand people lost their lives due to the Great Smog of Backlund, including young children and robust youths.",
-    "target_ru": "Почти шестьдесят тысяч человек погибли из-за Великого Смога Бэкланда, в том числе малые дети и цветущие юноши."
+    "target_ru": "Почти шестьдесят тысяч человек погибли из-за Великого Смога Бэклунда, в том числе малые дети и цветущие юноши."
   },
   {
     "id": "018689",
@@ -22641,7 +22641,7 @@
     "id": "018773",
     "source_cn": "我在贝克兰德待了那么久，从来没见过出了案子警察迟迟不来维持秩序的情况！",
     "ref_en": "I've stayed in Backlund for so long, and I've never seen a situation where the police didn't come to maintain order after a case occurred!",
-    "target_ru": "Сколько я живу в Бэкланде, еще ни разу не видел, чтобы после преступления полиция так долго не являлась наводить порядок!"
+    "target_ru": "Сколько я живу в Бэклунде, еще ни разу не видел, чтобы после преступления полиция так долго не являлась наводить порядок!"
   },
   {
     "id": "018774",
@@ -23091,7 +23091,7 @@
     "id": "018848",
     "source_cn": "　　亲爱的赞伯，当你看到这封信时，我已经离开廷根，前往贝克兰德了。\\n　　与富有的彭巴特小姐订婚，得到一大笔金镑，很幸福吧？你背弃作为未婚妻的我，诬陷我偷盗财产，将我成功赶出廷根的时候，很得意吧？\\n　　这一切的一切，我都记得，我迟早会还回来。",
     "ref_en": "Dear Zamber, by the time you read this letter, I will have already left Tingen for Backlund.\\nEngaged to the wealthy Miss Pumbat and receiving a large sum of gold pounds—you must be very happy, right? You betrayed me, your fiancée, framed me for theft, and successfully drove me out of Tingen—you must be very proud of yourself, right?\\nI remember every single bit of this, and sooner or later, I will make you pay.",
-    "target_ru": "　　Дорогой Замбер, когда ты будешь читать это письмо, я уже покину Тинген и отправлюсь в Бэкланд.\n　　Обручиться с богатенькой мисс Помбат и получить кругленькую сумму золотых фунтов — должно быть, это верх счастья? Предать меня, свою невесту, оклеветать, обвинив в краже, и с успехом выставить вон из Тингена — небось, распирало от гордости?\n　　Все до единого я помню. И рано или поздно заставлю тебя расплатиться."
+    "target_ru": "　　Дорогой Замбер, когда ты будешь читать это письмо, я уже покину Тинген и отправлюсь в Бэклунд.\n　　Обручиться с богатенькой мисс Помбат и получить кругленькую сумму золотых фунтов — должно быть, это верх счастья? Предать меня, свою невесту, оклеветать, обвинив в краже, и с успехом выставить вон из Тингена — небось, распирало от гордости?\n　　Все до единого я помню. И рано или поздно заставлю тебя расплатиться."
   },
   {
     "id": "018849",
@@ -29247,7 +29247,7 @@
     "id": "019874",
     "source_cn": "贝克兰德中产家庭出身，家住圣乔治区。\\n气质慵懒，原诊所外科医生，现为畅销作家，以拖稿闻名。\\n\"塔罗会\"创始成员，代号\"魔术师\"，帮助亚伯拉罕家族摆脱满月诅咒的重要人物。",
     "ref_en": "Born into a middle-class Family in Backlund, residing in the Saint George District.\\nPossessing a languid temperament, formerly a clinic surgeon, now a bestselling author known for missing deadlines.\\nA founding member of the Tarot Club, codenamed \"Magician,\" and a key figure in helping the Abraham Family escape the Full Moon Curse.",
-    "target_ru": "Родом из семьи среднего класса в Бэкланде, живёт в районе Святого Георга.\nОбладает томным нравом; в прошлом — хирург в клинике, ныне — автор бестселлеров, прославившаяся задержками рукописей.\nОдна из первых участниц Клуба Таро с кодовым именем «Маг», сыгравшая ключевую роль в избавлении семьи Авраам от проклятия полнолуния."
+    "target_ru": "Родом из семьи среднего класса в Бэклунде, живёт в районе Святого Георга.\nОбладает томным нравом; в прошлом — хирург в клинике, ныне — автор бестселлеров, прославившаяся задержками рукописей.\nОдна из первых участниц Клуба Таро с кодовым именем «Маг», сыгравшая ключевую роль в избавлении семьи Авраам от проклятия полнолуния."
   },
   {
     "id": "019875",
@@ -29853,7 +29853,7 @@
     "id": "019975",
     "source_cn": "梅高欧丝入战时长计时",
     "ref_en": "Megose combat duration timer",
-    "target_ru": "Таймер длительности боя с Мегозой"
+    "target_ru": "Таймер длительности боя с Мегосе"
   },
   {
     "id": "019976",

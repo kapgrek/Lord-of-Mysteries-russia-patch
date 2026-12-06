@@ -221,7 +221,7 @@ return {
     ["The wet..."] = "Мокрый...",
     ["Swim Back to Land Platform - Order Lake 1-3 Shape Pending Change"] = "Плывите обратно на наземную платформу — прикажите форму озера 1–3, ожидающую изменения.",
     ["Sealed Artifact Synthesis Material"] = "Запечатанный материал синтеза артефакта",
-    ["Backlund Avenue Station. Backlund Avenue runs from the Imperial Garden in the Empress Borough through the Cherwood Borough and Hillston Borough, connecting to the Backlund Bridge Borough. It is an avenue that represents royal majesty."] = "Станция Бэкланд-авеню. Баклунд-авеню проходит от Императорского сада в районе Императрицы через районы Червуд и Хиллстон, соединяясь с районом Бэкланд-Бридж. Это проспект, олицетворяющий королевское величие.",
+    ["Backlund Avenue Station. Backlund Avenue runs from the Imperial Garden in the Empress Borough through the Cherwood Borough and Hillston Borough, connecting to the Backlund Bridge Borough. It is an avenue that represents royal majesty."] = "Станция Бэклунд-авеню. Бэклунд-авеню проходит от Императорского сада в районе Императрицы через районы Червуд и Хиллстон, соединяясь с районом Бэклунд-Бридж. Это проспект, олицетворяющий королевское величие.",
     ["Labor time is over"] = "Рабочее время закончилось",
     ["5230316 Tarot Academy - Copy"] = "5230316 Академия Таро - Копия",
     ["Flowers will wither, and memories will fade."] = "Цветы завянут, и воспоминания померкнут.",

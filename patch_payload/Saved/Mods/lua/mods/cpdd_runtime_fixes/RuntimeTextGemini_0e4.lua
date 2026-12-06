@@ -210,7 +210,7 @@ return {
     ["My dear, I wrote a poem for you."] = "Моя дорогая, я написала для тебя стихотворение.",
     ["Complete the second honorific name"] = "Заполните второе почетное имя",
     ["Easy to score high"] = "Легко набрать высокий балл",
-    ["It's so nice to see an excellent young person like you. Iron Cross Street might be a bit chaotic... but it's always full of vitality, isn't it?"] = "Очень приятно видеть такого замечательного молодого человека, как ты. Улица Айрон-Кросс, возможно, немного хаотична... но она всегда полна жизненной энергии, не так ли?",
+    ["It's so nice to see an excellent young person like you. Iron Cross Street might be a bit chaotic... but it's always full of vitality, isn't it?"] = "Очень приятно видеть такого замечательного молодого человека, как ты. Улица Железного Креста, возможно, немного хаотична... но она всегда полна жизненной энергии, не так ли?",
     ["The cooling-off period has not ended; please wait patiently for 24 hours."] = "Период охлаждения не закончился; пожалуйста, терпеливо подождите 24 часа.",
     ["No Fixed Address"] = "Нет фиксированного адреса",
     ["You, you admire me..."] = "Ты, ты восхищаешься мной...",

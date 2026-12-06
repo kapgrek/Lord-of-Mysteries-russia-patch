@@ -28,7 +28,7 @@ return {
     ["The real murderer... is the butler? But this completely contradicts what the mistress said."] = "Настоящий убийца... дворецкий? Но это совершенно противоречит тому, что сказала хозяйка.",
     ["Care · One"] = "Уход · Один",
     ["<HyperLink stylename=\"M_Link\" u=\"86021050\" color=\"#f4a067\">Deterrence</> applies a 4-second stagnation effect after hitting an enemy."] = "<HyperLink stylename=\"M_Link\" u=\"86021050\" color=\"#f4a067\">Deterrence</> применяет 4-секундный эффект застоя после удара по врагу.",
-    ["Backlund!"] = "Бэкланд!",
+    ["Backlund!"] = "Бэклунд!",
     ["Discovered a new fighting technique"] = "Открыл новую технику боя.",
     ["Bernadette thinking"] = "Бернадетт думает",
     ["Terrifying Monster"] = "Ужасающий монстр",

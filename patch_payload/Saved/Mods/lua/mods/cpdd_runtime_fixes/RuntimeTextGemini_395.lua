@@ -21,7 +21,7 @@ return {
     ["Passionate Battlefield"] = "Жаркое поле боя",
     ["9 times *d"] = "9 раз *d",
     ["They are simply such a bargain! And they are especially diligent; if the child's grades aren't good, they even take the initiative to offer a refund. Goddess bless!"] = "Их услуги обходятся так дёшево! При этом они невероятно добросовестны: если у ребёнка плохие оценки, они сами предлагают вернуть деньги. Хвала Богине!",
-    ["Megose combat duration timer"] = "Таймер длительности боя с Мегозой",
+    ["Megose combat duration timer"] = "Таймер длительности боя с Мегосе",
     ["How do I shapeshift?"] = "Как стилизовать?",
     ["Get all appearances of a certain type"] = "Получить все проявления категории",
     ["Good evening, I am a consultant for the \"Special Case Consultation Office.\" The situation here may require an assessment from a \"special perspective.\""] = "Добрый вечер, я консультант в Отделе консультирования особых случаев, где для оценки ситуаций может потребоваться «особый взгляд».",

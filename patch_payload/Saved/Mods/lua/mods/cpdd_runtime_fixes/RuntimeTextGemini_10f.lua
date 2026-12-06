@@ -205,7 +205,7 @@ return {
     ["Recall guidance"] = "Напомним руководство",
     ["Jaxton "] = "Джексон",
     ["Gulu gulu..."] = "Гулу гулу...",
-    ["Challenge Boss: Riel Bieber"] = "Босс испытания: Риэль Бибер",
+    ["Challenge Boss: Riel Bieber"] = "Босс испытания: Рэй Бибер",
     ["Spells are like silent whispers, and symbols are containers of power."] = "Заклинания подобны безмолвному шепоту, а символы — вместилищам силы.",
     ["Don't forget to bring the adventure stories; don't forget, absolutely."] = "Не забудьте взять с собой приключенческие истории; не забывай, обязательно.",
     ["Rose Paradise Main Hall"] = "Главный зал Роуз Парадайз",

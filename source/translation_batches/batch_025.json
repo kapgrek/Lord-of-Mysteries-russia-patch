@@ -15,7 +15,7 @@
     "id": "120002",
     "source_cn": "听起来很不错，那就坐船去贝克兰德。",
     "ref_en": "That sounds great, then I'll take the ship to Backlund.",
-    "target_ru": "Звучит здорово, тогда я сяду на корабль в Бэкланд."
+    "target_ru": "Звучит здорово, тогда я сяду на корабль в Бэклунд."
   },
   {
     "id": "120003",
@@ -933,7 +933,7 @@
     "id": "120155",
     "source_cn": "贝克兰德大道",
     "ref_en": "Backlund Avenue",
-    "target_ru": "Бэкланд-авеню"
+    "target_ru": "Бэклунд-авеню"
   },
   {
     "id": "120156",
@@ -1497,7 +1497,7 @@
     "id": "120249",
     "source_cn": "梅高欧丝-滞涩",
     "ref_en": "Megose-Stagnation",
-    "target_ru": "Мегоза-Застой"
+    "target_ru": "Мегосе-Застой"
   },
   {
     "id": "120250",
@@ -2415,7 +2415,7 @@
     "id": "120402",
     "source_cn": "铁十字街·马车车夫",
     "ref_en": "Iron Cross Street - Carriage Driver",
-    "target_ru": "Айрон-Кросс-стрит — водитель кареты"
+    "target_ru": "Улица Железного Креста — водитель кареты"
   },
   {
     "id": "120403",
@@ -3237,7 +3237,7 @@
     "id": "120540",
     "source_cn": "<Assistant_Title1>是故意的还是不小心的</>\\n<Assistant_Title2>成就分类：</>剧情-时代百态\\n<Assistant_Title2>解锁条件：</>铁十字街试吃活动，品尝仰望绯月派……呕！",
     "ref_en": "<Assistant_Title1> Was It Intentional or Accidental </>\\n<Assistant_Title2> Achievement Category: </> Story - Era Life \\n<Assistant_Title2> Unlock Condition: </> Iron Cross Street tasting event, taste the Looking Up at the Crimson Moon pie... Ugh!",
-    "target_ru": "<Assistant_Title1> Это намеренно или случайно</>\\n<Assistant_Title2>Классификация достижений: </>Сюжет-Разнообразие времен\\n<Assistant_Title2>Условия разблокировки: </>Дегустация еды на Железном перекрестке, вкус Глядя вверх на пирог Алой Луны... тьфу!"
+    "target_ru": "<Assistant_Title1> Это намеренно или случайно</>\\n<Assistant_Title2>Классификация достижений: </>Сюжет-Разнообразие времен\\n<Assistant_Title2>Условия разблокировки: </>Дегустация еды на улице Железного Креста, вкус Глядя вверх на пирог Алой Луны... тьфу!"
   },
   {
     "id": "120541",
@@ -4275,7 +4275,7 @@
     "id": "120714",
     "source_cn": "市政厅颁发的银质勋章。它见证着你走过的每一处地方——铁十字街的热闹、潮湿码头的汽笛、住宅背后的故事。廷根，此刻就在你的脚下。",
     "ref_en": "A silver medal issued by City Hall. It bears witness to every place you have walked—the bustle of Iron Cross Street, the whistles at the damp docks, and the stories behind the residences. Tingen is at your feet right now.",
-    "target_ru": "Серебряная медаль мэрии. Он свидетельствует о каждом месте, где вы гуляли, — о суете улицы Айрон-Кросс, свистках в сырых доках и историях жилых домов. Тинген сейчас у твоих ног."
+    "target_ru": "Серебряная медаль мэрии. Он свидетельствует о каждом месте, где вы гуляли, — о суете улицы Железного Креста, свистках в сырых доках и историях жилых домов. Тинген сейчас у твоих ног."
   },
   {
     "id": "120715",
@@ -4881,7 +4881,7 @@
     "id": "120815",
     "source_cn": "噢，那他应该去贝克兰德法庭工作，而不是继承一个出版社。",
     "ref_en": "Oh, then he should work at the Backlund Court instead of inheriting a publishing house.",
-    "target_ru": "О, тогда ему следует работать в Баклундском суде, а не наследовать издательство."
+    "target_ru": "О, тогда ему следует работать в Бэклундском суде, а не наследовать издательство."
   },
   {
     "id": "120816",
@@ -5277,7 +5277,7 @@
     "id": "120881",
     "source_cn": "谢谢您，如果以后有幸在贝克兰德相遇，我会用最鲜艳的颜料为您作上一副完美的肖像画。",
     "ref_en": "Thank you. If we are lucky enough to meet in Backlund in the future, I will paint a perfect portrait for you with the most vibrant colors.",
-    "target_ru": "Спасибо. Если нам посчастливится встретиться в Баклунде в будущем, я нарисую для вас идеальный портрет в самых ярких красках."
+    "target_ru": "Спасибо. Если нам посчастливится встретиться в Бэклунде в будущем, я нарисую для вас идеальный портрет в самых ярких красках."
   },
   {
     "id": "120882",
@@ -6237,7 +6237,7 @@
     "id": "121042",
     "source_cn": "5200013   瑞尔比伯   副本",
     "ref_en": "5200013 Rylbir Instance",
-    "target_ru": "5200013 Подземелье: Райэль Бибер"
+    "target_ru": "5200013 Подземелье: Рэй Бибер"
   },
   {
     "id": "121043",
@@ -6303,7 +6303,7 @@
     "id": "121053",
     "source_cn": "【自走棋】-瑞尔比伯-单人-砸地AOE",
     "ref_en": "[Auto-Chess] - Riel Bieber - Single - Ground Smash AOE",
-    "target_ru": "[Авто-шахматы] - Райэль Бибер - Single - Ground Smash AOE"
+    "target_ru": "[Авто-шахматы] - Рэй Бибер - Одиночный - AOE-удар по земле"
   },
   {
     "id": "121054",
@@ -9093,7 +9093,7 @@
     "id": "121520",
     "source_cn": "“亲爱的妈妈，我已到达贝克兰德，在帕特叔叔的帮助下获得了工作，父亲的项链鼓励着我，庇护着我，我获得了不少小费。我想，祖父所需要的医药费，我们很快就能攒齐。”\\n“亲爱的妈妈，我认识了一个医师朋友，又见证了一些……特别的事情。我找到了更好的工作。另外，钱款已汇回家。包裹里有给祖父的药品，还有给您和妹妹买的新裙子。妹妹还有额外的礼物，请告诉她，那是考上大学的祝贺。康斯顿是个好地方，等到假期，我们可以在那里重聚。”\\n“亲爱的妈妈，战争开始了！我想，首都应该会是最安全的地方，我已经寄钱，无论如何都要买到来这里的车票；如果不行，尽快发电报告诉我，我立刻动身，我们在康斯顿见！”",
     "ref_en": "\"Dear Mom, I have arrived in Backlund and obtained a job with the help of Uncle Pat. Father's necklace encourages me and shelters me; I have earned quite a bit in tips. I think we will soon be able to save up for Grandfather's medical expenses.\" \\n\"Dear Mom, I have met a doctor friend and witnessed some... special things. I have found a better job. Also, the money has been sent home. In the package, there is medicine for Grandfather, as well as new dresses for you and my sister. There is an extra gift for my sister; please tell her it is a congratulation for getting into university. Conston is a good place; when the holidays come, we can reunite there.\" \\n\"Dear Mom, the war has started! I think the capital should be the safest place. I have already sent money; no matter what, you must buy a train ticket here. If that's not possible, send me a telegram as soon as possible, and I will set off immediately. We will meet in Conston!\"",
-    "target_ru": "«Дорогая мама, я приехал в Баклунд и устроился на работу с помощью дяди Пэта. Ожерелье моего отца воодушевило и защитило меня, и я получил много советов. Я думаю, что мы скоро сможем сэкономить на медицинских расходах, в которых нуждается мой дедушка». \\n \"Дорогая мама, я встретил друга-врача и стал свидетелем некоторых... особенных вещей. Я нашел работу получше. Кроме того, деньги были переведены домой. В посылке есть лекарства для моего дедушки. А еще есть новое платье для тебя и твоей сестры. Пожалуйста, скажи ей, что это поздравление с поступлением в колледж. Мы можем воссоединиться там во время каникул\". \\n \"Дорогая мама, война началась! Я думаю, что столица должна быть самым безопасным местом. Я все равно отправили деньги и купили билет, чтобы приехать сюда; если нет, пришлите мне сообщение как можно скорее, и я немедленно уеду. Увидимся в Констоне!»"
+    "target_ru": "«Дорогая мама, я приехал в Бэклунд и устроился на работу с помощью дяди Пэта. Ожерелье моего отца воодушевило и защитило меня, и я получил много советов. Я думаю, что мы скоро сможем сэкономить на медицинских расходах, в которых нуждается мой дедушка». \\n \"Дорогая мама, я встретил друга-врача и стал свидетелем некоторых... особенных вещей. Я нашел работу получше. Кроме того, деньги были переведены домой. В посылке есть лекарства для моего дедушки. А еще есть новое платье для тебя и твоей сестры. Пожалуйста, скажи ей, что это поздравление с поступлением в колледж. Мы можем воссоединиться там во время каникул\". \\n \"Дорогая мама, война началась! Я думаю, что столица должна быть самым безопасным местом. Я все равно отправили деньги и купили билет, чтобы приехать сюда; если нет, пришлите мне сообщение как можно скорее, и я немедленно уеду. Увидимся в Констоне!»"
   },
   {
     "id": "121521",
@@ -9399,7 +9399,7 @@
     "id": "121571",
     "source_cn": "戴上它们，就算是在贝克兰德的社交场合中，您也会是足够耀眼的一位。",
     "ref_en": "Wearing them, even in social occasions in Backlund, you will be quite dazzling.",
-    "target_ru": "Надев их даже на светские мероприятия в Баклунде, вы будете ослепительны."
+    "target_ru": "Надев их даже на светские мероприятия в Бэклунде, вы будете ослепительны."
   },
   {
     "id": "121572",
@@ -9699,7 +9699,7 @@
     "id": "121621",
     "source_cn": "那是要去贝克兰德的大公司？",
     "ref_en": "That means going to a big company in Backlund?",
-    "target_ru": "Это значит пойти в большую компанию в Баклунде?"
+    "target_ru": "Это значит пойти в большую компанию в Бэклунде?"
   },
   {
     "id": "121622",
@@ -10731,7 +10731,7 @@
     "id": "121794",
     "source_cn": "别墅区，大教堂，贝克兰德銀行，或是享受一顿南大陆餐厅的美食……",
     "ref_en": "The villa district, the cathedral, the Backlund Bank, or enjoying a meal at a South Continent restaurant...",
-    "target_ru": "Район вилл, собор, банк Бэкланд или ужин в ресторане Южного Континента..."
+    "target_ru": "Район вилл, собор, Бэклундский банк или ужин в ресторане Южного Континента..."
   },
   {
     "id": "121795",
@@ -11871,7 +11871,7 @@
     "id": "121984",
     "source_cn": "组队模式参加副本<Highlight>安提哥努斯笔记（困难）</>，击败<Highlight>瑞尔比伯</>后，可以参与公共掉落的分配与拍卖。有概率获得下列外观。",
     "ref_en": "Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</> in party mode. After defeating <Highlight>Riel Bieber</>, you can participate in the distribution and auction of public drops. There is a chance to obtain the following appearances.",
-    "target_ru": "Примите участие в подземелье <Highlight>Антигон Notebook (Hard)</> в режиме вечеринки. После победы над <Highlight>Райэль Бибер</> вы сможете участвовать в раздаче и аукционе публичных дропов. Есть шанс получить следующие проявления."
+    "target_ru": "Примите участие в подземелье <Highlight>Записная книжка Антигона (Сложно)</> в командном режиме. После победы над <Highlight>Рэем Бибером</> вы сможете участвовать в раздаче и аукционе публичных дропов. Есть шанс получить следующие проявления."
   },
   {
     "id": "121985",
@@ -12015,7 +12015,7 @@
     "id": "122008",
     "source_cn": "铁十字街试吃活动，品尝仰望绯月派……呕！",
     "ref_en": "Iron Cross Street tasting event, try the 'Looking Up at the Crimson Moon' pie... Ugh!",
-    "target_ru": "Дегустация на улице Айрон-Кросс-стрит, попробуйте пирог «Глядя на Багровую Луну»… Ух!"
+    "target_ru": "Дегустация на улице Железного Креста, попробуйте пирог «Глядя на Багровую Луну»… Ух!"
   },
   {
     "id": "122009",
@@ -12147,7 +12147,7 @@
     "id": "122030",
     "source_cn": "　　我们要去贝克兰德和孩子一起过新年了，过完年就回来，提前祝大家新年快乐！\\n\\n\\n歇业日期\\n1349年12月20日~1350年1月5日",
     "ref_en": "We are going to Backlund to spend the New Year with our children. We will be back after the New Year. Wishing everyone a Happy New Year in advance! \\n \\n \\n Closed Dates \\n December 20, 1349 ~ January 5, 1350",
-    "target_ru": "Едем в Баклунд встречать Новый год с детьми. Мы вернемся после Нового года. Заранее поздравляю всех с Новым годом! \\n\\n\\nДата закрытия\\n20 декабря 1349 г. ~ 5 января 1350 г."
+    "target_ru": "Едем в Бэклунд встречать Новый год с детьми. Мы вернемся после Нового года. Заранее поздравляю всех с Новым годом! \\n\\n\\nДата закрытия\\n20 декабря 1349 г. ~ 5 января 1350 г."
   },
   {
     "id": "122031",
@@ -13521,13 +13521,13 @@
     "id": "122261",
     "source_cn": "铁十字街下街134号1楼",
     "ref_en": "1st Floor, 134 Lower Street, Iron Cross Street",
-    "target_ru": "1-й этаж, Лоуэр-стрит, 134, Айрон-Кросс-стрит"
+    "target_ru": "1-й этаж, Нижняя улица, 134, улица Железного Креста"
   },
   {
     "id": "122262",
     "source_cn": "铁十字街西南角火堆取暖氛围",
     "ref_en": "Iron Cross Street Southwest Corner Fireplace Warming Atmosphere",
-    "target_ru": "Камин в юго-западном углу улицы Айрон-Кросс, согревающая атмосферу"
+    "target_ru": "Камин в юго-западном углу улицы Железного Креста, согревающая атмосфера"
   },
   {
     "id": "122263",
@@ -13905,7 +13905,7 @@
     "id": "122327",
     "source_cn": "哎呀失礼了，你们要调查什么？铁十字街上的事我都知道！",
     "ref_en": "Oh, excuse me, what are you investigating? I know everything that happens on Iron Cross Street!",
-    "target_ru": "Ой, извини, что ты расследуешь? Я знаю все, что происходит на улице Айрон-Кросс!"
+    "target_ru": "Ой, извини, что ты расследуешь? Я знаю все, что происходит на улице Железного Креста!"
   },
   {
     "id": "122328",
@@ -14403,7 +14403,7 @@
     "id": "122410",
     "source_cn": "霍纳奇斯花海-风暴竞逐-载具",
     "ref_en": "Hornacis Flower Sea - Storm Chase - Vehicle",
-    "target_ru": "Hornacis Flower Sea - Погоня за штормом - Транспортное средство"
+    "target_ru": "Цветочное море Хорнакис - Погоня за штормом - Транспортное средство"
   },
   {
     "id": "122411",
@@ -15423,7 +15423,7 @@
     "id": "122582",
     "source_cn": "哼，没有人敢在斯维因的酒吧闹事，“代罚者”可不是好惹的。",
     "ref_en": "Hmph, no one dares to cause trouble in Swain's bar; the \"Mandated Punishers\" are not to be trifled with.",
-    "target_ru": "Хм, никто не смеет создавать проблемы в баре Суэйна; С «Назначенными Карателями» нельзя шутить."
+    "target_ru": "Хм, никто не смеет создавать проблемы в баре Свейна; С «Назначенными Карателями» нельзя шутить."
   },
   {
     "id": "122583",
@@ -15459,7 +15459,7 @@
     "id": "122588",
     "source_cn": "在铁十字街指定位置进行拍照",
     "ref_en": "Take a photo at the designated location on Iron Cross Street",
-    "target_ru": "Сфотографируйтесь в указанном месте на улице Айрон-Кросс."
+    "target_ru": "Сфотографируйтесь в указанном месте на улице Железного Креста."
   },
   {
     "id": "122589",
@@ -17739,7 +17739,7 @@
     "id": "122971",
     "source_cn": "两周八金镑，还包吃住，这些钱够去趟贝克兰德了。",
     "ref_en": "Eight pounds for two weeks, including room and board. This money is enough to go to Backlund.",
-    "target_ru": "Восемь фунтов за две недели, включая проживание и питание. Этих денег хватит, чтобы поехать в Бэкланд."
+    "target_ru": "Восемь фунтов за две недели, включая проживание и питание. Этих денег хватит, чтобы поехать в Бэклунд."
   },
   {
     "id": "122972",
@@ -17751,7 +17751,7 @@
     "id": "122973",
     "source_cn": "亲爱的，不要到处炫耀，这里可是贝克兰德。",
     "ref_en": "My dear, don't show off everywhere, this is Backlund.",
-    "target_ru": "Дорогой мой, не выпендривайся везде, это Бэкланд."
+    "target_ru": "Дорогой мой, не выпендривайся везде, это Бэклунд."
   },
   {
     "id": "122974",
@@ -20187,7 +20187,7 @@
     "id": "123381",
     "source_cn": "我女儿赛琳娜，一位美丽的淑女，我的小甜心，最近闹着要去贝克兰德旅行，一点也不顾我这个老父亲的心情。",
     "ref_en": "My daughter Selena, a beautiful lady, my little sweetheart, has recently been making a fuss about traveling to Backlund, not caring about the feelings of this old father at all.",
-    "target_ru": "Моя дочь Селена, прекрасная женщина, моя маленькая возлюбленная, в последнее время шумит по поводу поездки в Бэкланд, совершенно не заботясь о чувствах этого старого отца."
+    "target_ru": "Моя дочь Селена, прекрасная женщина, моя маленькая возлюбленная, в последнее время шумит по поводу поездки в Бэклунд, совершенно не заботясь о чувствах этого старого отца."
   },
   {
     "id": "123382",
@@ -21039,7 +21039,7 @@
     "id": "123524",
     "source_cn": "沉寂的霍纳奇斯冰湖",
     "ref_en": "Silent Horgess Ice Lake",
-    "target_ru": "Ледяное озеро Тихий Хоргес"
+    "target_ru": "Ледяное озеро Тихий Хорнакис"
   },
   {
     "id": "123525",
@@ -21135,7 +21135,7 @@
     "id": "123540",
     "source_cn": "组队模式参加副本<Highlight>安提哥努斯笔记（普通）</>，击败<Highlight>瑞尔比伯</>后，可以参与公共掉落的分配与拍卖。有概率获得可交易的装备。",
     "ref_en": "Participate in the dungeon <Highlight>Antigonus Notebook (Normal)</> in team mode and defeat <Highlight>Riel Bieber</> to participate in the distribution and auction of public drops. There is a chance to obtain tradable equipment.",
-    "target_ru": "Участвуйте в подземелье <Highlight>Антигон Notebook (Normal)</> в командном режиме и победите <Highlight>Райэль Бибер</>, чтобы принять участие в раздаче и аукционе публичных дропов. Есть шанс получить торговое снаряжение."
+    "target_ru": "Участвуйте в подземелье <Highlight>Записная книжка Антигона (Обычная)</> в командном режиме и победите <Highlight>Рэя Бибера</>, чтобы принять участие в раздаче и аукционе публичных дропов. Есть шанс получить торговое снаряжение."
   },
   {
     "id": "123541",
@@ -22113,7 +22113,7 @@
     "id": "123703",
     "source_cn": "原廷根市值夜者小队队员，是阿霍瓦郡最有名的通灵者，因自行总结出扮演法导致晋升极快而被圣堂注意，后调往贝克兰德。她与邓恩队长的关系似乎非同一般。",
     "ref_en": "A former member of the Tingen Nighthawks squad and the most famous Spirit Medium in Awwa County. Because she summarized the Acting Method herself, her advancement was extremely fast, which drew the attention of the Holy Cathedral. She was later transferred to Backlund. Her relationship with Captain Dunn seems to be quite unusual.",
-    "target_ru": "Бывший член отряда Тинген Найтхокс и самый известный духовный медиум в округе Авва. Поскольку она сама обобщила актерский метод, ее продвижение было чрезвычайно быстрым, что привлекло внимание Святого Собора. Позже ее перевели в Бэкланд. Ее отношения с капитаном Данном кажутся весьма необычными."
+    "target_ru": "Бывший член отряда Тинген Найтхокс и самый известный духовный медиум в округе Авва. Поскольку она сама обобщила актерский метод, ее продвижение было чрезвычайно быстрым, что привлекло внимание Святого Собора. Позже ее перевели в Бэклунд. Ее отношения с капитаном Данном кажутся весьма необычными."
   },
   {
     "id": "123704",
@@ -23367,7 +23367,7 @@
     "id": "123914",
     "source_cn": "这儿有贝克兰德最流行的款式！",
     "ref_en": "We have the most popular styles from Backlund here!",
-    "target_ru": "Здесь собраны самые популярные стили Бэкланд!"
+    "target_ru": "Здесь собраны самые популярные стили Бэклунда!"
   },
   {
     "id": "123915",
@@ -23451,7 +23451,7 @@
     "id": "123928",
     "source_cn": "鲁恩慈善助学基金会，听说是从贝克兰德来的，他们可以资助孩子继续上学。",
     "ref_en": "The Loen Charity Foundation, I heard it came from Backlund; they can sponsor children to continue their schooling.",
-    "target_ru": "Благотворительный фонд Лоен, я слышал, он появился из Баклунда; они могут спонсировать детям продолжение обучения."
+    "target_ru": "Благотворительный фонд Лоен, я слышал, он появился из Бэклунда; они могут спонсировать детям продолжение обучения."
   },
   {
     "id": "123929",
@@ -23541,7 +23541,7 @@
     "id": "123943",
     "source_cn": "【塔罗学派氛围】贝克兰德",
     "ref_en": "[Tarot Club Atmosphere] Backlund",
-    "target_ru": "[Клуб Таро Atmosphere] Бэкланд"
+    "target_ru": "[Атмосфера клуба Таро] Бэклунд"
   },
   {
     "id": "123944",
@@ -24351,7 +24351,7 @@
     "id": "124078",
     "source_cn": "“尊敬的阿兹克先生……自从进入九月，贝克兰德的气温一天比一天低……”",
     "ref_en": "\"Respected Mr. Azik…… Since entering September, the temperature in Backlund has been dropping day by day……\"",
-    "target_ru": "«Уважаемый господин Азик… С наступлением сентября температура в Баклунде падает с каждым днем……»"
+    "target_ru": "«Уважаемый господин Азик… С наступлением сентября температура в Бэклунде падает с каждым днем……»"
   },
   {
     "id": "124079",
@@ -24795,7 +24795,7 @@
     "id": "124153",
     "source_cn": "瑞尔比伯死亡",
     "ref_en": "Riel Bieber Death",
-    "target_ru": "Райэль Бибер Смерть"
+    "target_ru": "Рэй Бибер Смерть"
   },
   {
     "id": "124154",
@@ -25749,7 +25749,7 @@
     "id": "124312",
     "source_cn": "通关困难难度瑞尔比伯副本",
     "ref_en": "Clear the Hard · Riel Bieber dungeon",
-    "target_ru": "Пройти сложное подземелье · Райэль Бибер"
+    "target_ru": "Пройти сложное подземелье · Рэй Бибер"
   },
   {
     "id": "124313",
@@ -26145,7 +26145,7 @@
     "id": "124378",
     "source_cn": "将<HighLight>1279个丝线</>送往<HighLight>贝克兰德</>二(负重:1230)",
     "ref_en": "Deliver <HighLight>1279 threads</> to <HighLight>Backlund</> II (Weight: 1230)",
-    "target_ru": "Доставить <HighLight>1279 ниток </> в <HighLight>Бэкланд</> II (Вес: 1230 г.)"
+    "target_ru": "Доставить <HighLight>1279 ниток </> в <HighLight>Бэклунд</> II (Вес: 1230 г.)"
   },
   {
     "id": "124379",
@@ -26337,7 +26337,7 @@
     "id": "124410",
     "source_cn": "灵摆在金秋湖和霍纳奇斯雪山上都有强烈反应……",
     "ref_en": "The pendulum reacts strongly to both Golden Autumn Lake and Hornacis Snowy Mountain...",
-    "target_ru": "Маятник сильно реагирует и на озеро Золотая осень, и на снежную гору Горнацис..."
+    "target_ru": "Маятник сильно реагирует и на озеро Золотая осень, и на снежную гору Хорнакис..."
   },
   {
     "id": "124411",
@@ -27369,7 +27369,7 @@
     "id": "124584",
     "source_cn": "【自走棋】-梅高欧丝-第二脉冲",
     "ref_en": "[Auto Chess] - Megose - Second Pulse",
-    "target_ru": "[Автошахматы] — Мегос — Второй импульс"
+    "target_ru": "[Автошахматы] — Мегосе — Второй импульс"
   },
   {
     "id": "124585",
@@ -28455,7 +28455,7 @@
     "id": "124765",
     "source_cn": "新鲜的肉鱼，外皮煎得金黄酥脆，内里鲜嫩多汁，咬一口仿佛能尝到铁十字街海风的咸香，绝对是您补充体力的不二之选！",
     "ref_en": "Fresh meat and fish, with the skin fried golden and crispy, and the inside tender and juicy, one bite and you can almost taste the salty fragrance of the Iron Cross Street sea breeze, it is definitely your best choice to replenish your energy!",
-    "target_ru": "Свежее мясо и рыба с поджаренной золотистой и хрустящей кожей, нежной и сочной внутри, один укус, и вы почти можете ощутить соленый аромат морского бриза с Айрон-Кросс-стрит, это определенно ваш лучший выбор для восполнения энергии!"
+    "target_ru": "Свежее мясо и рыба с поджаренной золотистой и хрустящей кожей, нежной и сочной внутри, один укус, и вы почти можете ощутить соленый аромат морского бриза с улицы Железного Креста, это определенно ваш лучший выбор для восполнения энергии!"
   },
   {
     "id": "124766",
@@ -28575,7 +28575,7 @@
     "id": "124785",
     "source_cn": "玩家需要在瑞尔比伯阅读完成前，尽快<Highlight>击破护盾</>。",
     "ref_en": "Players need to <Highlight>break the shield</> as soon as possible before Riel Bieber finishes reading.",
-    "target_ru": "Игрокам необходимо <Highlight> сломать щит</> как можно скорее, прежде чем Райэль Бибер закончит читать."
+    "target_ru": "Игрокам необходимо <Highlight> сломать щит</> как можно скорее, прежде чем Рэй Бибер закончит читать."
   },
   {
     "id": "124786",
@@ -29625,7 +29625,7 @@
     "id": "124963",
     "source_cn": "前往霍纳奇斯花海进行1次拍照",
     "ref_en": "Go to the Hornacis Sea of Flowers and take 1 photo",
-    "target_ru": "Отправьтесь к Морю цветов Хорнациса и сделайте 1 фотографию."
+    "target_ru": "Отправьтесь к Морю цветов Хорнакис и сделайте 1 фотографию."
   },
   {
     "id": "124964",

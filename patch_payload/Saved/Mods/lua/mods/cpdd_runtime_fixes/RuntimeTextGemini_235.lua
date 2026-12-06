@@ -175,7 +175,7 @@ return {
     ["Hello, this pocket watch..."] = "Привет, эти карманные часы...",
     ["In the prologue main story, awaken Undying Power and defeat the Moon Corruption."] = "В основной истории пролога пробудите Бессмертную Силу и победите Лунную Порчу.",
     ["Divination with Crystal Ball"] = "Гадание с хрустальным шаром",
-    ["In the original main story, move into the new home on Daffodil Street."] = "В оригинальной основной истории переезжайте в новый дом на улице Даффодил.",
+    ["In the original main story, move into the new home on Daffodil Street."] = "В оригинальной основной истории переезжайте в новый дом на улице Нарциссов.",
     ["Don't worry, he will be found soon."] = "Не волнуйтесь, его скоро найдут.",
     ["Slowed and Vulnerability effect"] = "Эффект замедления и уязвимости",
     ["We are trying to establish order in a chaotic world, like walking on a steel cable in the air. Is what humanity is doing now a necessary change, or meaningless self-restraint?"] = "Мы пытаемся навести порядок в хаотичном мире, словно ходим по стальному тросу в воздухе. Является ли то, что сейчас делает человечество, необходимым изменением или бессмысленным самоограничением?",

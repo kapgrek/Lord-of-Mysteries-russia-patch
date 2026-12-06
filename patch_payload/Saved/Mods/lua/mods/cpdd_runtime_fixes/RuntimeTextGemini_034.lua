@@ -248,7 +248,7 @@ return {
     ["No Sunlight-1"] = "Нет солнечного света-1",
     ["Defeat the wanted criminal"] = "Победить разыскиваемого преступника",
     ["I am innocent! Let me out!"] = "Я невиновен! Выпустите меня!",
-    ["I know this Punisher. He followed Swain for many years and has cleared out water ghosts and captured escaped evil Beyonders... but now..."] = "Я знаю этого Карателя. Он следовал за Суэйном много лет, уничтожал водных призраков и ловил сбежавших злых Потусторонних... но теперь...",
+    ["I know this Punisher. He followed Swain for many years and has cleared out water ghosts and captured escaped evil Beyonders... but now..."] = "Я знаю этого Карателя. Он следовал за Свейном много лет, уничтожал водных призраков и ловил сбежавших злых Потусторонних... но теперь...",
     ["So, what do you all think of this poem?"] = "Итак, что вы все думаете об этом стихотворении?",
     ["Tree of Abundance dungeon opened"] = "Открыто подземелье «Древо изобилия».",
     ["That's right! {{ Mr. | Ms. } }, do you also understand the mystery behind it?"] = "Это верно! {{ Mr. | Ms. } }, ты тоже понимаешь тайну, скрывающуюся за этим?",

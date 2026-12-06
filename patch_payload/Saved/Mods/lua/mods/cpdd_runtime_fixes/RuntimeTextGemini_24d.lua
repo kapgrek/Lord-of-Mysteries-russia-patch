@@ -243,7 +243,7 @@ return {
     ["Promoted to Magician"] = "Повышен до волшебника",
     ["Layer erosion"] = "Эрозия слоя",
     ["I've been working in Tingen for over a decade..."] = "Я работаю в Тингене более десяти лет...",
-    ["I remember Benson said the new home is at... 2 Daffodil Street."] = "Я помню, Бенсон сказал, что новый дом находится по адресу... улица Даффодил, 2.",
+    ["I remember Benson said the new home is at... 2 Daffodil Street."] = "Я помню, Бенсон сказал, что новый дом находится по адресу... улица Нарциссов, 2.",
     ["Mysterious Animal Feed: Citrus Flavor"] = "Загадочный корм для животных: цитрусовый вкус",
     ["But if I can't earn money, Jem will die. {{ Mr. | Ms. }}, he will die, what should I do..."] = "Но если я не смогу зарабатывать деньги, Джем умрет. {{ Mr. | Ms. }}, он умрет, что мне делать...",
     ["If the angels are not killed simultaneously, they will continuously retrace and resurrect"] = "Если ангелов не убить одновременно, они будут постоянно возвращаться и воскрешать.",

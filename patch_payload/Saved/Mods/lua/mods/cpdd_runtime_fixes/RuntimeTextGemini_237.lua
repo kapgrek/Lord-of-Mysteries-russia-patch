@@ -211,7 +211,7 @@ return {
     ["默认-1，代表在“放置位置”描述的所有位置点各创建1个对象。填正整数则取min生效。"] = "По умолчанию установлено значение -1, что создает 1 объект в каждой позиции, описанной в разделе «Позиции размещения». Если введено положительное целое число, вступает в силу минимальное значение.",
     ["Help me!"] = "Помоги мне!",
     ["Star Spirit Peace"] = "Звездный Дух Мира",
-    ["Right, that notebook mentioned the Kingdom of Night in the Hornacis Mountains! The palace in the dream just now was on those peaks!"] = "Да, в этой записной книжке упоминалось Царство Ночи в горах Хорнацис! Дворец во сне только что находился на этих вершинах!",
+    ["Right, that notebook mentioned the Kingdom of Night in the Hornacis Mountains! The palace in the dream just now was on those peaks!"] = "Да, в этой записной книжке упоминалось Царство Ночи в горах Хорнакис! Дворец во сне только что находился на этих вершинах!",
     ["Cannot build while in combat mode."] = "Невозможно построить в боевом режиме.",
     ["Talent 1142: Crit! Crit! Crit! (Grade 2) +10% Crit, +25% Crit Damage"] = "Талант 1142: Крит! Крит! Крит! (Уровень 2) +10% критического урона, +25% критического урона.",
     ["Plant"] = "Растение",

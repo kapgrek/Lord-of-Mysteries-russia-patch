@@ -214,7 +214,7 @@ return {
     ["Demented One_2"] = "Сумасшедший_2",
     ["Patient 2"] = "Пациент 2",
     ["Previous Rank"] = "Предыдущий ранг",
-    ["Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</>, after completing the stage <Highlight>Riel Bieber</>, there is a chance to obtain the following items."] = "Участвуйте в подземелье <Highlight>Антигон Notebook (Hard)</>, после прохождения этапа <Highlight>Райэль Бибер</> есть шанс получить следующие предметы.",
+    ["Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</>, after completing the stage <Highlight>Riel Bieber</>, there is a chance to obtain the following items."] = "Участвуйте в подземелье <Highlight>Тетрадь Антигона (сложный)</>, после прохождения этапа <Highlight>Рэй Бибер</> есть шанс получить следующие предметы.",
     ["This scene is already over, why are you still immersed in it? Wake up, it's time to clock out."] = "Эта сцена уже закончилась, почему ты все еще в ней погружен? Просыпайтесь, пора выходить.",
     ["Back-pay salary email ID"] = "Идентификатор электронной почты для выплаты зарплаты",
     ["Merini"] = "Мерини",

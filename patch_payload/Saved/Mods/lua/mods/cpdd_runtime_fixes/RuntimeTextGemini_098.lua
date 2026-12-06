@@ -301,7 +301,7 @@ return {
     ["<P_Heart>（脸色发绿）</>我不想吃了。"] = "<P_Heart>（Лицо позеленело）</>Я больше не хочу есть.",
     ["……算我多说。"] = "...Забудьте, что я сказал.",
     ["QTE+表演"] = "QTE + представление",
-    ["Rebecca? You are in Backlund too?"] = "Ребекка? Ты тоже в Бэкланде?",
+    ["Rebecca? You are in Backlund too?"] = "Ребекка? Ты тоже в Бэклунде?",
     ["After use, gain the fancy idle animation: <Highlight>Ascending the Throne</>"] = "После использования вы получите особую анимацию ожидания: <Highlight>Восхождение на трон</>",
     ["So I strive to play every role well, even if... even if the Spectator has watched twenty plays, they still wouldn't recognize me..."] = "Поэтому я стараюсь хорошо играть каждую роль, пусть даже... пусть даже Зритель посмотрит двадцать спектаклей, он всё равно меня не узнает...",
     ["Upon opening, you will randomly receive 1 piece of <Highlight>item level 69</> <Highlight>Competition-oriented</> orange Equipment. There is a low probability of additionally obtaining 1 piece of unbound <Highlight>item level 69</> <Highlight>Competition-oriented</> Equipment."] = "После открытия случайным образом выдаётся 1 оранжевая экипировка <Highlight>69 ур. предмета</> с <Highlight>соревновательным уклоном</>; с низким шансом дополнительно выдаётся 1 непривязанная экипировка <Highlight>69 ур. предмета</> с <Highlight>соревновательным уклоном</>.",

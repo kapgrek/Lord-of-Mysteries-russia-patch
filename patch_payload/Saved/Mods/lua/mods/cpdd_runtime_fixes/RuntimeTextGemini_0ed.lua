@@ -235,7 +235,7 @@ return {
     ["National Collection"] = "Национальная коллекция",
     ["Mercury Snake"] = "Змей Ртути",
     ["Destination"] = "Место назначения",
-    ["<DecH> Craft: </> Emerald Brocade · Pearl Ornament · Elegant Indoor Skirt \n \"We have a gem bright enough to illuminate all of Backlund; her wisdom, her beauty, her character, and her etiquette are all impeccable.\""] = "<DecH> Мастерство: </> Нефритовая парча, жемчужное украшение, элегантная домашняя юбка \n «У нас есть драгоценный камень, который может осветить весь Баклунд. Ее мудрость, ее красота, ее характер и ее этикет безупречны».",
+    ["<DecH> Craft: </> Emerald Brocade · Pearl Ornament · Elegant Indoor Skirt \n \"We have a gem bright enough to illuminate all of Backlund; her wisdom, her beauty, her character, and her etiquette are all impeccable.\""] = "<DecH> Мастерство: </> Нефритовая парча, жемчужное украшение, элегантная домашняя юбка \n «У нас есть драгоценный камень, который может осветить весь Бэклунд. Ее мудрость, ее красота, ее характер и ее этикет безупречны».",
     ["Sigh, it's a rumor that's been popular in the university district recently."] = "Эх, это слух, который в последнее время стал популярен в университетском районе.",
     ["Witch Labyrinth Slow"] = "Ведьмин Лабиринт Медленный",
     ["Main Story 1-3: Blackthorn Security Company - Accepting the Mission"] = "Основная история 1-3: Охранная компания Чёрный Чертополох – принятие миссии",

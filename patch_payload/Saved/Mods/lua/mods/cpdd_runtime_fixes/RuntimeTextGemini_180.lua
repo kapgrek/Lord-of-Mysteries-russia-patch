@@ -246,7 +246,7 @@ return {
     ["The Mother is watching you, the Mother is watching you!"] = "Мать наблюдает за тобой, Мать наблюдает за тобой!",
     ["Necessary material to upgrade a Grade 2 Sealed Artifact to a Grade 1 Sealed Artifact."] = "Necessary material to upgrade a Grade 2 Запечатанный артефакт to a Grade 1 Запечатанный артефакт.",
     ["Total Achievement Level"] = "Общий уровень достижений",
-    ["<P_Heart> (Iron Cross Street is really lively, let's go visit other places.) </>"] = "<P_Heart> (Улица Айрон-Кросс действительно оживленная, давайте сходим в другие места.) </>",
+    ["<P_Heart> (Iron Cross Street is really lively, let's go visit other places.) </>"] = "<P_Heart> (Улица Железного Креста действительно оживленная, давайте сходим в другие места.) </>",
     ["Castle Empire"] = "Замок Империи",
     ["Hidden Space - Spider monster vision decal"] = "Скрытое пространство - наклейка с изображением паука-монстра",
     ["Wait for time. Player plays speech text visible only to self. Delayed execution. Player plays speech text visible only to self. Delayed execution. Player plays speech text visible only to self. Delayed execution. Player plays speech text visible only to self."] = "Подождите время. Плеер воспроизводит речевой текст, видимый только ему. Отложенное исполнение. Плеер воспроизводит речевой текст, видимый только ему. Отложенное исполнение. Плеер воспроизводит речевой текст, видимый только ему. Отложенное исполнение. Плеер воспроизводит речевой текст, видимый только ему.",

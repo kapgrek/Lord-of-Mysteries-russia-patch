@@ -44,7 +44,7 @@ return {
     ["Look, what a wonderful market! Merchants have already set up shop here."] = "Посмотрите, какой чудесный рынок! Торговцы уже открыли здесь свои магазины.",
     ["Lightning Lily - Briefly probe Lily"] = "Молниеносная Лилия – Ненадолго исследуйте Лили.",
     ["Please select a suitable ride-sharing target first."] = "Сначала выберите подходящую цель совместного использования поездок.",
-    ["In short, it's a hero saving the beauty trope. But where would pirates come from in Backlund? And I can't run into any noble ladies. Even if I did, with my physique... I couldn't win."] = "Короче говоря, это герой, спасающий образ красоты. Но откуда в Баклунде могли взяться пираты? И я не могу встретить ни одной благородной дамы. Даже если бы я это сделал, с моим телосложением... я бы не смог победить.",
+    ["In short, it's a hero saving the beauty trope. But where would pirates come from in Backlund? And I can't run into any noble ladies. Even if I did, with my physique... I couldn't win."] = "Короче говоря, это герой, спасающий образ красоты. Но откуда в Бэклунде могли взяться пираты? И я не могу встретить ни одной благородной дамы. Даже если бы я это сделал, с моим телосложением... я бы не смог победить.",
     ["The display limit for gift-receiving records is 1000 entries."] = "Ограничение отображения записей о получении подарков – 1000 записей.",
     ["Jenny?…… Jenny?……"] = "Дженни?…… Дженни?……",
     ["Soul Absorber Attributes"] = "Свойства поглотителя душ",

@@ -237,7 +237,7 @@ return {
     ["Potter"] = "Поттер",
     ["Captain, do you have any buttons?"] = "Капитан, у вас есть какие-нибудь пуговицы?",
     ["Leave 2"] = "Оставить 2",
-    ["Iron Cross Street Southwest Corner Fireplace Warming Atmosphere"] = "Камин в юго-западном углу улицы Айрон-Кросс, согревающая атмосферу",
+    ["Iron Cross Street Southwest Corner Fireplace Warming Atmosphere"] = "Камин в юго-западном углу улицы Железного Креста, согревающая атмосфера",
     ["No time, saving people is more important"] = "Времени нет, спасение людей важнее",
     ["Leonard - Remove Follow Positioning After Approaching"] = "Леонард — удалить отслеживание позиционирования после приближения",
     ["Thunder Seeking"] = "Гром в поисках",

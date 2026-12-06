@@ -256,7 +256,7 @@ return {
     ["Of course, if he agrees."] = "Конечно, если он согласится.",
     ["Magic Circle"] = "Магический круг",
     ["I've figured it out now; you just have to leave those weak-kneed, pale-faced things up there to air out for a while, and don't let them keep getting in the way of public construction projects."] = "Теперь я это понял; вам просто нужно оставить этих слабых, бледнолицых тварей там на некоторое время, чтобы они проветрились, и не позволять им продолжать мешать общественным строительным проектам.",
-    ["A fish pie sells for 1 Pound! Might as well sell it to the people of Backlund!"] = "Рыбный пирог продается за 1 фунт! С тем же успехом можно продать его жителям Баклунда!",
+    ["A fish pie sells for 1 Pound! Might as well sell it to the people of Backlund!"] = "Рыбный пирог продается за 1 фунт! С тем же успехом можно продать его жителям Бэклунда!",
     ["Go for a walk elsewhere"] = "Пойти погулять в другое место",
     ["Firearm reloading"] = "Перезарядка огнестрельного оружия",
     ["Defeat the alienated Selina"] = "Победите отчужденную Селину",

@@ -45,7 +45,7 @@ return {
     ["Dear, what would you like to see? Do you want to tailor a new outfit, or alter an old one?"] = "Дорогой, что бы ты хотел увидеть? Хотите сшить новый наряд или перешить старый?",
     ["<h>Azik</> is lost in thought"] = "<h>Азик</> задумался.",
     ["I'll go find the ingredients and cookware right now."] = "Я прямо сейчас пойду искать ингредиенты и посуду.",
-    ["But Backlund is too far away, oh..."] = "Но Бэкланд слишком далеко, ох...",
+    ["But Backlund is too far away, oh..."] = "Но Бэклунд слишком далеко, ох...",
     ["Shut up, Damon. Stop guessing wildly!"] = "Заткнись, Дэймон. Хватит гадать дико!",
     ["Chase End Location"] = "Конечная локация Чейза",
     ["Heal 6% of maximum Health and 8 Mana, and gain 4% maximum Health Shield"] = "Восстановите 6% от максимального запаса здоровья и 8 маны и получите 4% от максимального запаса здоровья.",

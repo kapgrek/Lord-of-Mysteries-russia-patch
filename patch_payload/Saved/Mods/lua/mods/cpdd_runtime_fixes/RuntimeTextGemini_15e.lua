@@ -193,7 +193,7 @@ return {
     ["That's great, but you're home so late... Working overtime right after starting? Those hateful bosses!"] = "Это здорово, но ты так поздно дома... Работаешь сверхурочно сразу после начала работы? Эти ненавистные боссы!",
     ["Holy Radiance Halberd"] = "Алебарда священного сияния",
     ["Ruochen"] = "Руочен",
-    ["That's right! She is the most unique dancer in the Backlund nightclub; her dance moves are graceful, and her singing voice is moving!"] = "Это верно! Она самая уникальная танцовщица ночного клуба Бэкланд; ее танцевальные движения изящны, а ее певческий голос трогателен!",
+    ["That's right! She is the most unique dancer in the Backlund nightclub; her dance moves are graceful, and her singing voice is moving!"] = "Это верно! Она самая уникальная танцовщица ночного клуба Бэклунда; ее танцевальные движения изящны, а ее певческий голос трогателен!",
     ["[Test] One-click development level 30 standard active"] = "[Тест] Уровень разработки в один клик 30 стандартный активный",
     ["Reach Railway Tycoon - Tier V rating once in Changing Expedition route."] = "Достигните рейтинга «Железнодорожный магнат — V уровень» один раз на маршруте «Смена экспедиции».",
     ["It's still edible as long as it's not dirty..."] = "Оно все еще съедобно, если оно не грязное...",

@@ -208,7 +208,7 @@ return {
     ["Catastrophe"] = "Катастрофа",
     ["Use to obtain <Highlight>Family Responsibility Set</>"] = "Используйте для получения набора <Highlight>Family Responsibility Set</>.",
     ["Critical Strike"] = "Критический удар",
-    ["Go to Iron Cross Street Teleport Point"] = "Отправляйтесь к точке телепорта на улице Айрон-Кросс-стрит.",
+    ["Go to Iron Cross Street Teleport Point"] = "Отправляйтесь к точке телепорта на улице Железного Креста.",
     ["Original Work · Chapter 6"] = "Оригинальная работа · Глава 6",
     ["“Count Night-Kite”"] = "«Граф Ночной Коршун»",
     ["Corner"] = "Угол",

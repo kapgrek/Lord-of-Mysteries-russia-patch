@@ -18,7 +18,7 @@ return {
     ["When it comes to salted fish, no one knows more than Hoffman Paulson, unless you are also a Paulson!"] = "Никто не разбирается в соленой рыбе лучше Хоффмана Полсона — разве что вы сами из рода Полсонов!",
     ["Appearance Reward Item"] = "Предмет награды за облик",
     ["...There's no way to continue questioning."] = "...Продолжать расспросы бессмысленно.",
-    ["Player - Spawn Point - Backlund"] = "Игрок: Точка появления: Бэкланд",
+    ["Player - Spawn Point - Backlund"] = "Игрок: Точка появления: Бэклунд",
     ["You have been locked onto by the Scarlet Hound Soul; lure it into the bear trap and defeat it!"] = "Вас выбрала целью душа Алой гончей: заманите ее в капкан и победите!",
     ["Check on <h>Yodora's</> condition"] = "Проверить, как там <h>Юдора</>",
     ["When the greatsword connects with the earth, the power of decay will be hard to resist."] = "Когда двуручный меч коснется земли, силе увядания будет невозможно противостоять.",

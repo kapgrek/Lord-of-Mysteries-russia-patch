@@ -159,7 +159,7 @@ return {
     ["Imitate again"] = "Подражай снова",
     ["5230033 Plane"] = "5230033 Самолет",
     ["<M_Default>Dear Beyonder: </>\n<M_Default>The validity period of the limited-time appearance </><M_Orange>%s</> has ended, and it has been reclaimed; please take note."] = "<M_Default>Уважаемый Потусторонний!</>\n<M_Default>Срок действия временного облика </><M_Orange>%s</> истёк, предмет был изъят. Пожалуйста, примите к сведению.",
-    ["My students are fine, and everything in Backlund is fine."] = "У моих учеников все в порядке, и в Баклунде все в порядке.",
+    ["My students are fine, and everything in Backlund is fine."] = "У моих учеников все в порядке, и в Бэклунде все в порядке.",
     ["Web of Order - Chaos Greatsword Fixed Loop"] = "Паутина порядка — фиксированный цикл «Большой меч Хаоса»",
     ["Achievement - Production Line"] = "Достижение — Производственная линия",
     ["What is the impact of changing factions?"] = "Каково влияние смены фракций?",

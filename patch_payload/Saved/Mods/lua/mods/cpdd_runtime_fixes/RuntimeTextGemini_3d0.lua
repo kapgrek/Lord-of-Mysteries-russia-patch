@@ -37,7 +37,7 @@ return {
     ["I regret that there is one more person in this world who opposes poetry."] = "Сожалею, что в этом мире есть еще один человек, выступающий против поэзии.",
     ["Intellectual and Gentle"] = "Интеллектуальный и нежный",
     ["\n-----------------------------Start Output-----------------------------\n"] = "\n-----------------------------Начало вывода-----------------------------\n",
-    ["Klein Arrives at Backlund Train Station - Retrace"] = "Клейн прибывает на железнодорожный вокзал Баклунда – обратный путь",
+    ["Klein Arrives at Backlund Train Station - Retrace"] = "Клейн прибывает на железнодорожный вокзал Бэклунда – обратный путь",
     ["Ambush collection"] = "Сбор засады",
     ["Dialogue with NPC, play specific lines, NPC destroys itself (cannot destroy player or public NPCs in the open world)"] = "Диалог с NPC, воспроизведение определенных линий, NPC уничтожает себя (невозможно уничтожить игрока или публичных NPC в открытом мире)",
     ["<Assistant_Title1>【Light and Dark Twins】</>\n<Assistant_Title2>Description: </>Store Direct-Purchase Fashion\n<Assistant_Title2>Usage: </>After purchasing in the store, you will obtain the Light and Dark Twins set. You can click <Assistant_System>Appearance - Dress Up</> to view and use it. \n<Assistant_Title2>Obtain: </>Obtained via <Assistant_System>Store</>"] = "<Assistant_Title1>【Близнецы света и тьмы】</>\n<Assistant_Title2>Описание: </>Наряд для прямой покупки в магазине\n<Assistant_Title2>Использование: </>После покупки в магазине вы получите комплект наряда «Близнецы света и тьмы». Нажмите <Assistant_System>Внешний вид — Смена наряда</>, чтобы просмотреть и примерить.\n<Assistant_Title2>Получение: </>Приобретается в <Assistant_System>магазине</>",

@@ -41,7 +41,7 @@ return {
     ["Eric, why are you here alone? Where did Linda go?"] = "Эрик, почему ты здесь один? Куда пропала Линда?",
     ["Sent"] = "Отправил",
     ["Level 40 6-Player Dungeon Boss Normal"] = "Босс подземелья 40-го уровня для 6 игроков, обычный",
-    ["Appearance: Riel Bieber"] = "Внешность: Райэль Бибер",
+    ["Appearance: Riel Bieber"] = "Внешность: Рэй Бибер",
     ["Set overhead UI position offset."] = "Установите смещение верхнего положения пользовательского интерфейса.",
     ["[Hard Difficulty] has appeared. You can repeatedly challenge the enemies in your nightmares! This time, \"Drill\" has completely lost control and is firing currents at you."] = "Появился [Высокий уровень сложности]. Вы можете неоднократно бросать вызов врагам в своих кошмарах! На этот раз «Дрель» полностью потерял контроль и обстрелял вас токами.",
     ["Can you tell me how I can buy the insider materials?"] = "Можете ли вы сказать мне, как я могу купить инсайдерские материалы?",

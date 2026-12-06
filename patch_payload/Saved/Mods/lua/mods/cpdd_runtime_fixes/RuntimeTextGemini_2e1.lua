@@ -19,7 +19,7 @@ return {
     ["Trevor: For her, this might be the best ending."] = "Тревор: Наверное, это лучший финал для нее.",
     ["Fish Catch 1"] = "Уловка 1",
     ["Liaoyang"] = "Ляоян",
-    ["From the Backlund Grand Theater, running for hundreds of shows, \"The Earl's Return\" is back in Tingen!"] = "Из Большого театра Баклунда с сотнями представлений «Возвращение графа» возвращается в Тинген!",
+    ["From the Backlund Grand Theater, running for hundreds of shows, \"The Earl's Return\" is back in Tingen!"] = "Из Большого театра Бэклунда с сотнями представлений «Возвращение графа» возвращается в Тинген!",
     ["The current level of the Devotion Monument is %s. Do you want to upgrade it to level %s with one click?"] = "Текущий уровень Монумента Преданности — %s. Хотите обновить его до уровня %s одним щелчком мыши?",
     ["Find the direction to move forward based on the sound!"] = "Найдите направление движения вперед по звуку!",
     ["But he is a man."] = "Но он мужчина.",

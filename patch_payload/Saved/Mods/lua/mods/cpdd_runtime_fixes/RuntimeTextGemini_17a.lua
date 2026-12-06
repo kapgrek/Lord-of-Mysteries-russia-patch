@@ -22,7 +22,7 @@ return {
     ["Use to obtain <Highlight> Legacy of the Great Old One Shoes </>"] = "Используйте, чтобы получить <Highlight>Обувь наследия Древних</>",
     ["<Assistant_Title1>【Special Cut: Blazing Sun】</>\n<Assistant_Title2>Description: </>God-favored Hairstyle\n<Assistant_Title2>Usage: </>After use, you will obtain the Special Cut: Blazing Sun. You can click <Assistant_System>Appearance-Change Outfit</> to view and use it.\n<Assistant_Title2>Acquisition: </><Assistant_System>Unlock by accumulating 200 Summons in the Astral Spirit Costume Summon."] = "<Assistant_Title1>【Особая стрижка: Палящее солнце】</>\n<Assistant_Title2>Описание: </>Богоизбранная прическа\n<Assistant_Title2>Использование: </>При использовании дает особую стрижку «Палящее солнце». Нажмите <Assistant_System>Внешний вид — Гардероб</>, чтобы просмотреть и надеть ее.\n<Assistant_Title2>Получение: </><Assistant_System>Разблокируется после 200 призывов в «Призыв — Наряды звездных духов»",
     ["Participate in killing World Calamity"] = "Принять участие в победе над Мировым Бедствием",
-    ["Megose - Spell Agent - Hammer Ground"] = "Мегоза — Магический прокси — Удар о землю",
+    ["Megose - Spell Agent - Hammer Ground"] = "Мегосе — Магический прокси — Удар о землю",
     ["Forbes"] = "Форбс",
     ["The air is filled with the sweet, bloody scent of iron and blood; those who step in become part of the war. Welcome to—the Blood Emperor Faction."] = "Воздух пропитан сладковатым запахом железа и крови; всякий ступивший сюда становится частью войны. Добро пожаловать во фракцию Кровавого Императора.",
     ["Hero - Turtle - Life Fusion summon untargetable"] = "Герой-Черепаха-Призыв слияния жизни нельзя выбрать целью",

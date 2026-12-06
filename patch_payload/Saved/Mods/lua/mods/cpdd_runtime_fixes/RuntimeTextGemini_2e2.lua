@@ -238,7 +238,7 @@ return {
     ["Travel Companion"] = "Путешественник",
     ["See for yourself. Use that retrocognition of yours."] = "Посмотрите сами. Используйте это свое ретропознание.",
     ["Tingen Lake I"] = "Озеро Тинген I",
-    ["We have the most popular styles from Backlund here!"] = "Здесь собраны самые популярные стили Бэкланд!",
+    ["We have the most popular styles from Backlund here!"] = "Здесь собраны самые популярные стили Бэклунда!",
     ["Maximum refinement to 300%"] = "Максимальное уточнение до 300%",
     ["Pull yourself together"] = "Возьми себя в руки",
     ["Day 5 of the first season, unlocked at Acting level 56 or higher and after completing the prerequisite quest \"Blackthorn Security Company\"."] = "Пятый день первого сезона, разблокируется на уровне актерского мастерства 56 или выше и после выполнения предварительного квеста «Охранная компания „Чёрный Терновник“».",

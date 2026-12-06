@@ -227,7 +227,7 @@ return {
     ["基础属性：生命+100、攻击+5%、防御+10"] = "Базовые характеристики: Здоровье +100, Атака +5%, Защита +10",
     ["Is this a teammate relationship with P1 (excluding P1 themselves)?"] = "Является ли союзником P1 (не считая самого P1)?",
     ["观众怎么拉人？"] = "Как Зрителям пригласить игроков?",
-    ["This batch of flowers is produced in Backlund, cultivated by a retired royal gardener; you can't buy them anywhere else!"] = "Эта партия цветов выращена в Бэкланде одним уже вышедшим на пенсию придворным садовником — больше их нигде не купишь!",
+    ["This batch of flowers is produced in Backlund, cultivated by a retired royal gardener; you can't buy them anywhere else!"] = "Эта партия цветов выращена в Бэклунде одним уже вышедшим на пенсию придворным садовником — больше их нигде не купишь!",
     ["今天的天气还不错。"] = "Погода сегодня неплохая.",
     ["……难道您连名字也不愿意透露吗。"] = "...Неужели вы даже имени не желаете назвать?",
     ["你记得艾登·格雷吗？"] = "Ты помнишь Эйдена Грея?",

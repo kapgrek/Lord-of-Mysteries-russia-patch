@@ -21,7 +21,7 @@ return {
     ["Performer +750 points, and displays a light sign."] = "Исполнитель: +750 очков, отображается световая вывеска",
     ["May the Goddess bless Mother with a speedy recovery!"] = "Пусть Богиня дарует маме скорейшее выздоровление!",
     ["Custom Emotes"] = "Пользовательские эмоции",
-    ["That was bought from the most famous fishing tackle shop in Backlund!"] = "Её же специально заказывали в самом знаменитом рыболовном магазине Бэкланда!",
+    ["That was bought from the most famous fishing tackle shop in Backlund!"] = "Её же специально заказывали в самом знаменитом рыболовном магазине Бэклунда!",
     ["Add black pepper to the pot."] = "Добавить в кастрюлю черный перец.",
     ["Haha, a company full of curly-haired baboons... Thank you, Benson. Sleep, sleep, I'll officially start work tomorrow."] = "Ха-ха, целая компания кудрявых павианов... Спасибо, Бенсон. Ложись спать, завтра мне правда на работу выходить.",
     ["...*Hic*... Ugh."] = "...Ик... уф.",

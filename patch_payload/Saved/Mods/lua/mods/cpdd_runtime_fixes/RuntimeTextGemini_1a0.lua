@@ -243,7 +243,7 @@ return {
     ["Section 1: Reading the newspaper"] = "Раздел 1: Чтение газеты",
     ["That's great, I also want to meet these friends!"] = "Это здорово, я тоже хочу познакомиться с этими друзьями!",
     ["Combat Passive"] = "Боевой пассивный",
-    ["Central Plaza to Iron Cross Street"] = "От Центральной площади до Айрон-Кросс-стрит",
+    ["Central Plaza to Iron Cross Street"] = "От Центральной площади до улицы Железного Креста",
     ["When I became a Nighthawk, Dunn was still a child!"] = "Когда я стал Ночным Ястребом, Данн был еще ребенком!",
     ["Detect the height difference between a point and the object's root point."] = "Определите разницу высот между точкой и корневой точкой объекта.",
     ["Metamorphosis"] = "Метаморфоза",

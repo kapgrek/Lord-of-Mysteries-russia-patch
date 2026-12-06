@@ -243,7 +243,7 @@ return {
     ["Share to Trade War."] = "Поделиться в торговой войне",
     ["Go to the Lawis family home"] = "Отправиться в дом Лаувисов",
     ["嘿嘿，你好，我是迪安，叫我大迪也行。"] = "Хе-хе, здравствуйте, я Дин, можете звать меня Большой Дин.",
-    ["I am a special appraiser for the Backlund firm. I presume many of the ladies and gentlemen present here know me. This vase does not originate from the Fourth Epoch, but is something from the beginning of this century."] = "Я приглашённый оценщик торгового дома Бэкланда, и многие из присутствующих господ и дам наверняка меня знают. Эта ваза не из Четвёртой эпохи, а из начала нынешнего века.",
+    ["I am a special appraiser for the Backlund firm. I presume many of the ladies and gentlemen present here know me. This vase does not originate from the Fourth Epoch, but is something from the beginning of this century."] = "Я приглашённый оценщик торгового дома Бэклунда, и многие из присутствующих господ и дам наверняка меня знают. Эта ваза не из Четвёртой эпохи, а из начала нынешнего века.",
     ["打开后随机获得1件<Highlight>非绑</>的<Highlight>69装等竞技倾向</>橙色装备。"] = "После открытия случайным образом выдаётся 1 <Highlight>непривязанная</> оранжевая экипировка <Highlight>69 ур. предмета с соревновательным уклоном</>.",
     ["月光缎带"] = "Лунная лента",
     ["累计500个非凡者组队通关丰饶之树·困难"] = "Пройдите Древо Изобилия · Сложно с отрядом, в сумме 500 Потусторонних",

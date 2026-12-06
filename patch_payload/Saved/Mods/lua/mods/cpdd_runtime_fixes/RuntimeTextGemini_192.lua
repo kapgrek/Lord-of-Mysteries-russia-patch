@@ -253,7 +253,7 @@ return {
     ["通过丰饶之树副本战斗解锁。"] = "Разблокируется боем в подземелье «Древо изобилия».",
     ["嘘……不要被发现了，我不想被加进锅里！"] = "Тихо… не дайте себя обнаружить, я не хочу оказаться в котле!",
     ["<P_Heart> (Voice trembling)</> Is this slide really sturdy? Why does it look a bit unstable to me..."] = "<P_Heart>(Голос дрожит)</>Эта горка точно прочная? Что-то мне кажется, она не слишком надёжная…",
-    ["Just sell umbrellas! Backlund is rainy, and selling umbrellas on rainy days is completely enough."] = "Тогда пусть продаёт зонты! В Бэкланде часто идут дожди, так что продавать зонты в дождливые дни — этого вполне достаточно.",
+    ["Just sell umbrellas! Backlund is rainy, and selling umbrellas on rainy days is completely enough."] = "Тогда пусть продаёт зонты! В Бэклунде часто идут дожди, так что продавать зонты в дождливые дни — этого вполне достаточно.",
     ["\"Fate never knocks on the door easily, but once it arrives...\" No, no, that's too cheesy. Let's try another one."] = "«Судьба никогда не стучится легко, но если уж пришла...» Нет-нет, это слишком приторно, давай другую.",
     ["<P_Heart>（颓然）</>简单地说，我在殡仪馆买了一场假死服务，结果彻底搞砸了。"] = "<P_Heart>（Удручённо）</>Если коротко, я купил в похоронном бюро услугу мнимой смерти, и всё полностью провалилось.",
     ["Unlocked when Leonard's Favorability reaches level 4"] = "Открывается при достижении 4 уровня симпатии Леонарда",

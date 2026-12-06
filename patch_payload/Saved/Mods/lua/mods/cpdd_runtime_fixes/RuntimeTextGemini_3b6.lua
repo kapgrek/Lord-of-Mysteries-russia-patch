@@ -36,7 +36,7 @@ return {
     ["How romantic"] = "Как романтично",
     ["Assist Dunn"] = "Помочь Данну",
     ["Resonance Value Decay"] = "Затухание резонансного значения",
-    ["If I wore these clothes to the club party in Backlund, I would lose all my face! Not to mention attending the 'Backlund Social Season' with the president!"] = "Если бы я надел эту одежду на клубную вечеринку в Баклунде, я бы потерял все свое лицо! Не говоря уже о посещении «Социального сезона в Баклунде» вместе с президентом!",
+    ["If I wore these clothes to the club party in Backlund, I would lose all my face! Not to mention attending the 'Backlund Social Season' with the president!"] = "Если бы я надел эту одежду на клубную вечеринку в Бэклунде, я бы потерял все свое лицо! Не говоря уже о посещении «Социального сезона в Бэклунде» вместе с президентом!",
     ["What a pity, this restaurant was actually quite good..."] = "Как жаль, этот ресторан на самом деле был довольно хорош...",
     ["You're still bringing paper dolls to team fights"] = "Вы все еще приносите бумажные куклы в командные бои",
     ["Club - Club Activity Allowance"] = "Клуб - Пособие по клубной деятельности",

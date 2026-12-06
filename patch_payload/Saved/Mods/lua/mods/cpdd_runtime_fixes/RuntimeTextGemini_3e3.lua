@@ -291,7 +291,7 @@ return {
     ["<Assistant_Title1>【召唤物专防】</>\n受到召唤物攻击时，抵消其专攻。(最多将攻击方专攻降为0)\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[攻击]|1519}"] = "<Assistant_Title1>【Спецзащита от призывов】</>\nПри получении урона от призванного существа компенсирует его Специализацию. (Снижает Специализацию атакующего минимум до 0)\n<Assistant_Title3>Рекомендуемый поиск: </>{SendAnswer:[Атака]|1519}",
     ["The highest quality currently available is <Quality_5>Beyonder</>"] = "Максимальное качество, которое может выпасть в данный момент: <Quality_5>Необычное</>",
     ["兽群的首领展现狂野力量,这是一场本能与智慧的较量。"] = "Вожак стаи являет дикую мощь, это состязание инстинкта и разума.",
-    ["Backlund 10 - Ticket Purchase Notice - Memory Retrace"] = "Бэкланд 10 - Правила покупки билетов - Воспоминание",
+    ["Backlund 10 - Ticket Purchase Notice - Memory Retrace"] = "Бэклунд 10 - Правила покупки билетов - Воспоминание",
     ["Open all Brass Books, clear all Normal dungeons, and use no more than 1 team resurrection per run."] = "Откройте все Медные книги, пройдите все обычные подземелья, используя не более 1 воскрешения отряда за забег.",
     ["Unlockable after 21:20 on September 24"] = "Разблокируется после 21:20 24 сентября",
     ["Do not confirm for 4 Beyonder Affixes or lower"] = "Не запрашивать подтверждение для 4 аффиксов Потустороннего и меньше",

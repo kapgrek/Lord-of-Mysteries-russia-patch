@@ -17,7 +17,7 @@ return {
     ["This is a theater; what is the relationship between this woman and the theater... Is she the mother of drama? Or an ordinary but great theatergoer."] = "Это театр, и отношение этой женщины к театру такое... она мать театра? Или обычный, но большой театрал.",
     ["A Gospel Stele already exists nearby."] = "Рядом уже стоит Евангельский обелиск",
     ["Little Baboon"] = "Маленький Бабуин",
-    ["Participate in the dungeon <Highlight>Antigonus Notebook (Normal)</> in team mode and defeat <Highlight>Riel Bieber</> to participate in the distribution and auction of public drops. There is a chance to obtain the following appearances."] = "Участвуйте в подземелье <Highlight>Антигон Notebook (Normal)</> в командном режиме и победите <Highlight>Райэль Бибер</>, чтобы принять участие в раздаче и аукционе публичных дропов. Есть шанс получить следующие проявления.",
+    ["Participate in the dungeon <Highlight>Antigonus Notebook (Normal)</> in team mode and defeat <Highlight>Riel Bieber</> to participate in the distribution and auction of public drops. There is a chance to obtain the following appearances."] = "Участвуйте в подземелье <Highlight>Антигон Notebook (Normal)</> в командном режиме и победите <Highlight>Рэя Бибера</>, чтобы принять участие в раздаче и аукционе публичных дропов. Есть шанс получить следующие проявления.",
     ["6080 Pounds."] = "6080 фунтов.",
     ["A key obtained in exchange for a 300-pound deposit, which can open the door to the Frankie Apartment."] = "Ключ, полученный в обмен на залог в 300 привязанных суле, который сможет открыть дверь в квартиру Фрэнки.",
     ["Continue persuading"] = "Продолжайте убеждать",

@@ -20,7 +20,7 @@ return {
     ["Mute and Blacklist"] = "Блокировка чата и черный список",
     ["Add seven more."] = "И прибавить еще семь.",
     ["Consignment Settings"] = "Настройки консигнации",
-    ["Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</>. After defeating <Highlight>Riel Bieber</>, there is a chance to obtain the following items."] = "Участвуйте в прохождении подземелья <Highlight>«Записная книжка семьи Антигон (сложн.)»</> и одолейте <Highlight>Райэла Бибера</>, чтобы получить шанс на следующие предметы.",
+    ["Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</>. After defeating <Highlight>Riel Bieber</>, there is a chance to obtain the following items."] = "Участвуйте в прохождении подземелья <Highlight>«Записная книжка семьи Антигон (сложн.)»</> и одолейте <Highlight>Рэя Бибера</>, чтобы получить шанс на следующие предметы.",
     ["Block increased by *d points."] = "Блок увеличен на *d очков.",
     ["Although... we already fell before the dawn of peace arrived."] = "Хотя... мы пали еще до рассвета мира.",
     ["But even now, when she sits at her stall, she stares at the necklace her husband left her from time to time."] = "Но теперь, даже когда она сидит в ларьке, она все равно время от времени смотрит на ожерелье, оставленное ей мужем.",

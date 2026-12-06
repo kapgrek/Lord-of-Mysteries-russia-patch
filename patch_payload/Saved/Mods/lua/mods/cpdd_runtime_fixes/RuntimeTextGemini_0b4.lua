@@ -167,7 +167,7 @@ return {
     ["Unlimited"] = "Безлимитный",
     ["Xincheng"] = "Синьчэн",
     ["I haven't closed my eyes for almost a week, there's a constant buzzing in my ears, and walking feels like stepping on cotton!"] = "Глаза не закрываю уже почти неделю, в ушах постоянно шумит, а при ходьбе такое ощущение, будто наступаешь на вату!",
-    ["Hornacis Mountains - Storm Chase - Vehicle"] = "Горы Хорнацис - Погоня за штормом - Транспортное средство",
+    ["Hornacis Mountains - Storm Chase - Vehicle"] = "Горы Хорнакис - Погоня за штормом - Транспортное средство",
     ["I heard there is a library on her ship, and the books inside turn pages by themselves!"] = "Я слышал, что на ее корабле есть библиотека, и книги внутри сами по себе переворачивают страницы!",
     ["Ladies and gentlemen, have you found Roselle's diary?"] = "Дамы и господа, вы нашли дневник Розеля?",
     ["School Guard"] = "Школьная охрана",

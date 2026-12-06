@@ -245,7 +245,7 @@ return {
     ["Cafeteria... cafeteria..."] = "Кафетерий... кафетерий...",
     ["Wrist Turn"] = "Поворот запястья",
     ["Recommended"] = "Рекомендуется",
-    ["Return to Iron Cross Street"] = "Вернитесь на улицу Айрон-Кросс.",
+    ["Return to Iron Cross Street"] = "Вернитесь на улицу Железного Креста.",
     ["Successfully canceled team member follow."] = "Отслеживание участника команды успешно отменено.",
     ["Insufficient currency; cannot upgrade."] = "Недостаточно валюты; не могу обновиться.",
     ["Medium Shot 02"] = "Средний план 02",

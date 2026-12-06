@@ -175,7 +175,7 @@ return {
     ["What a dump, let's find the person and get out of here!!!"] = "Какая дрянь, давайте найдем человека и уйдем отсюда!!!",
     ["Leonard leaves"] = "Леонард уходит",
     ["Faithless Lover"] = "Неверный любовник",
-    ["Our tour route covers key transportation nodes from north to south, such as the Church of the River and Sea, the University District, and Iron Cross Street, saving you legwork while allowing you to enjoy the various charms of Tingen city."] = "Наш маршрут тура охватывает ключевые транспортные узлы с севера на юг, такие как Церковь Реки и Моря, Университетский район и улицу Айрон-Кросс, что избавляет вас от работы и позволяет насладиться различными прелестями города Тинген.",
+    ["Our tour route covers key transportation nodes from north to south, such as the Church of the River and Sea, the University District, and Iron Cross Street, saving you legwork while allowing you to enjoy the various charms of Tingen city."] = "Наш маршрут тура охватывает ключевые транспортные узлы с севера на юг, такие как Церковь Реки и Моря, Университетский район и улицу Железного Креста, что избавляет вас от работы и позволяет насладиться различными прелестями города Тинген.",
     ["That's too much. I can take less for now."] = "Это слишком много. Сейчас я могу взять меньше.",
     ["Descendant of the Antigonus Family"] = "Потомок семьи Антигонов",
     ["There isn't much dust; it seems Frye is a very clean person."] = "Пыли не так много; кажется, Фрай очень чистоплотный человек.",

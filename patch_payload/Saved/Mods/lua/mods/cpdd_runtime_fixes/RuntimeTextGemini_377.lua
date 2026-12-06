@@ -274,7 +274,7 @@ return {
     ["神明把我们当做交易的棋子和代价，让我们背负污染，背负作为邪神子嗣的命运……"] = "Боги сделали из нас разменные фигуры и плату в своих сделках, заставили нести скверну и судьбу отпрысков злых богов...",
     ["Endlands"] = "Конечные земли",
     ["罗塞尔Boss困难-知识抽取-法术书"] = "Босс Розель (сложн.) - Извлечение знаний - Книга заклинаний",
-    ["Backlund Shared Apartment"] = "Съёмный дом в Бэкланде",
+    ["Backlund Shared Apartment"] = "Съёмный дом в Бэклунде",
     ["Follow the orchestra members."] = "Следуйте за участниками оркестра",
     ["【普通】童话故事-青蛙王子-舞伴连连看-清除所有人连线"] = "[Normal] Fairy Tale - Frog Prince - Dance Partner Match - Clear all connections",
     ["Tab轮选测试配置-距离优先（退化1）-仅怪物"] = "Tab Selection Test Config - Distance Priority (Degradation 1) - Monsters Only",

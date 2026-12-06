@@ -29,7 +29,7 @@ return {
     ["No permission to switch between reserve and member."] = "Нет разрешения на переключение между альтернативным и участником",
     ["No thanks"] = "Нет, спасибо",
     ["Is this the last piece of luggage?"] = "Это последний багаж?",
-    ["You don't want the events of Iron Cross Street to repeat, do you? Then turn your heart into iron."] = "Вы ведь не хотите, чтобы события на Айрон-Кросс-стрит повторились? Тогда превратите свое сердце в железо.",
+    ["You don't want the events of Iron Cross Street to repeat, do you? Then turn your heart into iron."] = "Вы ведь не хотите, чтобы события на улице Железного Креста повторились? Тогда превратите свое сердце в железо.",
     ["Association Name"] = "Название ассоциации",
     ["Forward start point trigger"] = "Триггер начальной точки вперед",
     ["Rozanne?"] = "Розанна?",

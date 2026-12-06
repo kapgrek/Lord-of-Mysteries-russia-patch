@@ -76,7 +76,7 @@ return {
     ["Gifted Rose x10"] = "Одаренная роза x10",
     ["Fortunately, I've already resigned to my supervisor and will be leaving here soon."] = "К счастью, я уже уволился со своим руководителем и скоро уйду отсюда.",
     ["Tarot Academy Barrier - The Fool"] = "Барьер Академии Таро - Шут",
-    ["This always reminds me of the Moretti family—they were my neighbors back then. The eldest son of that family took the first government employee exam that year, and now, they have moved to Backlund."] = "Это всегда напоминает мне о семье Моретти — тогда они были моими соседями. В том же году старший сын этой семьи сдал первый экзамен на государственного служащего, и теперь они переехали в Бэкланд.",
+    ["This always reminds me of the Moretti family—they were my neighbors back then. The eldest son of that family took the first government employee exam that year, and now, they have moved to Backlund."] = "Это всегда напоминает мне о семье Моретти — тогда они были моими соседями. В том же году старший сын этой семьи сдал первый экзамен на государственного служащего, и теперь они переехали в Бэклунд.",
     ["Beyonder powers are dangerous."] = "Потусторонние силы опасны.",
     ["5231285 Hornacis Sea of Flowers Single-Player Instance"] = "5231285 Одиночное измерение: Хорнакис Море цветов",
     ["Hint: The probability of #1 being a real bullet is 3/4, and #2 and #4 are each 5/8"] = "Подсказка: вероятность того, что №1 окажется настоящей пулей, равна 3/4, а №2 и №4 – по 5/8.",

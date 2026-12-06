@@ -222,7 +222,7 @@ return {
     ["Rising Wind Field"] = "Поле восходящего ветра",
     ["　　In a bit of a rush, I'll be back in a moment. \n\n 　　You can look around the cafe. Beside it, on the <Letter_Highlight_HW>Central Plaza</>, there is a stone tablet called the <Mark id=\"#159\">\"Travel Obelisk\"</>. It was made by Miss \"Magician\" and the craftsman. Once activated, you can shuttle between travel points all over the place. \n\n 　　Good stuff, faster than walking. \n\n 　　Note: Don't go too far. \n"] = "Это немного срочно, я вернусь позже. \n\n Вы можете осмотреть кафе. Рядом с ней на центральной площади <Letter_Highlight_HW> </> находится каменная табличка под названием <Mark id=\"#159\"> «Путешественный обелиск» </>. Его сделали Мисс «Фокусник» и мастера. Открыв его, вы сможете путешествовать между точками путешествия в различных местах. \n\n　Хорошая штука, быстрее, чем идти пешком. \n\n　Примечание: не заходите слишком далеко. \n",
     ["Rodney"] = "Родни",
-    ["Riel Bieber appears"] = "Появляется Райэль Бибер",
+    ["Riel Bieber appears"] = "Появляется Рэй Бибер",
     ["{{Mr.|Ms.}}, these two are members of a scam gang recently roaming Tingen. You haven't been deceived, have you?"] = "{{Mr.|Ms.}}, эти двое — члены мошеннической банды, недавно бродившей по Тингену. Вас не обманули?",
     ["Ouch!"] = "Ой!",
     ["Hidden Space - Laser Effect (415)"] = "Скрытое пространство - Лазерный эффект (415)",

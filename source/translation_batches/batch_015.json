@@ -909,7 +909,7 @@
     "id": "070151",
     "source_cn": "有时候，赚到钱的孩子们搬离了铁十字街，但还是会回到面包房来吃一块柠檬蛋糕。",
     "ref_en": "Sometimes, children who have made money move away from Iron Cross Street, but they still return to the bakery to eat a piece of lemon cake.",
-    "target_ru": "Иногда дети, заработавшие деньги, уходят с Айрон-Кросс-стрит, но все равно возвращаются в пекарню, чтобы съесть кусочек лимонного пирога."
+    "target_ru": "Иногда дети, заработавшие деньги, уходят с улицы Железного Креста, но все равно возвращаются в пекарню, чтобы съесть кусочек лимонного пирога."
   },
   {
     "id": "070152",
@@ -2271,7 +2271,7 @@
     "id": "070378",
     "source_cn": "从贝克兰德到迪西海湾的飞空艇航线开通了……",
     "ref_en": "The airship route from Backlund to the Dishi Bay has opened...",
-    "target_ru": "Открылся маршрут дирижаблей из Баклунда в залив Диши..."
+    "target_ru": "Открылся маршрут дирижаблей из Бэклунда в залив Диши..."
   },
   {
     "id": "070379",
@@ -3615,7 +3615,7 @@
     "id": "070603",
     "source_cn": "莉莉丝，到了贝克兰德要记得给我们写信。",
     "ref_en": "Lilith, remember to write to us when you get to Backlund.",
-    "target_ru": "Лилит, не забудь написать нам, когда доберешься до Баклунда."
+    "target_ru": "Лилит, не забудь написать нам, когда доберешься до Бэклунда."
   },
   {
     "id": "070604",
@@ -3717,7 +3717,7 @@
     "id": "070620",
     "source_cn": "铁十字街到了。",
     "ref_en": "Iron Cross Street has arrived.",
-    "target_ru": "Прибыла улица Айрон-Кросс."
+    "target_ru": "Прибыла улица Железного Креста."
   },
   {
     "id": "070621",
@@ -3987,7 +3987,7 @@
     "id": "070665",
     "source_cn": "唉，我想回贝克兰德了。",
     "ref_en": "Sigh, I want to go back to Backlund.",
-    "target_ru": "Эх, я хочу вернуться в Бэкланд."
+    "target_ru": "Эх, я хочу вернуться в Бэклунд."
   },
   {
     "id": "070666",
@@ -5589,7 +5589,7 @@
     "id": "070933",
     "source_cn": "击杀困难难度瑞尔比伯",
     "ref_en": "Kill Riel Bieber on Hard difficulty",
-    "target_ru": "Убейте Райэль Бибер на высоком уровне сложности."
+    "target_ru": "Убейте Рэя Бибера на высоком уровне сложности."
   },
   {
     "id": "070934",
@@ -5859,7 +5859,7 @@
     "id": "070978",
     "source_cn": "挑战Boss: 瑞尔比伯",
     "ref_en": "Challenge Boss: Riel Bieber",
-    "target_ru": "Босс испытания: Риэль Бибер"
+    "target_ru": "Босс испытания: Рэй Бибер"
   },
   {
     "id": "070979",
@@ -7557,7 +7557,7 @@
     "id": "071261",
     "source_cn": "贝克兰德那边的援助已经抵达，队长让我去查尼斯门前找他。",
     "ref_en": "The reinforcements from Backlund have arrived. The Captain told me to meet him in front of Chanis Gate.",
-    "target_ru": "Прибыло подкрепление из Баклунда. Капитан сказал мне встретиться с ним перед воротами Чанис."
+    "target_ru": "Прибыло подкрепление из Бэклунда. Капитан сказал мне встретиться с ним перед воротами Чанис."
   },
   {
     "id": "071262",
@@ -7857,7 +7857,7 @@
     "id": "071311",
     "source_cn": "克里斯蒂娜和梅高欧丝对话",
     "ref_en": "Christina and Megose Dialogue",
-    "target_ru": "Диалог Кристины и Мегозе"
+    "target_ru": "Диалог Кристины и Мегосе"
   },
   {
     "id": "071312",
@@ -8175,7 +8175,7 @@
     "id": "071364",
     "source_cn": "瑞尔比伯开始阅读安提哥努斯家族笔记并<Disable>给自己套上高额护盾，一段时间</>后对全场范围造成巨量伤害，",
     "ref_en": "Riel Bieber begins reading the Antigonus Family Notes and <Disable>applies a high-value shield to himself</>, dealing massive damage to the entire field after a period of time.",
-    "target_ru": "Райэль Бибер начинает читать «Записки семьи Антигонусов», и <Disable> применяет к себе ценный щит </>, нанося огромный урон всему полю через некоторое время."
+    "target_ru": "Рэй Бибер начинает читать «Записки семьи Антигонусов», и <Disable> применяет к себе ценный щит </>, нанося огромный урон всему полю через некоторое время."
   },
   {
     "id": "071365",
@@ -8397,7 +8397,7 @@
     "id": "071401",
     "source_cn": "<P_Heart>（警察徽章……或许能帮我进入地下市场？找酒吧老板</><P_Yellow>斯维因</><P_Heart>，伪装警官？）</>",
     "ref_en": "<P_Heart> (Police badge... perhaps it can help me enter the underground market? Find the bar owner </><P_Yellow> Swain </><P_Heart>, disguise as a police officer?) </>",
-    "target_ru": "<P_Heart> (Полицейский значок... возможно, он поможет мне проникнуть на подземный рынок? Найти владельца бара </><P_Yellow> Суэйна </><P_Heart>, замаскироваться под полицейского?) </>"
+    "target_ru": "<P_Heart> (Полицейский значок... возможно, он поможет мне проникнуть на подземный рынок? Найти владельца бара </><P_Yellow> Свейна </><P_Heart>, замаскироваться под полицейского?) </>"
   },
   {
     "id": "071402",
@@ -8583,7 +8583,7 @@
     "id": "071433",
     "source_cn": "哼，不过是个乡下平民女，靠着一张狐狸精的脸蛋和几瓶糖水似的香水，就把贝克兰德的贵族老爷们迷得神魂颠倒…… ",
     "ref_en": "Hmph, just a country commoner girl, relying on a vixen's face and a few bottles of sugar-water perfume to bewitch the noble lords of Backlund...",
-    "target_ru": "Хм, просто деревенская девушка, полагающаяся на лисью морду и несколько флаконов сладких духов, чтобы околдовать благородных лордов Баклунда..."
+    "target_ru": "Хм, просто деревенская девушка, полагающаяся на лисью морду и несколько флаконов сладких духов, чтобы околдовать благородных лордов Бэклунда..."
   },
   {
     "id": "071434",
@@ -9573,7 +9573,7 @@
     "id": "071598",
     "source_cn": "我昨晚梦见自己变成了贝克兰德那个霍尔家的孩子。",
     "ref_en": "I dreamed last night that I became a child of the Hall family in Backlund.",
-    "target_ru": "Прошлой ночью мне приснилось, что я стал ребенком семьи Холл из Баклунда."
+    "target_ru": "Прошлой ночью мне приснилось, что я стал ребенком семьи Холл из Бэклунда."
   },
   {
     "id": "071599",
@@ -11313,7 +11313,7 @@
     "id": "071890",
     "source_cn": "贝克兰德……东区的人想当西区人，西区的人想当贵族，贵族想当……什么呢？",
     "ref_en": "Backlund... people in the East District want to be like those in the West District, people in the West District want to be nobles, and nobles want to be... what?",
-    "target_ru": "Бэкланд... люди в Восточном округе хотят быть такими же, как жители Западного округа, люди в Западном округе хотят быть дворянами, а дворяне хотят быть... кем?"
+    "target_ru": "Бэклунд... люди в Восточном округе хотят быть такими же, как жители Западного округа, люди в Западном округе хотят быть дворянами, а дворяне хотят быть... кем?"
   },
   {
     "id": "071891",
@@ -12543,7 +12543,7 @@
     "id": "072096",
     "source_cn": "对了，那本笔记上提到过<P_Yellow>霍纳奇斯</>山脉的夜之国！刚才梦境里的宫殿就在山峰上！",
     "ref_en": "By the way, that notebook mentioned the Land of Night in the <P_Yellow> Hornacis </> mountain range! The palace in the dream just now was on the mountain peak!",
-    "target_ru": "Кстати, в той записной книжке упоминалась Страна Ночи в горном массиве <P_Yellow> Hornacis </>! Дворец во сне только что находился на вершине горы!"
+    "target_ru": "Кстати, в той записной книжке упоминалась Страна Ночи в горном массиве <P_Yellow> Хорнакис </>! Дворец во сне только что находился на вершине горы!"
   },
   {
     "id": "072097",
@@ -14055,7 +14055,7 @@
     "id": "072348",
     "source_cn": "成年霍纳奇斯灰山羊角结晶",
     "ref_en": "Crystallized Horn of an Adult Hornacis Gray Goat",
-    "target_ru": "Кристаллизованный рог взрослой козы Hornacis Grey"
+    "target_ru": "Кристаллизованный рог взрослой серой горной козы Хорнакис"
   },
   {
     "id": "072349",
@@ -17595,7 +17595,7 @@
     "id": "072939",
     "source_cn": "<Team_Target>[秘境]瑞尔比伯·困难</> 瑞尔比伯来瑞尔比伯来瑞尔比伯来",
     "ref_en": "<Team_Target>[Secret Realm] Riel Bieber·Hard</> Riel Bieber come, Riel Bieber come, Riel Bieber come",
-    "target_ru": "<Team_Target>[Secret Realm] Риэль Бибер·Hard</> Риэль Бибер, приди, Риэль Бибер, приди, Риэль Бибер, приди"
+    "target_ru": "<Team_Target>[Тайный мир] Рэй Бибер·Сложно</> Рэй Бибер, приди, Рэй Бибер, приди, Рэй Бибер, приди"
   },
   {
     "id": "072940",
@@ -17841,7 +17841,7 @@
     "id": "072980",
     "source_cn": "如果你恨一个人，送他去贝克兰德，因为那里是地狱。",
     "ref_en": "If you hate someone, send them to Backlund, for it is hell.",
-    "target_ru": "Если ты кого-то ненавидишь, отправь его в Бэкланд, потому что это ад."
+    "target_ru": "Если ты кого-то ненавидишь, отправь его в Бэклунд, потому что это ад."
   },
   {
     "id": "072981",
@@ -19281,13 +19281,13 @@
     "id": "073220",
     "source_cn": "参与副本<Highlight>安提哥努斯笔记（困难）</>，击败<Highlight>瑞尔比伯</>后，有概率获得下列装备。",
     "ref_en": "Participate in the dungeon <Highlight>Antigonus Notebook (Hard)</>. After defeating <Highlight>Riel Bieber</>, there is a chance to obtain the following equipment.",
-    "target_ru": "Участвуйте в подземелье <Highlight>Антигон Notebook (Hard)</>. После победы над <Highlight>Райэль Бибер</> есть шанс получить следующее снаряжение."
+    "target_ru": "Участвуйте в подземелье <Highlight>Записная книжка Антигона (Сложный)</>. После победы над <Highlight>Рэем Бибером</> есть шанс получить следующее снаряжение."
   },
   {
     "id": "073221",
     "source_cn": "参与副本<Highlight>安提哥努斯笔记（普通）</>，击败<Highlight>瑞尔比伯</>后，有概率获得下列装备。",
     "ref_en": "Participate in the dungeon <Highlight>Antigonus Notebook (Normal)</> and defeat <Highlight>Riel Bieber</> for a chance to obtain the following equipment.",
-    "target_ru": "Участвуйте в подземелье <Highlight>Антигон Notebook (Normal)</> и победите <Highlight>Райэль Бибер</>, чтобы получить шанс получить следующее снаряжение."
+    "target_ru": "Участвуйте в подземелье <Highlight>Записная книжка Антигона (Обычный)</> и победите <Highlight>Рэя Бибера</>, чтобы получить шанс получить следующее снаряжение."
   },
   {
     "id": "073222",
@@ -20625,7 +20625,7 @@
     "id": "073444",
     "source_cn": "<DecH>工艺：</>珍珠华饰\\n“我们有一颗足以照亮整座贝克兰德的宝石，她的智慧，她的美貌，她的品格，她的礼仪，都无可挑剔。”",
     "ref_en": "<DecH> Craft: </> Pearl Ornament \\n \"We have a gem bright enough to illuminate all of Backlund; her wisdom, her beauty, her character, and her etiquette are all impeccable.\"",
-    "target_ru": "<DecH>Отделка: </>Жемчужное убранство\n«У нас есть драгоценный камень, сияния которого хватит, чтобы озарить весь Бэкланд; ее мудрость, красота, благородство и манеры поистине безупречны»."
+    "target_ru": "<DecH>Отделка: </>Жемчужное убранство\n«У нас есть драгоценный камень, сияния которого хватит, чтобы озарить весь Бэклунд; ее мудрость, красота, благородство и манеры поистине безупречны»."
   },
   {
     "id": "073445",
@@ -21891,7 +21891,7 @@
     "id": "073657",
     "source_cn": "瑞尔比伯释放2-049，使周围玩家进入<Disable>滞涩状态10秒</>。",
     "ref_en": "Riel Bieber releases 2-049, causing nearby players to enter a <Disable>Stagnant state for 10 seconds</>.",
-    "target_ru": "Райэль Бибер выпускает 2-049, в результате чего ближайшие игроки впадают в состояние <Disable>Застой на 10 секунд</>."
+    "target_ru": "Рэй Бибер выпускает 2-049, в результате чего ближайшие игроки впадают в состояние <Disable>Застой на 10 секунд</>."
   },
   {
     "id": "073658",
@@ -22011,7 +22011,7 @@
     "id": "073677",
     "source_cn": "贝克兰德事件",
     "ref_en": "Backlund Incident",
-    "target_ru": "Баклундский инцидент"
+    "target_ru": "Бэклундский инцидент"
   },
   {
     "id": "073678",
@@ -22137,7 +22137,7 @@
     "id": "073698",
     "source_cn": "——在那个世界里，梅高欧丝一战无人牺牲。圣堂随后给予守护了全廷根的值夜者小队任职贝克兰德的机会，但邓恩和弗莱都拒绝了。\\n\\n      戴莉从贝克兰德赶回来时已是深夜，她照例拎了一瓶邓恩和弗莱都爱喝的酒。\\n      “所以，你真拒绝了圣堂的邀请？”她靠在桌边，目光落在邓恩脸上。\\n      邓恩抬起头，看向她。火光在他灰色的眼睛里轻轻晃了晃。\\n      “你比我更适合那里。”他说，声音平静而厚重，“在廷根，这里的人认得我，我也认得每一条街、每一扇窗。我想留在这里，继续守护着它。”\\n      弗莱默默给自己倒了一杯，举起来：“我也是。”\\n      戴莉沉默片刻，轻声笑了一下：“就知道你会这么说。”\\n      她拎过酒瓶也满上。三只杯子在壁炉前碰到一起，清脆的一声响。\\n      窗外的廷根，在不眠的守护者注视中，安安静静地睡着。",
     "ref_en": "—In that world, no one sacrificed their life in the battle against Megose. The Cathedral subsequently gave the Nighthawks squad that guarded all of Tingen the opportunity to take up posts in Backlund, but Dunn and Frye both refused. \\n\\n      Daly returned from Backlund late at night; she brought a bottle of the wine that both Dunn and Frye loved, as was her custom. \\n      \"So, you really refused the Cathedral's invitation?\" She leaned against the table, her gaze resting on Dunn's face. \\n      Dunn looked up at her. The firelight flickered gently in his gray eyes. \\n      \"You are more suited for that place than I am,\" he said, his voice calm and heavy. \"In Tingen, the people here know me, and I know every street, every window. I want to stay here and continue guarding it.\" \\n      Frye silently poured himself a glass and raised it: \"Me too.\" \\n      Daly was silent for a moment, then laughed softly: \"I knew you would say that.\" \\n      She grabbed the bottle and filled her own glass. Three glasses clinked together in front of the fireplace with a crisp sound. \\n      Outside the window, Tingen slept quietly under the watchful eyes of the sleepless Guardians.",
-    "target_ru": "— В том мире в битве против Мегоуз никто не погиб. Вскоре Святой Собор предоставил отряду Ночных Ястребов, спасшему весь Тинген, возможность перевестись на службу в Бэкланд, но Данн и Фрай отказались.\n\n      Дэйли вернулась из Бэкланда глубокой ночью. По обыкновению она прихватила бутылку вина, которое так любили Данн и Фрай.\n      — Значит, ты действительно отклонил предложение Собора? — спросила она, прислонившись к краю стола и глядя Данну прямо в лицо.\n      Данн поднял голову и посмотрел на нее. В его серых глазах мягко плясали отсветы пламени.\n      — Ты подходишь для того места гораздо больше меня, — ответил он спокойным, проникновенным голосом. — В Тингене меня знают люди, а я знаю каждую улицу и каждое окно. Я хочу остаться здесь и оберегать этот город.\n      Фрай молча налил себе бокал и поднял его:\n      — Я тоже.\n      Дэйли помолчала мгновение, а затем тихо усмехнулась:\n      — Так и знала, что ты это скажешь.\n      Она взяла бутылку и наполнила свой бокал. Три стекла звонко соприкоснулись у камина.\n      А за окном Тинген безмятежно спал под неусыпным взором своих бессменных хранителей."
+    "target_ru": "— В том мире в битве против Мегосе никто не погиб. Вскоре Святой Собор предоставил отряду Ночных Ястребов, спасшему весь Тинген, возможность перевестись на службу в Бэклунд, но Данн и Фрай отказались.\n\n      Дэйли вернулась из Бэклунда глубокой ночью. По обыкновению она прихватила бутылку вина, которое так любили Данн и Фрай.\n      — Значит, ты действительно отклонил предложение Собора? — спросила она, прислонившись к краю стола и глядя Данну прямо в лицо.\n      Данн поднял голову и посмотрел на нее. В его серых глазах мягко плясали отсветы пламени.\n      — Ты подходишь для того места гораздо больше меня, — ответил он спокойным, проникновенным голосом. — В Тингене меня знают люди, а я знаю каждую улицу и каждое окно. Я хочу остаться здесь и оберегать этот город.\n      Фрай молча налил себе бокал и поднял его:\n      — Я тоже.\n      Дэйли помолчала мгновение, а затем тихо усмехнулась:\n      — Так и знала, что ты это скажешь.\n      Она взяла бутылку и наполнила свой бокал. Три стекла звонко соприкоснулись у камина.\n      А за окном Тинген безмятежно спал под неусыпным взором своих бессменных хранителей."
   },
   {
     "id": "073699",
@@ -23649,7 +23649,7 @@
     "id": "073951",
     "source_cn": "难道是您有什么心事？或者从廷根搬来贝克兰德的这两周还没有适应？",
     "ref_en": "Is there something on your mind? Or have you not adapted to moving from Tingen to Backlund in these two weeks?",
-    "target_ru": "У тебя что-то на уме? Или вы не адаптировались к переезду из Тингена в Бэкланд за эти две недели?"
+    "target_ru": "У тебя что-то на уме? Или вы не адаптировались к переезду из Тингена в Бэклунд за эти две недели?"
   },
   {
     "id": "073952",
@@ -25071,7 +25071,7 @@
     "id": "074188",
     "source_cn": "（先租车到城外码头，再坐船顺塔索克河而下，到贝克兰德避避。）",
     "ref_en": "(First rent a carriage to the dock outside the city, then take a boat down the Tussock River to hide in Backlund.)",
-    "target_ru": "(Сначала арендуйте экипаж до пристани за городом, затем сядьте на лодку по реке Тассок и спрячьтесь в Баклунде.)"
+    "target_ru": "(Сначала арендуйте экипаж до пристани за городом, затем сядьте на лодку по реке Тассок и спрячьтесь в Бэклунде.)"
   },
   {
     "id": "074189",
@@ -25689,7 +25689,7 @@
     "id": "074292",
     "source_cn": "贝克兰德大学……会是什么样的呢？",
     "ref_en": "Backlund University... what would it be like?",
-    "target_ru": "Университет Баклунда... каким бы он был?"
+    "target_ru": "Университет Бэклунда... каким бы он был?"
   },
   {
     "id": "074293",
@@ -25767,7 +25767,7 @@
     "id": "074305",
     "source_cn": "铁十字街的孤儿们",
     "ref_en": "The orphans of Iron Cross Street",
-    "target_ru": "Сироты Айрон-Кросс-стрит"
+    "target_ru": "Сироты улицы Железного Креста"
   },
   {
     "id": "074306",
@@ -26079,7 +26079,7 @@
     "id": "074358",
     "source_cn": "如果我能像佛尔思女士一样有才气，新作就能在贝克兰德大剧院长期驻演了吧……",
     "ref_en": "If I had the talent like Miss Fors, my new work could have been performed at the Backlund Grand Theater for a long time...",
-    "target_ru": "Если бы у меня был такой талант, как у мисс Форс, мое новое произведение еще долго могло бы ставиться в Большом театре Баклунда..."
+    "target_ru": "Если бы у меня был такой талант, как у мисс Форс, мое новое произведение еще долго могло бы ставиться в Большом театре Бэклунда..."
   },
   {
     "id": "074359",
@@ -26307,7 +26307,7 @@
     "id": "074396",
     "source_cn": "真高兴看到像您这样优秀的年轻人，铁十字街可能稍微乱了点儿……但总是生机勃勃的，不是吗？",
     "ref_en": "It's so nice to see an excellent young person like you. Iron Cross Street might be a bit chaotic... but it's always full of vitality, isn't it?",
-    "target_ru": "Очень приятно видеть такого замечательного молодого человека, как ты. Улица Айрон-Кросс, возможно, немного хаотична... но она всегда полна жизненной энергии, не так ли?"
+    "target_ru": "Очень приятно видеть такого замечательного молодого человека, как ты. Улица Железного Креста, возможно, немного хаотична... но она всегда полна жизненной энергии, не так ли?"
   },
   {
     "id": "074397",
@@ -26823,7 +26823,7 @@
     "id": "074483",
     "source_cn": "所有玩家都需要穿过迷宫来到瑞尔比伯身边，<Highlight>解除木偶化</>。",
     "ref_en": "All players need to pass through the maze to reach Riel Bieber and <Highlight>remove the puppet transformation</>.",
-    "target_ru": "Всем игрокам необходимо пройти через лабиринт, чтобы добраться до Риэля Бибера и <Highlight>, чтобы удалить марионеточную трансформацию </>."
+    "target_ru": "Всем игрокам необходимо пройти через лабиринт, чтобы добраться до Рэя Бибера и <Highlight>снять превращение в марионетку</>."
   },
   {
     "id": "074484",

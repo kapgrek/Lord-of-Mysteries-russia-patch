@@ -204,7 +204,7 @@ return {
     ["As long as you ask, even if I have to shed all my fur and turn into a quail ready for the pot, I would do it willingly."] = "Если вы спросите, даже если мне придется сбросить всю шерсть и превратиться в перепела, готового к горшку, я бы сделал это охотно.",
     ["Speaking of which, in the dream just now, I seem to have heard a strange sound too..."] = "Кстати говоря, только что во сне я, кажется, тоже услышал странный звук...",
     ["Funeral Sword mark"] = "Знак похоронного меча",
-    ["Participate in the dungeon <Highlight>Antigonus Notebook (Normal)</> and defeat <Highlight>Riel Bieber</> for a chance to obtain the following equipment."] = "Участвуйте в подземелье <Highlight>Антигон Notebook (Normal)</> и победите <Highlight>Райэль Бибер</>, чтобы получить шанс получить следующее снаряжение.",
+    ["Participate in the dungeon <Highlight>Antigonus Notebook (Normal)</> and defeat <Highlight>Riel Bieber</> for a chance to obtain the following equipment."] = "Участвуйте в подземелье <Highlight>Записная книжка Антигона (Обычный)</> и победите <Highlight>Рэя Бибера</>, чтобы получить шанс получить следующее снаряжение.",
     ["Dash Slam Dunn"] = "Дэш Слэм Данн",
     ["George (Daytime)"] = "Джордж (дневное время)",
     ["Strange, I remember there was always a baboon performance on the program... Why is it gone this time?"] = "Странно, я помню, в программе всегда было представление павианов... Почему на этот раз его нет?",

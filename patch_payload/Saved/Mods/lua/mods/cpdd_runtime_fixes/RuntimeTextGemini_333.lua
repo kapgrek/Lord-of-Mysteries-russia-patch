@@ -236,7 +236,7 @@ return {
     ["不许在人群中暴露自己的非凡能力，这点规矩我还是懂的。"] = "Нельзя раскрывать свои сверхъестественные способности при людях — это правило я знаю твёрдо.",
     ["The next sowing season is coming, but I can't even scrape together the money to buy seeds."] = "Скоро наступит новый посевной сезон, но я не могу собрать даже денег на семена.",
     ["在竞技玩法中<Highlight>击败</>%s/%s名祈光人"] = "В соревновательном режиме <Highlight>победите</>%s/%s Молящихся о Свете",
-    ["65 戴里克白银城"] = "65 Серебряный город Дерика",
+    ["65 戴里克白银城"] = "65 Серебряный город Деррика",
     ["Bloodthirst Badge"] = "Значок жажды крови",
     ["The history of the War of the Four Emperors has been woven by my will and the Crown of Knowledge into a battlefield. There, you will find the snowstorms of Hornacis, the raging fires of the City of Dragon Hunting, and Tingen—as a participant, the place where your memories began."] = "История Войны четырёх императоров была соткана моей волей и Короной знаний в единое поле битвы. Там есть метели Хорнакиса, пламя Города охоты на драконов, а также Тинген — место, где началась твоя память, ведь ты — участник игры.",
     ["好团长系统历史配置道具，当前版本不再提供获取与使用途径。"] = "Исторический предмет из конфигурации системы «Хороший командир». В текущей версии его нельзя получить или использовать.",

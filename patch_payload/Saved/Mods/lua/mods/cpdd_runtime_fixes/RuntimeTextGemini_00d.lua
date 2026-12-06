@@ -248,7 +248,7 @@ return {
     ["Daly's voice"] = "голос Дейли",
     ["Be safe over there, Lilith."] = "Будь там в безопасности, Лилит.",
     ["But a change happened soon after."] = "Но вскоре произошла перемена.",
-    ["Do you know, archaeological discoveries show that there were traces of human activity in the Hornacis Mountain Range, clearly having formed a civilization, with an ancient kingdom existing!"] = "Знаете ли вы, археологические открытия показывают, что в горном хребте Хорнацис были следы деятельности человека, явно сформировавшего цивилизацию, с существовавшим древним царством!",
+    ["Do you know, archaeological discoveries show that there were traces of human activity in the Hornacis Mountain Range, clearly having formed a civilization, with an ancient kingdom existing!"] = "Знаете ли вы, археологические открытия показывают, что в горном хребте Хорнакис были следы деятельности человека, явно сформировавшего цивилизацию, с существовавшим древним царством!",
     ["Haha, don't worry, I'm not so lost that I can't find my way home. Klein, how did your interview go?"] = "Ха-ха, не волнуйся, я не настолько заблудился, чтобы не найти дорогу домой. Клейн, как прошло твое интервью?",
     ["5230217 Bicycle Chase Plane"] = "5230217 Измерение: Погоня на велосипеде",
     ["Dixi Pie"] = "Дикси Пай",

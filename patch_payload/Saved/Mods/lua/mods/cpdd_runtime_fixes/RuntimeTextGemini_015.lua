@@ -159,7 +159,7 @@ return {
     ["Primordial Nest"] = "Изначальное гнездо",
     ["Gun Parry Weakness"] = "Слабость парирования оружием",
     ["When she was little, she loved to ask how this steel was refined."] = "Когда она была маленькой, она любила спрашивать, как очищают эту сталь.",
-    ["Afternoon at the Hornacis Sea of Flowers"] = "Полдень в Море цветов Хорнациса.",
+    ["Afternoon at the Hornacis Sea of Flowers"] = "Полдень в Море цветов Хорнакиса.",
     ["Achievement - Crimson Garden"] = "Достижение - Багровый сад",
     ["The church is in this direction!"] = "Церковь в этом направлении!",
     ["As expected, you look like a person of insight."] = "Как и ожидалось, вы похожи на проницательного человека.",

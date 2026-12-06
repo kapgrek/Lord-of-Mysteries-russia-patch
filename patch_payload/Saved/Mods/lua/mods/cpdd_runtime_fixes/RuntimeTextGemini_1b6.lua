@@ -302,7 +302,7 @@ return {
     ["Scalding Boulder"] = "Раскалённый валун",
     ["The sea of the subconscious reflects all emotions; now, go to where you belong."] = "Море подсознания отразило все эмоции. Теперь идите туда, куда вам надлежит идти.",
     ["行吧，这角色台词又长又乱，像是几个人的对话串台了。"] = "Ладно, у этого персонажа реплики длинные и путаные, будто диалоги нескольких людей перемешались.",
-    ["A memory loss incident has occurred in Backlund. The washerwoman, the Apprentice tailor, the watchmaker... I fear their memory loss is connected to my own."] = "В Бэкланде произошла потеря памяти: прачка, ученик портного, часовщик... Боюсь, их амнезия связана с моей.",
+    ["A memory loss incident has occurred in Backlund. The washerwoman, the Apprentice tailor, the watchmaker... I fear their memory loss is connected to my own."] = "В Бэклунде произошла потеря памяти: прачка, ученик портного, часовщик... Боюсь, их амнезия связана с моей.",
     ["Dunn-Leonard Conversation"] = "Разговор Дана и Леонарда",
     ["Gain <HighLight>1 random piece of Basic Equipment</>, <HighLight>1 Fine Equipment Chest</>, <HighLight>1 Equipment Reforger</>, and <HighLight>3 Gold</>."] = "Вы получаете <HighLight>1 случайный предмет базового снаряжения</>, <HighLight>1 ларец отличного снаряжения</>, <HighLight>1 переплавщик снаряжения</> и <HighLight>3 монеты</>.",
     ["飓风铁斧"] = "Ураганный железный топор",

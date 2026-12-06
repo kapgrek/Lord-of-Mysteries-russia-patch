@@ -200,7 +200,7 @@ return {
     ["Standing under the huge bell, I felt like I was just the most insignificant beetle in the world, crawling around in the dust."] = "Стоя под огромным колоколом, я чувствовал себя самым незначительным жуком на свете, ползающим в пыли.",
     ["I have already told you what to do next in your subconscious."] = "Я уже сказал вам, что делать дальше в вашем подсознании.",
     ["See what Leonard is up to"] = "Посмотрите, что задумал Леонард",
-    ["Sigh, I want to go back to Backlund."] = "Эх, я хочу вернуться в Бэкланд.",
+    ["Sigh, I want to go back to Backlund."] = "Эх, я хочу вернуться в Бэклунд.",
     ["Use to open the equipment selection interface and choose 1 Bond Emblem."] = "Используйте, чтобы открыть интерфейс выбора оборудования и выберите 1 эмблему Бонда.",
     ["Lakeside Mourner - Accept Quest"] = "Скорбящий на берегу озера – принять квест",
     ["“Viscount Innocence”"] = "«Виконт Невинность»",

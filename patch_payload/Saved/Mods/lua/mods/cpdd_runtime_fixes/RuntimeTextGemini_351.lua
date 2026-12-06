@@ -230,7 +230,7 @@ return {
     ["It rained today, a perfect day to paint a blue Tingen."] = "Сегодня шел дождь, идеальный день, чтобы покрасить Тинген в синий цвет.",
     ["Northwest 4"] = "Северо-Запад 4",
     ["<P_Heart> (Everyone's emotions and reactions are very reasonable...) </>"] = "<P_Heart> (Эмоции и реакции каждого очень разумны...) </>",
-    ["Would you like a bowl of stew? My stew is the best on Iron Cross Street!"] = "Хотите тарелку тушеного мяса? Мое рагу — лучшее на Айрон-Кросс-стрит!",
+    ["Would you like a bowl of stew? My stew is the best on Iron Cross Street!"] = "Хотите тарелку тушеного мяса? Мое рагу — лучшее на улице Железного Креста!",
     ["Accident-prone section"] = "Аварийно-опасный участок",
     ["A Nighthawk"] = "Ночной ястреб",
     ["Go to challenge Ms. Magician"] = "Отправляйтесь бросить вызов мисс Фокусник",

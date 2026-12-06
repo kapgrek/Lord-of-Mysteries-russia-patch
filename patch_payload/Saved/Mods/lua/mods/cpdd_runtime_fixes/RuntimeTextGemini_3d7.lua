@@ -47,7 +47,7 @@ return {
     ["Play one Railway Tycoon game"] = "Сыграйте в одну игру «Железнодорожный магнат»",
     ["Good evening, I just got off work."] = "Добрый вечер, я только что с работы.",
     ["It should be..."] = "Это должно быть...",
-    ["Iron Cross Street Dock Atmosphere"] = "Атмосфера в доке Айрон-Кросс-стрит",
+    ["Iron Cross Street Dock Atmosphere"] = "Атмосфера в доке улицы Железного Креста",
     ["That's my grandmother! She was amazing; she grew the largest pumpkins in Loen! Our family's pumpkin patch is the most famous in all of Golden Autumn Lake!"] = "Это моя бабушка! Она была потрясающей; она вырастила самые большие тыквы в Лоене! Тыквенная грядка нашей семьи – самая известная на всем озере Золотой Осени!",
     ["Album is full; please clear some space."] = "Альбом заполнен; пожалуйста, освободите немного места.",
     ["Animation: The death of Old Neil 2"] = "Анимация: Смерть старого Нила 2",

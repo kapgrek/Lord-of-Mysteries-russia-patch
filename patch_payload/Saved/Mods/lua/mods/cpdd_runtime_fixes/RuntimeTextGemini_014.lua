@@ -175,7 +175,7 @@ return {
     ["That depends on who you're giving it to. Lapis lazuli for a close friend, rubies for someone you admire, \n cat's eye for an elder; each has its own etiquette."] = "Это зависит от того, кому дарить. Близкому другу дарят лазурит, возлюбленной — рубин,\nстаршим — кошачий глаз. У всего свои обычаи.",
     ["Ruo hang"] = "Руо повесить",
     ["Every Beyonder sequence possesses its own unique magical abilities. During combat, domain effects will trigger randomly to provide the Beyonder with stronger combat capabilities."] = "Каждая последовательность Потусторонний обладает своими уникальными магическими способностями. Во время боя эффекты домена срабатывают случайным образом, предоставляя Потустороннему более сильные боевые возможности.",
-    ["Iron Cross Street Middle Street Lower Street"] = "Айрон-Кросс-стрит, Мидл-стрит, Нижняя улица",
+    ["Iron Cross Street Middle Street Lower Street"] = "Улица Железного Креста, Мидл-стрит, Нижняя улица",
     ["I used to be a Warrior who avoided training, until..."] = "Раньше я был Воином, который избегал тренировок, пока...",
     ["Secret Pact Flow"] = "Ход секретного пакта",
     ["Theater Kid Waypoint 2"] = "Театральный ребенок Waypoint 2",

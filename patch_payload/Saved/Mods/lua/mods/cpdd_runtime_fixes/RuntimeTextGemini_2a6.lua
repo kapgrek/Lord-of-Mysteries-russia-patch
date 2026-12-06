@@ -30,7 +30,7 @@ return {
     ["Cannot participate in the duel without reaching Tier 3 Knight!"] = "Те, кто не достиг рыцаря 3 уровня, не могут участвовать в дуэли!",
     ["4 weeks of salary advanced - thanks to the captain's generosity and thoughtfulness."] = "Зарплата за четыре недели вперед – благодаря щедрости и заботливости капитана.",
     ["Lock_Fan-shaped AOE 05"] = "Блокировка_сектора AOE05",
-    ["Iron Cross Street Northwest Market Atmosphere"] = "Атмосфера северо-западного рынка на улице Айрон-Кросс-стрит",
+    ["Iron Cross Street Northwest Market Atmosphere"] = "Атмосфера северо-западного рынка на улице Железного Креста",
     ["Al "] = "Ал",
     ["724 Prologue - Check the Camp"] = "Глава 724: Взгляните на лагерь",
     ["Interact - Observe Mirror"] = "Зеркало для взаимодействия",

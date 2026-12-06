@@ -247,7 +247,7 @@ return {
     ["Stop arguing. The weather has been dry lately, it's easy to get inflamed; it might be that your liver fire is too high."] = "Перестаньте спорить. Погода в последнее время сухая, легко воспалиться; возможно, огонь вашей печени слишком силен.",
     ["Sketch 02"] = "Эскиз 02",
     ["Use to obtain <Highlight>Untold Poem Hairstyle</>"] = "Используйте, чтобы получить <Highlight>Прическа «Нерассказанная поэма»</>.",
-    ["[Auto Chess] - Megose - Second Pulse"] = "[Автошахматы] — Мегос — Второй импульс",
+    ["[Auto Chess] - Megose - Second Pulse"] = "[Автошахматы] — Мегосе — Второй импульс",
     ["Leap and smash enemies around you, knocking them up."] = "Прыгайте и разбивайте врагов вокруг себя, подбрасывая их с ног.",
     ["Quinn"] = "Куинн",
     ["Comforting Leon"] = "Утешающий Леон",

@@ -232,7 +232,7 @@ return {
     ["Southeast 20"] = "Юго-восток 20",
     ["Second Act Performance Begins"] = "Начало второго акта",
     ["Here you can open/close <Orange>Plot Mode</> and switch the camera distance."] = "Здесь вы можете открыть/закрыть <Orange>Plot Mode</> и переключить расстояние камеры.",
-    ["Hornacis Mountains - Storm Chase - Surfing"] = "Горы Хорнацис - Штормовая погоня - Серфинг",
+    ["Hornacis Mountains - Storm Chase - Surfing"] = "Горы Хорнакис - Штормовая погоня - Серфинг",
     ["Spectator 4"] = "Зритель 4",
     ["【恶名】每层+<HighLight>5%</>攻击和<HighLight>3%</>伤害减免。"] = "【Дурная слава】Каждый уровень: +<HighLight>5%</> к атаке и <HighLight>3%</> снижения урона.",
     ["每层攻速21%（3件档；强化后10层追加10%攻击）"] = "Скорость атаки 21% за уровень (порог 3 предметов; после усиления на 10 уровнях — ещё 10% атаки)",
