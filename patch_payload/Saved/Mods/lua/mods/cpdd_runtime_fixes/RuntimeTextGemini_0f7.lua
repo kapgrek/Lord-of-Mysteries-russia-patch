@@ -163,7 +163,7 @@ return {
     ["Try to destroy the <h>barrier</>"] = "Попробуйте разрушить барьер <h></>.",
     ["Patrol Ghost Detection"] = "Патрульное обнаружение призраков",
     ["Season 1, Day 46"] = "1 сезон, день 46",
-    ["Mystery Pryer - Refraction of Light"] = "Тайна Прайер - Преломление света",
+    ["Mystery Pryer - Refraction of Light"] = "Жрец Тайн - Преломление света",
     ["A defensive<Highlight> mutated material</> with the entry <Highlight><Fighter></>: \"Increased block rate.\""] = "Защитный <Highlight> изменил материал </> с записью <Highlight><Боец></>: «Увеличенная частота блоков».",
     ["Gretel"] = "Гретель",
     ["You really are a writer, even thinking of this kind of thing as material?"] = "Вы действительно писатель, хотя бы думаете о таких вещах как о материале?",

@@ -87,7 +87,7 @@ return {
     ["Social: Bow"] = "Социальный: Лук",
     ["If you're here to buy flowers, throw the money into that small box."] = "Если вы пришли купить цветы, бросьте деньги в эту маленькую коробочку.",
     ["Gather the specified TemplateID collection item; player creates public object based on InstanceID list (does not take effect in the open world); delayed execution; object teleports to the specified location in the specified scene (players support cross-scene teleportation, NPCs can only teleport within the same scene)."] = "Соберите указанный элемент коллекции TemplateID; игрок создает публичный объект на основе списка InstanceID (не действует в открытом мире); отложенное исполнение; объект телепортируется в указанное место в указанной сцене (игроки поддерживают межсценовую телепортацию, NPC могут телепортироваться только в пределах одной сцены).",
-    ["Mystery Pryer - Hidden Chest"] = "Тайный Прайер – Скрытый сундук",
+    ["Mystery Pryer - Hidden Chest"] = "Жрец Тайн – Скрытый сундук",
     ["There is no fruit on this tree."] = "На этом дереве нет плодов.",
     ["That's all I know. The butler and I will wait outside so as not to disturb your investigation."] = "Это все, что я знаю. Мы с дворецким подождем снаружи, чтобы не мешать вашему расследованию.",
     ["<DecH> Craft: </> Butterfly Wing Stacking Embroidery \n In the realm of golden autumn, the ruins are abundant; the withered leaves turn into new life, breaking out of their cocoons like butterflies."] = "<DecH>Отделка: </>Объемная вышивка «Крылья бабочки»\nВ краю золотой осени древние руины полны жизни: увядание сменяется новым рождением, и сухие листья вырываются из кокона бабочками.",

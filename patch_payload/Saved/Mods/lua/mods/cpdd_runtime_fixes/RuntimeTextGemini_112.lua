@@ -184,7 +184,7 @@ return {
     ["Slumber of Golden Autumn - Corruption"] = "Сон золотой осени - Порча",
     ["The moon... why is the moon red?"] = "Луна... почему луна красная?",
     ["        Set sail, great navigator Roselle Columbus Magellan Gustav, and go verify your hypothesis!"] = "Отправляйтесь в плавание, великий мореплаватель Розель Колумб Магеллан Густав, и отправляйтесь проверить свою гипотезу!",
-    ["According to the files, the out-of-control Beyonder is named Karl Edgar, a Mystery Pryer pathway Sequence 7, with an extremely violent personality who has harmed many people."] = "Согласно файлам, вышедшего из-под контроля Потустороннего зовут Карл Эдгар, последовательность 7 пути Тайного Прайера, с чрезвычайно жестоким характером, который причинил вред многим людям.",
+    ["According to the files, the out-of-control Beyonder is named Karl Edgar, a Mystery Pryer pathway Sequence 7, with an extremely violent personality who has harmed many people."] = "Согласно файлам, вышедшего из-под контроля Потустороннего зовут Карл Эдгар, последовательность 7 пути Жреца Тайн, с чрезвычайно жестоким характером, который причинил вред многим людям.",
     ["Poster content"] = "Содержание плаката",
     ["My ears have been much quieter since Jack went to Tingen."] = "Мои уши стали намного тише с тех пор, как Джек отправился в Тинген.",
     ["Good suggestion"] = "Хорошее предложение",

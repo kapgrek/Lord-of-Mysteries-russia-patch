@@ -236,7 +236,7 @@ return {
     ["Statue activation connection 1"] = "Соединение активации статуи 1",
     ["My Response"] = "Мой ответ",
     ["Trial Area"] = "Пробная зона",
-    ["Fool's Dream-Out-of-control Seer-Mark N People to Summon Bookshelf"] = "Вышедший из-под контроля Провидец-Шут-Марк N Людей, которые вызовут Книжную Полку",
+    ["Fool's Dream-Out-of-control Seer-Mark N People to Summon Bookshelf"] = "Сон Шута — Жрец Тайн, потерявший контроль — назвать N человек для призыва книжной полки",
     ["Hmm? But that's a bird's nest..."] = "Хм? Но это птичье гнездо...",
     ["I am the person in charge of the factory. Which gentleman can explain the situation?"] = "Я человек, отвечающий за завод. Какой джентльмен сможет объяснить ситуацию?",
     ["Ending"] = "Окончание",

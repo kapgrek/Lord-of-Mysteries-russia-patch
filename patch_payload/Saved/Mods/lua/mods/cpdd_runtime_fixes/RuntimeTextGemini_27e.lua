@@ -240,7 +240,7 @@ return {
     ["Connection Chat Topic - Benson 3"] = "Тема чата подключения - Бенсон 3",
     ["Textile Factory Supervisor"] = "Начальник текстильной фабрики",
     ["Dunn looks left and right 2"] = "Данн смотрит влево и вправо 2",
-    ["Mystery Pryer Acting ⬇️"] = "Тайна Прайер Действует ⬇️",
+    ["Mystery Pryer Acting ⬇️"] = "Жрец Тайн: отыгрыш ⬇️",
     ["<P_Heart>(Whispering)</> Whiskey, my baby. What if I can't provide a good life for Amelia?"] = "<P_Heart>(шепотом)</> Виски, детка моя. Что, если я не смогу обеспечить Амелии хорошую жизнь?",
     ["Look Up Actor 1"] = "Посмотрите актера 1",
     ["5230066 Tingen Plane"] = "5230066 Измерение: Тинген",

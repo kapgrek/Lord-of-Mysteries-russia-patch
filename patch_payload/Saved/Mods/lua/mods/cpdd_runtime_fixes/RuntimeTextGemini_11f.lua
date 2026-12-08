@@ -26,7 +26,7 @@ return {
     ["Gate Trigger"] = "Триггер ворот",
     ["<Assistant_Title1>【Classical Harp】</>\n<Assistant_Title2>Description: </>Display stand component rewarded for 7-Day Quest\n<Assistant_Title2>Usage: </>After use, you will obtain the Classical Harp. You can click <Assistant_System>Appearance - Display Stand</> to view and use it.\n<Assistant_Title2>Acquisition: </>Unlock via 7-Day Quest."] = "<Assistant_Title1>[Классическая арфа]</>\n<Assistant_Title2>Описание: </>Компонент будки с наградами за семидневные миссии\n<Assistant_Title2>Использование: </>После использования вы получите классическую арфу. Вы можете нажать <Assistant_System>Appearance-Booth</>, чтобы просмотреть и использовать его. \n<Assistant_Title2> Получите: </>Семидневная миссия разблокирована.",
     ["Your father?"] = "Твой отец?",
-    ["Mystery Pryer - Vortex of Knowledge - Passive Description"] = "Тайный Прайер - Вихрь знаний - Пассивное описание",
+    ["Mystery Pryer - Vortex of Knowledge - Passive Description"] = "Жрец Тайн - Вихрь знаний - Пассивное описание",
     ["<Highlight>Craft: </>Mithril Forged Armor/Knight Battle Armor\nThe first ray of morning sunlight pierces through the mist, landing on the newly bloomed roses and lilies of the valley."] = "<Highlight>Мастерство:</> Кованый мифрил · Доспехи рыцаря\nПервый луч утреннего солнца пробивается сквозь туман, озаряя распустившиеся розы и ландыши.",
     ["All Things Wither"] = "Все вещи увядают",
     ["Antigonus, Hornacis main peak, sacrifice ritual... the knowledge we discussed is truly quite a lot."] = "Антигон, главная вершина Хорнакиса, ритуал жертвоприношения... знаний, которые мы обсуждали, действительно очень много.",

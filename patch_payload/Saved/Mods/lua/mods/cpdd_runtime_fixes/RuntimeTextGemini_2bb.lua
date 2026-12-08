@@ -51,7 +51,7 @@ return {
     ["Attempt to stand up..."] = "Попытка встать...",
     ["Trigger Event after standing still for how many seconds; it will trigger multiple times, e.g., if listening for 10 seconds of inactivity, it will trigger twice after 20 seconds of inactivity"] = "Триггерное событие после того, как вы простоите на месте в течение скольких секунд; он сработает несколько раз, например, если вы прослушиваете в течение 10 секунд бездействия, он сработает дважды после 20 секунд бездействия",
     ["Chasing the Cat adventure"] = "В погоне за котом приключение",
-    ["Mystery Pryer - Torrent of Information - Spell Field Proxy"] = "Таинственный Прайер - Поток информации - Прокси поля заклинаний",
+    ["Mystery Pryer - Torrent of Information - Spell Field Proxy"] = "Жрец Тайн - Поток информации - Прокси поля заклинаний",
     ["Hello Rozanne, who is this? Our newcomer?"] = "Привет, Розанна, кто это? Наш новичок?",
     ["<P_Heart> (3 parts of acid have already been poured; according to the description on the note, the dosage ω of the rhizome is...) </>"] = "<P_Heart> (уже залито 3 части кислоты; согласно описанию в заметке дозировка ω корневища составляет...) </>",
     ["Ask <h>Captain Dunn</> what to do"] = "Спросите <h>капитана Данна</>, что делать.",

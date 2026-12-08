@@ -191,7 +191,7 @@ return {
     ["　　June 28th, playwright Speer, who was adapting \"The Count Returns,\" suddenly suffered from a severe mental illness. According to a preliminary examination at the psychological clinic, it was diagnosed as a delusional disorder caused by mental stress and work habits."] = "28 июня драматург Шпеер, экранизировавший «Возвращение графа», внезапно заболел тяжелым психическим заболеванием. По предварительному обследованию в психологической клинике у него диагностировано бредовое расстройство, вызванное психическим напряжением и трудовыми привычками.",
     ["You! Hmph, fine! I see you can talk well, and your spirit is quite good! It seems there's too little work!"] = "Ты! Хм, хорошо! Я вижу, ты умеешь хорошо говорить, и у тебя очень хороший дух! Кажется, работы слишком мало!",
     ["Bakery"] = "Пекарня",
-    ["Mystery Pryer - Mystical Re-enactment - Decoy Skill (Talent Enhanced)"] = "Таинственный Прайер — Мистическая реконструкция — Навык приманки (усиленный талант)",
+    ["Mystery Pryer - Mystical Re-enactment - Decoy Skill (Talent Enhanced)"] = "Жрец Тайн — Мистическая реконструкция — Навык приманки (усиленный талант)",
     ["Perhaps it's because the sunlight here is so pleasant, the books smell wonderful, and the coffee Angelica brews tastes better than anywhere else."] = "Возможно, это потому, что солнечный свет здесь такой приятный, книги чудесно пахнут, а кофе, который варит Анжелика, вкуснее, чем где-либо еще.",
     ["Dev - Weekly Version"] = "Разработчик – еженедельная версия",
     ["The three major forces control all of Tingen, and they've done every evil deed imaginable."] = "Три основные силы контролируют весь Тинген и совершили все мыслимые злодеяния.",

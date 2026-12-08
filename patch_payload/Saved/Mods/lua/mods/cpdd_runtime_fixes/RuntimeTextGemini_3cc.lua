@@ -97,7 +97,7 @@ return {
     ["Inside the oil painting"] = "Внутри картины маслом",
     ["The deserted riverside... the original <P_Yellow>location</> was perfect enough. I warn you, don't do anything rash!"] = "Пустынный берег реки... оригинальное расположение <P_Yellow></> было достаточно идеальным. Предупреждаю, не делайте ничего опрометчивого!",
     ["Citywalk Prayer"] = "Молитва на прогулке по городу",
-    ["Mystery Pryer Potion"] = "Таинственное зелье Прайера",
+    ["Mystery Pryer Potion"] = "Зелье Жреца Тайн",
     ["Shake head left and right 1"] = "Покачайте головой влево и вправо 1",
     ["The election is coming up soon; I hope you can cast your precious vote for me!"] = "Скоро выборы; Надеюсь, вы сможете отдать за меня свой драгоценный голос!",
     ["Hehe, no need to be nervous, it's just a friendly sparring match. I won't force you until you are fully mentally prepared."] = "Хе-хе, не надо нервничать, это всего лишь товарищеский спарринг. Я не буду вас заставлять, пока вы не будете полностью морально готовы.",

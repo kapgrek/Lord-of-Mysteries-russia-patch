@@ -246,7 +246,7 @@ return {
     ["Current Gift scheme is locked and cannot be swapped."] = "Текущая схема подарков заблокирована и не может быть заменена.",
     ["Historical Aura of Lies"] = "Историческая аура лжи",
     ["Sorry, you do not have login eligibility at this time."] = "К сожалению, в настоящее время у вас нет прав на вход в систему.",
-    ["Mystery Pryer - Torrent of Information - Q Skill Melee Version"] = "Таинственный Прайер — Поток информации — Версия для ближнего боя с Q-навыком",
+    ["Mystery Pryer - Torrent of Information - Q Skill Melee Version"] = "Жрец Тайн — Поток информации — Версия для ближнего боя с Q-навыком",
     ["Emperor Roselle's \"The Count's Return\" was originally serialized in newspapers and written for ordinary citizens. Your adaptation should also..."] = "«Возвращение графа» императора Розеля изначально печаталось в газетах и ​​было написано для простых граждан. Ваша адаптация также должна...",
     ["Black long hair like rain on a cold night."] = "Черные длинные волосы, словно дождь холодной ночью.",
     ["Analyze the altar location"] = "Проанализируйте расположение алтаря",

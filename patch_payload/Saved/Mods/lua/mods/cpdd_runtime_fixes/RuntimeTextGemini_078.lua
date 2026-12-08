@@ -197,7 +197,7 @@ return {
     ["Expression: Worry"] = "Выражение: беспокойство",
     ["Here you can select the medicine you want to use."] = "Здесь вы можете выбрать лекарство, которое хотите использовать.",
     ["Endless Roaming"] = "Бесконечный роуминг",
-    ["Enhance the Mystery Pryer's melee combat capability"] = "Улучшите боевые возможности Тайноведец в ближнем бою.",
+    ["Enhance the Mystery Pryer's melee combat capability"] = "Улучшите боевые возможности Жреца Тайн в ближнем бою.",
     ["Enter the Extraordinary World"] = "Войти",
     ["Roselle: Hardships are just the prelude to a comeback, come on! It's time for the protagonist's cheat to appear!"] = "Розель: Трудности — это всего лишь прелюдия к возвращению, да ладно! Пришло время появиться читу главного героя!",
     ["A historical projection of Leonard Mitchell, recreating the original's form and partial abilities."] = "Историческая проекция Леонарда Митчелла, воссоздающая форму и частичные способности оригинала.",

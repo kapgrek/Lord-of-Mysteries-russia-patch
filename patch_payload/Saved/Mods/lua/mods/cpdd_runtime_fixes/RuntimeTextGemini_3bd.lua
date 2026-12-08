@@ -77,7 +77,7 @@ return {
     ["What was that noise?"] = "Что это был за шум?",
     ["Milk"] = "Молоко",
     ["Selection Level 68 Competition Equipment Box"] = "Ящик с снаряжением для соревнований 68-го уровня выбора",
-    ["Corpse of an Out-of-Control Seer"] = "Труп вышедшего из-под контроля провидца",
+    ["Corpse of an Out-of-Control Seer"] = "Труп вышедшего из-под контроля Жреца Тайн",
     ["Afflicted by Illness IV"] = "Поражён болезнью IV",
     ["Did someone kill them?"] = "Их кто-то убил?",
     ["Cross Slash"] = "Крестовый удар",

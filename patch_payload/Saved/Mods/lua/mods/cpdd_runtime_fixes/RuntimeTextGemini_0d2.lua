@@ -163,7 +163,7 @@ return {
     ["Change for me!"] = "Меняйся для меня!",
     ["Spades"] = "Пики",
     ["Oh, these are all... uh, specially selected from the restaurant, lots of varieties, and the price is cheap! Only 1 penny per pound!"] = "Ох, это все... э-э, специально отобранные из ресторана, много сортов, и цена копеечная! Всего 1 пенс за фунт!",
-    ["Mystery Pryer - Basic Attack 2 - With Target"] = "Таинственный охотник — базовая атака 2 — с целью",
+    ["Mystery Pryer - Basic Attack 2 - With Target"] = "Жрец Тайн — базовая атака 2 — с целью",
     ["Phantom Target 4"] = "Призрачная цель 4",
     ["Doesn't sound hard"] = "Звучит не сложно",
     ["(The Red Moon, could it be... the Primordial Moon...)"] = "(Красная Луна, может быть... Изначальная Луна...)",

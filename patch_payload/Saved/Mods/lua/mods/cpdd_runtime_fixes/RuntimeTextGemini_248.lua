@@ -45,7 +45,7 @@ return {
     ["That's right, I am your master."] = "Правильно, я твой хозяин.",
     ["Rare - Small Oil Painting"] = "Редкая - Маленькая Картина Маслом",
     ["Paper filled with text"] = "Бумага, наполненная текстом",
-    ["Mystery Pryer Resource (Mystical Knowledge)"] = "Ресурс Тайноведец (мистические знания)",
+    ["Mystery Pryer Resource (Mystical Knowledge)"] = "Ресурс Жреца Тайн (мистические знания)",
     ["Just wait patiently"] = "Просто жди терпеливо",
     ["Never mind."] = "Неважно.",
     ["Immediately obtain Bound Gold Pound ×80."] = "Немедленно получите связанный золотых фунтов ×80.",

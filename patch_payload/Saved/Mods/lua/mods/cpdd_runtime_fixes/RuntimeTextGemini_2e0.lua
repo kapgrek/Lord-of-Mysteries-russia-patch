@@ -15,7 +15,7 @@ return {
     ["Haines Vincent?!"] = "Ханас Винсент?!",
     ["That lamp on the roadside looks really nice; it would look great in the living room."] = "Тот фонарь у дороги выглядит просто замечательно — в гостиной он смотрелся бы великолепно.",
     ["This... is this you?"] = "Это... ты?",
-    ["Sequence 7 Mystery Pryer Kill Chest"] = "Сундук за победу над Тайноведцем 7-й Последовательности",
+    ["Sequence 7 Mystery Pryer Kill Chest"] = "Сундук за победу над Жрецом Тайн 7-й Последовательности",
     ["Summon a Rabbit Doll in front of you to slam its head into the ground, dealing *d damage to enemies in a fan-shaped area in front, while also creating an aftershock that deals *d damage to surrounding enemies."] = "Призывает перед собой куклу-кролика, которая бьется головой о землю, нанося *d ед. урона врагам в секторе перед собой, а также вызывая остаточную волну, наносящую *d ед. урона окружающим врагам.",
     ["Guide the \"Breath of Life\" toward the target plant."] = "Направьте «Дыхание жизни» к целевому растению",
     ["Achievement - Let Me Go First!"] = "Достижение: «Я первый!»",

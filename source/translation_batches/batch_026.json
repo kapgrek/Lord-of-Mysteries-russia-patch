@@ -1725,7 +1725,7 @@
     "id": "125289",
     "source_cn": "窥秘人-信息洪流-Q技能近身版",
     "ref_en": "Mystery Pryer - Torrent of Information - Q Skill Melee Version",
-    "target_ru": "Таинственный Прайер — Поток информации — Версия для ближнего боя с Q-навыком"
+    "target_ru": "Жрец Тайн — Поток информации — Версия для ближнего боя с Q-навыком"
   },
   {
     "id": "125290",
@@ -9321,7 +9321,7 @@
     "id": "126561",
     "source_cn": "窥秘人-扮演技能-隐秘之言",
     "ref_en": "Mystery Pryer - Roleplay Skill - Secret Words",
-    "target_ru": "Тайный Прайер — Навыки ролевой игры — Секретные слова"
+    "target_ru": "Жрец Тайн — Навыки ролевой игры — Секретные слова"
   },
   {
     "id": "126562",
@@ -11847,7 +11847,7 @@
     "id": "126986",
     "source_cn": "击杀窥秘人宝箱",
     "ref_en": "Mystery Pryer Kill Chest",
-    "target_ru": "Загадочный сундук с убийством Прайера"
+    "target_ru": "Сундук за убийство Жреца Тайн"
   },
   {
     "id": "126987",
@@ -21369,7 +21369,7 @@
     "id": "128579",
     "source_cn": "攻击窥秘人途径的非凡者时，伤害提高{*.1f**,F1690001,MysteryPryerHurtMulti}。",
     "ref_en": "When attacking a Mystery Pryer Pathway Beyonder, Damage Increased by {*.1f**,F1690001,MysteryPryerHurtMulti}.",
-    "target_ru": "При атаке Mystery Pryer Pathway Потусторонний урон увеличивается на {*.1f**,F1690001,MysteryPryerHurtMulti}."
+    "target_ru": "При атаке потусторонних Пути Жреца Тайн урон увеличивается на {*.1f**,F1690001,MysteryPryerHurtMulti}."
   },
   {
     "id": "128580",
@@ -22317,7 +22317,7 @@
     "id": "128738",
     "source_cn": "窥秘人，收尸人，还有占卜家。",
     "ref_en": "Mystery Pryer, Corpse Collector, and Seer.",
-    "target_ru": "Таинственный Прайер, Собиратель трупов и Провидец."
+    "target_ru": "Жрец Тайн, Сборщик Трупов и Провидец."
   },
   {
     "id": "128739",
@@ -28035,7 +28035,7 @@
     "id": "129696",
     "source_cn": "提高魔法破防{*d,Ini,mDefReduce_N}点，魔法途径额外提高技能增强{*d,Ini,SkillPlus_N}点。\\n魔法途径包括：学徒、观众、窥秘人。",
     "ref_en": "Increases Magic Armor Break by {*d,Ini,mDefReduce_N} points, and Magic Pathways additionally increase Skill Enhancement by {*d,Ini,SkillPlus_N} points. \\n Magic Pathways include: Apprentice, Spectator, Mystery Pryer.",
-    "target_ru": "Увеличивает количество очков прорыва магической защиты {*d,Ini,mDefReduce_N}, а магические каналы дополнительно увеличивают очки улучшения навыков {*d,Ini,SkillPlus_N}. \\n Магические пути включают в себя: ученик, наблюдатель и вуайерист."
+    "target_ru": "Увеличивает количество очков прорыва магической защиты {*d,Ini,mDefReduce_N}, а магические каналы дополнительно увеличивают очки улучшения навыков {*d,Ini,SkillPlus_N}. \\n Магические пути включают в себя: ученик, наблюдатель и Жрец Тайн."
   },
   {
     "id": "129697",

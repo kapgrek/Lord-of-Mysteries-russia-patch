@@ -213,7 +213,7 @@ return {
     ["Inductive Attack clone identification buff"] = "Усиление идентификации клонов Inductive Attack",
     ["I am from Tingen. When I was a child, I lived near Saint Selena Cathedral with my mother. Looking out from my bedroom window, I could see the cathedral's pointed tower."] = "Я из Тингена. В детстве я жил рядом с собором Святой Селены с мамой. Выглянув из окна своей спальни, я увидел остроконечную башню собора.",
     ["Tidy up your appearance in the mirror"] = "Приведите в порядок свой внешний вид перед зеркалом",
-    ["The out-of-control person has been dealt with. There is only one survivor at the scene, a girl from the Mystery Pryer pathway Sequence 9; she is one of the test subjects."] = "С вышедшим из-под контроля человеком разобрались. На месте происшествия остался только один выживший, девушка из эпизода 9 пути Тайного Прайера; она одна из испытуемых.",
+    ["The out-of-control person has been dealt with. There is only one survivor at the scene, a girl from the Mystery Pryer pathway Sequence 9; she is one of the test subjects."] = "С вышедшим из-под контроля человеком разобрались. На месте происшествия остался только один выживший, девушка из эпизода 9 пути Жреца Тайн; она одна из испытуемых.",
     ["Observing their words and deeds is, in its own way, another form of revelation from the Goddess!"] = "Наблюдение за их словами и поступками – это своего рода еще одна форма откровения Богини!",
     ["How to increase combat power"] = "Как увеличить боевую мощь",
     ["Play Display - Go to Plane 1"] = "Воспроизвести дисплей — перейти к плоскости 1",

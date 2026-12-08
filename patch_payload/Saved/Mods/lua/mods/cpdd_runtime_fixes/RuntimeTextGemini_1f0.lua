@@ -27,7 +27,7 @@ return {
     ["Desperate soul, rest in peace; the nightmare should end now."] = "Отчаявшаяся душа, покойся с миром; кошмар должен закончиться сейчас.",
     ["The time spent with you is always so pleasant, let me enjoy this moment of peace a little longer."] = "Время, проведенное с тобой, всегда так приятно, позволь мне еще немного насладиться этим моментом покоя.",
     ["All things stop here."] = "Здесь все останавливается.",
-    ["Fully digested Mystery Pryer potion"] = "Полностью переваренное зелье Таинственного Жреца",
+    ["Fully digested Mystery Pryer potion"] = "Полностью переваренное зелье Жреца Тайн",
     ["Daffodil Street"] = "Нарциссовая улица",
     ["Appearance Plaza"] = "Внешний вид Плаза",
     ["I am your most loyal servant! I haven't closed my eyes for three days and three nights, just to look at you one more time!"] = "Я твой самый верный слуга! Я не смыкал глаз три дня и три ночи, лишь бы еще раз взглянуть на тебя!",

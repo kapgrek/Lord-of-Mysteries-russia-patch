@@ -29,7 +29,7 @@ return {
     ["Dance Together Stealth Monster QTE"] = "Танцуй вместе Стелс-монстр QTE",
     ["Taste the pie"] = "Попробуйте пирог",
     ["Leave it to me."] = "Оставьте это мне.",
-    ["The third hit of Mystery Pryer's Basic Attack will generate an Eye of Truth."] = "Третий удар базовой атаки Тайного Прайера создаст Око Истины.",
+    ["The third hit of Mystery Pryer's Basic Attack will generate an Eye of Truth."] = "Третий удар базовой атаки Жреца Тайн создаст Око Истины.",
     ["Observe the butler <h>Albert</>"] = "Наблюдайте за дворецким <h>Albert</>.",
     ["Connection Topic - Leonard 3: About Blackthorn"] = "Тема знакомств - Леонард 3: О «Чёрном Терновнике»",
     ["Ruo"] = "Руо",

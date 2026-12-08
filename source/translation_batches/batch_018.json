@@ -3495,7 +3495,7 @@
     "id": "085583",
     "source_cn": "窥秘人-普攻三段-无目标",
     "ref_en": "Mystery Pryer - Basic Attack 3 - No Target",
-    "target_ru": "Таинственный охотник — базовая атака 3 — нет цели"
+    "target_ru": "Жрец Тайн — базовая атака 3 — нет цели"
   },
   {
     "id": "085584",
@@ -4683,7 +4683,7 @@
     "id": "085782",
     "source_cn": "完成一次<Highlight>非凡扮演：窥秘人</>",
     "ref_en": "Complete one <Highlight>Extraordinary Roleplay: Mystery Pryer</>",
-    "target_ru": "Завершите одну <Highlight>Extraordinary Roleplay: Тайноведец</>."
+    "target_ru": "Завершите одно <Highlight>Потустороннее перевоплощение: Жрец Тайн</>."
   },
   {
     "id": "085783",
@@ -9189,7 +9189,7 @@
     "id": "086538",
     "source_cn": "以自身窥秘灵性凝出一张隐秘纸条，展开后纸上会浮现一条无关紧要的日常小秘密，揭示周遭被忽略的细碎真相，看完后纸条便随灵性消散，是窥秘人触碰 “隐秘” 本质的入门能力。",
     "ref_en": "Use your Mystery Pryer spirituality to condense a Secret Note. When unfolded, a trivial daily secret appears on it, revealing overlooked fragments of truth in the surroundings. The note dissipates with your spirituality after being read; it is an introductory ability for a Mystery Pryer to touch the essence of the \"Hidden\".",
-    "target_ru": "Используя духовность Тайновидца, создает Тайную записку. При разворачивании на ней проявляется незначительный повседневный секрет, раскрывающий упущенные крупицы истины вокруг. Прочитанная записка рассеивается вместе с духовностью — это базовая способность Тайновидца для прикосновения к сути \"Сокрытого\"."
+    "target_ru": "Используя духовность Жреца Тайн, создает Тайную записку. При разворачивании на ней проявляется незначительный повседневный секрет, раскрывающий упущенные крупицы истины вокруг. Прочитанная записка рассеивается вместе с духовностью — это базовая способность Жреца Тайн для прикосновения к сути \"Сокрытого\"."
   },
   {
     "id": "086539",
@@ -13671,7 +13671,7 @@
     "id": "087288",
     "source_cn": "窥秘人信息洪流",
     "ref_en": "Mystery Pryer Torrent of Information",
-    "target_ru": "Тайный Прайер Поток информации"
+    "target_ru": "Поток информации Жреца Тайн"
   },
   {
     "id": "087289",
@@ -22029,7 +22029,7 @@
     "id": "088689",
     "source_cn": "获取时装窥秘人套装解锁",
     "ref_en": "Unlock by obtaining Mystery Pryer outfit",
-    "target_ru": "Разблокируйте, получив наряд Тайноведец."
+    "target_ru": "Разблокируйте, получив наряд Жреца Тайн."
   },
   {
     "id": "088690",
@@ -24783,7 +24783,7 @@
     "id": "089151",
     "source_cn": "扮演-窥秘人-蘑菇（已显形）",
     "ref_en": "Acting - Mystery Pryer - Mushroom (Manifested)",
-    "target_ru": "Актерское мастерство - Тайна Прайер - Гриб (проявлено)"
+    "target_ru": "Актерское мастерство - Жрец Тайн - Гриб (проявлено)"
   },
   {
     "id": "089152",

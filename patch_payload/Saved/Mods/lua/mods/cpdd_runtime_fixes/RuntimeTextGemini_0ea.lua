@@ -155,7 +155,7 @@ return {
     ["黑荆棘入口-阿兹克支线"] = "Вход в «Чёрный Терновник» — побочный квест Азика",
     ["？？？"] = "???",
     ["Open character customization"] = "Открытая настройка персонажа",
-    ["Fool's Dream - Mystery Pryer Single Point Ranged Laser"] = "Мечта Шута — одноточечный лазер дальнего боя Тайноведец",
+    ["Fool's Dream - Mystery Pryer Single Point Ranged Laser"] = "Сон Шута — одноточечный лазер дальнего боя Жреца Тайн",
     ["Locked at 5 HP"] = "Зафиксировано на уровне 5 ОЗ.",
     ["……What a pity, oh no, I mean, that was so beautiful, it's a pity I can't, no, it's that he didn't… no…"] = "……Как жаль, о нет, я имею в виду, это было так красиво, жаль, что я не могу, нет, просто он не… нет…",
     ["There's real stuff."] = "Есть реальные вещи.",

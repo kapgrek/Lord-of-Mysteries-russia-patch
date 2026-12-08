@@ -25,7 +25,7 @@ return {
     ["What is this... a few loose sheets of paper tied with string, with messy handwriting."] = "Что это... несколько разрозненных листов бумаги, перевязанных верёвкой, с неряшливым почерком.",
     ["Orange Sea Sleepless"] = "Оранжевое море Бессонное",
     ["Confirm existing functions and practices; is there a better way besides customization?"] = "Подтвердить существующие функции и практику; есть ли лучший способ, кроме настройки?",
-    ["Mystery Pryer - Roguelike BD - Starry Dome Judgment"] = "Тайноведец - Roguelike BD - Решение Звездного купола",
+    ["Mystery Pryer - Roguelike BD - Starry Dome Judgment"] = "Жрец Тайн - Рогалик BD - Суд Звездного купола",
     ["Seer pathway urgently needs buffs"] = "Путь Провидца срочно нуждается в усилениях",
     ["Return to the <h>place just now</>"] = "Вернитесь на <h>place прямо сейчас</>",
     ["Heart-Eroding Black Flame"] = "Разъедающее сердце черное пламя",

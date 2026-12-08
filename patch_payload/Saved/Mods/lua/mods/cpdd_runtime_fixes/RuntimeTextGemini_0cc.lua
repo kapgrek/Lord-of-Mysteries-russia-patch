@@ -249,7 +249,7 @@ return {
     ["Blackthorn Event 3_5200205_Leader_Filter Thug"] = "Чёрный Чертополох Event 3_5200205_Leader_Filter Thug",
     ["Monster Specialization"] = "Специализация монстров",
     ["Crimson Moon"] = "Багровая луна",
-    ["Equip to gain the [Mystery Pryer] bond"] = "Экипируйте, чтобы получить резонанс [Подглядывающий за Тайнами]",
+    ["Equip to gain the [Mystery Pryer] bond"] = "Экипируйте, чтобы получить резонанс [Жрец Тайн]",
     ["额外造成20%攻击伤害，每1格距离该伤害提升10%。"] = "Дополнительно наносит 20% урона от атаки; за каждую 1 клетку дистанции урон увеличивается на 10%.",
     ["Ask Mr. <h>\"The Fool\"</>"] = "Спросите <h>мистера Шута</>",
     ["Participate in one Fool's Gambit"] = "Сыграть одну партию «Гамбит Шута»",

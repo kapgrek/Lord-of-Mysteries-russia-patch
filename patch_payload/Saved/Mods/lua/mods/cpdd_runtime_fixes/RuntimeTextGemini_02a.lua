@@ -199,7 +199,7 @@ return {
     ["Ask the Baroness for details of the case"] = "Расспросите баронессу о деталях дела.",
     ["Corrupted Dark Flames"] = "Испорченное темное пламя",
     ["Execute turn / rotation towards facing."] = "Выполните поворот/вращение лицом к лицу.",
-    ["The [Mystery Pryer] pathway can better master mysticism knowledge, but it seems easier to perceive some unknown existences. Old Neil said he often hears some whispers..."] = "Путь [Таинственного Прайера] позволяет лучше овладеть знаниями мистицизма, но, кажется, легче воспринимать некоторые неизвестные существа. Старина Нил сказал, что он часто слышит шепот...",
+    ["The [Mystery Pryer] pathway can better master mysticism knowledge, but it seems easier to perceive some unknown existences. Old Neil said he often hears some whispers..."] = "Путь [Жреца Тайн] позволяет лучше овладеть знаниями мистицизма, но, кажется, легче воспринимать некоторые неизвестные существа. Старина Нил сказал, что он часто слышит шепот...",
     ["Pressure Plate 8"] = "Нажимная пластина 8",
     ["I saw him run up!"] = "Я видел, как он подбежал!",
     ["【12】Promotion 1"] = "【12】Акция 1",

@@ -72,7 +72,7 @@ return {
     ["If you can find where the kidnappers are hiding, we are willing to pay a reward of 100 pounds."] = "Если вам удастся найти, где прячутся похитители, мы готовы выплатить вознаграждение в размере 100 фунтов.",
     ["Member mutual aid quest completed."] = "Квест взаимопомощи участников выполнен.",
     ["When we report back, shouldn't we..."] = "Когда мы отчитываемся, разве мы не должны...",
-    ["Drink the <h>Mystery Pryer potion</>"] = "Выпейте зелье <h>Mystery Pryer</>.",
+    ["Drink the <h>Mystery Pryer potion</>"] = "Выпейте зелье <h>Жреца Тайн</>.",
     ["The process is full; asynchronous operation failed."] = "Процесс завершен; асинхронная операция не удалась.",
     ["<P_Heart>(The content related to the Dream Catcher is all circled, like a textbook with key points highlighted...)</>"] = "<P_Heart>(Содержимое, связанное с «Ловцом снов», обведено кружками, как в учебнике, с выделенными ключевыми моментами...)</>",
     ["What are you doing? Picking water lilies?"] = "Что ты делаешь? Собираете кувшинки?",

@@ -51,7 +51,7 @@ return {
     ["Callum "] = "Каллум",
     ["Weekly claimable attempts 2/10"] = "Еженедельные требуемые попытки 2/10",
     ["Madam, may I ask why the church only accepts cash donations now?"] = "Госпожа, могу ли я спросить, почему церковь сейчас принимает только наличные пожертвования?",
-    ["Use to obtain <Highlight> Mystery Pryer Bottom </>"] = "Используйте, чтобы получить <Highlight> Таинственное дно Прайера </>.",
+    ["Use to obtain <Highlight> Mystery Pryer Bottom </>"] = "Используйте, чтобы получить <Highlight>нижнюю часть костюма Жреца Тайн</>.",
     ["Special Effects"] = "Спецэффекты",
     ["Invisibility Monster 1"] = "Монстр-невидимка 1",
     ["When the character's Health reaches zero, they will enter a dissipated state, \n and require assistance from themselves or others to recover and return to a normal state. \n \n Character Maximum Health: {*d,F1690001,MaxHp}"] = "Когда жизнь персонажа достигнет нуля, он впадет в состояние рассеяния. \n требует помощи самого себя или других, чтобы оживить его и вернуться в нормальное состояние. \n\nМаксимальное количество жизни персонажа: {*d,F1690001,MaxHp}",

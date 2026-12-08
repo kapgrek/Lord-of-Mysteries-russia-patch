@@ -199,7 +199,7 @@ return {
     ["Wine bottle 2"] = "Бутылка вина 2",
     ["Small Hat buff"] = "Бафф «Маленькая шляпа»",
     ["Ratio of true damage value to max HP"] = "Отношение истинного значения урона к максимальному ОЗ",
-    ["[Projection - Mystery Pryer] Starlight Cage"] = "[Проекция - Тайный Прайер] Клетка звездного света",
+    ["[Projection - Mystery Pryer] Starlight Cage"] = "[Проекция - Жрец Тайн] Клетка звездного света",
     ["Dominator's Clash 3V3 mode opened"] = "Открыт режим Dominator's Clash 3V3",
     ["Finish and leave"] = "Закончи и уходи",
     ["[Marionette Skill] Druid Spirit Body LV5"] = "[Марионетка Skill] Druid Духовное тело LV5",

@@ -78,7 +78,7 @@ return {
     ["Enid hiding from the flower monster"] = "Энид прячется от цветочного монстра",
     ["Use static Mesh"] = "Использовать статическую сетку",
     ["<Highlight>Craftsmanship: </>Plaid Cotton, Tassel Embellishments, & Outdoor Casual Wear\nThe starry sky as a quilt, the earth as a bed; dreams of adventure hide beside the campfire."] = "<Highlight>Отделка: </>Клетчатый хлопок · Бахрома · Походная одежда\nЗвездное небо — одеяло, сырая земля — постель, а у костра теплятся грезы о странствиях и приключениях.",
-    ["Mystery Pryer - Gambit of the Ages"] = "Тайна Прайер - Гамбит веков",
+    ["Mystery Pryer - Gambit of the Ages"] = "Жрец Тайн - Гамбит веков",
     ["What happened"] = "Что случилось",
     ["Waiting for download"] = "Ожидание загрузки",
     ["Tarot - Sylvia Tier 6"] = "Таро - Сильвия Уровень 6",

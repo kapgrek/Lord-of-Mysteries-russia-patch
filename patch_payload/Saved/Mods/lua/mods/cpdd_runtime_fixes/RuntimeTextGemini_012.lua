@@ -244,7 +244,7 @@ return {
     ["Perform 5 marionette transformations in total"] = "Выполните в общей сложности 5 трансформаций марионеток.",
     ["King's Treasury"] = "Королевская казна",
     ["<Highlight>Craftsmanship:</> Sharp-thorn ring ornament.\nPower and desire converge in the torrent of the era, and ambition ignites the dark side of society. Walking between desire and Darkness, you are both a hunter chasing decay and a sharp sword stirring up the winds."] = "<Highlight>Мастерство:</> шипастый браслет\nЖажда власти бурлит в потоке эпохи, а амбиции зажигают тёмную изнанку общества. Ступая меж желаниями и тьмой, ты и охотник, выслеживающий тлен, и разящий клинок, вершащий судьбы.",
-    ["Equip to gain the [Mystery Pryer] resonance"] = "Экипируйте, чтобы получить резонанс [Подглядывающий за Тайнами]",
+    ["Equip to gain the [Mystery Pryer] resonance"] = "Экипируйте, чтобы получить резонанс [Жрец Тайн]",
     ["(Completed %s/%s %s)"] = "(Выполнено %s/%s%s)",
     ["月之污染连续挥出<HighLight>3</>道绯红剑气，每道对前方<HighLight>4×2</>格矩形范围内的敌人造成<img id=\"03\" width=\"40\" height=\"40\"/>攻击伤害<HighLight>100%</>。"] = "Лунная скверна наносит <HighLight>3</> удара багровой волной клинка подряд, каждый из которых причиняет врагам в прямоугольной области <HighLight>4×2</> клеток впереди <img id=\"03\" width=\"40\" height=\"40\"/> урон от атаки <HighLight>100%</>.",
     ["开战绑定最大生命最高友军"] = "В начале боя привязывается к союзнику с наибольшим максимальным здоровьем",

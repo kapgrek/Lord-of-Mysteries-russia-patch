@@ -1761,7 +1761,7 @@
     "id": "010293",
     "source_cn": "封印物-蠕动的饥饿-窥秘人-星光囚笼",
     "ref_en": "Sealed Artifact - Creeping Hunger - Mystery Pryer - Starlight Cage",
-    "target_ru": "Запечатанный Артефакт — Ползучий Голод: Тайноведец — Звездная клеть"
+    "target_ru": "Запечатанный Артефакт — Ползучий Голод: Жрец Тайн — Звездная клеть"
   },
   {
     "id": "010294",
@@ -1995,7 +1995,7 @@
     "id": "010332",
     "source_cn": "检查失控窥秘人留下的物件",
     "ref_en": "Examine the items left behind by the out-of-control Mystery Pryer",
-    "target_ru": "Осмотреть предметы, оставленные потерявшим контроль Тайноведцем"
+    "target_ru": "Осмотреть предметы, оставленные потерявшим контроль Жрецом Тайн"
   },
   {
     "id": "010333",
@@ -3609,7 +3609,7 @@
     "id": "010601",
     "source_cn": "窥秘人-广场",
     "ref_en": "Mystery Pryer - Plaza",
-    "target_ru": "Тайноведец — Площадь"
+    "target_ru": "Жрец Тайн — Площадь"
   },
   {
     "id": "010602",
@@ -4131,7 +4131,7 @@
     "id": "010688",
     "source_cn": "提高魔法伤害的攻击基础值{*d,F1690009,pAtkMin}-{*d,F1690011,pAtkMax}点和魔法途径的治疗基础值{*d,F1690034,pAtkMin}-{*d,F1690036,pAtkMax}点，实际效果受技能倍率影响，与技能等级无关。\\n实际攻击力在最小魔法攻击{*d,F1690009,mAtkMin}~最大魔法攻击{*d,F1690011,mAtkMax}的范围内波动，角色的最小魔法攻击不会超过最大魔法攻击。\\n魔法途径包括：学徒、观众、窥秘人。",
     "ref_en": "Increases the base Attack value of magic damage by {*d,F1690009,pAtkMin}-{*d,F1690011,pAtkMax} points and the base Healing value of Magic Pathways by {*d,F1690034,pAtkMin}-{*d,F1690036,pAtkMax} points. The actual effect is influenced by the skill multiplier and is independent of the skill level. \\n The actual attack power fluctuates within the range of minimum magic attack {*d,F1690009,mAtkMin}~maximum magic attack {*d,F1690011,mAtkMax}; a character's minimum magic attack will not exceed their maximum magic attack. \\n Magic Pathways include: Apprentice, Spectator, Mystery Pryer.",
-    "target_ru": "Повышает базовую магическую атаку на {*d,F1690009,pAtkMin}-{*d,F1690011,pAtkMax} очк. и базовое исцеление магических путей на {*d,F1690034,pAtkMin}-{*d,F1690036,pAtkMax} очк. Фактический эффект зависит от коэффициента навыка и не зависит от его уровня.\nФактическая сила атаки колеблется в диапазоне от минимальной магической атаки {*d,F1690009,mAtkMin} до максимальной магической атаки {*d,F1690011,mAtkMax}; минимальная атака персонажа не может превышать максимальную.\nК магическим путям относятся: Ученик, Зритель, Тайноведец."
+    "target_ru": "Повышает базовую магическую атаку на {*d,F1690009,pAtkMin}-{*d,F1690011,pAtkMax} очк. и базовое исцеление магических путей на {*d,F1690034,pAtkMin}-{*d,F1690036,pAtkMax} очк. Фактический эффект зависит от коэффициента навыка и не зависит от его уровня.\nФактическая сила атаки колеблется в диапазоне от минимальной магической атаки {*d,F1690009,mAtkMin} до максимальной магической атаки {*d,F1690011,mAtkMax}; минимальная атака персонажа не может превышать максимальную.\nК магическим путям относятся: Ученик, Зритель, Жрец Тайн."
   },
   {
     "id": "010689",
@@ -4167,7 +4167,7 @@
     "id": "010694",
     "source_cn": "文字板-窥秘人-第3把剑文字",
     "ref_en": "Text Board - Mystery Pryer - 3rd Sword Text",
-    "target_ru": "Табличка — Тайноведец: Текст третьего меча"
+    "target_ru": "Табличка — Жрец Тайн: Текст третьего меча"
   },
   {
     "id": "010695",

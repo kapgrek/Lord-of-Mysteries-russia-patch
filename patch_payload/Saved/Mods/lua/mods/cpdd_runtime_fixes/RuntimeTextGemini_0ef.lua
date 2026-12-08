@@ -208,7 +208,7 @@ return {
     ["Heinz and I are training for tomorrow's competition; we organized a friendly pitching match with the art troupe from the department next door."] = "Мы с Хайнцом готовимся к завтрашним соревнованиям; мы организовали дружеский питчинг с творческой труппой соседнего факультета.",
     ["Plant Growth State"] = "Состояние роста растений",
     ["How about…… I just go inside and take a look?"] = "Как насчет… Я просто зайду внутрь и посмотрю?",
-    ["For a Mystery Pryer with the Scholar talent, it is recommended to carry Knowledge Pursuit, Refraction of Light, Star Sand, and Gambit of the Ages for combat."] = "Тайному жрецу с талантом «Ученый» рекомендуется иметь при себе в бою «Поиск знаний», «Преломление света», «Звездный песок» и «Гамбит веков».",
+    ["For a Mystery Pryer with the Scholar talent, it is recommended to carry Knowledge Pursuit, Refraction of Light, Star Sand, and Gambit of the Ages for combat."] = "Жрецу Тайн с талантом «Ученый» рекомендуется иметь при себе в бою «Поиск знаний», «Преломление света», «Звездный песок» и «Гамбит веков».",
     ["Geiger"] = "Гейгера",
     ["Color-Changing Stone Pillar Trigger Red Light"] = "Меняющий цвет каменный столб с триггером красного света",
     ["Praying to Chaos..."] = "Молясь Хаосу...",

@@ -191,7 +191,7 @@ return {
     ["Advance Fate"] = "Продвинутая судьба",
     ["If you accidentally close the report, you can open the <HyperLink stylename=\"h\">[Inventory]</> and check the <HyperLink stylename=\"h\">[Tasks]</> page to view the <HyperLink stylename=\"h\">[Missing Persons Investigation File]</>."] = "Если вы случайно закрыли отчет, вы можете открыть <HyperLink stylename=\"h\">[Инвентарь]</> и проверить страницу <HyperLink stylename=\"h\">[Задачи]</>, чтобы просмотреть <HyperLink stylename=\"h\">[Файл расследования пропавших без вести лиц]</>.",
     ["After enabling, the camera will automatically adjust to After enabling, the camera will automatically adjust to"] = "После включения камера автоматически настроится на. После включения камера автоматически настроится на",
-    ["Mystery Pryer - Basic Attack 3 - No Target"] = "Таинственный охотник — базовая атака 3 — нет цели",
+    ["Mystery Pryer - Basic Attack 3 - No Target"] = "Жрец Тайн — базовая атака 3 — нет цели",
     ["Trait selection range"] = "Диапазон выбора признака",
     ["Crush the quest inventory Wish Seed"] = "Раздавить квестовый инвентарь Wish Seed",
     ["Last night, I threw it in the old castle, thinking I had finally gotten rid of it... but it..."] = "Вчера вечером я бросил его в старый замок, думая, что наконец-то избавился от него... но оно...",

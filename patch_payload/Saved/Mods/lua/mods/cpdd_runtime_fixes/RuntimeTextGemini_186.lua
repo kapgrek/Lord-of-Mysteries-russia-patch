@@ -215,7 +215,7 @@ return {
     ["The Imaginary Dragon remains on the field, dealing <Disable>continuous damage</> to players."] = "Воображаемый дракон остается на поле, нанося игрокам <Disable>непрерывный урон</>.",
     ["Small body, can crawl into narrow gaps."] = "Небольшое тело, может пролезть в узкие щели.",
     ["Feiran"] = "Фейран",
-    ["Mystery Pryer 2"] = "Тайна Прайер 2",
+    ["Mystery Pryer 2"] = "Жрец Тайн 2",
     ["Mrs. Charlotte"] = "миссис Шарлотта",
     ["Castle Startup"] = "Замок Стартап",
     ["Are you... Ella?"] = "Ты... Элла?",

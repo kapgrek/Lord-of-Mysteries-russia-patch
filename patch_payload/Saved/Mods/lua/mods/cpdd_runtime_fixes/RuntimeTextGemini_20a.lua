@@ -235,7 +235,7 @@ return {
     ["<Default_L>Response Progress</><Brown_L>0/0</>"] = "<Default_L>Прогресс ответа</><Brown_L>0/0</>",
     ["Effect_Kitchen Knife"] = "Эффект_Кухонный нож",
     ["Forbidden Knowledge Main Buff 2"] = "Основное усиление Запретного знания 2",
-    ["Mystery Pryer - Refraction of Light - Refracted Beam"] = "Тайный Прайер - Преломление света - Преломленный луч",
+    ["Mystery Pryer - Refraction of Light - Refracted Beam"] = "Жрец Тайн - Преломление света - Преломленный луч",
     ["Return Falla"] = "Возвращение Фальи",
     ["NPC_Villager 1"] = "NPC_Житель 1",
     ["Roaming Spot Check"] = "Выборочная проверка в роуминге",

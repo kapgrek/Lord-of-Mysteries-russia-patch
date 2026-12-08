@@ -245,7 +245,7 @@ return {
     ["<DecH> Craft: </> Plain Cotton and Linen - Simple and Elegant \n Natural fabric without any dye, symbolizing the initial purity of the soul."] = "<DecH> Мастерство исполнения: </> Однотонный хлопок и лен, просто и элегантно \n Натуральные ткани без крашения, символизирующие первозданную чистоту души.",
     ["Trigger - Murder case"] = "Триггер — Дело об убийстве",
     ["Chengde"] = "Чэндэ",
-    ["Mystery Pryer - Torrent of Information - Q Skill"] = "Таинственный Прайер — Поток информации — Навык Q",
+    ["Mystery Pryer - Torrent of Information - Q Skill"] = "Жрец Тайн — Поток информации — Навык Q",
     ["<P_Heart> (Whispering) </> The timing is too coincidental; I thought you came back specifically for Rozanne's blind date."] = "<P_Heart> (шепотом) </> Время выбрано слишком случайно; Я думал, ты вернулся специально на свидание вслепую с Розанной.",
     ["Portal (Secondary)"] = "Портал (Вторичный)",
     ["Fun Brawl: Conqueror Emperor"] = "Веселая потасовка: Император-завоеватель",

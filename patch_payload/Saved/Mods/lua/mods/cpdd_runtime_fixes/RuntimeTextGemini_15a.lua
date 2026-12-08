@@ -37,7 +37,7 @@ return {
     ["Team up to defeat 1 Squad Dungeon Boss"] = "Объединитесь, чтобы победить 1 босса отряда подземелья.",
     ["Spawn Point 3 Train"] = "Точка появления 3: Поезд",
     ["Mandy "] = "Мэнди",
-    ["Mystery Pryer - Basic Attack 2 - No Target"] = "Таинственный охотник — базовая атака 2 — нет цели",
+    ["Mystery Pryer - Basic Attack 2 - No Target"] = "Жрец Тайн — базовая атака 2 — нет цели",
     ["Male Student (Loen Theme Song"] = "Студент-мужчина (музыкальная тема Лоен)",
     ["Boxer animation"] = "Боксерская анимация",
     ["5231214   金秋湖   单人位面"] = "5231214 Одиночное измерение: Golden Autumn Озеро",

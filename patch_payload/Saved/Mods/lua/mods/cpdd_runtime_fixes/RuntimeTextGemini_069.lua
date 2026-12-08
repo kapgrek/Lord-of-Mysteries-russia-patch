@@ -171,7 +171,7 @@ return {
     ["I will follow your spirit of learning!"] = "Я буду следовать вашему духу обучения!",
     ["Spinach's Encouragement"] = "Поощрение шпината",
     ["Invite someone to perform a duo action once"] = "Пригласите кого-нибудь выполнить действие в паре один раз.",
-    ["Mystery Pryer - Mystery Prying"] = "Тайный любопытствующий - Тайный любопытный",
+    ["Mystery Pryer - Mystery Prying"] = "Жрец Тайн - Мистический взгляд",
     ["Trade War - Arctic Fur"] = "Торговая война – Арктический мех",
     ["Investigate Ritual Candles"] = "Исследовать ритуальные свечи",
     ["Respected {{Sir|Madam}}, you can take a long-distance carriage to Backlund here!"] = "Уважаемый {{Sir|Madam}}, здесь можно сесть в междугородний экипаж до Баклунда!",

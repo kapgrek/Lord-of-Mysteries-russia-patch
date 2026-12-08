@@ -200,7 +200,7 @@ return {
     ["Which one is better?"] = "Какой из них лучше?",
     ["What are you brainstorming? A novel?"] = "Что вы мозговой штурм? Роман?",
     ["Listen to her"] = "Послушай ее",
-    ["Mr. Neil, does the 'Mystery Pryer' have any special abilities?"] = "Мистер Нил, есть ли у «Таинственного Прайера» какие-то особые способности?",
+    ["Mr. Neil, does the 'Mystery Pryer' have any special abilities?"] = "Мистер Нил, есть ли у «Жреца Тайн» какие-то особые способности?",
     ["Taking the Dawn..."] = "Встречая рассвет...",
     ["Miracle Card Rain has an 80% chance to be used again; this effect cannot trigger a second time within 2 seconds. Miracle Card Rain stun ability strengthened."] = "Карта чудес «Дождь» с вероятностью 80% может быть использована повторно; этот эффект не может сработать второй раз в течение 2 секунд. Способность оглушения Miracle Card Rain усилена.",
     ["Sounds inside the house"] = "Звуки внутри дома",

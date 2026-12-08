@@ -103,7 +103,7 @@ return {
     ["Is the Bishop here?"] = "Епископ здесь?",
     ["Betting · Trading Firm effective, obtain 100% of own [Sparkling Sweet Wine]"] = "Ставки · Торговый дом срабатывает, получите 100% собственного [Игристого сладкого вина]",
     ["I see."] = "Я понимаю.",
-    ["Sequence 8 Mystery Pryer Kill Chest"] = "Эпизод 8. Тайный сундук с убийством Прайера",
+    ["Sequence 8 Mystery Pryer Kill Chest"] = "Эпизод 8. Сундук за убийство Жреца Тайн",
     ["You cat are too vulgar! I won't talk to you!"] = "Кот, ты слишком вульгарен! Я не буду с тобой разговаривать!",
     ["Check <h>Chest</>"] = "Проверьте <h>Chest</>",
     ["Whispers by the water are encapsulated in green."] = "Шепот у воды заключен в зеленый цвет.",

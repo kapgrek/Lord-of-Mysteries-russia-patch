@@ -95,7 +95,7 @@ return {
     ["The light will not dissipate..."] = "Свет не погаснет...",
     ["But you are indeed a good {{gentleman|lady}}, would you like to be my 76th lover?"] = "Но ты действительно хороший {{gentleman|lady}}, хотел бы ты стать моим 76-м любовником?",
     ["Ugh, it tastes sour!"] = "Ух, какой кислый вкус!",
-    ["Hunting down a Beyonder who has lost control. The target is named Karl Edgar, a Sequence 7 Mystery Pryer. After losing control, he wandered around and hurt many people."] = "Выслеживание Потустороннего, потерявшего контроль. Цель зовут Карл Эдгар, загадочный Прайер из седьмой серии. Потеряв контроль, он бродил вокруг и ранил множество людей.",
+    ["Hunting down a Beyonder who has lost control. The target is named Karl Edgar, a Sequence 7 Mystery Pryer. After losing control, he wandered around and hurt many people."] = "Выслеживание Потустороннего, потерявшего контроль. Цель зовут Карл Эдгар, Жрец Тайн седьмой серии. Потеряв контроль, он бродил вокруг и ранил множество людей.",
     ["Endpoint water surface trigger"] = "Триггер конечной точки водной поверхности",
     ["Advanced routes that require more permits to unlock; weigh your choices carefully."] = "Расширенные маршруты, для разблокировки которых требуется больше разрешений; тщательно взвешивайте свой выбор.",
     ["Dunn over-the-shoulder"] = "Данн через плечо",

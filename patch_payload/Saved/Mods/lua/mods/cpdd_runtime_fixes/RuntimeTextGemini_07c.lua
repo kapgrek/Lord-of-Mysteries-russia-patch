@@ -239,7 +239,7 @@ return {
     ["Knock four times"] = "Стукните четыре раза",
     ["<P_Heart> (Muttering to oneself) </> {{He|She}} knowing I am Watchtower and still asking if I'm a Beyonder, there must be some deep meaning behind it."] = "<P_Heart> (Бормочет про себя) </> {{He|She}} зная, что я Сторожевая Башня, и все еще спрашивая, не Потусторонний ли я, за этим должен быть какой-то глубокий смысл.",
     ["Idle Standby Performance"] = "Анимация ожидания",
-    ["Equip to gain the [Mystery Pryer] bond."] = "Экипируйте, чтобы получить резонанс [Подглядывающий за Тайнами].",
+    ["Equip to gain the [Mystery Pryer] bond."] = "Экипируйте, чтобы получить резонанс [Жрец Тайн].",
     ["【魔女诅咒】"] = "【Проклятие Демоницы】",
     ["Randomly gain 1 1-cost piece<HighLight></>. Thereafter, gain a 1-star copy of that piece each round<HighLight></><HighLight></>."] = "Случайным образом даёт 1 фигуру за 1 золотой<HighLight></>. Затем каждый раунд даёт 1-звёздочную копию этой фигуры<HighLight></><HighLight></>.",
     ["连发三枚星辉弹，共造成{*d,F1690001,atkMin,5.37}点攻击伤害。命中后为生命比例最低的友军恢复<HighLight>16%</>最大生命。"] = "Выпускает подряд три снаряда звёздного сияния, в сумме {*d,F1690001,atkMin,5.37} ед. урона от атаки. При попадании восстанавливает <HighLight>16%</> макс. здоровья союзнику с наименьшей долей здоровья.",

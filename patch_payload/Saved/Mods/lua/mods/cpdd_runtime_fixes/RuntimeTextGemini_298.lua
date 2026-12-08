@@ -13,7 +13,7 @@ return {
     ["Condition text bar, <Highlight>dition text condition text</> condition text condition text bar text"] = "Строка условий, <Highlight>текст условия текст условия</> текст условия текст условия",
     ["Pig Owner No. 1"] = "Хозяин свиньи №1",
     ["Uh... my head hurts... Where is Skana?"] = "Ох... голова раскалывается... Где Скана?",
-    ["Acting Point - Mystery Pryer - Acting Complete"] = "Точка отыгрыша: Тайноведец — Отыгрыш завершен",
+    ["Acting Point - Mystery Pryer - Acting Complete"] = "Точка отыгрыша: Жрец Тайн — Отыгрыш завершен",
     ["Checking Traces..."] = "Осмотр следов...",
     ["Maximum queue length"] = "Максимальная длина очереди",
     ["【02】Act like a good person!"] = "【02】Притвориться добряком!",

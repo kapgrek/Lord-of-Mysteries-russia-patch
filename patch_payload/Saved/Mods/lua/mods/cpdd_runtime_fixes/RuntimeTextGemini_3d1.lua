@@ -72,7 +72,7 @@ return {
     ["However, the improvement of physical capabilities does not mean you have become an indestructible iron man."] = "Однако улучшение физических возможностей не означает, что вы стали несокрушимым железным человеком.",
     ["Chase Combat Air Wall"] = "Чейз Боевая воздушная стена",
     ["Go find Enid"] = "Иди найди Энид",
-    ["Fool's Dream-Out-of-control Seer-Find All Bookshelves to Summon Derivative Monster"] = "Вышедшая из-под контроля провидица дурацкая мечта: найдите все книжные полки, чтобы вызвать производного монстра.",
+    ["Fool's Dream-Out-of-control Seer-Find All Bookshelves to Summon Derivative Monster"] = "Сон Шута — Жрец Тайн, потерявший контроль — найдите все книжные полки, чтобы призвать производных монстров.",
     ["Axel"] = "Аксель",
     ["Bird-seeking woman"] = "Женщина, ищущая птиц",
     ["Curly-Haired Baboon Invisible Monster (Gold Note)"] = "Кудрявый павиан-невидимое чудовище (Золотая нота)",

@@ -51,7 +51,7 @@ return {
     ["Legendary Connection"] = "Легендарная связь",
     ["Insufficient materials."] = "Недостаточное количество материалов.",
     ["The Squid would love to help, but this question is a bit out of scope... Try asking something else, or from a different angle?"] = "Кальмар рад бы помочь, но этот вопрос немного выходит за рамки... Попробуйте спросить что-нибудь другое или под другим углом?",
-    ["Mystery Pryer - Strengthened Basic Attack"] = "Тайный Прайер — усиленная базовая атака",
+    ["Mystery Pryer - Strengthened Basic Attack"] = "Жрец Тайн — усиленная базовая атака",
     ["Letter sent by Katie Stephana."] = "Письмо, отправленное Кэти Стефаной.",
     ["Gameplay Reward"] = "Награда за игровой процесс",
     ["Very poorly."] = "Очень плохо.",

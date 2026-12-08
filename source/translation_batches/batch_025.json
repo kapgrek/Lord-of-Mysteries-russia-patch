@@ -3015,7 +3015,7 @@
     "id": "120503",
     "source_cn": "窥秘人-信息洪流-Q技能",
     "ref_en": "Mystery Pryer - Torrent of Information - Q Skill",
-    "target_ru": "Таинственный Прайер — Поток информации — Навык Q"
+    "target_ru": "Жрец Тайн — Поток информации — Навык Q"
   },
   {
     "id": "120504",
@@ -5553,7 +5553,7 @@
     "id": "120928",
     "source_cn": "受到窥秘人途径的非凡者攻击时，抵消其{*.1f**,F1690001,MysteryPryerHurtDivi}压制。(最多将攻击方压制降为0)",
     "ref_en": "When receiving attacks from a Mystery Pryer Pathway Beyonder, negates {*.1f**,F1690001,MysteryPryerHurtDivi} of their Suppression. (Reduces the attacker's Suppression to a maximum of 0)",
-    "target_ru": "При получении атак от Тайноведец Pathway Потусторонний нейтрализует {*.1f**,F1690001,MysteryPryerHurtDivi} их подавление. (Уменьшает подавление атакующего до максимума 0)"
+    "target_ru": "При получении атак от потусторонних Пути Жреца Тайн нейтрализует {*.1f**,F1690001,MysteryPryerHurtDivi} их подавление. (Уменьшает подавление атакующего до максимума 0)"
   },
   {
     "id": "120929",
@@ -5649,7 +5649,7 @@
     "id": "120944",
     "source_cn": "完成窥秘人途径序列9至7的扮演故事",
     "ref_en": "Complete the Acting stories for the Mystery Pryer pathway, Sequences 9 to 7.",
-    "target_ru": "Завершите актерские истории для пути Тайного Прайера, эпизоды с 9 по 7."
+    "target_ru": "Завершите актерские истории для пути Жреца Тайн, эпизоды с 9 по 7."
   },
   {
     "id": "120945",
@@ -15585,7 +15585,7 @@
     "id": "122609",
     "source_cn": "扮演·窥秘人",
     "ref_en": "Acting: Mystery Pryer",
-    "target_ru": "В ролях: Мистери Прайер"
+    "target_ru": "В ролях: Жрец Тайн"
   },
   {
     "id": "122610",
@@ -18237,7 +18237,7 @@
     "id": "123054",
     "source_cn": "这是老尼尔所在的途径，“窥秘人”了解和掌握魔法、巫术、占星术等神秘领域，擅长仪式魔法。",
     "ref_en": "This is the pathway Old Neil belongs to. \"Mystery Pryers\" understand and master magic, witchcraft, astrology, and other mysterious fields, and are proficient in Ritual Magic.",
-    "target_ru": "Это путь, которому принадлежит Старина Нил. «Таинственные жрецы» понимают и осваивают магию, колдовство, астрологию и другие загадочные области, а также владеют ритуальной магией."
+    "target_ru": "Это путь, которому принадлежит Старина Нил. «Жрецы Тайн» понимают и осваивают магию, колдовство, астрологию и другие загадочные области, а также владеют ритуальной магией."
   },
   {
     "id": "123055",
@@ -27093,7 +27093,7 @@
     "id": "124537",
     "source_cn": "窥秘人-星光囚笼",
     "ref_en": "Mystery Pryer - Starlight Cage",
-    "target_ru": "Тайный Прайер - Клетка Звездного света"
+    "target_ru": "Жрец Тайн - Клетка Звездного света"
   },
   {
     "id": "124538",

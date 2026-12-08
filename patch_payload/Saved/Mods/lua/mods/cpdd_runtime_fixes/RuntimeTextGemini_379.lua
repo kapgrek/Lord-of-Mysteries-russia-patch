@@ -76,7 +76,7 @@ return {
     ["Clear All"] = "Очистить все",
     ["Reflection in Mirror - Wipe Painting Exit 2"] = "Отражение в зеркале — стирание рисунка, выход 2",
     ["Mechanic"] = "Механик",
-    ["Acting - Mystery Pryer - Mushroom (Manifested)"] = "Актерское мастерство - Тайна Прайер - Гриб (проявлено)",
+    ["Acting - Mystery Pryer - Mushroom (Manifested)"] = "Актерское мастерство - Жрец Тайн - Гриб (проявлено)",
     ["Second layer streamer color"] = "Цвет ленты второго слоя",
     ["Preaching his winning philosophy again... I'm really sick of it."] = "Снова проповедовать свою философию победы... Мне это очень надоело.",
     ["More characters body text enough enough guidance guidance text max characters body text max body text max characters 11 body text max characters body text max characters body text max <HighLight> max 49 </>"] = "Больше символов основного текста достаточно достаточно руководящих указаний Максимальное количество символов Основной текст Максимальное количество основных символов Максимальное количество символов 11 Основной текст Максимальное количество символов Основной текст Максимальное количество символов Основной текст Максимальное количество символов <HighLight> Макс. 49 </>",

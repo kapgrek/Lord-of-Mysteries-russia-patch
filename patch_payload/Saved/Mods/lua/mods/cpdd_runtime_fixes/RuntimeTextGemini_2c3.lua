@@ -28,7 +28,7 @@ return {
     ["First, use divination to see if there are other ways to obtain the 'Clown' formula."] = "Для начала воспользуйтесь гаданием, чтобы узнать, есть ли другие способы получить формулу «Джокера».",
     ["I couldn't stand it anymore and reported them to the newspaper. Of course, the result was—my medical license was revoked."] = "Я не выдержал и сообщил об этом в газету. Результат, конечно же, был – у меня отозвали медицинскую лицензию.",
     ["Antigonus Notebook"] = "Блокнот Антигона",
-    ["Secret-Pryer Level 30 Orange Equipment Stats"] = "Секретный шпион 30-го уровня: характеристики оранжевого снаряжения",
+    ["Secret-Pryer Level 30 Orange Equipment Stats"] = "Жрец Тайн 30-го уровня: характеристики оранжевого снаряжения",
     ["Berserk Hunt"] = "Берсерк Охота",
     ["Follow Skana start"] = "Следуйте старту Сканы",
     ["No attachable relationships for now"] = "На данный момент нет присоединяемых связей",

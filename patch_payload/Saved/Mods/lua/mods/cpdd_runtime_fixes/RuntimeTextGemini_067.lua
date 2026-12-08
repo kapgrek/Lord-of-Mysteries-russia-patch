@@ -167,7 +167,7 @@ return {
     ["Test State 2"] = "Тестовое состояние 2",
     ["……You are so kind, my dear. Could you do one more thing for me?"] = "……Ты такая добрая, моя дорогая. Не могли бы вы сделать для меня еще одну вещь?",
     ["Area 1-1"] = "Зона 1-1",
-    ["Mystery Pryer - Starry Dome Judgment - Ultimate"] = "Тайный Прайер - Суд Звездного купола - Ultimate",
+    ["Mystery Pryer - Starry Dome Judgment - Ultimate"] = "Жрец Тайн - Суд Звездного купола - Коронный прием",
     ["We have to find that cat quickly and give it something to eat."] = "Нам нужно быстро найти этого кота и накормить его чем-нибудь.",
     ["For every 1 level increase in Club level, the Collection Room level cap increases by 4."] = "За каждый уровень Клуба на 1 уровень максимальный уровень Комнаты Коллекций увеличивается на 4.",
     ["Rat Catcher"] = "Крысолов",

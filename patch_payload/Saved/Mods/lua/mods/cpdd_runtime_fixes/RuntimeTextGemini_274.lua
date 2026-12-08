@@ -68,7 +68,7 @@ return {
     ["Zhongwei"] = "Чжунвэй",
     ["Follow those students"] = "Следуй за этими учениками",
     ["Who are they"] = "Кто они",
-    ["Mystery Pryer PVE Recommendation Scheme"] = "Схема рекомендаций PVE Тайноведец",
+    ["Mystery Pryer PVE Recommendation Scheme"] = "Схема рекомендаций PVE для Жреца Тайн",
     ["Item: Dancing King Baboon Brother"] = "Предмет: Танцующий король-павиан, брат",
     ["Potential Gem"] = "Потенциальный драгоценный камень",
     ["We don't even get a commission once a week, and most commissions are worth less than 20 pounds."] = "Мы не получаем комиссионных даже раз в неделю, а большинство комиссионных стоят менее 20 фунтов.",

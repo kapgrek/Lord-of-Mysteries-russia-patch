@@ -72,7 +72,7 @@ return {
     ["So that kiss that night was just to get rid of them?"] = "Значит, тот поцелуй той ночью был просто для того, чтобы избавиться от них?",
     ["The Dwarves will raise a wide protective shield. All players should quickly hide in the protective shield and <Highlight>stand dispersed within the protective shield</>."] = "Гномы поднимут широкий защитный щит. Все игроки должны быстро спрятаться за защитным щитом, а <Highlight> рассредоточиться внутри защитного щита </>.",
     ["Fors Celebrates Server Launch"] = "Форс празднует запуск сервера",
-    ["Mystery Pryer Specialization"] = "Специализация Тайный Прайер",
+    ["Mystery Pryer Specialization"] = "Специализация Жреца Тайн",
     ["It's been a while, {{PlayerName}}."] = "Прошло много времени, {{PlayerName}}.",
     ["I Have Been Reborn..."] = "Я Переродился...",
     ["You have gained some psychological suggestions from the \"Spectator\" pathway: the healing you receive is increased by 40%, but subconsciously you are unwilling to harm others, reducing the healing and damage you deal by 20%."] = "Вы получили некоторые психологические рекомендации по пути «Наблюдатель»: получаемое вами исцеление увеличивается на 40%, но подсознательно вы не желаете причинять вред другим, что снижает исцеление и наносимый вами урон на 20%.",

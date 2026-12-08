@@ -73,7 +73,7 @@ return {
     ["High probability of being discarded"] = "Высокая вероятность быть выброшенным",
     ["Beginning"] = "Начало",
     ["Purple light can Pacify restless emotions."] = "Фиолетовый свет может усмирить беспокойные эмоции.",
-    ["Mystery Pryer Pathway: Do whatever you want, but do no harm."] = "Mystery Pryer Pathway: Делай что хочешь, но не причиняй вреда.",
+    ["Mystery Pryer Pathway: Do whatever you want, but do no harm."] = "Путь Жреца Тайн: Делай что хочешь, но не причиняй вреда.",
     ["Shopping receipt"] = "Квитанция о покупках",
     ["Level 35 standard active player + small amount of money."] = "Стандартный активный игрок 35 уровня + небольшая сумма денег.",
     ["Complete 2 \"Footprint Tracking\""] = "Завершите 2 задания «Отслеживание следов».",

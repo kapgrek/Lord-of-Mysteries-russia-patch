@@ -31,7 +31,7 @@ return {
     ["Medal"] = "Медаль",
     ["Friday"] = "Пятница",
     ["New Arrival"] = "Новое поступление",
-    ["After use, you can obtain the <Highlight>Mystery Pryer Outfit</>. If you already own the corresponding limited-time outfit, the time limit will be removed."] = "После использования вы можете получить <Highlight>Mystery Pryer Outfit</>. Если у вас уже есть соответствующий наряд с ограниченным сроком действия, ограничение по времени будет снято.",
+    ["After use, you can obtain the <Highlight>Mystery Pryer Outfit</>. If you already own the corresponding limited-time outfit, the time limit will be removed."] = "После использования вы можете получить <Highlight>комплект Жреца Тайн</>. Если у вас уже есть соответствующий наряд с ограниченным сроком действия, ограничение по времени будет снято.",
     ["Challenge Trigger"] = "Триггер вызова",
     ["Participate in the dungeon <Highlight>May Manor Castle (Hard)</>, after completing the stage <Highlight>Believer Number One</>, there is a chance to obtain the following items."] = "Участвуйте в подземелье <Highlight>Поместье Мэй Castle (Hard)</>, после прохождения этапа <Highlight>Верующий номер один</> есть шанс получить следующие предметы.",
     ["Steam Effect"] = "Эффект пара",

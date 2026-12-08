@@ -64,7 +64,7 @@ return {
     ["Main Story Chapter 2: Klein Eats Bread"] = "Основная история, глава 2: Клейн ест хлеб",
     ["So, my magic lamp, it's asleep..."] = "Итак, моя волшебная лампа спит...",
     ["Idle Animation to enter after special animation ends"] = "Анимация покоя после завершения особого действия",
-    ["Yes, it is called the \"Crown of Knowledge.\" Its appearance is that of a crown, and its abilities are related to the Mystery Pryer pathway."] = "Да, ее называют «Короной Знаний». Ее внешний вид напоминает корону, а ее способности связаны с путем Тайного Жреца.",
+    ["Yes, it is called the \"Crown of Knowledge.\" Its appearance is that of a crown, and its abilities are related to the Mystery Pryer pathway."] = "Да, ее называют «Короной Знаний». Ее внешний вид напоминает корону, а ее способности связаны с путем Жреца Тайн.",
     ["Since you have the courage to challenge, the reward will be kept, but the difficulty won't be lowered. How about it?"] = "Поскольку у вас хватит смелости бросить вызов, награда сохранится, но сложность не понизится. Как насчет этого?",
     ["You have great craftsmanship, child. You are very talented... you will definitely be a remarkable craftsman in the future."] = "У тебя великолепное мастерство, дитя. Вы очень талантливы... в будущем вы обязательно станете замечательным мастером.",
     ["Rare: Amber Dried Shrimp"] = "Редко: Янтарные сушеные креветки.",

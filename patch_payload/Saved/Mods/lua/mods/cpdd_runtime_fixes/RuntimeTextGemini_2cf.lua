@@ -15,7 +15,7 @@ return {
     ["Found a well-maintained pocket watch. Where could its owner be?"] = "Найдены хорошо сохранившиеся карманные часы. Где же может быть их владелец?",
     ["Yi Xue"] = "И Сюэ",
     ["Old, unmaintained Tarot cards; the ink on the cards has smudged, and the material is cardstock rather than traditional linen-pressed."] = "Старые, потрепанные карты Таро; краска на них расплылась, а бумага представляет собой плотный картон, а не традиционный прессованный лен.",
-    ["Sealed Artifact - Creeping Hunger - Mystery Pryer - Starlight Cage"] = "Запечатанный Артефакт — Ползучий Голод: Тайноведец — Звездная клеть",
+    ["Sealed Artifact - Creeping Hunger - Mystery Pryer - Starlight Cage"] = "Запечатанный Артефакт — Ползучий Голод: Жрец Тайн — Звездная клеть",
     ["What a pity. If the details could be readjusted, perhaps the result would be different."] = "Жаль. Если бы подправить пару деталей, исход мог быть совсем иным.",
     ["Quickly <Highlight>gather to share damage</>."] = "Быстро <Highlight>соберитесь вместе для разделения урона</>",
     ["South"] = "Юг",

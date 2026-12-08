@@ -30,7 +30,7 @@ return {
     ["Dash"] = "Рывок",
     ["Insufficient <Highlight>%s</>. Do you want to choose to offset <Highlight>%d</> <Highlight>%s</>?"] = "Недостаточно <Highlight>%s</>. Вы хотите выбрать компенсацию <Highlight>%d</> <Highlight>%s</>?",
     ["The style can reuse the image on the right, but I hope to remove the gemstone on it."] = "В стиле можно повторно использовать изображение справа, но я надеюсь удалить с него драгоценный камень.",
-    ["Mystery Pryer - Starlight Cage - Spreading Effect"] = "Таинственный охотник - Клетка звездного света - Эффект распространения",
+    ["Mystery Pryer - Starlight Cage - Spreading Effect"] = "Жрец Тайн - Клетка звездного света - Эффект распространения",
     ["One-click allocation"] = "Распределение в один клик",
     ["The day I stand on stage, I will invite you to watch the performance, you must come!"] = "В тот день, когда я выйду на сцену, я приглашу вас посмотреть спектакль, вы должны прийти!",
     ["Quest 13 Collectible - Spread out herbs 3"] = "Квест 13 Коллекционный предмет — Разложите травы 3.",

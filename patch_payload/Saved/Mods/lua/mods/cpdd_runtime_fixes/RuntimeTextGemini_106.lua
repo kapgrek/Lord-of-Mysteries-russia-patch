@@ -182,7 +182,7 @@ return {
     ["Round 4"] = "Раунд 4",
     ["Disadvantage"] = "Недостаток",
     ["I'm willing to work for 10 pennies a day, please give me this job opportunity, my father is sick and I need this money to buy medicine..."] = "Я готов работать за 10 пенсов в день, пожалуйста, дайте мне эту возможность трудоустройства, мой отец болен и мне нужны эти деньги, чтобы купить лекарства...",
-    ["Mystery Pryer - Mystical Re-enactment - Displacement"] = "Тайна Прайера - Мистическая реконструкция - Перемещение",
+    ["Mystery Pryer - Mystical Re-enactment - Displacement"] = "Жрец Тайн - Мистическая реконструкция - Перемещение",
     ["Helena"] = "Елена",
     ["【Collection】Windmill - 4 Paint Buckets"] = "【Коллекция】Ветряная мельница — 4 ведра с краской",
     ["Northeast 15"] = "Северо-восток 15",

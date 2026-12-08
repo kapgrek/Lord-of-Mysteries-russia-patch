@@ -903,7 +903,7 @@
     "id": "035150",
     "source_cn": "窥秘人-星穹裁决-绝技",
     "ref_en": "Mystery Pryer - Starry Dome Judgment - Ultimate",
-    "target_ru": "Тайный Прайер - Суд Звездного купола - Ultimate"
+    "target_ru": "Жрец Тайн - Суд Звездного купола - Коронный прием"
   },
   {
     "id": "035151",
@@ -1461,7 +1461,7 @@
     "id": "035243",
     "source_cn": "我也曾是“窥秘人”，我知道你在忍受什么，所以，我能帮你。",
     "ref_en": "I was also a Mystery Pryer once. I know what you are enduring, so I can help you.",
-    "target_ru": "Я тоже когда-то был таинственным священником. Я знаю, что ты терпишь, поэтому могу помочь тебе."
+    "target_ru": "Я тоже когда-то был «Жрецом Тайн». Я знаю, что ты терпишь, поэтому могу помочь тебе."
   },
   {
     "id": "035244",
@@ -3681,7 +3681,7 @@
     "id": "035613",
     "source_cn": "使用后获得<Highlight>窥秘人袜子</>",
     "ref_en": "Use to obtain <Highlight> Mystery Pryer Socks </>",
-    "target_ru": "Используйте, чтобы получить <Highlight> Носки Mystery Pryer </>."
+    "target_ru": "Используйте, чтобы получить <Highlight>Носки Жреца Тайн</>."
   },
   {
     "id": "035614",
@@ -6483,7 +6483,7 @@
     "id": "036084",
     "source_cn": "关于窥秘人",
     "ref_en": "About Mystery Pryer",
-    "target_ru": "О Тайне Прайере"
+    "target_ru": "О Жреце Тайн"
   },
   {
     "id": "036085",
@@ -10857,7 +10857,7 @@
     "id": "036820",
     "source_cn": "使用后可获得<Highlight>窥秘人套装</>，若拥有对应限时时装，可解除限时限制。",
     "ref_en": "After use, you can obtain the <Highlight>Mystery Pryer Outfit</>. If you already own the corresponding limited-time outfit, the time limit will be removed.",
-    "target_ru": "После использования вы можете получить <Highlight>Mystery Pryer Outfit</>. Если у вас уже есть соответствующий наряд с ограниченным сроком действия, ограничение по времени будет снято."
+    "target_ru": "После использования вы можете получить <Highlight>комплект Жреца Тайн</>. Если у вас уже есть соответствующий наряд с ограниченным сроком действия, ограничение по времени будет снято."
   },
   {
     "id": "036821",
@@ -12531,7 +12531,7 @@
     "id": "037102",
     "source_cn": "强化窥秘人的远程作战能力",
     "ref_en": "Enhance the Mystery Pryer's ranged combat capability",
-    "target_ru": "Улучшите возможности дальнего боя Тайноведец."
+    "target_ru": "Улучшите возможности дальнего боя Жреца Тайн."
   },
   {
     "id": "037103",
@@ -12741,7 +12741,7 @@
     "id": "037137",
     "source_cn": "窥秘人的普通攻击第三下会生成真理之眼。",
     "ref_en": "The third hit of Mystery Pryer's Basic Attack will generate an Eye of Truth.",
-    "target_ru": "Третий удар базовой атаки Тайного Прайера создаст Око Истины."
+    "target_ru": "Третий удар базовой атаки Жреца Тайн создаст Око Истины."
   },
   {
     "id": "037138",
@@ -13545,7 +13545,7 @@
     "id": "037271",
     "source_cn": "窥秘人-星光囚笼-强化版",
     "ref_en": "Mystery Pryer - Starlight Cage - Strengthened Version",
-    "target_ru": "Таинственный Прайер — Клетка Звездного света — Усиленная версия"
+    "target_ru": "Жрец Тайн — Клетка Звездного света — Усиленная версия"
   },
   {
     "id": "037272",
@@ -21765,7 +21765,7 @@
     "id": "038643",
     "source_cn": "窥秘人-神秘窥探",
     "ref_en": "Mystery Pryer - Mystery Prying",
-    "target_ru": "Тайный любопытствующий - Тайный любопытный"
+    "target_ru": "Жрец Тайн - Мистический взгляд"
   },
   {
     "id": "038644",

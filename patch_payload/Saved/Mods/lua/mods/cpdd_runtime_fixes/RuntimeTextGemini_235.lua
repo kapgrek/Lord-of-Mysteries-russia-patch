@@ -248,7 +248,7 @@ return {
     ["gray fog: Invincible and untargetable; can act and cast skills normally. Restores full Health upon ending."] = "Серый туман: неуязвимость и невозможность быть выбранным как цель, можно нормально действовать и использовать способности; по окончании восстанавливает всё здоровье.",
     ["3 adjacent allies provide 27 Defense."] = "3 союзника в соседних клетках дают 27 защиты.",
     ["My son said he'd be back this month, but he didn't set a specific time. He went to Tingen to work with his uncle."] = "Мой сын сказал, что вернётся в этом месяце, но точное время не назначил. Он уехал в Тинген работать со своим дядей.",
-    ["在竞技玩法中<Highlight>击败</>%s/%s名窥秘人"] = "В арене <Highlight>победите</> %s/%s Соглядатаев",
+    ["在竞技玩法中<Highlight>击败</>%s/%s名窥秘人"] = "В арене <Highlight>победите</> %s/%s Жрецов Тайн",
     ["[Empty Wallet]"] = "[Пустой кошелёк]",
     ["<Highlight>在激活时间内</>，击败召唤出的<HyperLink stylename=\"Clickable\" u=\"\">命运人偶</>。|当前潮汐波次：<Green>%s</>/<Highlight>1</>"] = "<Highlight>За время действия</> победите призванную <HyperLink stylename=\"Clickable\" u=\"\">Марионетку Судьбы</>.|Текущая волна прилива: <Green>%s</>/<Highlight>1</>",
     ["丰收之鹿冠"] = "Корона Оленя Урожая",

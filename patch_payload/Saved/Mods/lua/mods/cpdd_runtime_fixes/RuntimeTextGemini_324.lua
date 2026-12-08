@@ -66,7 +66,7 @@ return {
     ["Blood Emperor"] = "Кровавый Император",
     ["The soil here is softer than the empty promises the boss makes; it's a good place to sleep."] = "Почва здесь мягче, чем пустые обещания босса; это хорошее место для сна.",
     ["Thank you for the gift, it really is much more comfortable."] = "Спасибо за подарок, так действительно намного удобнее.",
-    ["Mystery Pryer - Refraction of Light - Strengthened Refracted Beam"] = "Тайный Прайер – Преломление света – Усиленный преломленный луч",
+    ["Mystery Pryer - Refraction of Light - Strengthened Refracted Beam"] = "Жрец Тайн – Преломление света – Усиленный преломленный луч",
     ["Children's order list"] = "Список детских заказов",
     ["Lucky Cat-3 (Me)"] = "Счастливчик Кот-3 (Я)",
     ["{{PlayerName}}! Wake up!"] = "{{PlayerName}}! Проснуться!",

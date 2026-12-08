@@ -21,7 +21,7 @@ return {
     ["Placeholder text placeholder text placeholder placeholder"] = "Текст-заглушка текст-заглушка заглушка заглушка",
     ["Today's sunset is perfect for painting. I have to go back, {{sir|madam}}, goodbye."] = "Сегодняшний закат так и просится на холст. Мне пора возвращаться, {{сэр|мадам}}, до свидания.",
     ["Battle phase."] = "Боевая сессия",
-    ["Touch the Travel Guide to continue hunting the out-of-control Mystery Pryer"] = "Коснитесь путеводителя, чтобы продолжить погоню за вышедшим из-под контроля секретным наблюдателем.",
+    ["Touch the Travel Guide to continue hunting the out-of-control Mystery Pryer"] = "Коснитесь путеводителя, чтобы продолжить погоню за вышедшим из-под контроля Жрецом Тайн.",
     ["When the time comes... and the management committee comes to investigate... don't think you'll be able to escape the consequences!"] = "Когда придет время... комитет управления приедет для расследования... вам не удастся избежать участия!",
     ["Effect Duration"] = "Продолжительность действия",
     ["Lemon"] = "Лимон",

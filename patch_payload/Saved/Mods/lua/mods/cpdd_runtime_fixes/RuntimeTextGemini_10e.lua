@@ -239,7 +239,7 @@ return {
     ["Half a year ago..."] = "Полгода назад...",
     ["You have touched the Forbidden Knowledge of the Hermit Order: Damage dealt increased by 40%, but your body has become as fragile as glass, Max Health decreased by 15%."] = "Вы прикоснулись к Запретным знаниям Ордена Отшельников: наносимый урон увеличился на 40%, но ваше тело стало хрупким, как стекло, максимальное здоровье уменьшилось на 15%.",
     ["Marionette Hall"] = "Марионеточный зал",
-    ["Increases damage dealt to characters of magic pathways. The increase depends on the skill multiplier and is based on the damage type, affected by the target's Physical Defense or Magic Defense. \nMagic pathways include Spectator, Apprentice, and Mystery Pryer."] = "Увеличивает урон, наносимый персонажам на магическом пути. Увеличение зависит от множителя навыка и зависит от типа урона, на который влияет физическая или магическая защита цели. \n Магические пути включают зрителей, учеников и вуайеристов.",
+    ["Increases damage dealt to characters of magic pathways. The increase depends on the skill multiplier and is based on the damage type, affected by the target's Physical Defense or Magic Defense. \nMagic pathways include Spectator, Apprentice, and Mystery Pryer."] = "Увеличивает урон, наносимый персонажам на магическом пути. Увеличение зависит от множителя навыка и зависит от типа урона, на который влияет физическая или магическая защита цели. \n Магические пути включают зрителей, учеников и Жрецов Тайн.",
     ["There is often the sound of children crying here..."] = "Здесь часто слышен детский плач...",
     ["Advancement - Faceless"] = "Продвижение - Безликий",
     ["I feel like some kind of existence has descended!"] = "Я чувствую, что появилось какое-то существование!",

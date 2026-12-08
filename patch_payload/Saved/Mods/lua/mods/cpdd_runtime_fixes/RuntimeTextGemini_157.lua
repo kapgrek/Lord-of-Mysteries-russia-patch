@@ -242,7 +242,7 @@ return {
     ["Ring Retrieval Plan"] = "План поиска кольца",
     ["<Assistant_Title1>【Dead Leaf Butterfly】</>\n<Assistant_Title2>Description: </>Shop Direct-Purchase Outfit\n<Assistant_Title2>Usage: </>Purchase in the shop to obtain the Dead Leaf Butterfly outfit. You can click <Assistant_System>Appearance - Change Outfit</> to view and use it.\n<Assistant_Title2>Acquisition: </>Obtained via <Assistant_System>Shop</>"] = "<Assistant_Title1>【Бабочка из увядшего листа】</>\n<Assistant_Title2>Описание: </>Мода, продаваемая напрямую в торговом центре\n<Assistant_Title2>Использование: </>Вы получите костюм бабочки из увядшего листа после покупки его в торговом центре. Вы можете нажать <Assistant_System>Appearance-Change</>, чтобы просмотреть и использовать его. \n<Assistant_Title2> получено: </> получено через торговый центр <Assistant_System> </>",
     ["Josh"] = "Джош",
-    ["Out-of-control Seer Armor Break"] = "Вышедший из-под контроля Провидец Прорыв защиты",
+    ["Out-of-control Seer Armor Break"] = "Прорыв защиты вышедшего из-под контроля Жреца Тайн",
     ["5230115 Tingen Plane"] = "5230115 Измерение: Тинген",
     ["Walk Four Steps Counter-Clockwise"] = "Пройдите четыре шага против часовой стрелки",
     ["Wealthy"] = "Богатый",

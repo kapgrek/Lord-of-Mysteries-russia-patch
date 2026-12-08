@@ -62,7 +62,7 @@ return {
     ["Bulwark of the Watcher - Mythical"] = "Оплот Наблюдателя - Мифический",
     ["Sleeping white cat"] = "Спящая белая кошка",
     ["...Hey, that gentleman is named Edmund, he is Miss Daisy's sweetheart, but Viscount Elton and his wife have always opposed it."] = "...Эй, этого джентльмена зовут Эдмунд, он возлюбленный мисс Дейзи, но виконт Элтон и его жена всегда были против этого.",
-    ["Mystery Pryer Suppression"] = "Тайное подавление Прайера",
+    ["Mystery Pryer Suppression"] = "Подавление Жреца Тайн",
     ["The gift I just received is exactly what I wanted, so happy I want to spin around!"] = "Подарок, который я только что получил, — это именно то, что я хотел, настолько счастливый, что мне хочется кружиться вокруг!",
     ["After Closing the Door"] = "После закрытия двери",
     ["Image Quality Selection"] = "Выбор качества изображения",

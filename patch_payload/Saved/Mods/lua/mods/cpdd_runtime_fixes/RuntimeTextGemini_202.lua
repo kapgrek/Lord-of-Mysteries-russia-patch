@@ -23,7 +23,7 @@ return {
     ["And you,"] = "И ты",
     ["Move the shelf on the right"] = "Правое перемещение полки",
     ["South Gate"] = "Южные ворота",
-    ["Simulate Acting: Mystery Pryer"] = "Имитация актерского мастерства: Тайна Прайер",
+    ["Simulate Acting: Mystery Pryer"] = "Имитация отыгрыша: Жрец Тайн",
     ["Edwin throws Mrs. Meg's ring away fiercely."] = "Эдвин яростно отбрасывает кольцо миссис Мэг.",
     ["The cover of the notebook is made entirely of deep black hard paper, exuding an ancient\n and distant aura, with no signs of softening or decay whatsoever."] = "Обложка тетради полностью сделана из тёмно-чёрной плотной бумаги и источает древнее,\nдалёкое дыхание эпох; на ней нет ни малейших признаков размягчения или гниения.",
     ["Be careful, the Dragon Hunter Gang is nearby."] = "Будьте осторожны, банда охотников на драконов находится неподалеку.",

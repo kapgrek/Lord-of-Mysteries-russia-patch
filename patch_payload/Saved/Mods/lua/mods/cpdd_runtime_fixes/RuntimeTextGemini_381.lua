@@ -19,7 +19,7 @@ return {
     ["Sir, may I ask..."] = "Сэр, позвольте спросить...",
     ["Alice, I want to offer you the most perfect jewelry—the corpses of the invaders."] = "Алиса, я преподнесу тебе самое совершенное украшение — останки незваных гостей.",
     ["Scarlet Burst"] = "Алый взрыв",
-    ["Mystery Pryer - Mystical Re-enactment - Decoy Skill"] = "Тайный наблюдатель-Таинственное повторное появление-Замещающие навыки",
+    ["Mystery Pryer - Mystical Re-enactment - Decoy Skill"] = "Жрец Тайн-Таинственное повторное появление-Замещающие навыки",
     ["Damage Boost increased by 2%, critical hit increase amount improved by 30% of its original value."] = "Увеличение урона увеличено на 2%, а увеличение критического удара увеличено на 30% от исходного значения.",
     ["Finally inserted chaos - actor"] = "Последний хаос вставки - актер",
     ["That's fantastic!!!"] = "Отлично! ! !",

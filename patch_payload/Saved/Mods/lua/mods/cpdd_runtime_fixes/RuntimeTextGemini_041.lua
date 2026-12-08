@@ -148,7 +148,7 @@ return {
     ["Build Mode / PCG Mode"] = "Режим строительства / Режим PCG",
     ["Hmm... you're right, but after Southwell beer dreams, it will circulate in Howls Street <P_Yellow> </> \n, spending the spring, summer <P_Yellow>, and autumn </> with the black moon."] = "Гм... ты прав, но саутвеллское пиво после сна начнет <P_Yellow>расходиться</>\n по улице Хоулс, коротая весну, лето, <P_Yellow>осень и зиму</> под черной луной.",
     ["Didn't you say that one needs the ability to control wind and waves like you to survive at sea? I thought if I had one of them, maybe you would agree to take me."] = "Разве ты не говорил, что выжить в море можно, лишь обладая такой же способностью управлять ветром и волнами, как у тебя? Я подумал, что если обрету хотя бы одну из них, ты согласишься взять меня с собой.",
-    ["For a Mystery Pryer with the Sage talent, it is recommended to carry Refraction of Light, The Emperor's New Clothes, Eyes of Mystery Prying, and Gambit of the Ages for combat."] = "Тайноведцу с талантом «Мудрец» рекомендуется брать в бой «Преломление света», «Новое платье короля», «Око тайноведения» и «Гамбит веков».",
+    ["For a Mystery Pryer with the Sage talent, it is recommended to carry Refraction of Light, The Emperor's New Clothes, Eyes of Mystery Prying, and Gambit of the Ages for combat."] = "Жрецу Тайн с талантом «Мудрец» рекомендуется брать в бой «Преломление света», «Новое платье короля», «Око Тайн» и «Гамбит веков».",
     ["<P_Heart> (Even children need personal space.) </>"] = "<P_Heart> (Даже детям нужно личное пространство.) </>",
     ["Fis"] = "Фес",
     ["Cheers and Applause"] = "Приветствую и приветствую",

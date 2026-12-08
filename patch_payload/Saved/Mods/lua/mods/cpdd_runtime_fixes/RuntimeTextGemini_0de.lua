@@ -26,7 +26,7 @@ return {
     ["First-time Acquisition Pop-up: Jump and Quick Select"] = "Всплывающее уведомление при первом получении: переход и быстрый выбор",
     ["Echoes from Fate"] = "Эхо судьбы",
     ["Pressure Plate Template"] = "Шаблон нажимной пластины",
-    ["Mystery Pryer - Roleplay Skill - Obtain Secret Note"] = "Secret Peeper – Навыки игры – Получение секретных записок",
+    ["Mystery Pryer - Roleplay Skill - Obtain Secret Note"] = "Жрец Тайн – Навык отыгрыша – Получение тайной записки",
     ["Build: Entering Manor"] = "Сборка: Войти домой",
     ["Shadow Frost Wander"] = "Шэдоу Фрост Тур",
     ["Add combat interaction button"] = "Добавлена новая кнопка взаимодействия в бою.",

@@ -37,7 +37,7 @@ return {
     ["Check on Selena"] = "Проверьте Селену",
     ["Enhanced Skill"] = "Улучшенный навык",
     ["Enum (Modification mode)"] = "Enum (режим модификации)",
-    ["Mystery Pryer - Female"] = "Тайна Прайер - Женщина",
+    ["Mystery Pryer - Female"] = "Жрец Тайн - Женщина",
     ["Use to obtain <Highlight> Display Stand Action: Disdain </>"] = "Используйте, чтобы получить подставку для дисплея <Highlight>. Действие: презрение </>.",
     ["However, I promise!"] = "Однако я обещаю!",
     ["Appearance Set"] = "Набор внешнего вида",

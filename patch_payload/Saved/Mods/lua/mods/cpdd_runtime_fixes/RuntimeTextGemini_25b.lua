@@ -198,7 +198,7 @@ return {
     ["Good Gift · Winery effective, obtain 40 [Chilled Snow Shell Slices]"] = "Подарок · Винодельня срабатывает, получите 40 [Охлажденных ломтиков снежной скорлупы]",
     ["This is the last of it; go buy some fresh bread. Melissa just reminded me as well."] = "Это последнее; иди купи свежего хлеба. Мелисса тоже мне только что напомнила.",
     ["Scheme replacement successful!"] = "Замена схемы прошла успешно!",
-    ["Complete the Acting stories for the Mystery Pryer pathway, Sequences 9 to 7."] = "Завершите актерские истории для пути Тайного Прайера, эпизоды с 9 по 7.",
+    ["Complete the Acting stories for the Mystery Pryer pathway, Sequences 9 to 7."] = "Завершите актерские истории для пути Жреца Тайн, эпизоды с 9 по 7.",
     ["Observation Collection"] = "Коллекция наблюдений",
     ["Monica will definitely be surprised by this gift!"] = "Моника точно будет удивлена ​​такому подарку!",
     ["Epoch of Catastrophe"] = "Эпоха Катастрофы",

@@ -230,7 +230,7 @@ return {
     ["You really are... sigh!"] = "Ты действительно... вздох!",
     ["After use, obtain the title: <Highlight>Pure Spectator</>"] = "После использования получите титул: <Highlight>Pure Зритель</>.",
     ["Cannot enter Overdraft state."] = "Невозможно войти в состояние овердрафта.",
-    ["Text Board - Mystery Pryer - 2nd Sword Text"] = "Текстовая доска — Тайный Прайер — Текст 2-го меча",
+    ["Text Board - Mystery Pryer - 2nd Sword Text"] = "Текстовая доска — Жрец Тайн — Текст 2-го меча",
     ["Side Quest: Dreams Come True, Chapter 2, Paragraph 30"] = "Побочный квест: Мечты сбываются, глава 2, параграф 30",
     ["Ade Sailor 2"] = "Аде Сейлор 2",
     ["Ha, you don't understand. It's my way home from work now. In another quarter of an hour, I have to go back to see my wife."] = "Ха, ты не понимаешь. Сейчас я еду домой с работы. Еще через четверть часа мне придется вернуться к жене.",

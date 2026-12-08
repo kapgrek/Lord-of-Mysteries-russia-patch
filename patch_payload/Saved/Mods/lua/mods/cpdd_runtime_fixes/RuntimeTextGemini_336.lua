@@ -15,7 +15,7 @@ return {
     ["Select Bullet No. 5"] = "Выбрать пулю № 5",
     ["Target filtering ID"] = "ID фильтрации целей",
     ["Twenty minutes? The pocket watch has only moved a little bit!"] = "Двадцать минут? Карманные часы работают только до сих пор!",
-    ["Mystery Pryer - Starlight Leap - Aura"] = "Тайный глядельщик-Звездный прыжок-Ореол",
+    ["Mystery Pryer - Starlight Leap - Aura"] = "Жрец Тайн-Звездный прыжок-Ореол",
     ["Mystical Spirituality"] = "Таинственная эктоплазма",
     ["Gather collection item with specified TemplateID  Player plays single-line black screen subtitle  "] = "Соберите собранные объекты с указанным TemplateID. Плеер воспроизводит одно предложение субтитров на черном экране.",
     ["It can make your mind no longer tense and enter a state between sleeping and waking. This state is the easiest for communicating with the pervasive spirits."] = "Это может заставить ваш ум больше не напрягаться и войти в состояние полусна-полубодрствования, которое является самым легким состоянием для общения с проникающим духом.",

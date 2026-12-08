@@ -232,7 +232,7 @@ return {
     ["Backend"] = "Бэкэнд",
     ["Show Labels"] = "Показать метки",
     ["Quality Space"] = "Качественное пространство",
-    ["When attacking a Mystery Pryer Pathway Beyonder, increases own Attack by {*d,F1690001,MysteryPryerHurtPlus} points."] = "При атаке Mystery Pryer Pathway Потусторонний собственная атака увеличивается на {*d,F1690001,MysteryPryerHurtPlus} очков.",
+    ["When attacking a Mystery Pryer Pathway Beyonder, increases own Attack by {*d,F1690001,MysteryPryerHurtPlus} points."] = "При атаке потусторонних Пути Жреца Тайн собственная атака увеличивается на {*d,F1690001,MysteryPryerHurtPlus} очков.",
     ["Norman"] = "Норман",
     ["May Manor Dungeon is"] = "Подземелье Мэй Мэнор - это",
     ["Leonard? Why are you back in Tingen?"] = "Леонард? Почему ты вернулся в Тинген?",

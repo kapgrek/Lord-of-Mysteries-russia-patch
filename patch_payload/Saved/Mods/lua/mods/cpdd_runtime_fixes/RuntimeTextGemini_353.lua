@@ -223,7 +223,7 @@ return {
     ["Collect scattered diary (replaces Spirit Vision)."] = "Соберите разбросанный дневник (заменяет Spirit Vision).",
     ["Arcane Eruption"] = "Чародейское извержение",
     ["Gain one stack of Debt every 5 seconds, up to 4 stacks. Consume all Debt to deal damage to the target; the more Debt consumed, the higher the damage."] = "Получайте один стак долга каждые 5 секунд, до 4 стаков. Поглотите весь долг, чтобы нанести урон цели; чем больше долга потребляется, тем выше ущерб.",
-    ["I borrowed materials from the literature library and discovered that the core ability of the Mystery Pryer Pathway Sequence 4 Mysteryologist is Mystical Re-enactment."] = "Я позаимствовал материалы из библиотеки литературы и обнаружил, что основная способность мистериолога из серии 4 «Пути Тайного Прайера» — это мистическое воспроизведение.",
+    ["I borrowed materials from the literature library and discovered that the core ability of the Mystery Pryer Pathway Sequence 4 Mysteryologist is Mystical Re-enactment."] = "Я позаимствовал материалы из библиотеки литературы и обнаружил, что основная способность мистериолога из серии 4 Пути Жреца Тайн — это мистическое воспроизведение.",
     ["Monster-Chad"] = "Монстр-Чад",
     ["Use to obtain <Highlight> Mad Gardener Top </>"] = "Используйте, чтобы получить <Highlight> Верх безумного садовника </>.",
     ["A dozen \"Ladies' Aesthetics\" journals, with a sticky note reading \"Ordered by: Christine\" attached to the packaging."] = "Дюжина журналов «Женская эстетика» с прикрепленной к упаковке заметкой «Заказала: Кристина».",

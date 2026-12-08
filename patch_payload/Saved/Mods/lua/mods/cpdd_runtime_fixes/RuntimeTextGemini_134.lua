@@ -189,7 +189,7 @@ return {
     ["Daoist Sect"] = "Даосская секта",
     ["%d seconds ago"] = "%d секунд назад",
     ["Ha, don't listen to her nonsense! The one who got into university was the younger brother of Marika's sister's son-in-law."] = "Ха, не слушай ее ерунды! В университет поступил младший брат зятя сестры Марики.",
-    ["After use, you can advance to Sequence 9: Mystery Pryer potion, which contains mysterious power."] = "После использования вы можете перейти к Последовательности 9: зелье «Таинственный жнец», которое содержит таинственную силу.",
+    ["After use, you can advance to Sequence 9: Mystery Pryer potion, which contains mysterious power."] = "После использования вы можете перейти к Последовательности 9: зелье «Жрец Тайн», которое содержит таинственную силу.",
     ["A historical projection of Alger Wilson, recreating the original's form and partial abilities."] = "Историческая проекция Элджера Уилсона, воссоздающая форму и частичные способности оригинала.",
     ["Relying on the extraordinary physical coordination and precise expression control granted by the Clown Sequence, the core Sequence trait of \"masking the helplessness of fate with absurd appearances, and hiding inner sorrow with exaggerated laughter\" is externalized into a performance with strong emotional tension. \nIncreases your Charisma by 3 and Knowledge by 1."] = "Благодаря феноменальной координации движений и безупречному контролю мимики, даруемым Последовательностью Паяца, ключевой принцип отыгрыша — «скрывать бессилие перед судьбой за шутовской маской, прятать внутреннюю скорбь за гротескным смехом» — воплощается в захватывающее драматическое представление.\nУвеличивает Обаяние на 3, а Знания — на 1.",
     ["Weapon Master"] = "Мастер оружия",

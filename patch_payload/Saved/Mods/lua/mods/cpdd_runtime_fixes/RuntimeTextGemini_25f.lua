@@ -28,7 +28,7 @@ return {
     ["In the Morning Light"] = "В утреннем свете",
     ["Intellect Mastery"] = "Мастерство интеллекта",
     ["The ones on this tree have also been picked clean."] = "Те, что на этом дереве, тоже были обглоданы.",
-    ["Use to obtain <Highlight> Mystery Pryer Top </>"] = "Используйте, чтобы получить <Highlight> Mystery Pryer Top </>.",
+    ["Use to obtain <Highlight> Mystery Pryer Top </>"] = "Используйте, чтобы получить <Highlight>Верх Жреца Тайн</>.",
     ["Dye Special"] = "Краситель Специальный",
     ["Client forged application, test pop-up bar performance"] = "Клиентское приложение, проверка работоспособности всплывающей панели",
     ["Hey, I don't know where this ship is headed. But I think my opportunity has arrived... Do you want a painting, {{sir|madam}}?"] = "Эй, я не знаю, куда направляется этот корабль. Но я думаю, что моя возможность пришла... Хочешь картину, {{sir|madam}}?",

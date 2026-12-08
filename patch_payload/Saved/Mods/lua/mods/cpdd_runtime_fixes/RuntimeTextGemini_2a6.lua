@@ -5,7 +5,7 @@ return {
     ["<P_Heart>(The Sequence 8 corresponding to Seer is Clown?)</>"] = "<P_Heart>（Последовательность 8 для «Провидца» — это «Клоун»?）</>",
     ["Mother, am I... fake..."] = "Мама, неужели я... ненастоящий?..",
     ["[Auto Chess] - Klein - Air Cannon Sub-segment (Three Stars)"] = "【Автошахматы】Клейн — Воздушная пушка: фаза (3 звезды)",
-    ["Secret-Pryer Level 45 Orange Equipment Stats"] = "Характеристики оранжевого снаряжения Тайноведца 45 ур.",
+    ["Secret-Pryer Level 45 Orange Equipment Stats"] = "Характеристики оранжевого снаряжения Жреца Тайн 45 ур.",
     ["Female Reporter"] = "Журналистка",
     ["No equipment available for reshaping"] = "В данный момент нет снаряжения для перековки",
     ["Alright, actually, looking at the poker cards you left in a mess, the yellowed group photo on the wall, and these cups of coffee, I stopped being angry a long time ago."] = "Ладно вам... На самом деле, глядя на разбросанные карты, пожелтевшую совместную фотографию на стене и эти чашки кофе, я уже давно перестала сердиться.",

@@ -240,7 +240,7 @@ return {
     ["Old Chuck is gone, but his wine is still here. Little Colley is gone, but her pumpkin is still here. I am still here."] = "Старого Чака больше нет, но его вино все еще здесь. Малышка Колли ушла, но ее тыква все еще здесь. Я все еще здесь.",
     ["Never seen it"] = "Никогда не видел этого",
     ["Dr. Evan, what were you doing before the incident occurred?"] = "Доктор Эван, чем вы занимались до того, как произошел инцидент?",
-    ["Acting: Mystery Pryer"] = "В ролях: Мистери Прайер",
+    ["Acting: Mystery Pryer"] = "В ролях: Жрец Тайн",
     ["Is for <P_Yellow> that person </> to make Lady Beryl believe that he is the \"Phantom Thief Black Emperor\" from the book. This is a scam!"] = "Для <P_Yellow> этот человек </> должен заставить леди Берил поверить, что он «Призрачный вор, Черный император» из книги. Это мошенничество!",
     ["Meteor Hammer"] = "Метеоритный молот",
     ["Top-up"] = "Пополнение",

@@ -4173,7 +4173,7 @@
     "id": "080698",
     "source_cn": "追捕失控非凡者。目标叫卡尔·埃德加，窥秘人途径序列7，失控后四处游荡，伤害了很多人。",
     "ref_en": "Hunting down a Beyonder who has lost control. The target is named Karl Edgar, a Sequence 7 Mystery Pryer. After losing control, he wandered around and hurt many people.",
-    "target_ru": "Выслеживание Потустороннего, потерявшего контроль. Цель зовут Карл Эдгар, загадочный Прайер из седьмой серии. Потеряв контроль, он бродил вокруг и ранил множество людей."
+    "target_ru": "Выслеживание Потустороннего, потерявшего контроль. Цель зовут Карл Эдгар, Жрец Тайн седьмой серии. Потеряв контроль, он бродил вокруг и ранил множество людей."
   },
   {
     "id": "080699",
@@ -7893,7 +7893,7 @@
     "id": "081323",
     "source_cn": "窥秘人途径：为所欲为，但勿伤害。",
     "ref_en": "Mystery Pryer Pathway: Do whatever you want, but do no harm.",
-    "target_ru": "Mystery Pryer Pathway: Делай что хочешь, но не причиняй вреда."
+    "target_ru": "Путь Жреца Тайн: Делай что хочешь, но не причиняй вреда."
   },
   {
     "id": "081324",
@@ -13467,7 +13467,7 @@
     "id": "082259",
     "source_cn": "窥秘人专攻",
     "ref_en": "Mystery Pryer Specialization",
-    "target_ru": "Специализация Тайный Прайер"
+    "target_ru": "Специализация Жреца Тайн"
   },
   {
     "id": "082260",
@@ -15483,7 +15483,7 @@
     "id": "082598",
     "source_cn": "失控窥秘人尸体",
     "ref_en": "Corpse of an Out-of-Control Seer",
-    "target_ru": "Труп вышедшего из-под контроля провидца"
+    "target_ru": "Труп вышедшего из-под контроля Жреца Тайн"
   },
   {
     "id": "082599",
@@ -18867,7 +18867,7 @@
     "id": "083163",
     "source_cn": "窥秘人-岁月的棋局",
     "ref_en": "Mystery Pryer - Gambit of the Ages",
-    "target_ru": "Тайна Прайер - Гамбит веков"
+    "target_ru": "Жрец Тайн - Гамбит веков"
   },
   {
     "id": "083164",
@@ -20691,7 +20691,7 @@
     "id": "083470",
     "source_cn": "后来为了成神，短暂跳到了相邻的“窥秘人”途径，成为序列1“知识皇帝”。",
     "ref_en": "Later, in order to become a God, he briefly jumped to the adjacent 'Mystery Pryer' pathway, becoming the Sequence 1 'Knowledge Emperor'.",
-    "target_ru": "Позже, чтобы стать Богом, он ненадолго прыгнул на соседний путь «Таинственного Прайера», став «Императором Знаний» Последовательности 1."
+    "target_ru": "Позже, чтобы стать Богом, он ненадолго прыгнул на соседний путь «Жреца Тайн», став «Императором Знаний» Последовательности 1."
   },
   {
     "id": "083471",
@@ -21315,7 +21315,7 @@
     "id": "083574",
     "source_cn": "        那时我有两个选择，成为通识者途径的非凡者，或者窥秘人途径的非凡者，我的选择很简单——通识者，拥有完整序列的通识者！让自身变得强大，依靠自己的力量回到故乡，而不是寄希望于危险的外力。但当初的选择还是太草率了，不管是学徒，还是占卜家，或者偷盗者，都更好。可惜，没办法回头了……",
     "ref_en": "        Back then, I had two choices: become a Beyonder of the Savant pathway, or a Beyonder of the Mystery Pryer pathway. My choice was simple—Savant, a Savant with a complete sequence! To make myself strong and rely on my own power to return to my hometown, rather than pinning my hopes on dangerous external forces. But my choice back then was still too rash. Whether it was Apprentice, Seer, or Marauder, all would have been better. Unfortunately, there is no turning back...",
-    "target_ru": "Тогда у меня было два выбора: стать Потусторонним путем Саванта или Потусторонним путем Тайного Прайера. Мой выбор был прост — Савант, Савант с полной последовательностью! Чтобы стать сильным и полагаться на свои силы, чтобы вернуться в свой родной город, а не возлагать надежды на опасные внешние силы. Но мой выбор тогда был еще слишком опрометчивым. Будь то Ученик, Провидец или Мародер, все было бы лучше. К сожалению, пути назад нет..."
+    "target_ru": "Тогда у меня было два выбора: стать Потусторонним путем Знатока или Потусторонним путем Жреца Тайн. Мой выбор был прост — Знаток, Знаток с полной последовательностью! Чтобы стать сильным и полагаться на свои силы, чтобы вернуться в свой родной город, а не возлагать надежды на опасные внешние силы. Но мой выбор тогда был еще слишком опрометчивым. Будь то Ученик, Провидец или Мародер, все было бы лучше. К сожалению, пути назад нет..."
   },
   {
     "id": "083575",
@@ -24477,7 +24477,7 @@
     "id": "084102",
     "source_cn": "喝下<h>窥秘人魔药</>",
     "ref_en": "Drink the <h>Mystery Pryer potion</>",
-    "target_ru": "Выпейте зелье <h>Mystery Pryer</>."
+    "target_ru": "Выпейте зелье <h>Жреца Тайн</>."
   },
   {
     "id": "084103",
@@ -27801,7 +27801,7 @@
     "id": "084658",
     "source_cn": "窥秘人-知识漩涡-发射子弹",
     "ref_en": "Mystery Pryer - Vortex of Knowledge - Fire Bullet",
-    "target_ru": "Таинственный Прайер - Вихрь знаний - Огненная пуля"
+    "target_ru": "Жрец Тайн - Вихрь знаний - Выстрел пулей"
   },
   {
     "id": "084659",
@@ -28635,7 +28635,7 @@
     "id": "084798",
     "source_cn": "窥秘人时装",
     "ref_en": "Mystery Pryer Costume",
-    "target_ru": "Костюм Тайны Прайера"
+    "target_ru": "Костюм Жреца Тайн"
   },
   {
     "id": "084799",

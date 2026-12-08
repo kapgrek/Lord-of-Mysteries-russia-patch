@@ -88,7 +88,7 @@ return {
     ["Insufficient Sol required for single-player Covenant dissolution."] = "Для роспуска Ковенанта в одиночной игре недостаточно суле.",
     ["<h>Accept the missing person quest</>"] = "<h>Принять квест пропавшего человека</>",
     ["Godot might not be coming today."] = "Годо, возможно, сегодня не придет.",
-    ["Mystery Pryer - Knowledge Pursuit"] = "Тайный Прайер - Поиск знаний",
+    ["Mystery Pryer - Knowledge Pursuit"] = "Жрец Тайн - Поиск знаний",
     ["Modification failed; insufficient modification materials."] = "Модификация не удалась; недостаточно материалов для модификации.",
     ["Adventure rank ranking entered national top 100."] = "Рейтинг приключений вошел в сотню лучших национальных рейтингов.",
     ["Rogue Being Thrown Shot"] = "Разбойника застрелили",

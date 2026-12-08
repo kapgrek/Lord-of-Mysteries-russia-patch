@@ -173,7 +173,7 @@ return {
     ["Molly, let's reconsider..."] = "Молли, давай еще раз подумаем...",
     ["Heart Pattern Mirror"] = "Зеркало с узором в виде сердца",
     ["I am your great-uncle."] = "Я твой двоюродный дедушка.",
-    ["Mystery Pryer Leisure Skill: Secret Peeking"] = "Тайный Прайер. Навык досуга: тайный подглядывание",
+    ["Mystery Pryer Leisure Skill: Secret Peeking"] = "Жрец Тайн. Навык досуга: Проникновение в тайны",
     ["Object plays specified dialogue content."] = "Объект воспроизводит указанное содержимое диалога.",
     ["Entwined flowers, strengthening invisible bonds."] = "Переплетающиеся цветы, укрепляющие невидимые связи.",
     ["Flame 2"] = "Пламя 2",

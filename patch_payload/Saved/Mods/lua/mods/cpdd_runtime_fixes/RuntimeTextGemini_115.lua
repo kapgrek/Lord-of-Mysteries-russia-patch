@@ -239,7 +239,7 @@ return {
     ["Put this skill into Cooldown (or deduct one charge)."] = "Поместите этот навык на перезарядку (или вычтите один заряд).",
     ["The power grafted for you by Mr. Fool also includes some commonly used Beyonder abilities."] = "Сила, переданная вам Мистеромом, также включает в себя некоторые часто используемые способности Потустороннего.",
     ["Felt"] = "Чувствовал себя",
-    ["Kill the 1st/3rd wave of monsters summoned by the out-of-control Mystery Pryer"] = "Убейте 1-ю и 3-ю волну монстров, вызванных вышедшим из-под контроля Таинственным жрецом.",
+    ["Kill the 1st/3rd wave of monsters summoned by the out-of-control Mystery Pryer"] = "Убейте 1-ю и 3-ю волну монстров, вызванных вышедшим из-под контроля Жрецом Тайн.",
     ["Aggregation Factor Primary Random Gift Box"] = "Первичный случайный подарочный ящик с коэффициентом агрегирования",
     ["Yes, he made it himself, and we promised to make a new one together."] = "Да, он сделал его сам, и мы пообещали вместе сделать новый.",
     ["You have gained some fate perception from the Monster pathway, Sequence 7, Lucky One, after advancement; Accuracy increased by *d points. The river of fate unfolds before your eyes, and you can vaguely glimpse the enemy's next trajectory, hitting the target with the precision of destiny."] = "Вы получили некоторое восприятие судьбы на пути Монстра, Последовательность 7, Счастливчик, после продвижения; Точность увеличена на баллы *d. Река судьбы разворачивается перед вашими глазами, и вы смутно можете предвидеть следующую траекторию врага, поражая цель с точностью судьбы.",

@@ -8085,7 +8085,7 @@
     "id": "137062",
     "source_cn": "在竞技玩法中<Highlight>击败</>%s/%s名窥秘人",
     "ref_en": "In competition mode, <Highlight> defeat </> %s/%s Mystery Pryers",
-    "target_ru": "В арене <Highlight>победите</> %s/%s Соглядатаев"
+    "target_ru": "В арене <Highlight>победите</> %s/%s Жрецов Тайн"
   },
   {
     "id": "137063",
@@ -9699,7 +9699,7 @@
     "id": "137331",
     "source_cn": "失控窥秘人现身！击杀他！",
     "ref_en": "An out-of-control Mystery Pryer has appeared! Kill him!",
-    "target_ru": "Соглядатай тайн в состоянии «Потеря Контроля» появился! Убейте его!"
+    "target_ru": "Вышедший из-под контроля Жрец Тайн появился! Убейте его!"
   },
   {
     "id": "137332",

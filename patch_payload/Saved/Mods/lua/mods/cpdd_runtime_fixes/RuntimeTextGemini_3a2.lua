@@ -231,7 +231,7 @@ return {
     ["愚者棋局段位达到伯爵一阶。"] = "Достигните в «Гамбите Шута» ранга «Граф I».",
     ["夺旗先锋"] = "Авангард захвата флага",
     ["准备中 %M:%S"] = "Подготовка %M:%S",
-    ["<Assistant_Title1>【窥秘人专防】</>\n受到窥秘人途径的非凡者攻击时，抵消其专攻。(最多将攻击方专攻降为0)\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[攻击]|1519}"] = "<Assistant_Title1>【Спецзащита от Соглядатаев】</>\nПри получении урона от Потустороннего Пути Соглядатая компенсирует его Специализацию. (Снижает Специализацию атакующего минимум до 0)\n<Assistant_Title3>Рекомендуемый поиск: </>{SendAnswer:[Атака]|1519}",
+    ["<Assistant_Title1>【窥秘人专防】</>\n受到窥秘人途径的非凡者攻击时，抵消其专攻。(最多将攻击方专攻降为0)\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[攻击]|1519}"] = "<Assistant_Title1>【Спецзащита от Жрецов Тайн】</>\nПри получении урона от Потустороннего Пути Жреца Тайн компенсирует его Специализацию. (Снижает Специализацию атакующего минимум до 0)\n<Assistant_Title3>Рекомендуемый поиск: </>{SendAnswer:[Атака]|1519}",
     ["Divine Weapon manifestation - Gold"] = "Проявление божественного оружия — Золотое",
     ["Or try some Gold Lanqi? Its taste is much smoother than what those sailors prefer!"] = "Или попробуй «Голд Ланки»? На вкус он гораздо мягче того, что предпочитают эти моряки!",
     ["{{player.name}} has just completed a <Chat_Highlight>Railroad Tycoon Journey</> worth over two million. Let us congratulate this Beyonder; this story, woven from strategy and luck, has only just begun."] = "{{player.name}} только что завершил(а) <Chat_Highlight>Путешествие Железнодорожного Магната</> стоимостью более двух миллионов. Поздравим этого Потустороннего — эта история, сотканная из стратегии и удачи, только начинается.",

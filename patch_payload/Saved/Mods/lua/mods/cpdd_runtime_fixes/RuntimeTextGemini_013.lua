@@ -154,7 +154,7 @@ return {
     ["Confirm entering the Tarot Club?"] = "Подтвердить вступление в Клуб Таро?",
     ["Medium Shot 3"] = "Средний план 3",
     ["Attack increased by a fixed value of 8000"] = "Атака увеличена на фиксированное значение 8000.",
-    ["Simulating a Mystery Pryer... knowledge is the key. I should check the library."] = "Имитация таинственного первопроходца... знания – это ключ. Мне следует проверить библиотеку.",
+    ["Simulating a Mystery Pryer... knowledge is the key. I should check the library."] = "Имитация отыгрыша Жреца Тайн... знания – это основа. Нужно заглянуть в библиотеку.",
     ["Spotlight 2"] = "Прожектор 2",
     ["When a target is locked, the camera will automatically turn toward the currently locked object."] = "Когда цель зафиксирована, камера автоматически поворачивается к заблокированному в данный момент объекту.",
     ["Olivia"] = "Оливия",

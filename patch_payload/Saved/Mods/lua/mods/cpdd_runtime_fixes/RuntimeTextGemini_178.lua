@@ -173,7 +173,7 @@ return {
     ["Addition value"] = "Дополнительная стоимость",
     ["Marian. Last time I asked someone for a divination, he said we were a match made in heaven."] = "Мэриан. В последний раз, когда я просил кого-то о гадании, он сказал, что мы — союз, заключенный на небесах.",
     ["Regular Customer · Food Shop effective, obtain 50% of own [Cedar Rum]"] = "Постоянный клиент · Лавка Снеди срабатывает, получите 50% собственного [Кедрового рома]",
-    ["Mystery Pryer - Roleplay Skill - Mystery Ritual"] = "Таинственный Прайер – Навык ролевой игры – Таинственный ритуал",
+    ["Mystery Pryer - Roleplay Skill - Mystery Ritual"] = "Жрец Тайн – Навык ролевой игры – Таинственный ритуал",
     ["Let's climb <h> up </> first"] = "Давайте сначала поднимемся по <h> на </>.",
     ["The turmoil caused by Sealed Artifact 3-888 continues to ferment. It seems we must speed up our actions..."] = "Суматоха, вызванная Запечатанным Артефактом 3-888, продолжает нарастать. Кажется, нам следует ускорить наши действия...",
     ["The One Chasing the Wind and Snow - Encounter"] = "Тот, кто гонится за ветром и снегом – Встреча",

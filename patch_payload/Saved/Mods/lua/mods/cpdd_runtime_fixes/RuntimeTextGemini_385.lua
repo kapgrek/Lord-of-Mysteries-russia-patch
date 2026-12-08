@@ -239,7 +239,7 @@ return {
     ["风车转动时99002419结束"] = "Когда ветряная мельница перевернётся 99002419 Конец",
     ["Go to the <h>street nearby</> to take a look"] = "Сходите на улицу <h> неподалеку от </>, чтобы посмотреть.",
     ["Praying to gods and seeking help from the school can solve some of your difficulties, but do not be lazy in improving your own strength."] = "Молитвы богам и обращение за помощью в школу могут решить некоторые ваши трудности, но не ленитесь совершенствовать собственные силы.",
-    ["Mystery Pryer Scheme 1"] = "Схема Тайного Прайера 1",
+    ["Mystery Pryer Scheme 1"] = "Схема Жреца Тайн 1",
     ["Gentle Giant"] = "Нежный великан",
     ["Second Runner-up"] = "Второе место, занявшее второе место",
     ["Sacrifice Ritual"] = "Ритуал жертвоприношения",

@@ -217,7 +217,7 @@ return {
     ["This is my ring, the ring I've been looking for all day... in the pocket where I keep my plan book."] = "Это мое кольцо, кольцо, которое я искал весь день... в кармане, где я храню свой блокнот.",
     ["Wilt"] = "Увядание",
     ["Stocking: Non-Shop activated, received 25 [Gold-Grade Royal Ham]"] = "Запас: не Лавка Снеди срабатывает, получено 25 [Королевская ветчина золотого качества]",
-    ["Enter the Library [Simulated Acting - Mystery Pryer]"] = "Войдите в библиотеку [Имитация актерского мастерства - Тайна Прайер]",
+    ["Enter the Library [Simulated Acting - Mystery Pryer]"] = "Войдите в библиотеку [Имитация актерского мастерства - Жрец Тайн]",
     ["Open interactive object debug panel"] = "Открыть панель отладки интерактивного объекта",
     ["Misleading Ornate Chest"] = "Вводящий в заблуждение богато украшенный сундук",
     ["Share what you've seen with <h>Marlow</>"] = "Поделитесь тем, что вы видели, с помощью <h>Marlow</>.",

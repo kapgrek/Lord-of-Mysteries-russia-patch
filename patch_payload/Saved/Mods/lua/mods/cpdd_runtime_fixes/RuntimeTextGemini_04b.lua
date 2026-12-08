@@ -199,7 +199,7 @@ return {
     ["Quest custom event. Object teleports within the same scene."] = "Пользовательское событие квеста. Объект телепортируется в пределах одной сцены.",
     ["Both parties of the action are not in the same scene."] = "Обе стороны действия не находятся в одной и той же сцене.",
     ["5231139 Tingen Lake Single-Player Instance"] = "5231139 Одиночное измерение: Тинген Озеро",
-    ["Later, in order to become a God, he briefly jumped to the adjacent 'Mystery Pryer' pathway, becoming the Sequence 1 'Knowledge Emperor'."] = "Позже, чтобы стать Богом, он ненадолго прыгнул на соседний путь «Таинственного Прайера», став «Императором Знаний» Последовательности 1.",
+    ["Later, in order to become a God, he briefly jumped to the adjacent 'Mystery Pryer' pathway, becoming the Sequence 1 'Knowledge Emperor'."] = "Позже, чтобы стать Богом, он ненадолго прыгнул на соседний путь «Жреца Тайн», став «Императором Знаний» Последовательности 1.",
     ["Lizzie near 2"] = "Лиззи рядом с 2",
     ["Create Voice"] = "Создать голос",
     ["Test Monster - Luo"] = "Тестовый монстр — Ло",

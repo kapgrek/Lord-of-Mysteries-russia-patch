@@ -38,7 +38,7 @@ return {
     ["No one registered for this match"] = "На этот матч никто не зарегистрировался",
     ["I wonder when I'll receive the good news?"] = "Интересно, когда я получу хорошие новости?",
     ["You have been banned from this feature until %s/%s/%s %s:%s:%s."] = "Вам запретили использовать эту функцию до %s/%s/%s %s:%s:%s.",
-    ["Enhance the Mystery Pryer's ranged combat capability"] = "Улучшите возможности дальнего боя Тайноведец.",
+    ["Enhance the Mystery Pryer's ranged combat capability"] = "Улучшите возможности дальнего боя Жреца Тайн.",
     ["What makes the enemy fear you is not just your sword, but your presence, which is as immovable as a mountain."] = "Не только твой меч, но и твое присутствие, которое неподвижно, как гора, заставляет врага бояться тебя.",
     ["The spectacular performance is about to begin!"] = "Захватывающее представление вот-вот начнется!",
     ["Consumes 20"] = "Расходует 20",

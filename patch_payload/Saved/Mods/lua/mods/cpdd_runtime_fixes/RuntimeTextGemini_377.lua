@@ -234,7 +234,7 @@ return {
     ["Challenge Failed"] = "Вызов не пройден",
     ["Respond to Application"] = "Ответ на заявку",
     ["Everyone in town says that the clocks you fix run more accurately than new ones. If you feel this pocket watch isn't good enough, then fix it."] = "Все в городе говорят, что часы, которые вы почините, ходят точнее, чем новые. Если вы чувствуете, что эти карманные часы недостаточно хороши, почините их.",
-    ["Mystery Pryer Kill Chest"] = "Загадочный сундук с убийством Прайера",
+    ["Mystery Pryer Kill Chest"] = "Сундук за убийство Жреца Тайн",
     ["To Apprentice \n Do not get lost. \n Squid Who Loves to Dive"] = "Ученику\n не заблудитесь. \n Кальмар, который любит нырять",
     ["Dance in Memory"] = "Танец в памяти",
     ["Vanessa"] = "Ванесса",

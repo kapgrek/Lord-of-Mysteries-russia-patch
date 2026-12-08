@@ -90,7 +90,7 @@ return {
     ["But he's been running out a lot lately. Look, he doesn't know where he went again."] = "Но в последнее время он сильно иссяк. Смотри, он снова не знает, куда пошел.",
     ["To new colleagues:"] = "Новым коллегам:",
     ["Hound Tavern"] = "Таверна «Собака»",
-    ["Mystery Pryer Case - Mushroom"] = "Тайный кейс Прайера - Гриб",
+    ["Mystery Pryer Case - Mushroom"] = "Случай Жреца Тайн - Гриб",
     ["Eye of an Adult Manhar Fish"] = "Глаз взрослой рыбы манхар",
     ["...I thought some female celebrity was actually fighting at the dock."] = "...Я думал, что какая-то знаменитость действительно дралась на пристани.",
     ["After all, a ritual that leads to a loss of control could have unpredictable consequences in reality."] = "Ведь ритуал, приводящий к потере контроля, в реальности может иметь непредсказуемые последствия.",

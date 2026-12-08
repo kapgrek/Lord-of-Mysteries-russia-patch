@@ -257,7 +257,7 @@ return {
     ["You scared me! I thought there was danger."] = "Ох, напугали! А я уж подумала, опасность.",
     ["命运如溪"] = "Судьба как ручей",
     ["喝下<h>药剂</>"] = "Выпить <h>зелье</>",
-    ["<Highlight>Defeat</> 1 Mystery Pryer in Competition mode"] = "<Highlight>Победите</> 1 Заглядывающего в Тайны в соревновательном режиме",
+    ["<Highlight>Defeat</> 1 Mystery Pryer in Competition mode"] = "<Highlight>Победите</> 1 Жреца Тайн в соревновательном режиме",
     ["I don't know... why can't I remember again?"] = "Не знаю... почему я опять не могу вспомнить?",
     ["收购雪山天鹅绒手套"] = "Закупка бархатных перчаток Снежных гор",
     ["攻守兼备"] = "Атака и защита",

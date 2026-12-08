@@ -183,7 +183,7 @@ return {
     ["Good luck to you too!"] = "Удачи и тебе!",
     ["Secret Paper"] = "Секретная бумага",
     ["Meow—meow meow—meow—"] = "Мяу-мяу-мяу-мяу-",
-    ["Text Board - Mystery Pryer - First Sword Text"] = "Текстовая доска — Тайный священник — Текст о первом мече",
+    ["Text Board - Mystery Pryer - First Sword Text"] = "Текстовая доска — Жрец Тайн — Текст о первом мече",
     ["Captain... Oh, yes! He did mention you. Just a moment."] = "Капитан... О, да! Он упомянул тебя. Момент.",
     ["Skip Patch"] = "Пропустить патч",
     ["Chat with <h>Leonard</>"] = "Пообщайтесь с <h>Леонард</>",

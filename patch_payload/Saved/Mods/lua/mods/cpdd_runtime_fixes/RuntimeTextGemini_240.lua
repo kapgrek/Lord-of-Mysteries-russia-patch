@@ -15,7 +15,7 @@ return {
     ["Investigate the incinerator"] = "Осмотреть мусоросжигатель",
     ["Appearance Battle"] = "Битва образов",
     ["Use to obtain <Highlight>Railway Traveler Bottoms</>"] = "При использовании дает <Highlight>брюки железнодорожного путешественника</>",
-    ["Star Spark Lighting the Dawn Side Quest - Mystery Pryer Basic Attack Laser"] = "Побочное задание «Искры звезд озаряют рассвет» — Базовый лазер Тайноведца",
+    ["Star Spark Lighting the Dawn Side Quest - Mystery Pryer Basic Attack Laser"] = "Побочное задание «Искры звезд озаряют рассвет» — Базовый лазер Жреца Тайн",
     ["Old man, are you two alright?"] = "Уважаемый, вы двое в порядке?",
     ["[Emoji 113]"] = "[Выражение 113]",
     ["A chest gifted by Arrodes, containing some pharmaceutical materials."] = "Коробка, подаренная Эрродсом, содержит некоторые фармацевтические материалы.",

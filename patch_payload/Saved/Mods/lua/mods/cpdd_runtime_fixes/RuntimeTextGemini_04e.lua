@@ -192,7 +192,7 @@ return {
     ["Dunn's route back to the office"] = "Путь Данна обратно в офис",
     ["My dear sister, how much have you remembered?"] = "Моя дорогая сестра, что ты помнишь?",
     ["If I glue 100 more matchboxes, I can trade them with Mrs. Slin for 2 pounds of rye bread."] = "Если я склею еще 100 спичечных коробков, то смогу обменять их у миссис Слин на 2 фунта ржаного хлеба.",
-    ["Mystery Pryer - Male"] = "Тайна Прайер - Мужчина",
+    ["Mystery Pryer - Male"] = "Жрец Тайн - Мужчина",
     ["Suspension Time (Required)"] = "Время приостановки (обязательно)",
     ["%s inventory space is insufficient; please clear it in time."] = "В инвентаре %s недостаточно места; пожалуйста, очистите его вовремя.",
     ["Castle Atrium"] = "Замок Атриум",

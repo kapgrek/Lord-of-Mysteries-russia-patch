@@ -207,7 +207,7 @@ return {
     ["Complete achievement [Grant Peace to All Spirits]"] = "Завершить достижение [Дарить мир всем духам]",
     ["<Assistant_Title1>Metamorphosis</>\n<Assistant_Title2>Achievement Category: </>TRPG-Order World\n<Assistant_Title2>Unlock Condition: </>Complete the first spirit body threads"] = "<Assistant_Title1>Трансфигурация</>\n<Assistant_Title2>Категория достижения: </>Бегущая группа — Мир порядка\n<Assistant_Title2>Условия разблокировки: </>Завершить первую духовную нить",
     ["Little Daly..."] = "Маленький Дэйли...",
-    ["Sequence 9 Mystery Pryer Kill Chest"] = "Эпизод 9. Тайный сундук с убийством Прайера",
+    ["Sequence 9 Mystery Pryer Kill Chest"] = "Эпизод 9. Сундук за убийство Жреца Тайн",
     ["To my dear customer:\nBy the time you see this, I will have already boarded the train to Backlund. Forgive me for leaving without saying goodbye. Although I enjoyed my time living in Tingen, a new life must begin."] = "Уважаемые клиенты: \n Когда вы читаете эту строку, я уже сел на поезд до Бэклунда, пожалуйста, простите меня, что я ушел, не попрощавшись. Хотя мне тоже нравится жить в Тингене, должна начаться новая жизнь.",
     ["Inheritance of Memory I"] = "Наследование памяти I",
     ["Continuously fire multiple Air Bullets at the enemy."] = "Непрерывно выпускает во врага несколько Воздушных пуль.",

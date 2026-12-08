@@ -149,7 +149,7 @@ return {
     ["After obtaining this mystical item, you will gain the Acting Skill of the Sun Priest Sequence. \n A gold piece engraved with the sun emblem, which can release holy flames during prayer."] = "После получения этого мистического предмета вы откроете навык Отыгрыша Последовательности «Жрец Солнца».\nЗолотая пластинка с выгравированной эмблемой Солнца способна извергать святое пламя во время молитвы.",
     ["Upload failed; image size exceeds 8MB. Please select an image smaller than 8MB and try again."] = "Загрузка не удалась; размер изображения превышает 8 МБ. Выберите изображение размером менее 8 МБ и повторите попытку.",
     ["<P_Heart> (The Ether Body is fine... Irene's Astral Projection is green, indicating she is very calm now.) </>"] = "<P_Heart> (Эфирное тело в порядке... Астральная проекция Ирен зеленая, что указывает на то, что она сейчас очень спокойна.) </>",
-    ["Mystery Pryer Knowledge"] = "Тайные знания Прайера",
+    ["Mystery Pryer Knowledge"] = "Знания Жреца Тайн",
     ["Magic must follow ritual channels and cannot overstep its boundaries."] = "Магия должна следовать ритуальным каналам и не может выходить за их границы.",
     ["Carmen was pushed out with a \"pop\" sound, landing on his bottom on the ground, covered in dust."] = "Кармен вылетела с хлопком и приземлилась задом на землю, вся в пыли.",
     ["Swamp Witch"] = "Болотная ведьма",

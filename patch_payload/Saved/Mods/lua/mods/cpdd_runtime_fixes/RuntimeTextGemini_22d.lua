@@ -261,7 +261,7 @@ return {
     ["Deals <HighLight>220%</> attack damage to the current target and increases the damage they receive by <HighLight>10%</> for <HighLight>4</> seconds."] = "Наносит текущей цели <HighLight>220%</> урона от атаки и увеличивает получаемый ею урон на <HighLight>10%</> на <HighLight>4</> сек.",
     ["Atmosphere - Braveheart Bar"] = "Атмосфера - Бар «Храброе сердце»",
     ["Mesh Path, used for both static and dynamic"] = "Mesh Path, используемый как для статических, так и для динамических",
-    ["Mystery Pryer - Starlight Cage"] = "Тайный Прайер - Клетка Звездного света",
+    ["Mystery Pryer - Starlight Cage"] = "Жрец Тайн - Клетка Звездного света",
     ["Complete the quest \"Sending You a Sevia Daisy\""] = "Завершите квест «Посылаю вам севийскую ромашку».",
     ["I have nothing to say! Useless police, I'm going to file a complaint against you!"] = "Мне нечего сказать! Бесполезная полиция, я собираюсь подать на вас заявление!",
     ["Clear Normal difficulty · Legacy of Memory: Johnny"] = "Пройти Обычный уровень сложности · Наследие памяти: Джонни",

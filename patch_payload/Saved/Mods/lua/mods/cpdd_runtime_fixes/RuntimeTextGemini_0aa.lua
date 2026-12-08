@@ -204,7 +204,7 @@ return {
     ["Blessings have descended. Pick up the grace to gain strength. Praise the God!"] = "Благословения сошли. Возьмите благодать, чтобы обрести силу. Слава Богу!",
     ["About mystical items"] = "О мистических предметах",
     ["Defensive Ability: Competitive"] = "Защитные способности: конкурентоспособные",
-    ["Mystery Pryer - Roleplay Skill - Absorb Afterimage"] = "Таинственный Прайер — Навык ролевой игры — Поглощение остаточного изображения",
+    ["Mystery Pryer - Roleplay Skill - Absorb Afterimage"] = "Жрец Тайн — Навык ролевой игры — Поглощение остаточного изображения",
     ["Shield that can absorb 39% of max health in damage"] = "Щит, способный поглотить урон в размере 39% от максимального запаса здоровья.",
     ["Gift Money Function"] = "Функция «Подарочные деньги»",
     ["Hidden Space - Wish Castle - Elevator"] = "Скрытое пространство - Замок желаний - Лифт",

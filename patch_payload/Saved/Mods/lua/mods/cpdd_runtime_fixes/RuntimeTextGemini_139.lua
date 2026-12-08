@@ -197,7 +197,7 @@ return {
     ["[Tarot Club Atmosphere] Barrier Fragment - Stained Glass"] = "[Атмосфера Клуба Таро] Фрагмент Барьера – Витраж",
     ["Gray liquid that seems to contain violent winds and waves."] = "Серая жидкость, которая, кажется, содержит сильные ветры и волны.",
     ["Step forward and talk to Rock King"] = "Выйдите вперед и поговорите с Рок-королем.",
-    ["Mystery Pryer - Eyes of Mystery Prying - Backflip"] = "Тайный любопытствующий - Глаза тайного любопытства - Сальто назад",
+    ["Mystery Pryer - Eyes of Mystery Prying - Backflip"] = "Жрец Тайн - Взор Тайн - Сальто назад",
     ["Flow Monster Last Wave Melee Soldier"] = "Flow Монстр Солдат ближнего боя последней волны",
     ["Enthusiastic Actor - Buying the candlestick"] = "Актер-энтузиаст - Покупаю подсвечник",
     ["Gold Bergamot Sap"] = "Золотой сок бергамота",

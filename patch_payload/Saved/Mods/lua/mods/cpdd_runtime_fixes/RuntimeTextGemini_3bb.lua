@@ -78,7 +78,7 @@ return {
     ["Reverse Shot"] = "Обратный выстрел",
     ["It's you who are forgetful and forgot."] = "Это вы забывчивы и забыли.",
     ["This friend you're talking about, wouldn't that be yourself!"] = "Этот друг, о котором ты говоришь, разве это не ты сам!",
-    ["Complete one <Highlight>Extraordinary Roleplay: Mystery Pryer</>"] = "Завершите одну <Highlight>Extraordinary Roleplay: Тайноведец</>.",
+    ["Complete one <Highlight>Extraordinary Roleplay: Mystery Pryer</>"] = "Завершите одно <Highlight>Потустороннее перевоплощение: Жрец Тайн</>.",
     ["The sunflower blooms following the light; you have found the true meaning of life. Under this golden blessing, everything is possible."] = "Подсолнух цветет вслед за светом; вы нашли истинный смысл жизни. Под этим золотым благословением все возможно.",
     ["Participating in the dungeon <Highlight>May Manor · Castle (Normal)</> and defeating <Highlight>Viscountess</> gives a chance to obtain the following items."] = "Участие в подземелье <Highlight>Поместье Мэй · Castle (Normal)</> и победа над <Highlight>Виконтессой</> дает шанс получить следующие предметы.",
     ["Burn: Deduct 5% of max health per second."] = "Сожжение: вычитайте 5% от максимального здоровья в секунду.",

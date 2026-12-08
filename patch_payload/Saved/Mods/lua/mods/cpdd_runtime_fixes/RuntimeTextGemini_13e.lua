@@ -243,7 +243,7 @@ return {
     ["Do you want to play a round of Fight Evil?"] = "Хотите сыграть партию в Fight Evil?",
     ["Calm down, Klein. Melissa is still inside, I can't act rashly. Let me knock on the door first to understand the situation inside."] = "Успокойся, Клейн. Мелисса все еще внутри, я не могу действовать опрометчиво. Позвольте мне сначала постучать в дверь, чтобы понять ситуацию внутри.",
     ["If you don't have live rats, get out quickly and don't cause trouble!"] = "Если у вас нет живых крыс, уходите быстро и не создавайте проблем!",
-    ["When receiving attacks from a Mystery Pryer Pathway Beyonder, negates {*.1f**,F1690001,MysteryPryerHurtDivi} of their Suppression. (Reduces the attacker's Suppression to a maximum of 0)"] = "При получении атак от Тайноведец Pathway Потусторонний нейтрализует {*.1f**,F1690001,MysteryPryerHurtDivi} их подавление. (Уменьшает подавление атакующего до максимума 0)",
+    ["When receiving attacks from a Mystery Pryer Pathway Beyonder, negates {*.1f**,F1690001,MysteryPryerHurtDivi} of their Suppression. (Reduces the attacker's Suppression to a maximum of 0)"] = "При получении атак от потусторонних Пути Жреца Тайн нейтрализует {*.1f**,F1690001,MysteryPryerHurtDivi} их подавление. (Уменьшает подавление атакующего до максимума 0)",
     ["Biased Pupil Heart"] = "Предвзятое сердце ученика",
     ["But, breathing the coal dust in the factory every day, maybe I'll die in a hospital bed first, instead of in an iron bucket, who knows!"] = "Но, вдыхая каждый день угольную пыль на заводе, может быть, я умру сначала на больничной койке, а не в железном ведре, кто знает!",
     ["Click the <Orange>Skill icon</> to trigger the Skill"] = "Нажмите значок <Orange>Skill</>, чтобы активировать навык.",

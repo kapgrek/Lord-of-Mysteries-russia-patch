@@ -19,7 +19,7 @@ return {
     ["Cafe"] = "Кафе",
     ["Even though you are more lively and lovely than a moonflower."] = "Хоть ты и гораздо живее и прелестнее любого лунного цветка.",
     ["Praise Fame"] = "Похвалить известность",
-    ["Examine the items left behind by the out-of-control Mystery Pryer"] = "Осмотреть предметы, оставленные потерявшим контроль Тайноведцем",
+    ["Examine the items left behind by the out-of-control Mystery Pryer"] = "Осмотреть предметы, оставленные потерявшим контроль Жрецом Тайн",
     ["We look forward to your next visit."] = "Будем рады видеть вас снова.",
     ["Tell Monterey to \"sober up\""] = "Заставить Монтерея «протрезветь»",
     ["Blood Trail: Heal 12% of maximum Health."] = "Кровавая охота: восстанавливает 12% от максимального здоровья.",

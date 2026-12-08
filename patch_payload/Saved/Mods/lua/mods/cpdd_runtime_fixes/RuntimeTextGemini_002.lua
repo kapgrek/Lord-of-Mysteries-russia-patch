@@ -206,7 +206,7 @@ return {
     ["...The bone flute has no effect on him... The birds are following Arnold..."] = "...Костяная флейта на него не действует... Птицы следуют за Арнольдом...",
     ["<M_Default>Dear Beyonder:</>\n<M_Default>You have some unclaimed personal popularity rewards from the Celebrity Feast event you previously participated in (failed to distribute due to not claiming manually, network fluctuations, leaving the map early, etc.). We have stored the rewards in your mailbox; please collect them in time.</>"] = "<M_Default>Уважаемый Потусторонний!</>\n<M_Default>В прошедшем событии «Пир аристократов» у вас остались незабранные награды за личную популярность (награда не была получена вовремя, произошел сбой сети или ранний выход из локации). Мы бережно сохранили ваши призы на почте — пожалуйста, заберите их своевременно.</>",
     ["Sob... {{Sir|Madam}}, what should I do?"] = "Соб... {{Sir|Madam}}, что мне делать?",
-    ["Mystery Pryer - Basic Attack 1 - No Target"] = "Таинственный охотник — базовая атака 1 — нет цели",
+    ["Mystery Pryer - Basic Attack 1 - No Target"] = "Жрец Тайн — базовая атака 1 — нет цели",
     ["Travel with the Thunderstorm, chasing the footprints of the wind."] = "Путешествуйте вместе с Грозой, преследуя следы ветра.",
     ["Environment Name"] = "Имя среды",
     ["A small, bloodstained note; it seems something is written on it."] = "Маленькая, окровавленная записка; вроде на нем что-то написано.",

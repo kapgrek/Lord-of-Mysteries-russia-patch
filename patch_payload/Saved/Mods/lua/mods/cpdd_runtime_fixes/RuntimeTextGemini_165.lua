@@ -229,7 +229,7 @@ return {
     ["Believer Fleeing First - Female 2"] = "Верующий убегает первым - женщина 2",
     ["Total Style Score"] = "Общий балл за стиль",
     ["Go to Morph"] = "Иди в Морф",
-    ["Place an aura on the ground while moving (special implementation, Mystery Pryer exclusive)."] = "Поместите ауру на землю во время движения (специальная реализация, эксклюзив Тайноведец).",
+    ["Place an aura on the ground while moving (special implementation, Mystery Pryer exclusive)."] = "Поместите ауру на землю во время движения (специальная реализация, эксклюзив Жреца Тайн).",
     ["This template has been uploaded to the Dress-up Plaza. Deleting this template will also <Highlight>simultaneously delete</> it from the Dress-up Plaza. Do you wish to continue?"] = "Этот шаблон был загружен на Dress-up Plaza. При удалении этого шаблона <Highlight> одновременно удалит его </> из Dress-up Plaza. Хотите продолжить?",
     ["Waypoint 9"] = "Маршрутная точка 9",
     ["The thugs attack again"] = "Бандиты снова нападают",

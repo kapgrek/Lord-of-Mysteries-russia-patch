@@ -155,7 +155,7 @@ return {
     ["Morey"] = "Мори",
     ["Click here to go to the Corridor of History, summon projections of figures that once existed in history, and befriend them to form connections."] = "Нажмите здесь, чтобы перейти в Коридор истории, вызвать проекции фигур, когда-то существовавших в истории, и подружиться с ними, чтобы установить связи.",
     ["Dream Catching Time"] = "Время ловли снов",
-    ["Mystery Pryer - Starlight Cage - Strengthened Version"] = "Таинственный Прайер — Клетка Звездного света — Усиленная версия",
+    ["Mystery Pryer - Starlight Cage - Strengthened Version"] = "Жрец Тайн — Клетка Звездного света — Усиленная версия",
     ["Helmet of Distortion"] = "Шлем искажения",
     ["A group of ants"] = "Группа муравьев",
     ["Flowering Tree Carriage Driver"] = "Водитель кареты цветущего дерева",

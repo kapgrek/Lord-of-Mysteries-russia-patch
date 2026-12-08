@@ -68,7 +68,7 @@ return {
     ["Advancement Changes"] = "Изменения продвижения",
     ["Thank the Goddess! I'm coming right now."] = "Слава Богине! Я приду прямо сейчас.",
     ["That's still the last step."] = "Это все еще последний шаг.",
-    ["Mystery Pryer Mystical Re-enactment"] = "Мистическая реконструкция Тайны Прайера",
+    ["Mystery Pryer Mystical Re-enactment"] = "Мистическая реконструкция Жреца Тайн",
     ["Raise sword buff ID (if left blank, raising sword is not checked, same effect as default attack)."] = "Идентификатор усиления меча (если оставить пустым, поднятие меча не отмечено, тот же эффект, что и атака по умолчанию).",
     ["Request voice access"] = "Запросить голосовой доступ",
     [" <DecH>工艺：</>流光真丝・鳞粉点染\n蝴蝶虽已在黄昏离去，蝶翼的幻影却仍停驻于披风之上。"] = "<DecH>Ремесло: </><Assistant_Property2>Струящийся шелк · Роспись чешуйчатой пыльцой</>\nХотя бабочка вспорхнула и скрылась в сумерках, призрачный оттиск ее крыльев все еще покоится на ткани плаща.",

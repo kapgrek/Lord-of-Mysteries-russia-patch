@@ -2937,7 +2937,7 @@
     "id": "138707",
     "source_cn": "<Assistant_Title1>【贴纸·窥秘人】</>\n<Assistant_Title2>描述：</>默认展台表情贴纸\n<Assistant_Title2>使用：</>可点击<Assistant_System>外观-展台</>查看并使用。\n<Assistant_Title2>获取：</>默认解锁",
     "ref_en": "<Assistant_Title1>【Sticker · Mystery Pryer】</>\n<Assistant_Title2>Description: </>Default Showcase Sticker\n<Assistant_Title2>Usage: </>Click <Assistant_System>Cosmetics - Showcase</> to view and use.\n<Assistant_Title2>Acquisition: </>Unlocked by default",
-    "target_ru": "<Assistant_Title1>【Стикер · Соглядатай тайн】</>\n<Assistant_Title2>Описание: </>Стандартный стикер для витрины\n<Assistant_Title2>Использование: </>Нажмите <Assistant_System>Внешний вид-Витрина</>, чтобы посмотреть и использовать.\n<Assistant_Title2>Получение: </>Разблокирован по умолчанию"
+    "target_ru": "<Assistant_Title1>【Стикер · Жрец Тайн】</>\n<Assistant_Title2>Описание: </>Стандартный стикер для витрины\n<Assistant_Title2>Использование: </>Нажмите <Assistant_System>Внешний вид-Витрина</>, чтобы посмотреть и использовать.\n<Assistant_Title2>Получение: </>Разблокирован по умолчанию"
   },
   {
     "id": "138708",
@@ -3249,7 +3249,7 @@
     "id": "138759",
     "source_cn": "<Assistant_Title1>【魔法伤害】</>\n通常，魔法途径造成的伤害均为魔法伤害。\n魔法途径包括：学徒、观众、窥秘人。\n在进行属性对抗时，对于区分物理/魔法的属性，魔法伤害采用双方属性中魔法的部分计算。\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[伤害计算]|1499}，{SendAnswer:[自适应伤害]|1490}",
     "ref_en": "<Assistant_Title1>【Magical Damage】</>\nUsually, damage caused by magical Pathways is Magical Damage. \nMagical Pathways include: Apprentice, Spectator, Mystery Pryer. \nWhen performing attribute confrontations, for attributes that distinguish between physical and magical, Magical Damage is calculated using the magical portion of both parties' attributes. \n<Assistant_Title3>Recommended search: </>{SendAnswer:[Damage Calculation]|1499}, {SendAnswer:[Adaptive Damage]|1490}",
-    "target_ru": "<Assistant_Title1>【Магический урон】</>\nОбычно урон, наносимый магическими Путями, является магическим уроном.\nК магическим Путям относятся: Ученик, Зритель, Соглядатай тайн.\nПри противостоянии характеристик, для тех, что различают физическое/магическое, магический урон рассчитывается по магической части характеристик обеих сторон.\n<Assistant_Title3>Рекомендуемый поиск: </>{SendAnswer:[Расчёт урона]|1499}，{SendAnswer:[Адаптивный урон]|1490}"
+    "target_ru": "<Assistant_Title1>【Магический урон】</>\nОбычно урон, наносимый магическими Путями, является магическим уроном.\nК магическим Путям относятся: Ученик, Зритель, Жрец Тайн.\nПри противостоянии характеристик, для тех, что различают физическое/магическое, магический урон рассчитывается по магической части характеристик обеих сторон.\n<Assistant_Title3>Рекомендуемый поиск: </>{SendAnswer:[Расчёт урона]|1499}，{SendAnswer:[Адаптивный урон]|1490}"
   },
   {
     "id": "138760",
@@ -3333,7 +3333,7 @@
     "id": "138773",
     "source_cn": "<Assistant_Title1>【智慧】</>\n每点智慧提高魔法破防1.81点，魔法途径额外提高技能增强0.6点。\n魔法途径包括：学徒、观众、窥秘人。",
     "ref_en": "<Assistant_Title1>【Wisdom】</>\nEach point of Wisdom increases Magic Armor Break by 1.81, and Magic Pathways additionally increase Skill Enhancement by 0.6.\nMagic Pathways include: Apprentice, Spectator, Mystery Pryer.",
-    "target_ru": "<Assistant_Title1>【Мудрость】</>\nКаждое очко Мудрости повышает Магический прорыв защиты на 1.81, а для Магических Путей дополнительно повышает Усиление навыков на 0.6.\nК Магическим Путям относятся: Ученик, Зритель, Соглядатай."
+    "target_ru": "<Assistant_Title1>【Мудрость】</>\nКаждое очко Мудрости повышает Магический прорыв защиты на 1.81, а для Магических Путей дополнительно повышает Усиление навыков на 0.6.\nК Магическим Путям относятся: Ученик, Зритель, Жрец Тайн."
   },
   {
     "id": "138774",
@@ -3891,7 +3891,7 @@
     "id": "138866",
     "source_cn": "<Assistant_Title1>【窥秘人专防】</>\n受到窥秘人途径的非凡者攻击时，抵消其专攻。(最多将攻击方专攻降为0)\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[攻击]|1519}",
     "ref_en": "<Assistant_Title1>【Mystery Pryer Special Defense】</>\nWhen attacked by a Beyonder of the Mystery Pryer pathway, negate their Specialization. (Reduces the attacker's Specialization to 0 at most)\n<Assistant_Title3>Recommended search:</>{SendAnswer:[Attack]|1519}",
-    "target_ru": "<Assistant_Title1>【Спецзащита от Соглядатаев】</>\nПри получении урона от Потустороннего Пути Соглядатая компенсирует его Специализацию. (Снижает Специализацию атакующего минимум до 0)\n<Assistant_Title3>Рекомендуемый поиск: </>{SendAnswer:[Атака]|1519}"
+    "target_ru": "<Assistant_Title1>【Спецзащита от Жрецов Тайн】</>\nПри получении урона от Потустороннего Пути Жреца Тайн компенсирует его Специализацию. (Снижает Специализацию атакующего минимум до 0)\n<Assistant_Title3>Рекомендуемый поиск: </>{SendAnswer:[Атака]|1519}"
   },
   {
     "id": "138867",
@@ -3939,7 +3939,7 @@
     "id": "138874",
     "source_cn": "<Assistant_Title1>【窥秘人抵抗】</>\n受到窥秘人途径的非凡者攻击时，抵消其压制。(最多将攻击方压制降为0)\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[伤害计算]|1499}",
     "ref_en": "<Assistant_Title1>【Mystery Pryer Resistance】</>\nWhen attacked by a Beyonder of the Mystery Pryer pathway, negate their Suppression. (Reduces the attacker's Suppression to 0 at most)\n<Assistant_Title3>Recommended search:</>{SendAnswer:[Damage Calculation]|1499}",
-    "target_ru": "<Assistant_Title1>【Сопротивление Соглядатая】</>\nПри получении атаки от Потустороннего Пути Соглядатая снижает его подавление. (Снижает подавление атакующего максимум до 0)\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Расчёт урона]|1499}"
+    "target_ru": "<Assistant_Title1>【Сопротивление Жрецам Тайн】</>\nПри получении атаки от Потустороннего Пути Жреца Тайн снижает его подавление. (Снижает подавление атакующего максимум до 0)\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Расчёт урона]|1499}"
   },
   {
     "id": "138875",
@@ -3987,7 +3987,7 @@
     "id": "138882",
     "source_cn": "<Assistant_Title1>【窥秘人专攻】</>\n攻击窥秘人途径的非凡者时，每点窥秘人专攻提高自身的攻击1点。\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[攻击]|1519}",
     "ref_en": "<Assistant_Title1>【Mystery Pryer Specialization】</>\nWhen attacking a Beyonder of the Mystery Pryer pathway, each point of Mystery Pryer Specialization increases your own Attack by 1.\n<Assistant_Title3>Recommended search:</>{SendAnswer:[Attack]|1519}",
-    "target_ru": "<Assistant_Title1>【Специализация Соглядатая】</>\nПри атаке Потустороннего Пути Соглядатая каждое очко Специализации Соглядатая повышает собственную Атаку на 1 очко.\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Атака]|1519}"
+    "target_ru": "<Assistant_Title1>【Специализация Жреца Тайн】</>\nПри атаке Потустороннего Пути Жреца Тайн каждое очко Специализации Жреца Тайн повышает собственную Атаку на 1 очко.\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Атака]|1519}"
   },
   {
     "id": "138883",
@@ -4035,7 +4035,7 @@
     "id": "138890",
     "source_cn": "<Assistant_Title1>【窥秘人压制】</>\n攻击窥秘人途径的非凡者时，提高自身的伤害一定百分比。\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[伤害计算]|1499}",
     "ref_en": "<Assistant_Title1>【Mystery Pryer Suppression】</>\nWhen attacking a Beyonder of the Mystery Pryer pathway, increase your own damage by a certain percentage.\n<Assistant_Title3>Recommended search:</>{SendAnswer:[Damage Calculation]|1499}",
-    "target_ru": "<Assistant_Title1>【Подавление Соглядатая】</>\nПри атаке Потустороннего Пути Соглядатая повышает собственный урон на определённый процент.\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Расчёт урона]|1499}"
+    "target_ru": "<Assistant_Title1>【Подавление Жрецов Тайн】</>\nПри атаке Потустороннего Пути Жреца Тайн повышает собственный урон на определённый процент.\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Расчёт урона]|1499}"
   },
   {
     "id": "138891",
@@ -4083,7 +4083,7 @@
     "id": "138898",
     "source_cn": "<Assistant_Title1>【魔法途径】</>\n魔法途径包括：学徒、观众、窥秘人。\n通常，魔法途径造成的伤害均为魔法伤害。\n魔法途径专攻/专防/压制/抵抗，指对学徒、观众、窥秘人途径的专攻/专防/压制/抵抗。\n<Assistant_Title3>推荐搜索：</>{SendAnswer:[伤害计算]|1499}",
     "ref_en": "<Assistant_Title1>【Magical Pathway】</>\nMagical pathways include: Apprentice, Spectator, Mystery Pryer.\nUsually, damage caused by magical pathways is magical damage.\nMagical pathway Specialization/Special Defense/Suppression/Resistance refers to Specialization/Special Defense/Suppression/Resistance against the Apprentice, Spectator, and Mystery Pryer pathways.\n<Assistant_Title3>Recommended search:</>{SendAnswer:[Damage Calculation]|1499}",
-    "target_ru": "<Assistant_Title1>【Магический Путь】</>\nК Магическим Путям относятся: Ученик, Зритель, Соглядатай.\nОбычно урон, наносимый Магическими Путями, является магическим уроном.\nСпециализация/особая защита/Подавление/Сопротивление Магического Пути — это Специализация/особая защита/Подавление/Сопротивление против Путей Ученика, Зрителя и Соглядатая.\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Расчёт урона]|1499}"
+    "target_ru": "<Assistant_Title1>【Магический Путь】</>\nК Магическим Путям относятся: Ученик, Зритель, Жрец Тайн.\nОбычно урон, наносимый Магическими Путями, является магическим уроном.\nСпециализация/особая защита/Подавление/Сопротивление Магического Пути — это Специализация/особая защита/Подавление/Сопротивление против Путей Ученика, Зрителя и Жреца Тайн.\n<Assistant_Title3>Рекомендуемый поиск:</>{SendAnswer:[Расчёт урона]|1499}"
   },
   {
     "id": "138899",

@@ -2565,7 +2565,7 @@
     "id": "015427",
     "source_cn": "扮演点-窥秘人-扮演完成",
     "ref_en": "Acting Point - Mystery Pryer - Acting Complete",
-    "target_ru": "Точка отыгрыша: Тайноведец — Отыгрыш завершен"
+    "target_ru": "Точка отыгрыша: Жрец Тайн — Отыгрыш завершен"
   },
   {
     "id": "015428",
@@ -4077,7 +4077,7 @@
     "id": "015679",
     "source_cn": "窥秘人徽章",
     "ref_en": "Mystery Pryer Badge",
-    "target_ru": "Эмблема Тайноведца"
+    "target_ru": "Эмблема Жреца Тайн"
   },
   {
     "id": "015680",
@@ -17241,7 +17241,7 @@
     "id": "017873",
     "source_cn": "愚者之梦-窥秘人投影-反向视线",
     "ref_en": "Fool's Dream - Mystery Pryer Projection - Reverse Sight",
-    "target_ru": "сон Шута — Проекция Тайноведца — Обратное поле зрения"
+    "target_ru": "Сон Шута — Проекция Жреца Тайн — Обратное поле зрения"
   },
   {
     "id": "017874",
@@ -21351,7 +21351,7 @@
     "id": "018558",
     "source_cn": "窥秘人-铁十字",
     "ref_en": "Mystery Pryer - Iron Cross",
-    "target_ru": "Тайноведец — Железный Крест"
+    "target_ru": "Жрец Тайн — Железный Крест"
   },
   {
     "id": "018559",
@@ -21825,7 +21825,7 @@
     "id": "018637",
     "source_cn": "封印物：蠕动的饥饿-窥秘人",
     "ref_en": "Sealed Artifact: Creeping Hunger - Mystery Pryer",
-    "target_ru": "Запечатанный Артефакт: Ползучий Голод — Тайноведец"
+    "target_ru": "Запечатанный Артефакт: Ползучий Голод — Жрец Тайн"
   },
   {
     "id": "018638",
@@ -21933,7 +21933,7 @@
     "id": "018655",
     "source_cn": "智者天赋的窥秘人推荐携带光之折射、皇帝的新衣、窥秘之眼、岁月的棋局进行战斗。",
     "ref_en": "For a Mystery Pryer with the Sage talent, it is recommended to carry Refraction of Light, The Emperor's New Clothes, Eyes of Mystery Prying, and Gambit of the Ages for combat.",
-    "target_ru": "Тайноведцу с талантом «Мудрец» рекомендуется брать в бой «Преломление света», «Новое платье короля», «Око тайноведения» и «Гамбит веков»."
+    "target_ru": "Жрецу Тайн с талантом «Мудрец» рекомендуется брать в бой «Преломление света», «Новое платье короля», «Око Тайн» и «Гамбит веков»."
   },
   {
     "id": "018656",
@@ -27375,7 +27375,7 @@
     "id": "019562",
     "source_cn": "我一直想——我选了生命，是不是让老师失望了？我不是合格的求知者，不是合格的窥秘人。我害怕失去，害怕未知，害怕翻过这一页。",
     "ref_en": "I have always wondered—did I disappoint my teacher by choosing life? I am not a qualified seeker of knowledge, not a qualified Mystery Pryer. I am afraid of loss, afraid of the unknown, afraid of turning this page.",
-    "target_ru": "Я все время думаю... неужели я разочаровал учителя тем, что выбрал жизнь? Из меня не вышло настоящего искателя знаний, не вышло истинного Тайноведца. Я боюсь потерь, боюсь неизвестности, боюсь перевернуть эту страницу."
+    "target_ru": "Я все время думаю... неужели я разочаровал учителя тем, что выбрал жизнь? Из меня не вышло настоящего искателя знаний, не вышло истинного Жреца Тайн. Я боюсь потерь, боюсь неизвестности, боюсь перевернуть эту страницу."
   },
   {
     "id": "019563",
@@ -27453,7 +27453,7 @@
     "id": "019575",
     "source_cn": "星火点亮黎明支线-窥秘人普攻激光",
     "ref_en": "Star Spark Lighting the Dawn Side Quest - Mystery Pryer Basic Attack Laser",
-    "target_ru": "Побочное задание «Искры звезд озаряют рассвет» — Базовый лазер Тайноведца"
+    "target_ru": "Побочное задание «Искры звезд озаряют рассвет» — Базовый лазер Жреца Тайн"
   },
   {
     "id": "019576",

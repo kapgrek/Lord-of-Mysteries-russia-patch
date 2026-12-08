@@ -13,7 +13,7 @@ return {
     ["New Template Monster - Plant Monster"] = "Новый монстр-шаблон: Растительный монстр",
     ["Mrs. Slin said Sophia is wearing a <P_Yellow>purple</> hat today, let's look for it!"] = "Госпожа Слин сказала, что сегодня на Софии <P_Yellow>фиолетовая</> шляпка. Поищи ее!",
     ["For the next 3 stations, the number of each type of station is the same"] = "В следующих 3 остановках количество станций каждого типа одинаково",
-    ["I have always wondered—did I disappoint my teacher by choosing life? I am not a qualified seeker of knowledge, not a qualified Mystery Pryer. I am afraid of loss, afraid of the unknown, afraid of turning this page."] = "Я все время думаю... неужели я разочаровал учителя тем, что выбрал жизнь? Из меня не вышло настоящего искателя знаний, не вышло истинного Тайноведца. Я боюсь потерь, боюсь неизвестности, боюсь перевернуть эту страницу.",
+    ["I have always wondered—did I disappoint my teacher by choosing life? I am not a qualified seeker of knowledge, not a qualified Mystery Pryer. I am afraid of loss, afraid of the unknown, afraid of turning this page."] = "Я все время думаю... неужели я разочаровал учителя тем, что выбрал жизнь? Из меня не вышло настоящего искателя знаний, не вышло истинного Жреца Тайн. Я боюсь потерь, боюсь неизвестности, боюсь перевернуть эту страницу.",
     ["Praise the Mother's name, give birth to <P_Yellow>divine offspring</>"] = "Хвалите имя матери, рождённое<P_Yellow>божественного наследника</>",
     ["Roaming"] = "Бродить",
     ["Please accept my condolences, Irene..."] = "Примите мои соболезнования, Ирина...",

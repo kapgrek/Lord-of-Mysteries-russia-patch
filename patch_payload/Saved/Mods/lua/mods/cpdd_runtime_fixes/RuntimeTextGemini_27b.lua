@@ -230,7 +230,7 @@ return {
     ["Grilled Meat Steak"] = "Мясной стейк на гриле",
     ["Female Employee"] = "Женщина-сотрудница",
     ["Are you sure you want to initiate the \"Divine Descent\" ritual?"] = "Вы уверены, что хотите инициировать ритуал «Божественное нисхождение»?",
-    ["To Mystery Pryer \n Do as you will, but do no harm. \n Squid Who Loves to Dive"] = "Пиперу\n Делай, что хочешь, но не причиняй вреда. \n Кальмар, который любит нырять",
+    ["To Mystery Pryer \n Do as you will, but do no harm. \n Squid Who Loves to Dive"] = "Жрецу Тайн\n Делай, что хочешь, но не причиняй вреда. \n Кальмар, который любит нырять",
     ["I am willing to acknowledge the benefits that warmth brings, but I do not like so-called sunbathing. Look at my skin tone; it tans very easily."] = "Я готов признать пользу, которую приносит тепло, но мне не нравятся так называемые солнечные ванны. Посмотрите на мой тон кожи; он очень легко загорает.",
     ["Auto-Equip Settings"] = "Настройки автоэкипировки",
     ["Hmph, however, the pumpkins I grow are much better than his wine. If he wants them—I mean, of course I can generously give some away!"] = "Хм, однако тыквы, которые я выращиваю, намного лучше, чем его вино. Если они ему нужны — я имею в виду, конечно, я могу щедро их отдать!",
