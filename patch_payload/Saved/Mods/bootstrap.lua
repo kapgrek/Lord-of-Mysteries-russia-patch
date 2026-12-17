@@ -1,3 +1,4 @@
+local embedded, parseSettings = ...
 local File = import("LuaFunctionLibrary")
 local Paths = import("BlueprintPathsLibrary")
 local root = File.GetFilePath(Paths.ProjectSavedDir()) .. "/Mods/"
@@ -69,6 +70,22 @@ end
 Loader.ChunkRoutes = {}
 
 local function read_chunk(relative, chunk_name)
+    if embedded then
+        local chunk = embedded[relative]
+        if chunk then
+            Loader.ChunkRoutes[relative] = "embedded"
+            return chunk, root .. relative, "embedded"
+        end
+        if relative ~= "lua/cpdd_user_settings.lua" and relative ~= "lua/cpdd_patcher_settings.lua"
+            and relative ~= "lua/absoluteru_dev.lua" then
+            return nil, "no bundled module " .. relative
+        end
+        local text = File.LoadFile(root .. relative)
+        if not text or text == "" then return nil, "missing " .. relative end
+        local ok, settings = pcall(parseSettings, text)
+        if not ok then return nil, "invalid settings " .. relative end
+        return function() return settings end, root .. relative, "settings"
+    end
     local path = root .. relative
     local source = File.LoadFile(path)
     if source == nil or source == "" then
@@ -103,6 +120,7 @@ Loader.ReadCompatibleChunk = read_chunk
 -- "ok" while the VM still compiles Lua source, otherwise "fail (<reason>)". Logged once at startup;
 -- Init.lua repeats it with the first shard load to show whether compilation was disabled later.
 function Loader.CompileProbe()
+    if embedded then return "disabled (C7 bytecode)" end
     local ok, chunk, message = pcall(load, "return 1", "=LOMCompileProbe")
     if ok and type(chunk) == "function" then return "ok" end
     return "fail (" .. tostring(message or chunk) .. ")"

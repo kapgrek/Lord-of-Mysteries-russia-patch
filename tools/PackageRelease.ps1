@@ -1,5 +1,5 @@
 param (
-    [string]$Version = "v3.1.11-RU",
+    [string]$Version = "v3.1.13-RU",
     [switch]$Publish,          # Upload build artifacts as GitHub Release assets (gh CLI)
     [switch]$WhatIfPublish,    # Only look the release up and print the gh commands -Publish would run (no build, no upload)
     [string]$NotesFile = '',   # Release notes for a newly created release
@@ -91,7 +91,8 @@ if ($Publish) { Assert-NotPublished $Version }
 
 # 1. Patch validation
 Write-Host "`n[1/5] Validating patch components..." -ForegroundColor Cyan
-& "$PSScriptRoot\VerifyPatch.ps1" -Root "$projectRoot"
+$payloadDir = Join-Path $projectRoot ("temp\native-" + [Guid]::NewGuid().ToString("N"))
+& "$PSScriptRoot\VerifyPatch.ps1" -Root "$projectRoot" -NativeStage $payloadDir
 
 # 2. Compile GUI installer (into build/, binaries are not stored in git)
 if (-not (Test-Path $buildDir)) { New-Item -ItemType Directory -Path $buildDir -Force | Out-Null }
@@ -106,7 +107,7 @@ Write-Host "`n[3/5] Creating payload zip archive..." -ForegroundColor Cyan
 $zipPath = "$buildDir\lom-russian-patch-data.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
-$payloadDir = "$projectRoot\patch_payload"
+if (-not (Test-Path $payloadDir)) { throw "Missing native stage" }
 $supportedPath = "$projectRoot\installer\supported_game.json"
 $supported = [System.IO.File]::ReadAllText($supportedPath) | ConvertFrom-Json
 # Format 2 (TASK-038): base_launch_block instead of launch_block, so installers before 3.1.1 refuse this data.
@@ -204,6 +205,10 @@ $tempBundleDir = "$projectRoot\temp\bundle_$Version"
 if (Test-Path $tempBundleDir) { Remove-Item $tempBundleDir -Recurse -Force }
 New-Item -ItemType Directory -Path $tempBundleDir -Force | Out-Null
 
+$localCmd = Join-Path $buildDir 'install-local-build.cmd'
+$command = 'start "" "%~dp0Lord-of-Mysteries-Russian-Patch.exe" --payload "%~dp0lom-russian-patch-data.zip"'
+[IO.File]::WriteAllText($localCmd, "@echo off`r`n$command`r`n", [Text.Encoding]::ASCII)
+Copy-Item $localCmd -Destination $tempBundleDir
 Copy-Item $exePath -Destination $tempBundleDir
 Copy-Item $zipPath -Destination $tempBundleDir
 if (Test-Path "$projectRoot\README.txt") {

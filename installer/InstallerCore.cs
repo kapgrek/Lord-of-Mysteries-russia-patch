@@ -324,7 +324,7 @@ namespace LotmRussianPatcher
 
         // ------------------------------------------------------------ kscache (hotpatch pakchunk0)
 
-        // Saved/kscache/AssetsVersion.txt = "1.<manifest>.<cache version>.Online_Shipping".
+        // Saved/kscache/AssetsVersion.txt = "1.<channel version>.<cache version>.Online_Shipping".
         // Returns the cache pak path when it exists, otherwise null.
         public static string FindCachePak(string gameDir, string pakName, out string version, out string manifestId)
         {
@@ -337,6 +337,11 @@ namespace LotmRussianPatcher
             if (parts.Length < 3 || !IsDigits(parts[1]) || !IsDigits(parts[2])) return null;
             manifestId = parts[1];
             version = parts[2];
+            // TASK-064: full update 1.2378509.2423112 loaded package_2423112.manifest.
+            // Keep the channel manifest for incremental updates (TASK-039).
+            if (!File.Exists(Path.Combine(ks, "package_" + manifestId + ".manifest"))
+                && File.Exists(Path.Combine(ks, "package_" + version + ".manifest")))
+                manifestId = version;
             string pak = Path.Combine(ks, version, pakName ?? "pakchunk0-Windows.pak");
             return File.Exists(pak) ? pak : null;
         }

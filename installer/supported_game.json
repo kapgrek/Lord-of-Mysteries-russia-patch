@@ -1,24 +1,24 @@
 {
   "format": 2,
   "min_installer_version": "3.1.6-RU",
-  "source": "TASK-045/046: own mapping, CPDD v2.7.5 cache bridge reused for the base pak",
-  "game_build": "1.2018737.2307645",
+  "source": "TASK-064: 2423112 LaunchInstance matches TASK-045/046, CPDD v2.7.5 cache bridge reused for the base pak",
+  "game_build": "1.2378509.2423112",
   "supported_base_paks": [
-    { "name": "BiliBili C7 1.2018737.2307645", "sha256": "7791a5fb558ac0757e3c0aa6becd81318a2d453fb477b5eeba0045cc64ccb369", "size": 443251659 }
+    { "name": "BiliBili C7 1.2378509.2423112", "sha256": "56f07cef0bc54e514c6ea549cfc1861d5bc6b529979d3def71c434e0a073b5de", "size": 283818875 }
   ],
   "base_launch_block": {
     "pak_relative_path": "Content/Paks/pakchunk0-Windows.pak",
-    "offset": 422563913,
+    "offset": 267116617,
     "size": 5258,
     "clean_sha256": "3124ee28ea3b4db83666da313d5e022eaef882d191356d5e38b86d94c6173084",
     "installed_sha256": "ee48b48a77ab0f5a1335c6cbb28db6ffde920d7aad2058ed18138b4f6c15766c",
-    "installed_pak_sha256": "21bc7187494faaba8888f5858f62eba94606e125311620736950f1556c0f04bc",
-    "installed_pak_size": 443251659,
+    "installed_pak_sha256": "d8c28fa57ede68e9a4715181d44916815eefaa7365de38bf552446cb09e9e2ea",
+    "installed_pak_size": 283818875,
     "payload": "bridge/cache-startup.oodle"
   },
   "cache_launch": {
     "entry_id": "e5b5a377c686bc9e96abc007",
-    "manifest_sha256": "6d23b1cf198b17efe9e2e132d1f6420d2f6dfdf439ba8d61534901d1f6d00b24",
+    "manifest_sha256": "4394b3c0797f26e140ded11329b6df77a666f041ac0f7cbf24c3910d5454bab2",
     "pak_name": "pakchunk0-Windows.pak",
     "size": 5258,
     "clean_sha256": "3124ee28ea3b4db83666da313d5e022eaef882d191356d5e38b86d94c6173084",

@@ -1,6 +1,7 @@
 ﻿# VerifyPatch.ps1 — Комплексный валидатор русской локализации Lord of the Mysteries
 param(
-    [string]$Root = (Join-Path $PSScriptRoot "..")
+    [string]$Root = (Join-Path $PSScriptRoot ".."),
+    [string]$NativeStage = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -82,6 +83,18 @@ if ((Test-Path $bootstrapLua) -and (Test-Path $cpddTransLua) -and (Test-Path $in
     Write-Error "[ERROR] Не найдены системные Lua-скрипты!"
     $errors++
 }
+
+# TASK-065: validate the compiled entry, not just its template. PackageRelease
+# uses this same output for owned_files.json and the data archive.
+$python = $env:ABSRU_PYTHON
+if (-not $python) {
+    $python = Join-Path $env:APPDATA 'uv\python\cpython-3.12-windows-x86_64-none\python.exe'
+    if (-not (Test-Path $python)) { $python = 'python.exe' }
+}
+$nativeArgs = @('-B', (Join-Path $Root 'tools\BuildNativeLoader.py'))
+if ($NativeStage) { $nativeArgs += $NativeStage }
+& $python @nativeArgs
+if ($LASTEXITCODE -ne 0) { throw 'C7 native loader verification failed' }
 
 # 3. Проверка блоков BakedText
 $blocksBin = Join-Path $payload "Saved\Mods\BakedText\blocks.bin"

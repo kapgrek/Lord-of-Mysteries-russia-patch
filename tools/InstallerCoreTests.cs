@@ -56,7 +56,7 @@ public static class InstallerCoreTests
             Console.WriteLine("Detail: " + ci.Detail);
             return 0;
         }
-        if (args.Length == 3 && args[0] == "--simulate-install")
+        if (args.Length == 3 && (args[0] == "--simulate-install" || args[0] == "--simulate-uninstall"))
         {
             // Install into a COPY of a real game folder under temp/ with an extracted data zip (TASK-046).
             string game = Path.GetFullPath(args[1]);
@@ -67,6 +67,13 @@ public static class InstallerCoreTests
             Console.WriteLine("UI pak state: " + PatcherBackend.InspectPak(game, SupportedGame.Load(payload), out build) + " (build " + build + ")");
             var sg = SupportedGame.Load(payload);
             var core = new InstallerCore(game, sg, Console.WriteLine);
+            if (args[0] == "--simulate-uninstall")
+            {
+                bool removed = core.Uninstall(payload);
+                string sha = InstallerCore.FileSha256(core.PakPath);
+                Console.WriteLine("Uninstall: " + removed + ", pak sha256: " + sha);
+                return removed && core.InspectPak() == PakState.CleanSupported ? 0 : 1;
+            }
             string reason;
             bool ok = core.Install(payload, out reason);
             Console.WriteLine("Install: " + ok + " " + reason);
@@ -260,18 +267,18 @@ public static class InstallerCoreTests
     {
         string repo = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".."));
         var g = SupportedGame.Parse(File.ReadAllText(Path.Combine(repo, @"installer\supported_game.json")));
-        Assert(g.GameBuild == "1.2018737.2307645", "game_build");
-        Assert(g.Offset == 422563913 && g.BlockSize == 5258, "launch block offset/size (TASK-045)");
+        Assert(g.GameBuild == "1.2378509.2423112", "game_build");
+        Assert(g.Offset == 267116617 && g.BlockSize == 5258, "launch block offset/size (TASK-064)");
         Assert(g.BasePayload == "bridge/cache-startup.oodle", "base_launch_block.payload = the former kscache bridge");
         Assert(g.InstalledBlockSha256 == InstallerCore.FileSha256(Path.Combine(repo, @"patch_payload\" + g.BasePayload.Replace('/', '\\'))), "base bridge in patch_payload = installed_sha256");
         Assert(g.CleanBlockSha256 == g.Cache.CleanSha256 && g.InstalledBlockSha256 == g.Cache.InstalledSha256, "base block = the 2218968 kscache block");
-        Assert(g.BasePaks.Count == 1 && g.BasePaks[0].Size == 443251659 && g.BasePaks[0].Sha256 == "7791a5fb558ac0757e3c0aa6becd81318a2d453fb477b5eeba0045cc64ccb369", "supported base pak 2307645");
-        Assert(g.InstalledPakSha256 == "21bc7187494faaba8888f5858f62eba94606e125311620736950f1556c0f04bc" && g.InstalledPakSize == 443251659, "installed pak sha/size");
+        Assert(g.BasePaks.Count == 1 && g.BasePaks[0].Size == 283818875 && g.BasePaks[0].Sha256 == "56f07cef0bc54e514c6ea549cfc1861d5bc6b529979d3def71c434e0a073b5de", "supported base pak 2423112");
+        Assert(g.InstalledPakSha256 == "d8c28fa57ede68e9a4715181d44916815eefaa7365de38bf552446cb09e9e2ea" && g.InstalledPakSize == 283818875, "installed pak sha/size");
         Assert(g.Cache != null && g.Cache.Size == 5258 && g.Cache.PakName == "pakchunk0-Windows.pak", "cache_launch size / pak name");
         string cacheBridge = Path.Combine(repo, @"patch_payload\" + g.Cache.Payload.Replace('/', '\\'));
         Assert(File.Exists(cacheBridge) && InstallerCore.FileSha256(cacheBridge) == g.Cache.InstalledSha256, "cache-startup.oodle in patch_payload = cache_launch.installed_sha256");
         Assert(File.Exists(cacheBridge) && Hex(File.ReadAllBytes(cacheBridge), 64) == g.Cache.InstalledHeadHex, "installed_head_hex = first 64 bytes of cache-startup.oodle");
-        Assert(g.Cache.ManifestSha256 == "6d23b1cf198b17efe9e2e132d1f6420d2f6dfdf439ba8d61534901d1f6d00b24", "manifest of build 2218968");
+        Assert(g.Cache.ManifestSha256 == "4394b3c0797f26e140ded11329b6df77a666f041ac0f7cbf24c3910d5454bab2", "manifest of build 2423112");
         Assert(g.Cache.EntryId == "e5b5a377c686bc9e96abc007", "cache_launch.entry_id from CPDD release.json");
         Assert(SupportedGame.Parse(g.ToJson()).Cache.EntryId == g.Cache.EntryId, "entry_id survives the round trip");
         Assert(SupportedGame.Parse(g.ToJson()).ToJson() == g.ToJson(), "ToJson round trip");
@@ -735,6 +742,14 @@ public static class InstallerCoreTests
         // (the fixture manifest is the supported one, so the refusal is NotFound, not UnsupportedBuild)
         CacheState s1 = f.Core().InspectCache().State;
         Assert(s1 == CacheState.NotFound, "no local.cache -> NotFound: " + s1);
+        // Full update: only the cache version has a manifest. A stale unrelated file is ignored.
+        string ks = f.G(InstallerCore.KsCacheRel);
+        File.Move(c.ManifestPath, Path.Combine(ks, "package_" + CacheVersion + ".manifest"));
+        WriteBytes(Path.Combine(ks, "package_123.manifest"), RandomBytes(16));
+        Assert(core.InspectCache().State == CacheState.NotFound, "full update uses cache version manifest");
+        WriteBytes(c.ManifestPath, RandomBytes(16));
+        Assert(core.InspectCache().State == CacheState.UnsupportedBuild, "channel manifest takes precedence");
+        WriteBytes(c.ManifestPath, c.Manifest);
         // A release without entry_id cannot tell either.
         WriteLocalCache(f, 0, delta.Length, 4096);
         f.Game.Cache.EntryId = "";
