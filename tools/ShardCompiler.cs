@@ -81,6 +81,8 @@ public class FastShardCompiler {
                 string ru = UnescapeJson(m.Groups[3].Value);
 
                 string finalVal = !string.IsNullOrEmpty(ru) ? ru : en;
+                // A pending row with neither translation nor fallback must not create an empty shard value.
+                if (string.IsNullOrEmpty(finalVal)) continue;
                 if (!string.IsNullOrEmpty(ru)) translatedCount++;
 
                 if (!string.IsNullOrEmpty(cn)) {
