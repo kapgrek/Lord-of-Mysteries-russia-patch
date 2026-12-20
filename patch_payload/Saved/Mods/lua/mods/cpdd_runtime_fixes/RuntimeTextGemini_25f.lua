@@ -306,6 +306,8 @@ return {
     ["主宰共鸣19"] = "Резонанс Владыки 19",
     ["给当前表演者+<Highlight>19800</>表演分\n给当前表演者打赏<Highlight>990</>金镑"] = "Текущему исполнителю: +<Highlight>19800</> очков выступления\nЧаевые текущему исполнителю: <Highlight>990</> золотых фунтов",
     ["积分怪"] = "Монстр очков",
+    ["已达到刻印等级上限：%s级"] = "Достигнут предел уровня гравировки: %s ур.",
+    ["装配25装等紫色品质的武器"] = "Экипировать оружие фиолетового качества ур. 25",
     ["在罪恶廷根不超过140秒完成一次挑战“审判官”布莱克。"] = "Бросьте вызов Блейку, судье в Sinful Тинген, за 140 секунд.",
     ["Lia"] = "Лия",
     ["First month: Prove to my father that I am good at planning my own life.\nFirst year: Honeymoon trip (destination see appendix), Heidi feels happy.\nThird year: Move to a bigger house, Heidi wept with joy when I announced that we had a new property.\n...\nTenth year: The child starts school and gives me and Heidi a sweet kiss on the cheek."] = "Первый месяц: доказать отцу, что я способен сам распоряжаться своей жизнью.\nПервый год: медовый месяц (направление см. в приложении), Хайди счастлива.\nТретий год: переехать в дом попросторнее; Хайди плакала от радости, когда я сообщил о покупке нового дома.\n……\nДесятый год: ребенок пошел в школу, сладко целует нас с Хайди в щеки.",

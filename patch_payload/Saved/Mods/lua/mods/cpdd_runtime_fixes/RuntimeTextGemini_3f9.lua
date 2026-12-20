@@ -330,5 +330,7 @@ return {
     ["被变成玩偶了，赶紧答对题目变回来！"] = "Тебя превратили в куклу, скорее правильно ответь на вопросы, чтобы вернуться обратно!",
     ["勒珂丝"] = "Лэкэс",
     ["探索-窃影相机-正式点位7瓶颈时刻-seq1-时停"] = "Исследование-Камера кражи теней-официальная точка 7-Момент кризиса-seq1-Остановка времени",
+    ["隐秘空间-换物人格-关2-单片眼镜-等待拍照"] = "Тайное пространство — смена личности предмета — этап 2 — монокль — ожидание фотографирования",
+    ["隐秘空间-真假边界-未通关"] = "Тайное пространство-Граница истины и лжи-Не пройдено",
     ["She and he, he and she, <Hide stylename=\"Transparent\" id=\"#161\">she and she, he and he,</>\npassionate love stories, all at the Tingen Grand Theater!\n\n\n<Note_Normal_HW>** of it, whoever scribbled out the words at the back, I love watching this!</>\n\n<Note_Normal_HW>Forget it, buddy, there are kids nearby, and do you really have the money to buy a ticket to the Tingen Grand Theater?</>\n\n<Note_Normal_HW>As if any of the kids nearby know how to read!</>"] = "Она и он, он и она, <Hide stylename=\"Transparent\" id=\"#161\">она и она, он и он...</>\nПылкие истории любви — только в Большом театре Тингена!\n\n\n<Note_Normal_HW>Черт побери, кто замазал вторую строчку?! Я только ради этого и пришел!</>\n\n<Note_Normal_HW>Да брось, дружище, вокруг же дети крутятся! Да и откуда у тебя вообще деньги на билет в Большой театр Тингена?</>\n\n<Note_Normal_HW>Будто здешние сорванцы хоть слово прочесть умеют!</>",
 }

@@ -294,6 +294,7 @@ return {
     ["千创不退"] = "Не отступает, несмотря на тысячу ран",
     ["时间锁定第一个buff"] = "Временная блокировка — первый эффект",
     ["卢西恩"] = "Люсиен",
+    ["新近成立的俱乐部，欢迎加入，一起建设俱乐部、开启新的冒险。"] = "Недавно созданный клуб — добро пожаловать! Давайте вместе развивать клуб и открывать новые приключения.",
     ["将死亡骑士煽动至此，完成一次对“死亡”本身的征服。"] = "Заманите сюда Рыцаря Смерти, совершив победу над самой «Смертью».",
     ["\"So, are you containing a survivor or an invitation? How boring. Why don't you... play with me?\"\n        \"There is still a lot to prepare to complete the final prank. But don't worry, don't be in a hurry, 'we' will be ready soon. Please look forward to this grand performance—'I' will ring the bells over Backlund as a prophecy for the Showtime!\""] = "«Так кого вы держите под стражей: выжившего или приглашение? Скукотища. Может, сыграете со мной?»\n        «Чтобы завершить последнюю шутку, нужно многое подготовить. Но не волнуйтесь, не торопитесь, „мы“ скоро будем готовы. Ждите этого грандиозного представления: „я“ ударю в колокол над Бэклундом как пророчество о начале славного шоу!»",
     ["5 At the start of player combat:\nRestore 2 Health to the player."] = "5 В начале боя с игроком:\nВосстанавливает 2 ед. здоровья игроку.",

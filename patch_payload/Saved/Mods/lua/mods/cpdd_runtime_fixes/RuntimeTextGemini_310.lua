@@ -288,6 +288,7 @@ return {
     ["默认为true。为true时，仅当leafid满足时，才可通过"] = "По умолчанию true. При значении true пройти можно только при соответствии leafid.",
     ["赛维尔"] = "Сайвэйр",
     ["特斯提"] = "Тэсти",
+    ["战略服凯旋俱乐部：{{eventMessageParams.guildName}} 已开启花车巡游，<HyperLink stylename=\"Chat_Hyperlink\" u=\"floatParadeNavigation={{eventMessageParams.worldID}},{{eventMessageParams.spaceID}},{{eventMessageParams.requestID}},{{eventMessageParams.paradeEntityID}}\">[前往庆祝]</>"] = "Клуб триумфа стратегического сервера: {{eventMessageParams.guildName}} начал парад платформ, <HyperLink stylename=\"Chat_Hyperlink\" u=\"floatParadeNavigation={{eventMessageParams.worldID}},{{eventMessageParams.spaceID}},{{eventMessageParams.requestID}},{{eventMessageParams.paradeEntityID}}\">[Перейти на праздник]</>",
     ["命运选择你，成为它的囚徒。"] = "Судьба избрала тебя своим пленником.",
     ["Iker"] = "Икер",
     ["Callum"] = "Каллум",

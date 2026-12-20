@@ -328,6 +328,8 @@ return {
     ["解锁所有系统，加buff调技能，达到S2的146级"] = "Разблокировать все системы, добавить баффы и настроить навыки, достичь 146-го уровня S2",
     ["人脉培养度互换服务器接口尚未接入"] = "Интерфейс сервера для обмена уровнем развития связей еще не подключен",
     ["屋顶新丧尸B-被感染的人类尸体"] = "Новый зомби на крыше B — заражённый человеческий труп",
+    ["只有队伍人数为2人时，才能建立师生关系。"] = "Связь учителя и ученика можно установить только тогда, когда в группе 2 человека.",
+    ["Boss6_传送NPC"] = "Boss6_NPC телепортации",
     ["Select Style — Choosing different styles will result in completely different shapes, heights, and appearances for the generated building complex. \n \n How to unlock styles — <Highlight> After unlocking all furniture under a style </>, that style is automatically unlocked. \n \n Custom Style — Select custom style to customize the building form you want."] = "Выбор стиля: при выборе различных стилей форма, высота и внешний вид возводимого архитектурного ансамбля будут полностью отличаться.\n\nКак открыть стиль: стиль становится доступен автоматически после того, как вы <Highlight>откроете всю мебель этого стиля</>.\n\nПользовательский стиль: позволяет гибко настроить желаемые архитектурные формы.",
     ["Quest ID:"] = "ID квеста:",
     ["Wesley"] = "Уэсли",

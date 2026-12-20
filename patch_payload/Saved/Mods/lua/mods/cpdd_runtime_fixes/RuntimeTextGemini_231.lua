@@ -313,6 +313,8 @@ return {
     ["蛋糕摊主员工"] = "Работник киоска с тортами",
     ["女游客乙"] = "Туристка Б",
     ["是否确认删除试用词条？"] = "Подтвердить удаление пробной записи?",
+    ["一起跳舞吧！\n持续参与，将获得某些神秘存在的馈赠。"] = "Давай потанцуем!\nПродолжай участвовать, и получишь дары некоторых таинственных сущностей.",
+    ["艺术学派共演时长达到24小时"] = "Продолжительность совместного исполнения художественной школы достигла 24 часов",
     ["The Baroness stated that she had entered the study before <InvHighlight> three o'clock </> in the afternoon. \n Baron Hawkes has been increasingly abnormal mentally recently, insisting on studying that suspicious antique. \n The couple had a fierce argument over the antique, and the Baroness left in anger. \n When she left, Baron Hawkes was still sitting at the desk drinking tea, likely waiting for Dr. Evan to come for a follow-up visit."] = "Баронесса утверждает, что заходила в кабинет <InvHighlight>до трех часов</> пополудни.\nВ последнее время рассудок барона Хоукса все больше помрачался, и он упорно исследовал тот подозрительный антиквариат.\nСупруги яростно поссорились из-за этой вещицы, после чего баронесса в гневе удалилась.\nКогда она уходила, барон Хоукс все еще сидел за письменным столом и пил чай — вероятно, дожидаясь повторного визита доктора Эвана.",
     ["Maeve"] = "Мейв",
 }

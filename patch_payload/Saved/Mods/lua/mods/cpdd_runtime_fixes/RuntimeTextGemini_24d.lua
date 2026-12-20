@@ -325,5 +325,6 @@ return {
     ["阿尔文母亲"] = "Мать Алвина",
     ["对方不在当前场景内。"] = "Другой игрок не находится в текущей сцене.",
     ["探索-窃影相机-正式点位2婚礼闹剧-seq1-时停"] = "Исследование — Камера кражи тени — официальная точка 2, свадебный фарс — seq1, остановка времени",
+    ["GTA-S2E3-民调事务所"] = "GTA-S2E3 — бюро опросов",
     ["<Tips stylename=\"Letter_Highlight\" u=\"1\" id=\"#160_R\">On the stained note, only a few lines remain legible:</>\n\"I finally understand...\"\n\"The first round is <Letter_Highlight_HW>number two</>! Number two is <Letter_Highlight_HW>real</>!\"\n\"What the Desire Messenger said is all <Letter_Highlight_HW>truth</>, but we will still die—\"\n<Hide stylename=\"Transparent\" id=\"#161_R\">The handwriting broke</>, <Hide id=\"#157\">behind it is a dark stain that has been wiped.</>"] = "<Tips stylename=\"Letter_Highlight\" u=\"1\" id=\"#160_R\">На покрытой пятнами записке различимы лишь несколько строк:</>\n«Я наконец-то понял...»\n«В первом раунде был <Letter_Highlight_HW>номер два</>! Номер два был <Letter_Highlight_HW>настоящим</>!»\n«Все, что говорил Посланник Желаний — <Letter_Highlight_HW>чистая правда</>, но мы все равно умрем...»\n<Hide stylename=\"Transparent\" id=\"#161_R\">Почерк обрывается</>, <Hide id=\"#157\">дальше идет смазанное темное пятно.</>",
 }

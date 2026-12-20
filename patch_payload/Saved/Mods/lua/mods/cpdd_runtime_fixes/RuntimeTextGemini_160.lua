@@ -340,6 +340,7 @@ return {
     ["接取光芒维持希望，阻止怪物接近戴里克！"] = "Получать сияние, поддерживать надежду, не дать монстрам приблизиться к Деррику!",
     ["酒类加工·1级：所有【雪松朗齐】按1:2转换为【白桦尼波斯】"] = "Производство алкоголя · уровень 1: весь «Кедровый Ланци» преобразуется в «Берёзовый Непос» в соотношении 1:2",
     ["围观群众1"] = "Зевака 1",
+    ["在任务《归乡的战士》中，战胜怪鸡并获知它的名字"] = "В задании «Возвращение воина» победите курицу-монстра и узнайте её имя",
     ["Juliana"] = "Джулиана",
     ["向好友出售%d/50个最高收益率物产。"] = "Продавайте друзьям продукцию %d/50 с максимальной доходностью.",
     ["At 3:00 PM <InvHighlight>, the servant went to prepare afternoon tea. </>\nAround 3:10 PM <InvHighlight>, when the servant brought the tea to the bedroom door, he found that </>the door was locked. <InvHighlight>	</>After the servant knocked, he did not receive an immediate response. After some time, the Baron's voice came from inside the bedroom: \n“Don't come in.” <InvHighlight></>The servant did not enter the bedroom, but instead placed the tray \nat the door <InvHighlight>and left. </>"] = "В <InvHighlight>три часа дня</> слуга пошёл готовить послеобеденный чай.\nОколо <InvHighlight>трёх часов десяти минут</>, когда слуга принёс чай к двери спальни, он обнаружил, что <InvHighlight>дверь заперта.</>	\nПостучав в дверь, слуга не сразу получил ответ. Спустя некоторое время из спальни донёсся голос барона: <InvHighlight>«Не входи».</>\nСлуга не стал входить в спальню, а оставил поднос <InvHighlight>у двери</> и ушёл.",

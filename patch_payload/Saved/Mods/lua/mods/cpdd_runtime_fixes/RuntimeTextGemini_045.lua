@@ -323,5 +323,7 @@ return {
     ["可窃取：长方形的床板"] = "Можно украсть: прямоугольная кроватная доска",
     ["贸易战俱乐部获利榜结算获得前四排名"] = "По итогам рейтинга прибыли клуба «Торговая война» получают награды первые четыре места",
     ["你跟丢了神秘人，懊恼之时，打开了先前在民调局拿到的贵族日志，却发现不得了的往事。"] = "Вы потеряли таинственного человека из виду и, раздосадованные этим, открыли журнал аристократа, полученный ранее в агентстве общественного мнения, обнаружив невероятные события прошлого.",
+    ["小猫二"] = "Котёнок 2",
+    ["占位儿童"] = "Ребёнок-заглушка",
     ["Go to specified Trigger location  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  Player creates public objects based on InstanceID list (does not take effect in open world)  Player creates public objects based on InstanceID list (does not take effect in open world)"] = "Перейти в указанное триггерное местоположение NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) Игрок создает общедоступные объекты на основе списка InstanceID (не действует в открытом мире) Игрок создает общедоступные объекты на основе списка InstanceID (не действует в открытом мире)",
 }

@@ -313,6 +313,8 @@ return {
     ["进入乌托邦剧院深渊难度单人模式竞速排行前100名"] = "Войти в топ-100 рейтинга скоростного прохождения театра Утопия на сложности Бездны в одиночном режиме",
     ["乐队成员19"] = "Участник группы 19",
     ["秘偶培养度多少能接本能任务"] = "Какой уровень развития марионетки нужен для получения задания «Инстинкт»",
+    ["幼年歌女"] = "Юная певица",
+    ["战略服凯旋俱乐部：<Chat_Highlight>{{eventMessageParams.guildName}}</> 开启的花车巡游正在进行烟花表演，<HyperLink stylename=\"Chat_Hyperlink\" u=\"floatParadeNavigation={{eventMessageParams.worldID}},{{eventMessageParams.spaceID}},{{eventMessageParams.requestID}},{{eventMessageParams.paradeEntityID}}\">[前往庆祝]</>"] = "Клуб триумфа стратегического сервера: <Chat_Highlight>{{eventMessageParams.guildName}}</> проводит парад платформ с фейерверками, <HyperLink stylename=\"Chat_Hyperlink\" u=\"floatParadeNavigation={{eventMessageParams.worldID}},{{eventMessageParams.spaceID}},{{eventMessageParams.requestID}},{{eventMessageParams.paradeEntityID}}\">[Перейти на праздник]</>",
     ["采集指定TemplateID的采集物  玩家根据InstanceID列表创建公有对象（大世界不生效）  玩家变身开始  玩家变身结束"] = "Собрать ресурс с указанным TemplateID; игрок создает публичный объект по списку InstanceID (не действует в открытом мире); начало трансформации игрока; окончание трансформации игрока.",
     ["Nehemiah"] = "Неемия",
 }

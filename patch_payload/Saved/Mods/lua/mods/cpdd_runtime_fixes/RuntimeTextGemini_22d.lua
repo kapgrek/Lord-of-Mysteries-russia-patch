@@ -344,5 +344,6 @@ return {
     ["出发仓促"] = "Поспешный выезд",
     ["佛特尔"] = "Фотель",
     ["贵族小姐朋友"] = "Подруга дворянки",
+    ["赠礼额度不足，无法购买。"] = "Недостаточно средств на подарки, покупка невозможна.",
     ["Converse with NPC  Object plays specified dialogue content  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)"] = "Разговор с NPC Объект воспроизводит указанный контент диалога NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире)",
 }

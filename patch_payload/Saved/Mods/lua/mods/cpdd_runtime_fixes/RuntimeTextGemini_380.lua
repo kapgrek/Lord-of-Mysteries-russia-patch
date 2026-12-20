@@ -315,6 +315,7 @@ return {
     ["火圈2"] = "Огненный круг 2",
     ["极致\n存在试用人脉，无法开启命运支流"] = "Предел\nЕсть пробные связи, поэтому нельзя открыть ответвление судьбы",
     ["树状花簇，能否承受人类的重量？"] = "Древовидное цветочное скопление — выдержит ли оно вес человека?",
+    ["战胜命运支流中的工程师“芬奇”，保护真正的芬奇！"] = "Победите инженера «Финча» из ответвления судьбы и защитите настоящего Финча!",
     ["Renata"] = "Рената",
     ["<Default> has checked in for </> <Red>%s</><Default> days (resets in </><Red>%s</><Default>)</>"] = "<Default> зарегистрировался в течение </> <Red>%s</><Default> дней (сбрасывается через </><Red>%s</><Default>)</>",
     ["Excited? Happy? Nervous? I cannot describe my feelings in any language or words.\nNeil and I reached the summit!\nLucky Neil found a piece of amber, which will serve as his summit souvenir.\nI also tried to look for one on the mountain like him, but there was nothing special. I mixed some soil from the mountain peak with snow and put it in a bottle.\n\nDescent supplies:\nBread 2 portions\nBeef jerky and meat sausage 1 portion\nSugar 1 jar\nButter 1 block\nWater 2 bottles"] = "Восторг? Счастье? Волнение? Никакие слова не могут передать то, что я сейчас чувствую.\nМы с Нилом покорили вершину!\nСчастливчик Нил нашёл кусочек янтаря — он станет его памятным сувениром.\nЯ тоже попытался поискать что-нибудь на горе, но ничего особенного не попалось: набрал в бутылку снега с вершины, смешав его с горстью земли.\n\nПрипасы на спуск:\n2 порции хлеба\n1 порция вяленого мяса и колбасы\n1 банка сахара\n1 брусок масла\n2 бутылки воды",

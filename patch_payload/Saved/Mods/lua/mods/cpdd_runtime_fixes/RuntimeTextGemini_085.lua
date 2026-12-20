@@ -330,6 +330,8 @@ return {
     ["沉没回廊专用竞速加速圈（发事件版）"] = "Специальное ускоряющее кольцо для гонок в Затонувшем коридоре (версия с запуском события)",
     ["躲避战争机器的仇恨范围，寻求偷袭机会！"] = "Избегайте зоны агрессии боевой машины и ищите возможность для внезапной атаки!",
     ["请调整装备品质，再确认备战"] = "Настройте качество снаряжения и снова подтвердите подготовку к бою",
+    ["小黑屋外围特效"] = "Эффект внешней части чёрной комнаты",
+    ["余额生息：获得当前票券的36%"] = "Проценты на остаток: получите 36% текущих билетов",
     ["Eliana"] = "Элиана ·",
     ["Sound effect [%s] does not have corresponding lua configuration information generated yet. Please run the script locally to generate it\n //C7/Development/Mainline/Tools/WwiseTools/ProcessAudioResource/ProcessAudioResource.bat"] = "Для звукового эффекта [%s] ещё не сгенерирована соответствующая конфигурация Lua. Запустите скрипт локально для её создания:\n //C7/Development/Mainline/Tools/WwiseTools/ProcessAudioResource/ProcessAudioResource.bat",
     ["Bryson"] = "Брайсон",

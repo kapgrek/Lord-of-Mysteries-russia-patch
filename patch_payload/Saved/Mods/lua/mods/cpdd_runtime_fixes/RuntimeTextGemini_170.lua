@@ -331,6 +331,8 @@ return {
     ["部分待转换外观已到期，请稍后重试。"] = "Срок действия некоторых преобразуемых обликов истёк, повторите попытку позже.",
     ["刺客近战乌托邦剧院推荐方案"] = "Рекомендуемая схема для Убийцы ближнего боя в Театре Утопии",
     ["荷莉"] = "Холли",
+    ["尤瑟夫"] = "Юсеф",
+    ["猪2"] = "Свинья 2",
     ["奈拉小姐揉眉心是因为里特恩太烦人，不是我。"] = "Мисс Найла потирает лоб потому, что меня раздражает Риттен, а не я.",
     ["At 2:55 PM <InvHighlight>, the butler was in the dining room organizing the silverware when he heard the master and mistress arguing in the bedroom. </>\nAround 3:00 PM <InvHighlight>, he saw the Baroness leave the bedroom with his own eyes. </>Shortly after, Baron Hawkes felt discomfort in his heart and called for the butler to enter the study to deliver medicine. The butler left two minutes later. \n\nAround 3:20 PM <InvHighlight>, the butler went to find Baron Hawkes and discovered that he was not responding, so he called for others to help him break down the door. </>Baron Hawkes was lying next to the desk with spilled tea on the floor."] = "В <InvHighlight>два часа пятьдесят пять минут пополудни</>, дворецкий наводил порядок в столовой и услышал, как в спальне спорят хозяин и хозяйка.\nОколо <InvHighlight>трех часов дня</> он своими глазами видел, как баронесса покинула спальню.\nВскоре барон Хоукс почувствовал покалывание в сердце и позвал дворецкого в кабинет принести лекарство. Спустя две минуты дворецкий удалился.\nОколо <InvHighlight>трех часов двадцати минут</> дворецкий отправился к барону Хоуксу и, не получив ответа, позвал слуг выломать дверь.\nБарон Хоукс лежал бездыханным у письменного стола, а на полу был разлит чай.",
 }

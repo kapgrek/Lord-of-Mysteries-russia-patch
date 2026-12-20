@@ -311,5 +311,6 @@ return {
     ["死灵军团III清理buff"] = "Некромантский легион III — очистка баффа",
     ["奥利巴"] = "Аолиба",
     ["探索-窃影相机-正式点位7瓶颈时刻-seq1-播放"] = "Исследование-Камера кражи теней-официальная точка 7-Момент кризиса-seq1-Воспроизведение",
+    ["幽灵表演"] = "Призрачное представление",
     ["Both the subconscious and dreams are influenced by music. \n The fierce creatures within <InvHighlight> may also become gentle under the influence of music. </>"] = "И подсознание, и сновидения чутко откликаются на музыку.\nОбитающие там свирепые твари <InvHighlight>тоже могут стать кроткими под воздействием мелодии</>.",
 }

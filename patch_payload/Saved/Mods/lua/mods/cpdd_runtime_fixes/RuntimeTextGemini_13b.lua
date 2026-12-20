@@ -326,6 +326,7 @@ return {
     ["“男仆”"] = "«Слуга»",
     ["歌女终于想要与自己的人格和解了"] = "Певица наконец захотела примириться со своими личностями",
     ["首次穿戴6件35装等及以上装备"] = "Впервые экипировать 6 предметов экипировки 35-го и выше уровня",
+    ["怨灵"] = "Мстительный дух",
     ["Odin"] = "Один",
     ["<Highlight> Craft: </> Friendly Spirit World Creature, the Meow Thief enlightened by the \"Orange Light\" \n (Actively wiggling) (Crawling brightly and moderately) (Advancing generously) \n (Floating with the wind) (Light-footed) (Bathing in sunlight)"] = "<Highlight>Качество изготовления: </>Дружелюбное существо из Мира Духов, кошачий воришка, озаренный «Оранжевым светом»\n(Активно извивается) (Светло и умеренно ползет) (Гордо шагает вперед)\n(Развевается по ветру) (Легкая поступь) (Купается в солнечных лучах)",
     ["Stormy"] = "бурный",

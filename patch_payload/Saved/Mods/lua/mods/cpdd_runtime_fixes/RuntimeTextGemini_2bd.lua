@@ -307,5 +307,6 @@ return {
     ["纳萨尼尔"] = "Натаниэль",
     ["让自身与大地相连，屹立不倒。"] = "Соединиться с землей и стоять неколебимо.",
     ["舒波"] = "Шубо",
+    ["艺术学派演出时长达到24小时"] = "Продолжительность выступления Школы искусства достигла 24 часов",
     ["\"For example—Ted, disguised as a tutor, called a professor, I don't know him, but I remember him... He is in my mind like a circling ghost... He was originally just a Primordial Moon believer being hunted, someone who was resurrected because of a strange gray fog, someone who was corrupted by the crimson and surrendered to the crimson... He walked among the nobles, using the lies of a benevolent mother and the truth of the world to bewitch those who had fallen into despair...\""] = "«Например, Тед, выдававший себя за домашнего учителя, которого называли профессором. Я его не знаю, но помню... Он в моей голове, как кружащий призрак... Сначала он был лишь верующим в Изначальную Луну, за которым охотились, человеком, воскресшим из-за странного серого тумана, человеком, заражённым алой скверной и покорившимся алому... Он бродил среди дворян и ложью о милосердной матери и истине мира соблазнял тех, кто впал в отчаяние...»",
 }

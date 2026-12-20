@@ -334,5 +334,6 @@ return {
     ["水上剧场氛围npc10"] = "NPC10 для атмосферы водного театра",
     ["水上剧场氛围npc42"] = "Атмосферный NPC Театра на воде 42",
     ["死者面部发绀，是窒息的表现。"] = "Лицо покойного посинело — это признак удушья.",
+    ["Boss5_阻挡墙"] = "Boss5_стена-преграда",
     ["But not all dangers appear in the form of danger; it will disguise itself, disguise itself as a blessing, disguise itself as faith, and even disguise itself as a kind of gift."] = "Но не все опасности проявляются в форме опасности; оно замаскируется, замаскируется под благословение, замаскируется под веру и даже замаскируется под своего рода дар.",
 }
