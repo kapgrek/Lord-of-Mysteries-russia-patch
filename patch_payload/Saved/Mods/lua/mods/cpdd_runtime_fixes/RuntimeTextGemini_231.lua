@@ -306,6 +306,7 @@ return {
     ["克劳德先生，我一直以你的聪慧为傲。"] = "Господин Клод, я всегда гордился твоей сообразительностью.",
     ["乐意之至。"] = "С удовольствием.",
     ["你……能不能帮我在这儿找个能趴着的角落？今天不想赶路了。"] = "Ты... можешь помочь мне найти здесь уголок, где можно прилечь? Сегодня не хочу продолжать путь.",
+    ["兔子的西装口袋里有一张标签：\n<P_Yellow>“没礼貌，但有礼帽。”</>"] = "В кармане костюма кролика есть записка:\n<P_Yellow>«Невежлив, зато в шляпе.»</>",
     ["The Baroness stated that she had entered the study before <InvHighlight> three o'clock </> in the afternoon. \n Baron Hawkes has been increasingly abnormal mentally recently, insisting on studying that suspicious antique. \n The couple had a fierce argument over the antique, and the Baroness left in anger. \n When she left, Baron Hawkes was still sitting at the desk drinking tea, likely waiting for Dr. Evan to come for a follow-up visit."] = "Баронесса утверждает, что заходила в кабинет <InvHighlight>до трех часов</> пополудни.\nВ последнее время рассудок барона Хоукса все больше помрачался, и он упорно исследовал тот подозрительный антиквариат.\nСупруги яростно поссорились из-за этой вещицы, после чего баронесса в гневе удалилась.\nКогда она уходила, барон Хоукс все еще сидел за письменным столом и пил чай — вероятно, дожидаясь повторного визита доктора Эвана.",
     ["Maeve"] = "Мейв",
 }

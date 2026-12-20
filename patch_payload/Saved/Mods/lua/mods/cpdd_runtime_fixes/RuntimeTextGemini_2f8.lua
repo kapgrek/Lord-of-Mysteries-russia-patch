@@ -297,5 +297,7 @@ return {
     ["玩法期间禁止该操作"] = "Во время игры это действие запрещено",
     ["呜呜……啊啊啊呜呜……"] = "У-у…… а-а-а-у-у……",
     ["增加情绪值"] = "Повысить значение эмоций",
+    ["期待你取得好的结果。"] = "Желаю вам добиться хорошего результата.",
+    ["我要介绍的是谁呢？祂……祂……"] = "Кого же мне представить? Его… Его…",
     ["Gather collection item with specified TemplateID  Player creates public objects based on InstanceID list (does not take effect in open world)  Object stops playing 3D sound effect  Object plays specified dialogue content"] = "Собрать элемент коллекции с указанным TemplateID. Проигрыватель создает общедоступные объекты на основе списка InstanceID (не действует в открытом мире). Объект прекращает воспроизведение трехмерного звукового эффекта. Объект воспроизводит указанное содержимое диалога.",
 }

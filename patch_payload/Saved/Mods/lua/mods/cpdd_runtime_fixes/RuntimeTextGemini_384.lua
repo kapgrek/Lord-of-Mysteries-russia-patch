@@ -306,6 +306,8 @@ return {
     ["格尔曼就是这样开枪的吗？砰砰！"] = "Герман вот так стреляет? Бах-бах!",
     ["很好，就是这个节奏。别让你的准星停下来！"] = "Отлично, именно такой ритм. Не давай прицелу остановиться!",
     ["没什么。"] = "Ничего.",
+    ["台下全笑疯了。他们以为是安排好的！只有海格知道不对。他脸都白了，站在那儿一动不动。"] = "Все внизу умирали со смеху. Они думали, что это было запланировано! Только Хейдж знал, что что-то не так. Он побледнел и застыл на месте.",
+    ["希望你和你身边的人可以得到幸运的眷顾。"] = "Надеюсь, удача будет сопутствовать тебе и окружающим тебя людям.",
     ["Gather collection item with specified TemplateID  Player plays single-line black screen subtitle  Player creates public objects based on InstanceID list (does not take effect in open world)"] = "Сбор предмета с указанным TemplateID  Воспроизведение для игрока субтитра на черном экране  Создание общих объектов по списку InstanceID (не действует в открытом мире)",
     ["The scent of lilacs is very pleasant. I put them in the vase by the window; perhaps you can see them when you pass by.\n\n	You have been lingering at the door a little longer lately, so why are you always silent when I Open Door?\n\n	If the autumn wind is too cold, can we meet in the spring?"] = "Аромат сирени так прекрасен... Я поставила букет в вазу у окна — быть может, вы увидите цветы, проходя мимо.\n\n	В последнее время вы задерживаетесь у дверей чуть дольше. Но почему же вы молчите, когда я открываю дверь?\n\n	Если осенний ветер слишком холоден... встретитесь ли вы со мной весной?",
     ["玩家坐到任意座位  玩家根据InstanceID列表创建公有对象（大世界不生效）"] = "Игрок садится на любое место. Игрок создает общедоступный объект на основе списка InstanceID (не действует в открытом мире).",

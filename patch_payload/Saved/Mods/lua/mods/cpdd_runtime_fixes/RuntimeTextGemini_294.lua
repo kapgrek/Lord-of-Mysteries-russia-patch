@@ -310,6 +310,7 @@ return {
     ["回家吧，孩子，你比较适合做一摊烂泥。"] = "Возвращайся домой, дитя, тебе больше подходит быть бесформенной кучей грязи.",
     ["可是吉米上次吃糖蛀牙了，被他妈妈骂了一顿，我们买糖会害他被骂的。"] = "Но в прошлый раз Джимми съел конфеты и у него заболели зубы, после чего мама его отругала. Если мы купим конфеты, его тоже будут ругать.",
     ["那就多谢您了，先生。"] = "Тогда большое спасибо, сэр.",
+    ["时尚潮流的核心地带，逸散的空气弥漫着金钱的芳香。"] = "Самый центр мира моды, где воздух пропитан ароматом денег.",
     ["Select Style — Choosing different styles will result in completely different shapes, heights, and appearances for the generated building complex. \n \n How to unlock styles — <Highlight> After unlocking all furniture under a style </>, that style is automatically unlocked. \n \n Custom Style — Select custom style to customize the building form you want."] = "Выбор стиля: при выборе различных стилей форма, высота и внешний вид возводимого архитектурного ансамбля будут полностью отличаться.\n\nКак открыть стиль: стиль становится доступен автоматически после того, как вы <Highlight>откроете всю мебель этого стиля</>.\n\nПользовательский стиль: позволяет гибко настроить желаемые архитектурные формы.",
     ["Quest ID:"] = "ID квеста:",
     ["Wesley"] = "Уэсли",

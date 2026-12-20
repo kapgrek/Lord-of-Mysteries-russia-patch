@@ -317,6 +317,7 @@ return {
     ["看来努力了。"] = "Похоже, ты постарался.",
     ["明明我是这批人中业务最差劲的……所以才没地方跳槽吧。"] = "Я ведь хуже всех в этой группе разбираюсь в работе… Наверное, поэтому мне и некуда переходить.",
     ["嗯？刚才那个男孩呢？"] = "Да? А где тот мальчик?",
+    ["恰恰相反，我得到了前所未有的尊重。"] = "Как раз наоборот, я получил невиданное прежде уважение.",
     ["Midnight Club, relieving your midnight sorrows\n\nOffers: Song and dance, chess and cards, billiards, mellow wine\n\nReservations for the evening are accepted starting at 2:00 PM; member private rooms require advance booking."] = "Клуб «Полночь» развеет вашу полуночную грусть!\n\nК вашим услугам: живая музыка и танцы, шахматы и карты, бильярд, изысканные выдержанные вина.\n\nБронирование на вечер принимается с двух часов пополудни; клубные ложи требуют предварительной записи.",
     ["Nearly two hundred years have passed, and I still repeatedly recall that unforgettable starting point, the starting point of the Beyonder path—"] = "Прошло почти двести лет, а я до сих пор неоднократно вспоминаю ту незабываемую отправную точку, отправную точку пути Потустороннего —",
     ["祝贺你 海默教授 看来你找到了更好的办法"] = "Поздравляю, профессор Хаймер. Кажется, вы нашли лучший способ.",

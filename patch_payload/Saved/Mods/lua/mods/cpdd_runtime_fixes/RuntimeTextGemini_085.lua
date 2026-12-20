@@ -318,6 +318,8 @@ return {
     ["二位放心，我们这儿是正规场所，来的可都是绅士们呢。"] = "Не волнуйтесь, у нас приличное заведение, сюда приходят одни джентльмены.",
     ["领头蒙面人：谢谢老板。"] = "Главарь в маске: Спасибо, босс.",
     ["马场冒险者俱乐部终身会员、红茶鉴赏协会荣誉评论家……"] = "Пожизненный член клуба авантюристов при ипподроме, почётный критик Ассоциации ценителей чёрного чая…",
+    ["童话，果然不是真的啊。"] = "Сказки, как оказалось, и правда ненастоящие.",
+    ["希贝儿，我异父异母的姐姐……"] = "Сибель, моя сестра, хоть у нас и разные родители…",
     ["Eliana"] = "Элиана ·",
     ["Sound effect [%s] does not have corresponding lua configuration information generated yet. Please run the script locally to generate it\n //C7/Development/Mainline/Tools/WwiseTools/ProcessAudioResource/ProcessAudioResource.bat"] = "Для звукового эффекта [%s] ещё не сгенерирована соответствующая конфигурация Lua. Запустите скрипт локально для её создания:\n //C7/Development/Mainline/Tools/WwiseTools/ProcessAudioResource/ProcessAudioResource.bat",
     ["Bryson"] = "Брайсон",

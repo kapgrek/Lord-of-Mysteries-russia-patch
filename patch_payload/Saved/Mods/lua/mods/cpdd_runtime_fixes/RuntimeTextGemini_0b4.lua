@@ -306,6 +306,7 @@ return {
     ["终雪之誓"] = "Клятва последнего снега",
     ["<P_Heart>（你喝太多了吧，老兄。）</>"] = "<P_Heart>（Ты, приятель, не слишком ли много выпил?）</>",
     ["你肯定能从家族那些好事之人口中，知道葬礼的消息吧？"] = "Ты наверняка можешь узнать о похоронах из уст тех любителей посплетничать из семьи, да?",
+    ["谁能告诉我，这一切都是真的吗……"] = "Кто-нибудь может сказать мне, всё это правда…",
     ["We are happy to tell everyone that the famous 'Big Eater' Loro has been attracted by the harmonious and peaceful atmosphere of Tingen and has decided to settle here for the time being!\n\nHe once ate 100 Dicy pies in 1 hour! 126 lamb chops!\n\nHe will perform his extraordinary appetite on West Avenue at any time! Everyone is welcome to come and enjoy!"] = "Рады сообщить всем, что знаменитый «Обжора» Лоро, очарованный гармоничной и безмятежной атмосферой Тингена, решил временно обосноваться здесь!\n\nОднажды он всего за 1 час умял 100 дисийских пирогов и 126 бараньих отбивных!\n\nОн в любое время готов продемонстрировать свой сверхчеловеческий аппетит на Западном проспекте! Приглашаем всех полюбоваться этим зрелищем!",
     ["Katalina"] = "Каталина",
 }

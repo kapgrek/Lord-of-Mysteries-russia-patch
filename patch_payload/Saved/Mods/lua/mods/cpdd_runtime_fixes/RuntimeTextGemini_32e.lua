@@ -291,6 +291,8 @@ return {
     ["使用后获得<Highlight>展台动作・潜心研究</>"] = "После использования вы получите <Highlight>анимацию витрины «Усердное исследование»</>",
     ["双人跳舞"] = "Парный танец",
     ["都影响到我品尝这难得的拜朗香烟了。"] = "Это даже мешает мне насладиться редкой байрамской сигаретой.",
+    ["哇噢——如果你的灵魂震颤了，那就不叫爱情。"] = "Ого — если твоя душа содрогнулась, это не любовь.",
+    ["现实线第六章-买冰淇淋3"] = "Линия реальности, глава 6 — купить мороженое 3",
     ["　　<Letter_Highlight>\"Great Adventurer: Gehrman's Sea Adventures\"</>\n　　Borrower: Danny \n\n　　<Letter_Highlight>\"Fundamentals of Mechanical Engineering\"</>\n　　Borrower: Felix\n　　……\n　　For the normal circulation of books, I hope these readers will return the borrowed books as soon as possible, study the rules and regulations related to borrowing carefully, and comply with them."] = "　　<Letter_Highlight>«Великий авантюрист: Морские приключения Германа»</>\n　　Читатель: Дэнни \n\n　　<Letter_Highlight>«Основы машиностроения»</>\n　　Читатель: Феликс\n　　……\n　　Ради надлежащего библиотечного обращения просим данных читателей как можно скорее вернуть взятые книги, а также внимательно изучить и соблюдать правила пользования библиотекой.",
     ["Annika"] = "Анника",
     ["嘿，这是偷袭！"] = "Эй, это скрытная атака!",
