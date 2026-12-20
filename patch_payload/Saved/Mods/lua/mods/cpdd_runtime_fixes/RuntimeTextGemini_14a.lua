@@ -281,6 +281,13 @@ return {
     ["Gain 1 Growth Resource Chest every <Highlight>20 progress</>. Upon opening, you may randomly receive one <Highlight>adventure-oriented</> orange-quality set piece of <Highlight>68 gear level</>, or one gold-quality piece of equipment.\nUpon opening, you will receive a certain amount of Beyonder materials, polymerization factors, and bound soli."] = "За каждые <Highlight>20 ед. прогресса</> вы получаете 1 ящик ресурсов развития. При открытии случайно выпадает одна оранжевая комплектная экипировка <Highlight>68 ур.</> с <Highlight>приключенческим уклоном</> либо одна золотая экипировка.\nПри открытии вы получите некоторое количество необыкновенной материи, факторов слияния и привязанных суле.",
     ["· Deal an additional <HighLight>30%</> Attack damage; this damage is increased by <HighLight>10%</> for every <HighLight>1</> grid of distance.\n· <HighLight>The Merchant will offer [Special: Long-range Strike] pieces.</>"] = "· Дополнительно наносит <HighLight>30%</> урона от атаки, этот урон растёт на <HighLight>10%</> за каждую <HighLight>1</> клетку расстояния.\n· <HighLight>В торговой палате появятся фигуры 【Избранный·Дальнобойный удар】.</>",
     ["Long-Range Strike 6 Stacking Buff"] = "Бафф стаков Дальнего боя 6",
+    ["点击使用怀表赋予你的能力，切换空间。"] = "Нажмите, чтобы использовать дарованную карманными часами способность и переключить пространство.",
+    ["防御+60"] = "Защита+60",
+    ["千面万相"] = "Тысяча лиц и образов",
+    ["时光的指针"] = "Стрелки времени",
+    ["星幕的圣约"] = "Священный завет звёздного полога",
+    ["招生频道"] = "Канал набора учащихся",
+    ["不，我还是算了，那些鸽子老是绕着轮船的烟囱转，他们身上总有一股煤灰味。"] = "Нет, я пас. Эти голуби постоянно кружат вокруг дымовой трубы парохода, и от них всегда пахнет угольной золой.",
     ["无法解锁组件，需要满足条件后再解锁"] = "Невозможно разблокировать компонент: сначала выполните необходимые условия",
     ["要是能摸摸那软软的皮座位，我保证这周都不要糖果了！"] = "Если бы я только мог прикоснуться к этим мягким кожаным сиденьям, обещаю, что не буду просить конфет на этой неделе!",
 }

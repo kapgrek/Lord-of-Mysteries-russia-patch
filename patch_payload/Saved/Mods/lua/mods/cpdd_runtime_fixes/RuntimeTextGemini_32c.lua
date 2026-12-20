@@ -302,5 +302,9 @@ return {
     ["Ranged Strike 8-person distance Damage Boost"] = "Дальний бой 8: усиление урона по дистанции",
     ["陨石辐射"] = "Метеоритная радиация",
     ["Summon a Corrupted Will to release 4 gears that pass through the target area, dealing damage and inflicting Slow."] = "Призывает Осквернённую волю, выпускающую 4 шестерни через область цели, которые наносят урон и замедляют.",
+    ["每周贺年邮袋"] = "Еженедельная новогодняя почтовая сумка",
+    ["区域3"] = "Зона 3",
+    ["香料"] = "Пряности",
+    ["当然是推过来的，我可不想再弄坏轮毂。"] = "Конечно, я прикатил его сюда. Не хочу снова повредить колёсный диск.",
     ["Spend money like water, return with a full load. Thank you all for your enthusiastic bidding. The generous actions of the following big players have added a substantial bonus for everyone:"] = "Поставив на кон всё, вы уходите с богатой добычей. Благодарим всех за азарт на торгах: щедрые ставки нескольких богачей принесли всем ещё и немалые дивиденды:",
 }

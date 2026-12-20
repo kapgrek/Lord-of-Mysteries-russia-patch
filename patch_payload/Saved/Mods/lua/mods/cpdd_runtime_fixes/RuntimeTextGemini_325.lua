@@ -299,5 +299,9 @@ return {
     ["蝙蝠装饰"] = "Украшение-летучая мышь",
     ["Total matches participated reached 500"] = "Сыграть всего 500 партий",
     ["Вы можете переключаться между однопользовательским и многопользовательским режимами. Нажмите здесь, чтобы открыть меню ESC и войти."] = "Вы можете переключаться между однопользовательским и многопользовательским режимами. Нажмите здесь, чтобы открыть меню ESC и войти.",
+    ["点击这里打开毕业条件面板和发起毕业。"] = "Нажмите здесь, чтобы открыть условия выпуска и подать заявку на выпуск.",
+    ["给予帮助"] = "Помочь",
+    ["海盗？！"] = "Пираты?!",
+    ["圣堂委托获取"] = "За поручения собора",
     ["<Chat_AT>Sanjiu:</> Zai zai zai zai zai zai zai zai zai zai zai zai zai zai zai <Chat_PosNeed>Tingen</> to <Chat_NPC>Daly</><Chat_PlayerName>Miss Audrey Hall</><Chat_Default>：Placeholder text</><HyperLink stylename=\"Chat_Recruit\" u=\"groupRecruit=%s\">Apply to join group</>"] = "<Chat_AT>Саньцзю: </>За за за за за за за за за за за за за за за <Chat_PosNeed>Тинген</> к <Chat_NPC>Дейли</><Chat_PlayerName>мисс Одри Холл</><Chat_Default>: текст-заполнитель</><HyperLink stylename=\"Chat_Recruit\" u=\"groupRecruit=%s\">Подать заявку</>",
 }

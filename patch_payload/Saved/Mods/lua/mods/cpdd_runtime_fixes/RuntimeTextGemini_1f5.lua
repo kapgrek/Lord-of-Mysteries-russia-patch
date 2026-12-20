@@ -293,6 +293,13 @@ return {
     ["Tab轮选测试配置-距离优先（退化2）-仅怪物"] = "Tab Selection Test Config - Distance Priority (Degradation 2) - Monsters Only",
     ["Please confirm that the content you are posting complies with laws, regulations, and platform guidelines: Uploaded content must be original or have obtained legal authorization; it must not involve plagiarism, theft, or infringement of others' legal rights; it must not contain vulgar, pornographic, violent, terroristic, false, or misleading content. Once a violation is verified, the platform reserves the right to delete the content, restrict functions, and permanently ban you from the Mystery Circle.\nClicking \"I have read and understood\" means you have read and agreed to the above content."] = "Подтвердите, что публикуемое содержимое соответствует законам, нормативным актам и правилам платформы: загружаемое должно быть оригинальным или иметь законное разрешение; не должно содержать плагиата или нарушать законные права других лиц; не должно содержать пошлости, порнографии, насилия, жестокости, ложной или вводящей в заблуждение информации. После подтверждения нарушения платформа вправе удалить содержимое, ограничить функции и навсегда заблокировать аккаунт в Круге Тайн.\nНажимая «Я ознакомился», вы подтверждаете, что прочитали и согласны с изложенным выше.",
     ["Opening this grants <Highlight>12000 Bound Gold Pound</>."] = "После открытия вы получите <Highlight>12000 привязанных золотых фунтов</>.",
+    ["70装等竞技烙印商店"] = "Магазин клейм арены: снаряжение 70 ур.",
+    ["贝克东南前往贝克东北"] = "С юго-востока на северо-восток Бэклунда",
+    ["灰巨人的心脏"] = "Сердце серого великана",
+    ["瞭望塔"] = "Сторожевая башня",
+    ["灵性相通"] = "Связь Духовности",
+    ["奥玛莎太太，要不你也买一辆试试？"] = "Миссис Омаша, может, и вы попробуете купить одну?",
+    ["当然。要猜个灯谜吗？猜中的话，免费送天灯材料和制作方法哦。"] = "Конечно. Хотите отгадать загадку про фонарь? Если отгадаете, я бесплатно отдам материалы и способ изготовления небесного фонаря.",
     ["使用指定道具  玩家发送任务道具  玩家播放剧情对话"] = "Используйте назначенный реквизит. Игроки отправляют реквизит миссии. Игроки разыгрывают сюжетные диалоги.",
     ["Belin"] = "Белин",
 }
