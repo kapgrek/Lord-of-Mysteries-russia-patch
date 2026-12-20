@@ -320,6 +320,7 @@ return {
     ["伤害：<img id=\"03\" width=\"40\" height=\"40\"/>攻击 × <HighLight>499%</> = {*d,F1690001,atkMin,4.99}点"] = "Урон: <img id=\"03\" width=\"40\" height=\"40\"/>Атака × <HighLight>499%</> = {*d,F1690001,atkMin,4.99} ед.",
     ["深红宝石嵌入古金纹饰，让旧日贵族的华丽流转指间。"] = "Глубокий рубин, инкрустированный древним золотым орнаментом, позволяет великолепию старой знати струиться сквозь пальцы.",
     ["使用后获得称号:<Highlight>头条之外</>"] = "После использования вы получите звание: <Highlight>За пределами заголовков</>",
+    ["战争机器受到的伤害降低50%，用超级大炮可击毁护盾！"] = "Военная машина получает на 50% меньше урона, её щит можно уничтожить суперпушкой!",
     ["<InvHighlight> </> Dream Catcher Net <Mark id=\"#159\">—a fishing net that has become spiritualized through contact with Beyonder material, is an effective way to </> hunt Dream Catchers. \n ... \n The first discoverer was a sailor who woke up from a nightmare to find that his fishing net had caught the <Hide stylename=\"Transparent\" id=\"#161\"> heart </> of a Dream Catcher..."] = "　　<InvHighlight>Ловушка снов</> — рыболовная сеть, пропитанная духовностью от контакта с Потусторонними материалами; действенный способ <Mark id=\"#159\">охоты на ловцов сновидений</>.\n　　……\n　　Первым ее открыл моряк: очнувшись от кошмара, он обнаружил, что сеть поймала <Hide stylename=\"Transparent\" id=\"#161\">сердце</> ловца сновидений...",
     ["我将为您奉上独特的变奏，您永远不知道下一个音符是什么。"] = "Я предложу вам уникальную вариацию; вы никогда не узнаете, какой будет следующая нота.",
 }

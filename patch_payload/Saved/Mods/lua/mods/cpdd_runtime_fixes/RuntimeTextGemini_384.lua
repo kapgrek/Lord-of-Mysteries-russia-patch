@@ -312,6 +312,8 @@ return {
     ["60秒内射击20个目标"] = "Поразить 20 целей за 60 сек.",
     ["冰霜之国的大门关闭，记录下传奇的谢幕。那来自梦中的风雪犹自在书页间喟叹——看啊，每一段旅途都有终点。"] = "Врата Ледяной страны закрываются, запечатлевая финал легенды. Снег и ветер из мира грёз всё ещё вздыхают между страниц — смотри, у каждого путешествия есть конец.",
     ["肉鸽衍生：监听普攻后放暗影爆破"] = "Производное рогалика: после отслеживания обычной атаки применяет Теневой взрыв",
+    ["隐匿→暗影之刃"] = "Скрытность→Клинок тени",
+    ["绽放"] = "Расцветание",
     ["Gather collection item with specified TemplateID  Player plays single-line black screen subtitle  Player creates public objects based on InstanceID list (does not take effect in open world)"] = "Сбор предмета с указанным TemplateID  Воспроизведение для игрока субтитра на черном экране  Создание общих объектов по списку InstanceID (не действует в открытом мире)",
     ["The scent of lilacs is very pleasant. I put them in the vase by the window; perhaps you can see them when you pass by.\n\n	You have been lingering at the door a little longer lately, so why are you always silent when I Open Door?\n\n	If the autumn wind is too cold, can we meet in the spring?"] = "Аромат сирени так прекрасен... Я поставила букет в вазу у окна — быть может, вы увидите цветы, проходя мимо.\n\n	В последнее время вы задерживаетесь у дверей чуть дольше. Но почему же вы молчите, когда я открываю дверь?\n\n	Если осенний ветер слишком холоден... встретитесь ли вы со мной весной?",
     ["玩家坐到任意座位  玩家根据InstanceID列表创建公有对象（大世界不生效）"] = "Игрок садится на любое место. Игрок создает общедоступный объект на основе списка InstanceID (не действует в открытом мире).",

@@ -342,6 +342,8 @@ return {
     ["启程·无名手杖"] = "Отправление · Безымянный посох",
     ["使用后获得<Highlight>曜轮巡天背饰</>"] = "После использования вы получите<Highlight>Украшение на спину «Сияющее колесо облетает небеса»</>",
     ["嗜血4人"] = "Кровожадность: 4 человека",
+    ["掀起浪墙击退前方敌人，随后降下落雷。"] = "Поднимает стену волн и отбрасывает врагов впереди, затем вызывает молнию.",
+    ["战略增伤+2%、战略减伤+2%"] = "Стратегическое усиление урона +2%, стратегическое снижение урона +2%",
     ["使用指定道具  玩家开启Letter界面"] = "Использовать указанный предмет. Игрок открывает интерфейс Letter.",
     ["I once thought I would be angry, unwilling, and roar in accusation of the unfairness of fate and the cunning of the gods."] = "Я когда-то думал, что буду злиться, не хотеть и рычать в обвинениях в несправедливости судьбы и хитрости богов.",
     ["Gather collection item with specified TemplateID  Delayed execution  Object plays specified dialogue content  Delayed execution  Object plays specified dialogue content  Delayed execution  Object plays specified dialogue content  NPC destroys itself (cannot destroy players or public NPCs in the open world)"] = "Собрать элемент коллекции с указанным TemplateID. Отложенное выполнение. Объект воспроизводит указанный контент диалога. Отложенное выполнение. Объект воспроизводит указанный контент диалога. Отложенное выполнение. Объект воспроизводит указанный контент диалога. NPC уничтожает себя (не может уничтожать игроков или общедоступных NPC в открытом мире).",

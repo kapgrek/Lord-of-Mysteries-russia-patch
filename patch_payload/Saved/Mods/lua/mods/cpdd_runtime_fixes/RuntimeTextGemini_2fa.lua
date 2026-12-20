@@ -341,5 +341,6 @@ return {
     ["变丧尸表现buff1"] = "Визуальный эффект превращения в зомби, бафф 1",
     ["猜谜时光玩家标记4"] = "Метка игрока 4 «Время загадок»",
     ["打开后可获得<Highlight>8</>个极粹·非凡物质。"] = "После открытия можно получить <Highlight>8</> единиц чистейшего потустороннего вещества.",
+    ["主角指导"] = "Руководство для главного героя",
     ["<Mark id=\"#159\">Private</> trash can, strictly forbidden to litter!\n\n\n\nThis trash can is for the use of the John family only, outsiders stay away! Violators will bear the consequences!\nSpecial reminder: Those who litter, be careful of being targeted by the <Hide id=\"#157\">\"Trash King\"</>!—You don't want to cause trouble, right?"] = "<Mark id=\"#159\">Частный</> мусорный бак, бросать мусор строго воспрещено!\n\n\n\nЭтот бак предназначен исключительно для семьи Джона, посторонним не прикасаться! Последствия за счёт нарушителя!\nОсобое предупреждение: тех, кто сорит, возьмёт на заметку <Hide id=\"#157\">«Мусорный король»</>! Вы ведь не ищете неприятностей, верно?",
 }

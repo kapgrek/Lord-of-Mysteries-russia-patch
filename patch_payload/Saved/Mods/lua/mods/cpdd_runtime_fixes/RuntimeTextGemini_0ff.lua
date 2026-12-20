@@ -298,5 +298,6 @@ return {
     ["连线标记"] = "Метка соединения",
     ["使用后获得<Highlight>头像・阿蒙</>"] = "После использования вы получите<Highlight>Аватар · Амон</>",
     ["使用后获得<Highlight>钟声的眷恋套装</>"] = "После использования вы получите <Highlight>комплект «Нежность колокольного звона»</>",
+    ["与阿蒙好感度达到%d/5级。"] = "Уровень близости с Амоном достигает %d/5.",
     ["Back then, I had two choices: become a Beyonder of the Savant pathway, or a Beyonder of the Mystery Pryer pathway. My choice was simple—Savant, a Savant with a complete sequence! To make myself strong and rely on my own power to return to my hometown, rather than pinning my hopes on dangerous external forces. But my choice back then was still too rash. Whether it was Apprentice, Seer, or Marauder, all would have been better. Unfortunately, there is no turning back..."] = "Тогда у меня было два выбора: стать Потусторонним путем Знатока или Потусторонним путем Жреца Тайн. Мой выбор был прост — Знаток, Знаток с полной последовательностью! Чтобы стать сильным и полагаться на свои силы, чтобы вернуться в свой родной город, а не возлагать надежды на опасные внешние силы. Но мой выбор тогда был еще слишком опрометчивым. Будь то Ученик, Провидец или Мародер, все было бы лучше. К сожалению, пути назад нет...",
 }

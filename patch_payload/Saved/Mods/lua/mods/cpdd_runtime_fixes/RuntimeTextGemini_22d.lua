@@ -340,5 +340,6 @@ return {
     ["灵巧。"] = "Ловкость.",
     ["情绪撕裂第二段"] = "Вторая часть «Разрыва эмоций»",
     ["烧火封路-占坑"] = "Поджечь костёр и перекрыть путь — занять место",
+    ["午夜绝咏"] = "Полуночный гимн",
     ["Converse with NPC  Object plays specified dialogue content  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)"] = "Разговор с NPC Объект воспроизводит указанный контент диалога NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире)",
 }
