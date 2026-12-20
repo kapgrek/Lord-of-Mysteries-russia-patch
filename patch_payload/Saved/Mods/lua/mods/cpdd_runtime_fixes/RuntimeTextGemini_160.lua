@@ -323,6 +323,8 @@ return {
     ["不是说才不来接我的吗？"] = "Разве ты не говорил, что не придёшь за мной?",
     ["但是，那是废物的思维！"] = "Но это мышление неудачника!",
     ["都还是老样子啊。"] = "Всё по-прежнему.",
+    ["近景玩家镜头"] = "Крупный план камеры игрока",
+    ["梅丽莎看地板"] = "Мелисса смотрит на пол",
     ["Juliana"] = "Джулиана",
     ["向好友出售%d/50个最高收益率物产。"] = "Продавайте друзьям продукцию %d/50 с максимальной доходностью.",
     ["At 3:00 PM <InvHighlight>, the servant went to prepare afternoon tea. </>\nAround 3:10 PM <InvHighlight>, when the servant brought the tea to the bedroom door, he found that </>the door was locked. <InvHighlight>	</>After the servant knocked, he did not receive an immediate response. After some time, the Baron's voice came from inside the bedroom: \n“Don't come in.” <InvHighlight></>The servant did not enter the bedroom, but instead placed the tray \nat the door <InvHighlight>and left. </>"] = "В <InvHighlight>три часа дня</> слуга пошёл готовить послеобеденный чай.\nОколо <InvHighlight>трёх часов десяти минут</>, когда слуга принёс чай к двери спальни, он обнаружил, что <InvHighlight>дверь заперта.</>	\nПостучав в дверь, слуга не сразу получил ответ. Спустя некоторое время из спальни донёсся голос барона: <InvHighlight>«Не входи».</>\nСлуга не стал входить в спальню, а оставил поднос <InvHighlight>у двери</> и ушёл.",

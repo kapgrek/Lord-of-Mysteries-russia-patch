@@ -262,6 +262,7 @@ return {
     ["武器焕新·三"] = "Обновление оружия · III",
     ["追问庄园异常"] = "Расспросить о странностях в поместье",
     ["<P_Heart>（盯着徽章，沉默了很久）</>"] = "<P_Heart>(Долго молча смотрит на значок)</>",
+    ["来杯咖啡，带给您一天的好精神！"] = "Чашечку кофе — и весь день будете в прекрасном настроении!",
     ["播放CutScene  延迟执行  玩家停止自己播放情绪音乐  玩家播放主线任务开始展示界面"] = "Воспроизведение CutScene, задержка выполнения, игрок перестает воспроизводить эмоциональную музыку, игрок воспроизводит основной интерфейс начала квеста",
     ["Fires two consecutive Air Cannons forward, each dealing {*d,F1690001,atkMin,15} Attack damage. When taking fatal damage for the first time in a battle, the unit becomes immune to death, clears all control effects, and enters the gray fog for <HighLight>3</> seconds: becoming Invincible and untargetable, while still being able to move and cast skills. After the gray fog ends, the unit restores all"] = "Дважды подряд стреляет вперёд из воздушной пушки, каждый выстрел наносит {*d,F1690001,atkMin,15} ед. урона от атаки. В каждом бою при первом смертельном уроне избегает гибели, снимает контроль и уходит в серый туман на <HighLight>3</> сек.: неуязвим, недоступен для выбора целью, но может двигаться и применять навыки. Когда туман рассеивается, полностью восстанавливает здоровье.",
     ["Pieces List"] = "Список фигур",

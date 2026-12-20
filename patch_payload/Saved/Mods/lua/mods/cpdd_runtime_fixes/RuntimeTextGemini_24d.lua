@@ -313,5 +313,7 @@ return {
     ["异变精粹低级随机礼盒"] = "Случайный набор эссенций мутации (низкий уровень)",
     ["拥有1个橙色秘偶并派遣游历"] = "Иметь 1 оранжевую марионетку и отправить её в путешествие",
     ["占卜家S2天赋-命运轮转"] = "Талант Провидца S2 — Вращение судьбы",
+    ["老尼尔说，他是听从了“隐匿贤者”的话语，从中了解到了有关“生命炼成”的方法，试图复活未婚妻。"] = "Старый Нил сказал, что последовал словам Иньни Сяньчжэ, узнал от него о методе Шэнминь Ляньчэн и попытался воскресить свою невесту.",
+    ["你确定你写这则新闻的时候没有睡着？"] = "Ты точно не уснул, когда писал эту новость?",
     ["<Tips stylename=\"Letter_Highlight\" u=\"1\" id=\"#160_R\">On the stained note, only a few lines remain legible:</>\n\"I finally understand...\"\n\"The first round is <Letter_Highlight_HW>number two</>! Number two is <Letter_Highlight_HW>real</>!\"\n\"What the Desire Messenger said is all <Letter_Highlight_HW>truth</>, but we will still die—\"\n<Hide stylename=\"Transparent\" id=\"#161_R\">The handwriting broke</>, <Hide id=\"#157\">behind it is a dark stain that has been wiped.</>"] = "<Tips stylename=\"Letter_Highlight\" u=\"1\" id=\"#160_R\">На покрытой пятнами записке различимы лишь несколько строк:</>\n«Я наконец-то понял...»\n«В первом раунде был <Letter_Highlight_HW>номер два</>! Номер два был <Letter_Highlight_HW>настоящим</>!»\n«Все, что говорил Посланник Желаний — <Letter_Highlight_HW>чистая правда</>, но мы все равно умрем...»\n<Hide stylename=\"Transparent\" id=\"#161_R\">Почерк обрывается</>, <Hide id=\"#157\">дальше идет смазанное темное пятно.</>",
 }

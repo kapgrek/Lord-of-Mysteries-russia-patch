@@ -316,6 +316,7 @@ return {
     ["有道理……我安顿好他们就回来，你们要小心。"] = "В этом есть смысл… Я устрою их, а потом вернусь. Будьте осторожны.",
     ["战区冒险评分"] = "Рейтинг приключений зоны боевых действий",
     ["置换中……"] = "Замена…",
+    ["罗珊小姐，今天？"] = "Мисс Розанна, сегодня?",
     ["Odin"] = "Один",
     ["<Highlight> Craft: </> Friendly Spirit World Creature, the Meow Thief enlightened by the \"Orange Light\" \n (Actively wiggling) (Crawling brightly and moderately) (Advancing generously) \n (Floating with the wind) (Light-footed) (Bathing in sunlight)"] = "<Highlight>Качество изготовления: </>Дружелюбное существо из Мира Духов, кошачий воришка, озаренный «Оранжевым светом»\n(Активно извивается) (Светло и умеренно ползет) (Гордо шагает вперед)\n(Развевается по ветру) (Легкая поступь) (Купается в солнечных лучах)",
     ["Stormy"] = "бурный",

@@ -285,6 +285,8 @@ return {
     ["毕竟，我又不是他的所有物。"] = "В конце концов, я ведь не его собственность.",
     ["调查资金为什么会短缺。"] = "Расследовать, почему не хватает средств.",
     ["对，小贩们就是用这些话打动了我！"] = "Да, именно этими словами торговцы меня и убедили!",
+    ["好的，这是一颗你自己选择的、喜欢的苹果。"] = "Хорошо, это яблоко, которое ты сам выбрал и любишь.",
+    ["米娜米，这周末你有安排吗？"] = "Минами, у тебя есть планы на эти выходные?",
     ["啊，有冒险精神的客人。"] = "Ах, гость с авантюрным духом.",
     ["The Church has received news that the Sealed Artifact 2-327 \"See Me\" has been stolen. Divination shows that the clues point to Heywood Manor.\n	Baron Heywood is hosting a Ball tonight. We need someone good at observation to sneak into the Ball to investigate—you are a Sequence 9 \"Spectator\", and there is no one more suitable than you.\n	Your identity has been arranged: an emerging businessman from Backlund who heard about investment opportunities at the manor and was invited to the banquet.\n	Remember, the Spectator does not take the stage.\n	Observe, and do not alert the enemy."] = "　　Из Церкви пришли вести: Запечатанный Артефакт 2-327 «Взгляни на меня» похищен. Гадание указывает, что следы ведут в поместье Хейвуд.\n　　Сегодня барон Хейвуд устраивает бал. Нам нужен проницательный наблюдатель, который сможет проникнуть на торжество для расследования. Вы — Последовательность 9 «Зритель», кандидатуры лучше не найти.\n　　Ваша личность подготовлена: начинающий коммерсант из Бэклунда, прослышавший об инвестициях в поместье и приглашённый на приём.\n　　Помните: зритель на сцену не выходит.\n　　Наблюдайте и не спугните добычу.",
 }

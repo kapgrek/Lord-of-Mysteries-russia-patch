@@ -312,5 +312,6 @@ return {
     ["星辰打击"] = "Звёздный удар",
     ["岩铁止痛酊"] = "Обезболивающая настойка каменного железа",
     ["但谁敢保证自己的每块便士都是劳动合法所得？"] = "Но кто может поручиться, что каждый свой пенни он заработал честным трудом?",
+    ["哼，下不为例！"] = "Хм, в следующий раз не повторится!",
     ["Gentlemen! Please do not let the children seeking knowledge be covered in dust!\nWe cordially invite noble gentlemen and ladies to pave the way for education with gold pounds.\n\nAll donors can be entered into the \"Evernight Candlelight\" directory,\nand your kindness will be blessed by the Goddess.\n\nDonation location: <Highlight>Local Evernight Church</>\n\nNote: Our association's accountant is certified by Backlund University,\nand the income and expenditure accounts are published in the third edition of the \"Tingen Daily\" every month."] = "Всем! Не позволяйте детям, которые учатся, покрыты пылью! \n Мы искренне призываем уважаемых господ и дам проложить путь к образованию золотыми фунтами. \n\nЛюбой донор может войти в каталог «Свечи в темноте», \nваша доброта будет благословлена богиней. \n\n Офис пожертвований: <Highlight> Местная ночная церковь </>\n\n Примечание: Наш бухгалтер сертифицирован Бэклундским университетом, \n Счета доходов и расходов публикуются ежемесячно на третьей странице «Тингенской ежедневной газеты».",
 }

@@ -299,6 +299,7 @@ return {
     ["心灵坚壁"] = "Ментальная твердыня",
     ["雪星幻旅"] = "Сказочное странствие снежных звёзд",
     ["D8·小镇补给"] = "D8 · Припасы в городке",
+    ["就像一颗风滚草。"] = "Словно перекати-поле.",
     ["Let's bury Andy tonight.\nHe was a good policeman and a good undercover agent. Bring a bouquet of flowers for him on my behalf.\nThe orders from above are: don't ask anything, don't say anything.\nAlso... be careful!"] = "Похороните Энди сегодня ночью.\nОн был хорошим полицейским и преданным агентом под прикрытием. Положите от меня букет цветов на его могилу.\nПриказ сверху: ни о чём не спрашивать и ничего никому не говорить.\nИ ещё... будьте осторожны!",
     ["Sandra"] = "Сандра",
     ["Kinsley"] = "Кинсли",

@@ -329,5 +329,8 @@ return {
     ["异变精粹99个"] = "99 эссенций мутации",
     ["再战宝箱·救赎蔷薇·普通"] = "Повторный бой: сундук — Розы Искупления — обычный",
     ["嗨，优菈！路过，顺道看看你生意怎么样。"] = "Привет, Юла! Проходил мимо, решил заодно посмотреть, как у тебя идут дела.",
+    ["姐姐……请你安息。"] = "Сестрёнка... Покойся с миром.",
+    ["那些光斑会怎么样？"] = "Что станет с этими световыми пятнами?",
+    ["你买的灯笼是罗塞尔大帝同款！这么明亮的挂件，怎么不利用一下？"] = "Купленный тобой фонарь такой же, как у Императора Розеля! Такой яркий подвесной светильник — почему бы им не воспользоваться?",
     ["Converse with NPC  Object plays specified dialogue content  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)"] = "Разговор с NPC Объект воспроизводит указанный контент диалога NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире)",
 }

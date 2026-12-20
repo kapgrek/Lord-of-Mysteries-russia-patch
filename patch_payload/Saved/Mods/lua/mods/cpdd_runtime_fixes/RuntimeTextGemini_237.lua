@@ -315,5 +315,7 @@ return {
     ["阿蒙先生，我很好奇为什么您有着“渎神者”的称号？"] = "Господин Амон, мне любопытно, почему вас называют «Осквернителем богов»?",
     ["雏菊代表深藏在心底的爱。"] = "Маргаритка символизирует любовь, скрытую глубоко в сердце.",
     ["得了吧，温蒂，你比我还大两岁！"] = "Да брось, Венди, ты всего на два года старше меня!",
+    ["猎龙者……他到底是什么人？"] = "Охотник на драконов… кто он вообще такой?",
+    ["你带着安娜取号后，进入候诊区。"] = "Ты взял номерок вместе с Анной и вошёл в зону ожидания.",
     ["This is still a world I am familiar with. The artifacts you use, the paths you walk, the plays you perform... they are all very good, all the way I once envisioned—steam flowing in the alleys, laws maintaining fairness, ironclad ships and airships standing tall... I told you I was the true protagonist of the era. Before me, all living things lived in ignorance; after me, the waves roll forward. And you, you have already been swept into the torrent of the era."] = "Это все еще мир, с которым я знаком. Артефакты, которые вы используете, пути, по которым вы идете, пьесы, которые вы разыгрываете... все они очень хороши, все так, как я когда-то представлял - пар, струящийся по переулкам, законы, поддерживающие справедливость, высокие броненосные корабли и дирижабли... Я же говорил вам, что я был настоящим героем той эпохи. До меня все живое жило в неведении; за мной волны катятся вперед. А ты, ты уже попал в поток эпохи.",
 }

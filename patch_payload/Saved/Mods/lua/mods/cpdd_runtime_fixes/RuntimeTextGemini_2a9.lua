@@ -275,5 +275,12 @@ return {
     ["鲜血怒放"] = "Кровавое цветение",
     ["友方掉落的绿色命运蘑菇可恢复生命，敌方掉落的红色蘑菇会扣除生命。"] = "Зелёные грибы судьбы, выпадающие из союзников, восстанавливают здоровье; красные грибы, выпадающие из врагов, отнимают здоровье.",
     ["装备塑造周度津贴到期提醒"] = "Напоминание об окончании еженедельного пособия на создание экипировки",
+    ["欢迎来到温莎裁缝店，全贝克兰德最懂时尚潮流的店。"] = "Добро пожаловать в портновскую мастерскую «Вэньша» — самый разбирающийся в модных тенденциях магазин во всём Бэклунде.",
+    ["看邮差"] = "Посмотреть на почтальона",
+    ["没错，这已经成了我的习惯。"] = "Верно, это уже стало моей привычкой.",
+    ["没错，只有最勇敢的冒险者才能发现最神秘的宝藏！"] = "Верно, только самые храбрые искатели приключений могут найти самые таинственные сокровища!",
+    ["梅丽莎安慰"] = "Утешение Мелиссы",
+    ["嗯，就像您烘焙的面包，每一天都是新鲜的。"] = "Да, как хлеб, который печёте вы, каждый день свежий.",
+    ["你要我帮你找波丽斯的线索？"] = "Ты хочешь, чтобы я помог тебе найти сведения о Поллисе?",
     ["In the name of malice and filth, I, the Messenger of Desire, and <TarotTextCurrent> {{PlayerName}} </> establish a wager. Once signed, neither party may renege.\n\n1. On the table are two types of bullets, <Highlight>True</> and <Highlight>False</>, with different quantities each round. When you choose, you cannot distinguish their authenticity.\n2. I know the authenticity of every bullet and will eliminate them according to the rules of each round.\n3. You may <Highlight>re-select</> once from the remaining bullets.\n4. I will only speak the <Highlight>truth</>.\n\nThe stakes are simple:\nYou win, the <Highlight>reward</> is yours.\nYou lose, your <Highlight>life</> is mine, and your <Highlight>desire</> is mine.\n—Sign your name, Gambler."] = "Во имя злобы и скверны я, Посланник Желания, заключаю пари с <TarotTextCurrent> {{PlayerName}} </>. После подписания ни одна из сторон не вправе его нарушить.\n\n1. На столе лежат <Highlight>настоящие</> и <Highlight>холостые</> патроны, в каждом раунде их число разное. Когда ты выбираешь, ты не можешь отличить их.\n2. Я знаю, какой патрон настоящий, а какой нет, и по правилам каждого раунда исключаю их.\n3. Ты можешь <Highlight>выбрать заново</> один раз из оставшихся патронов.\n4. Я говорю только <Highlight>правду</>.\n\nСтавка проста:\nВыиграешь — <Highlight>награда</> твоя.\nПроиграешь — твоя <Highlight>жизнь</> моя, твоё <Highlight>желание</> моё.\n— Подпиши своё имя, игрок.",
 }

@@ -276,6 +276,7 @@ return {
     ["无影魔狼的血液"] = "Кровь бестеневого демонического волка",
     ["干涉邻居事务向来成本不低，亲爱的。"] = "Вмешательство в дела соседей никогда не обходится дёшево, дорогая.",
     ["过肩迪伦"] = "Дилан, вид через плечо",
+    ["你有什么打算？葛朗那个吝啬鬼！剧场没有演出的这段时间他都不发工资了！"] = "Что ты задумал? Этот скупердяй Гэлан! Он даже не платит зарплату в период, когда в театре нет представлений!",
     ["拥有:"] = "В собственности:",
     ["Lemon-scented cleaning agent is now a bestseller across the city! \n Developed by Rosen's Folk Herb Shop, it features a fresh lemon scent for a cleaner, more reassuring home! Since its launch, this agent has quickly become the cleaning choice for Tingen residents. Purchase in-store starting today and enjoy a \"buy two, get one free\" limited-time offer. We welcome you to come and experience it!"] = "Чистящее средство с ароматом лимона — хит продаж по всему городу!\nРазработано «Травяной лавкой народной медицины Розена»: свежий лимонный аромат для кристальной чистоты и уюта! С момента появления оно стало выбором номер один среди жителей Тингена. С сегодняшнего дня в лавке действует акция «2+1» на ограниченный срок — приходите и убедитесь сами!",
     ["Augustine"] = "Августин",
