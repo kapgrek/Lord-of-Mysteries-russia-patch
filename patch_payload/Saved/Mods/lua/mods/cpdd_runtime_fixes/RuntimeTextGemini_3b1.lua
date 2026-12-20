@@ -307,4 +307,5 @@ return {
     ["体内流淌着少许巨人血脉，体型变大，最大生命值提高20%。"] = "В теле течёт немного крови великанов, размер тела увеличивается, максимум Очков Здоровья (ОЗ) увеличивается на 20%.",
     ["【签约即时】所有<HyperLink stylename=\"Underline\" u=\"trainTradeItem=30307\">【金牌皇家火腿】</>按<LightHighlight>1:3</>转换为<HyperLink stylename=\"Underline\" u=\"trainTradeItem=30308\">【冰鲜雪贝薄片】</>；本协议目标<LightHighlight>+20%</>"] = "【Мгновенный контракт】 Все <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30307\">【Цзинпай Хуанцзя Хуотуй】</> конвертируются в <HyperLink stylename=\"Underline\" u=\"trainTradeItem=30308\">【Бинсянь Сюэбэй Баопянь】</> в соотношении <LightHighlight>1:3</>; цель этого соглашения<LightHighlight>+20%</>",
     ["贵族男10"] = "Дворянин 10",
+    ["雷克书店\n<LeonSubTitle size=\"38\">Reck Bookstore</>"] = "Книжный магазин Рекк\n<LeonSubTitle size=\"38\">Книжный магазин Рекк</>",
 }

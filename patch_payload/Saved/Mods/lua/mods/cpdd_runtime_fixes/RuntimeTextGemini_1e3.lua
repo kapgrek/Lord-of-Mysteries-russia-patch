@@ -307,6 +307,7 @@ return {
     ["死灵军团III标记buff"] = "Некромантский легион III — метка баффа",
     ["限时内击破龙鳞护盾"] = "Разрушить щит драконьей чешуи за ограниченное время",
     ["“记者”"] = "«Журналист»",
+    ["肉鸽本-词缀交互物-交互完毕状态"] = "Рогалик — объект взаимодействия с аффиксом — состояние после взаимодействия",
     ["Stanley"] = "Стэнли·",
     ["　　<Letter_Highlight_HW>Melissa</> is coming back from Backlund today, and I should have been the one to pick her up.\n　　But the church has something urgent, so please help me go to Blackthorn to receive her.\n　　You have seen her in Mr. Fool's history. Although a few years have passed and she may have grown taller, her appearance shouldn't have changed much.\n　　Giving you a chance, perform well!"] = "　<Letter_Highlight_HW>Мелисса</> вернулась сегодня из Бэклунда, и я должен был забрать ее. \n　Но у церкви есть чем заняться временно. Пожалуйста, помогите мне пойти в «Чёрный Терновник» и получить его. \n Вы видели ее в истории  Шута. Хотя за несколько лет она, возможно, и стала выше, ее внешний вид не должен был сильно измениться. \n　Дайте вам шанс и выступите хорошо!",
 }

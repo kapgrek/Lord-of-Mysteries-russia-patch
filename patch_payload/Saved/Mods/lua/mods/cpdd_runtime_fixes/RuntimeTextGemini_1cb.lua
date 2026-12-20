@@ -293,6 +293,7 @@ return {
     ["连连看分摊圈-红线"] = "Круг разделения «Три в ряд» — красная линия",
     ["心火-CD"] = "Пламя сердца — Откат Навыка",
     ["知识碎片"] = "Осколок знания",
+    ["琳达用来剪去玫瑰刺的花剪，尖端异常锋利，它的主人似乎已经做好了某种准备。"] = "Цветочные ножницы, которыми Линда срезает шипы роз, имеют необычайно острый кончик. Похоже, их владелец уже к чему-то подготовился.",
     ["骗子！"] = "Обманщик!",
     ["Summary:\nReceived a report at nine this morning. A young woman named Daisy Elton has fallen into an abnormal <Mark id=\"#159\">Stun</> state. The woman currently resides in a <Letter_Highlight>villa in the northern suburbs of Tingen</>, and is being looked after by the butler and servants at home...\n\nNote:\nSuspected <Mark id=\"#159\">Beyonder incident</>."] = "Краткое описание: \n Сегодня в 9 часов утра было получено сообщение о том, что молодая женщина по имени Дейзи Элтон впала в аномальное состояние <Mark id=\"#159\"> комы </>. В настоящее время женщина проживает на вилле <Letter_Highlight> в северном пригороде города Тинген </>, и за ней присматривают семейная экономка и слуги... \n\n Отмечено: \n Подозрение <Mark id=\"#159\"> Чрезвычайное происшествие </>.",
 }

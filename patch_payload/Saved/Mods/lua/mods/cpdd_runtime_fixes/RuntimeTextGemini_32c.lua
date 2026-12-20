@@ -320,5 +320,6 @@ return {
     ["使用后获得<Highlight>钟声魔法发型</>"] = "После использования вы получите <Highlight>причёску «Магия колокольного звона»</>",
     ["召唤红色传送门1-黄铜书"] = "Призывает красный портал 1 — Медная книга",
     ["咒术1档攻击"] = "Атака заклинания 1-го ранга",
+    ["斯宾塞"] = "Спенсер",
     ["Spend money like water, return with a full load. Thank you all for your enthusiastic bidding. The generous actions of the following big players have added a substantial bonus for everyone:"] = "Поставив на кон всё, вы уходите с богатой добычей. Благодарим всех за азарт на торгах: щедрые ставки нескольких богачей принесли всем ещё и немалые дивиденды:",
 }

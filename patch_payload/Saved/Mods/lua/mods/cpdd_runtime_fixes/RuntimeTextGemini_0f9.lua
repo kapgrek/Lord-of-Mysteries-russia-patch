@@ -286,6 +286,8 @@ return {
     ["无法再次触发险境脱身。"] = "Невозможно снова активировать спасение из опасной ситуации.",
     ["TiaoWu开始，状态2等待5秒，状态3等待10秒后回待机"] = "TiaoWu: начало, состояние 2 ожидает 5 сек., состояние 3 ожидает 10 сек., затем возвращается в режим ожидания",
     ["格尔高尔"] = "Гэ'эргао'эр",
+    ["领头蒙面人"] = "Главарь в маске",
+    ["码头小女孩氛围npc64"] = "Портовая маленькая девочка, фоновый NPC64",
     ["使用指定道具  玩家发送任务道具  玩家播放仅自己可见的说话文本"] = "Использовать указанный предмет, игрок отправляет квестовый предмет, игрок воспроизводит текст диалога, видимый только ему самому",
     ["Respected citizens, please note: \nOur company, in the name of scientific spirit and public health,\nsolemnly acquires all kinds of rodent villains\n—whether gray-whiskered bandits or black-tailed rebels!\n\n<Highlight>*Steam-Powered Rodent Neutralization Box*</>\nSwearing to transform every sewer tyrant into nourishment for the civilized progress of the Loen Kingdom!\n\nRewards are as follows:\n- Complete rat tail: 1/2 penny\n- Live specimen: 3 pence (includes a tin-plated Dignity Termination Chamber)\n\nPlagues and troubles, caught in one net!"] = "Вниманию почтенных горожан:\nНаша компания, во имя духа науки и общественной санитарии,\nсим торжественно скупает всякого рода грызунов-злодеев —\nбудь то седоусые разбойники или чернохвостые бунтовщики!\n\n<Highlight>*Паровая камера безвредной утилизации грызунов*</>\nКлянёмся превратить каждого сточного тирана в удобрение для прогресса цивилизации Королевства Лоэн!\n\nВознаграждение:\n- Целый крысиный хвост: полпенни\n- Живой образец: 3 пенса (прилагается лужёная жестяная капсула лишения достоинства)\n\nЧума и напасти будут искоренены разом!",
     ["两张？和我一样……"] = "Две карты? Как и у меня…",

@@ -317,5 +317,6 @@ return {
     ["吟唱午夜的葬歌，对<HighLight>全屏</>所有敌人施加超级眩晕<HighLight>6</>秒，同时形成引力场持续<HighLight>6</>秒每秒吸附并造成{*d,F1690001,atkMin,0.5}点攻击伤害，6秒后斩杀全场所有敌方棋子。"] = "Воспеть полуночную погребальную песнь, наложив супероглушение на всех врагов <HighLight>на всём экране</> на <HighLight>6</> сек.; одновременно создать гравитационное поле на <HighLight>6</> сек., ежесекундно притягивающее врагов и наносящее им {*d,F1690001,atkMin,0.5} ед. урона от атаки; через 6 сек. казнить все вражеские фигуры на поле.",
     ["隐藏外骨骼+翅膀"] = "Скрыть экзоскелет и крылья",
     ["主宰共鸣8"] = "Резонанс Владыки 8",
+    ["棋局生涯中，累计7个不同共鸣达到金色阶段。"] = "За карьеру в шахматной партии повысьте 7 разных резонансных связей до золотого уровня.",
     ["<Chat_AT>Sanjiu:</> Zai zai zai zai zai zai zai zai zai zai zai zai zai zai zai <Chat_PosNeed>Tingen</> to <Chat_NPC>Daly</><Chat_PlayerName>Miss Audrey Hall</><Chat_Default>：Placeholder text</><HyperLink stylename=\"Chat_Recruit\" u=\"groupRecruit=%s\">Apply to join group</>"] = "<Chat_AT>Саньцзю: </>За за за за за за за за за за за за за за за <Chat_PosNeed>Тинген</> к <Chat_NPC>Дейли</><Chat_PlayerName>мисс Одри Холл</><Chat_Default>: текст-заполнитель</><HyperLink stylename=\"Chat_Recruit\" u=\"groupRecruit=%s\">Подать заявку</>",
 }

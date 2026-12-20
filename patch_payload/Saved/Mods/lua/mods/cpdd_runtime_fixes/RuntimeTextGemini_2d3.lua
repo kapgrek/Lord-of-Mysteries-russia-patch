@@ -347,6 +347,10 @@ return {
     ["小剧场服务员冲锋标记"] = "Метка атаки официанта мини-театра",
     ["值夜3档"] = "Ночное дежурство, уровень 3",
     ["毒雾爆发！远离<Dungeon_Disable>畸变幼体</>出生区域！！！"] = "Вспышка ядовитого тумана! Держитесь подальше от зоны появления <Dungeon_Disable>молодняка искажений</>!!!",
+    ["可窃取：干净的单片眼镜"] = "Можно украсть: чистый монокль",
+    ["米凯莉娜"] = "Микэлина",
+    ["你看到的        是"] = "Вы видите        — это",
+    ["捧场者甲"] = "Болельщик А",
     ["Palik:\n\n　　Are you okay? A few days ago, Phyllis and I went back to Konoson Small Town.\nMr. Brandon is still the same, teaching children to read at the Nickel Bookstore, just like when he taught us to read back then.\n　　How have you been lately? When will you come back to visit? We miss you very much."] = "Палик!\n\n　　Как ты поживаешь? На днях мы с Филлис наведались в наш городок Коносон.\nМистер Брэндон всё такой же: учит ребятишек читать в книжной лавке «Никель» — точно так же, как когда-то учил грамоте нас.\n　　Как твои дела? Когда выберешься проведать нас? Мы очень соскучились.",
     ["Warenly"] = "Варенли",
 }
