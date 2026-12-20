@@ -317,5 +317,8 @@ return {
     ["来了。正好，今天教你几招执行任务常用的技巧。"] = "Пришёл. Как раз сегодня научу тебя нескольким распространённым приёмам выполнения заданий.",
     ["他会听见-前往广场"] = "Он услышит — отправиться на площадь",
     ["怎么样很新吧"] = "Ну как, новенькая?",
+    ["1星累计受到7点伤害时恢复1法力（数值同S1厄水巨龟1星）"] = "При накоплении 7 ед. полученного урона 1 звезда восстанавливает 1 ед. маны (значение как у 1-й звезды «Эшуй Цзюйгуй» S1)",
+    ["攻速提高150%，持续99秒"] = "Скорость атаки повышается на 150% на 99 сек.",
+    ["激活3个共鸣时，全体攻击提高0.9%。"] = "При активации 3 резонансов атака всех повышается на 0.9%.",
     ["She and he, he and she, <Hide stylename=\"Transparent\" id=\"#161\">she and she, he and he,</>\npassionate love stories, all at the Tingen Grand Theater!\n\n\n<Note_Normal_HW>** of it, whoever scribbled out the words at the back, I love watching this!</>\n\n<Note_Normal_HW>Forget it, buddy, there are kids nearby, and do you really have the money to buy a ticket to the Tingen Grand Theater?</>\n\n<Note_Normal_HW>As if any of the kids nearby know how to read!</>"] = "Она и он, он и она, <Hide stylename=\"Transparent\" id=\"#161\">она и она, он и он...</>\nПылкие истории любви — только в Большом театре Тингена!\n\n\n<Note_Normal_HW>Черт побери, кто замазал вторую строчку?! Я только ради этого и пришел!</>\n\n<Note_Normal_HW>Да брось, дружище, вокруг же дети крутятся! Да и откуда у тебя вообще деньги на билет в Большой театр Тингена?</>\n\n<Note_Normal_HW>Будто здешние сорванцы хоть слово прочесть умеют!</>",
 }

@@ -314,5 +314,7 @@ return {
     ["再会，在下一场游戏里，再会。"] = "До встречи в следующей игре. До встречи.",
     ["找到了？"] = "Нашёл?",
     ["走邮差点"] = "Идти к почтовому пункту",
+    ["丰饶档位·4"] = "Ступень Изобилия · 4",
+    ["黑身隐身+boss无碰撞"] = "Невидимость чёрного тела + отсутствие столкновений у босса",
     ["Spend money like water, return with a full load. Thank you all for your enthusiastic bidding. The generous actions of the following big players have added a substantial bonus for everyone:"] = "Поставив на кон всё, вы уходите с богатой добычей. Благодарим всех за азарт на торгах: щедрые ставки нескольких богачей принесли всем ещё и немалые дивиденды:",
 }

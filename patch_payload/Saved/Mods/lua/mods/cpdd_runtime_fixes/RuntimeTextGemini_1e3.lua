@@ -300,6 +300,8 @@ return {
     ["所以，刚才是你？"] = "Так это был ты?",
     ["这班船再没有我就去售票处问了。"] = "Если на этот корабль меня не пустят, я пойду спросить в кассе.",
     ["至于能不能打动她，就看你的表现了。"] = "А что до того, удастся ли тебе тронуть её, это зависит от твоего поведения.",
+    ["翻牌吧，在绯光照耀下，在临死之前，看看你的破绽与结局。"] = "Открывай карты: под сиянием багрового света, перед самой смертью взгляни на свою уязвимость и судьбу.",
+    ["镜子替身"] = "Зеркальный двойник",
     ["Stanley"] = "Стэнли·",
     ["　　<Letter_Highlight_HW>Melissa</> is coming back from Backlund today, and I should have been the one to pick her up.\n　　But the church has something urgent, so please help me go to Blackthorn to receive her.\n　　You have seen her in Mr. Fool's history. Although a few years have passed and she may have grown taller, her appearance shouldn't have changed much.\n　　Giving you a chance, perform well!"] = "　<Letter_Highlight_HW>Мелисса</> вернулась сегодня из Бэклунда, и я должен был забрать ее. \n　Но у церкви есть чем заняться временно. Пожалуйста, помогите мне пойти в «Чёрный Терновник» и получить его. \n Вы видели ее в истории  Шута. Хотя за несколько лет она, возможно, и стала выше, ее внешний вид не должен был сильно измениться. \n　Дайте вам шанс и выступите хорошо!",
 }

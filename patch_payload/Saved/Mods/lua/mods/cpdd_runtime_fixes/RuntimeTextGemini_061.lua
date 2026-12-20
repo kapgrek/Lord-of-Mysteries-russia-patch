@@ -311,6 +311,8 @@ return {
     ["嗯……为什么还是三小时五十分？"] = "Хм... почему всё ещё три часа пятьдесят минут?",
     ["是……"] = "Да…",
     ["有什么能为您服务的吗？"] = "Чем-нибудь могу вам помочь?",
+    ["承载神性烙印的坚固颅骨，是猎魔者锚定自身意志的核心介质。"] = "Крепкий череп, несущий отпечаток божественности, — ключевой проводник, с помощью которого Охотник на Демонов закрепляет свою волю.",
+    ["打开后可获得<Highlight>30</>个异变因子。"] = "После открытия вы получите <Highlight>30</> факторов мутации.",
     ["前往指定Trigger位置  对象发送场景事件"] = "Перейти к указанному триггеру. Объект отправляет событие сцены.",
     ["Lucille"] = "Люсиль",
     ["As you know, Tingen is not exactly peaceful at the moment. Just a few days ago, we received another case report from the County Police Department. After some consideration and evaluation, we unanimously agreed that you are the right person to take on this case.\n	This case has moderate risk and is a good opportunity for practice. While investigating, please also protect yourself—remember, safety first.\n	Attached to this letter is the preliminary investigation file; please read it carefully.\n	Good luck, rookie Nighthawk."] = "　　Как вам известно, сейчас в Тингене далеко не спокойно. Всего пару дней назад мы получили очередное дело из окружного управления полиции. Обсудив ситуацию, мы единогласно решили, что вы — подходящая кандидатура для этого расследования.\n　　Риск здесь умеренный, так что это отличная возможность набраться опыта. Занимаясь расследованием, пожалуйста, берегите себя — помните, безопасность превыше всего.\n　　К письму прилагаются материалы предварительного следствия, ознакомьтесь с ними внимательно.\n　　Удачи, юный Ночной Ястреб.",

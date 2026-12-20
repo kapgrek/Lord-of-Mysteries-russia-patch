@@ -312,5 +312,9 @@ return {
     ["轮胎漏气了？那你最后怎么过来的？"] = "Шина спустила? Тогда как ты сюда добрался?",
     ["卖牛奶啦，新鲜的牛奶，整条伯克伦德街上最新鲜的牛奶。"] = "Молоко! Свежее молоко, самое свежее молоко на всей улице Берклунд.",
     ["您看，就是这，我们要顺着这个拐角重新量。"] = "Вот, именно здесь, нам нужно заново измерить по этому углу.",
+    ["刺客：受到持有2层疫病目标的伤害降低10%"] = "Убийца: снижение получаемого урона от целей с 2 уровнями Чумы на 10%",
+    ["打开后可获得<Highlight>12</>个往昔之忆。"] = "После открытия вы получите <Highlight>12</> воспоминаний прошлого.",
+    ["打开后随机获得1件<Highlight>非绑</>的<Highlight>78装等冒险倾向</>橙色装备。"] = "После открытия можно случайным образом получить 1 <Highlight>непривязанный</> оранжевый предмет экипировки <Highlight>уровня 78 с приключенческой направленностью</>.",
+    ["大嘴豚协同8档"] = "Сотрудничество Большеротой свиньи, уровень 8",
     ["　　……\n　　Families of the missing gathered at the police station to protest, and the police stated that \"all disappearance cases have been registered and processed.\" It is reported that more than ten such incidents have occurred recently, mostly government employees.\n　　……\n\n<Note_Normal_HW>These are our people, what is this guy doing!</>\n<Note_Normal_HW>He's crazy, deal with it quickly, don't leave any evidence!</>\n<Note_Normal_HW>Mr. Charlie is about to run for office, there can't be any scandals at this time!</>"] = "　…\n　 Семьи пропавших без вести людей собрались перед полицейским участком в знак протеста. В полиции заявили, что «все дела о пропаже зарегистрированы и рассмотрены». Сообщается, что за последнее время произошло более десяти подобных инцидентов, в основном с участием государственных служащих. \n　……\n\n<Note_Normal_HW>Это наши люди, что делает этот парень! </>\n<Note_Normal_HW>Он сумасшедший, разберитесь с этим быстро, не оставляйте никаких улик! </>\n<Note_Normal_HW>Г-н. Чарли собирается баллотироваться на выборах, поэтому скандалов сейчас быть не может! </>",
 }

@@ -340,6 +340,7 @@ return {
     ["嗯，有吗？看起来很明显吗？"] = "Да? Разве? Это так заметно?",
     ["探索-窃影相机初始对话占位"] = "Исследование — начальный диалог камеры, крадущей тени, заполнитель",
     ["我是露比。看来，亚多尼斯没跟你提过我的年龄。"] = "Я Руби. Похоже, Адонис не рассказал тебе о моём возрасте.",
+    ["怪物灵体线表现buff"] = "Визуальный эффект баффа духовной нити монстра",
     ["Palik:\n\n　　Are you okay? A few days ago, Phyllis and I went back to Konoson Small Town.\nMr. Brandon is still the same, teaching children to read at the Nickel Bookstore, just like when he taught us to read back then.\n　　How have you been lately? When will you come back to visit? We miss you very much."] = "Палик!\n\n　　Как ты поживаешь? На днях мы с Филлис наведались в наш городок Коносон.\nМистер Брэндон всё такой же: учит ребятишек читать в книжной лавке «Никель» — точно так же, как когда-то учил грамоте нас.\n　　Как твои дела? Когда выберешься проведать нас? Мы очень соскучились.",
     ["Warenly"] = "Варенли",
 }
