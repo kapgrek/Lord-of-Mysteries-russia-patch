@@ -302,6 +302,7 @@ return {
     ["没问题，依然年轻的女士们！"] = "Без проблем, дамы, вы все еще молоды!",
     ["请您放心，莱斯医生已经纠正了他，他很快就会刻苦学习掌握这些知识。"] = "Не волнуйтесь, доктор Лейс уже исправил его, и вскоре он будет усердно учиться и овладеет этими знаниями.",
     ["我被人推到了海里，又侥幸被浪冲回了岸边。"] = "Меня столкнули в море, но мне повезло — волны вынесли меня обратно на берег.",
+    ["这简直就是我……"] = "Это просто я……",
     ["In the name of the Goddess, spreading the light of compassion\n\n<Letter_Highlight>Food Supply</>\nBlack bread and pea soup\n\n<Letter_Highlight>Night Shelter</>\nHammocks or floor mats provided\n\n<Letter_Highlight>Job Opportunities</>\nSimple and easy manual labor\n\nBeds are limited, queuing is required, maximum stay of five days"] = "Именем Богини, озаряющей светом милосердия\n\n<Letter_Highlight>Раздача пищи</>\nЧерный хлеб и гороховый суп\n\n<Letter_Highlight>Ночной приют</>\nПредоставляются гамаки или матрасы на полу\n\n<Letter_Highlight>Возможности для работы</>\nПростой ручной труд\n\nКоличество мест ограничено, в порядке живой очереди, проживание не более пяти дней",
     ["如果所有计划都实现了，那才叫意外。"] = "Вот если бы все планы сбывались — это действительно стало бы неожиданностью.",
     ["Maritess"] = "Маритесс",

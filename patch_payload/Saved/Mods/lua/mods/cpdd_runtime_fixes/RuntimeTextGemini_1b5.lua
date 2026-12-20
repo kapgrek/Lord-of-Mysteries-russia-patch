@@ -301,6 +301,8 @@ return {
     ["老伙计，这酒怎么没味啊？"] = "Старый приятель, почему это вино совсем безвкусное?",
     ["那个家伙说过一句话。"] = "Тот тип кое-что сказал.",
     ["你会说话这事我都没惊讶。"] = "Меня даже не удивило, что ты умеешь говорить.",
+    ["这首曲子真美，我真没见过谁能把七弦琴弹得这么好听。"] = "Какая красивая мелодия! Никогда не видел, чтобы кто-то так прекрасно играл на цитре.",
+    ["左双人侧景镜头"] = "Левый боковой план с двумя людьми",
     ["Allen"] = "Аллен",
     ["The teacher is dead, and the workshop has closed down.\n	I can't make candles well, and I can't save the teacher.\n	The work at the sugar factory doesn't suit me; sugar is sweet, but the sugar factory is bitter.\n	I can't do anything well, and I can't save anyone.\n	\"Candle of Eternal Darkness, Indestructible Body\", <Letter_RedBig>please take away this useless person.</>"] = "　 умер, а мастерская разорилась.\n　 меня не получается делать свечи, и учителя я спасти не смог.\n　 на сахарном заводе мне не по плечу: сахар сладок, но от завода веет горечью.\n　 меня ничего не выходит, и спасти я никого не в силах.\n　　«Светоч вечной тьмы, нерушимая плоть», <Letter_RedBig>заберите же меня, никчемного человека.</>",
     ["玩家传送到位面"] = "Игрок телепортируется в самолет",

@@ -311,5 +311,7 @@ return {
     ["马上就要重新营业了，得把垃圾清理一下。"] = "Скоро снова откроемся, надо убрать мусор.",
     ["那么{{先生|女士}}，作为一名常常旅居的撰稿人，我很推荐你去一次。"] = "Тогда{{先生|女士}}, как автор, часто путешествующий, я очень рекомендую вам там побывать.",
     ["嗯，这件衣服倒是很不错。"] = "Да, эта одежда довольно хороша.",
+    ["新手调优6.战胜邪恶非凡者（狼人）"] = "Оптимизация для новичков 6. Победить злого Потустороннего (оборотня)",
+    ["夜幕降临。"] = "Опустилась ночь.",
     ["Go to specified Trigger location  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  Player creates public objects based on InstanceID list (does not take effect in open world)  Player creates public objects based on InstanceID list (does not take effect in open world)"] = "Перейти в указанное триггерное местоположение NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) Игрок создает общедоступные объекты на основе списка InstanceID (не действует в открытом мире) Игрок создает общедоступные объекты на основе списка InstanceID (не действует в открытом мире)",
 }

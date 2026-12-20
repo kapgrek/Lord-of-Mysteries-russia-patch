@@ -281,6 +281,8 @@ return {
     ["还是责任的鞭策更有效，你的选择比我想的冷酷。"] = "Похоже, кнут ответственности действует эффективнее. Ты оказался более безжалостным, чем я думал.",
     ["市政府的那位大人也太过分了，总是向我提出过分的要求。"] = "Этот господин из городской администрации слишком много себе позволяет, постоянно предъявляя мне чрезмерные требования.",
     ["算了吧，骑车一点都不淑女。"] = "Ну и ладно, езда на велосипеде совсем не женственна.",
+    ["休息好了吗？天已经黑了。"] = "Хорошо отдохнул? Уже стемнело.",
+    ["这都第几次了？他是在追求卢西娅吧？！"] = "Который это уже раз? Он ведь ухаживает за Люсией?!",
     ["Venus"] = "Венера·",
     ["Maisie"] = "Мэйси",
     ["\"I'm already a bit unable to distinguish, is what appears in my mind the knowledge that was infused, or my own hallucinations?\"\n        \"Some knowledge is gradually being lost, while other knowledge—perhaps hallucinations—is constantly being generated... Some cannot be described in words, exceeding ordinary human cognition, making me go mad just thinking about it; others are like personal experiences, echoing in my ears, surging in my dreams, until the world rots, they cannot be erased...\""] = "«Я уже с трудом различаю, что всплывает в моей голове: внушённые мне знания или мои собственные галлюцинации?»\n«Одни знания постепенно утекают, а другие, возможно галлюцинации, непрерывно возникают... Некоторые невозможно описать словами, они выходят за пределы человеческого понимания, и от одной мысли о них можно сойти с ума; другие же похожи на пережитое лично, они звучат в ушах, всплывают во снах и не сотрутся, даже когда мир сгниёт...»",

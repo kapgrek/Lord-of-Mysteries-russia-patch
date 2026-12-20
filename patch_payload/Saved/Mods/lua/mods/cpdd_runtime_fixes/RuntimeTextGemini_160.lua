@@ -330,6 +330,7 @@ return {
     ["托比·巴林雇人暗杀自己的兄弟？他们家关系很差吗？"] = "Тоби Бэринг нанял людей убить собственного брата? У них в семье такие плохие отношения?",
     ["先生，你不是迟到了，你是错过了。"] = "Сэр, вы не опоздали, вы всё пропустили.",
     ["现实线第八章-船上氛围明星"] = "Линия реальности, глава 8 — атмосфера на корабле: звезда",
+    ["愿我们于光中再会。"] = "Да встретимся мы вновь в свете.",
     ["Juliana"] = "Джулиана",
     ["向好友出售%d/50个最高收益率物产。"] = "Продавайте друзьям продукцию %d/50 с максимальной доходностью.",
     ["At 3:00 PM <InvHighlight>, the servant went to prepare afternoon tea. </>\nAround 3:10 PM <InvHighlight>, when the servant brought the tea to the bedroom door, he found that </>the door was locked. <InvHighlight>	</>After the servant knocked, he did not receive an immediate response. After some time, the Baron's voice came from inside the bedroom: \n“Don't come in.” <InvHighlight></>The servant did not enter the bedroom, but instead placed the tray \nat the door <InvHighlight>and left. </>"] = "В <InvHighlight>три часа дня</> слуга пошёл готовить послеобеденный чай.\nОколо <InvHighlight>трёх часов десяти минут</>, когда слуга принёс чай к двери спальни, он обнаружил, что <InvHighlight>дверь заперта.</>	\nПостучав в дверь, слуга не сразу получил ответ. Спустя некоторое время из спальни донёсся голос барона: <InvHighlight>«Не входи».</>\nСлуга не стал входить в спальню, а оставил поднос <InvHighlight>у двери</> и ушёл.",

@@ -294,5 +294,6 @@ return {
     ["玩家阿蒙近景"] = "Крупный план игрока Амона",
     ["我宣布——这位贵族老爷以三十万苏勒拍下了这件拍品！"] = "Объявляю: этот аристократ купил лот за триста тысяч суле!",
     ["我也是，我妈妈吓坏了。虽然后来搞清楚摔伤的不是我，她照样关了我三天。"] = "Я тоже, моя мама была напугана до смерти. Хотя потом выяснилось, что упал и получил травму не я, она всё равно заперла меня на три дня.",
+    ["一会儿干嘛呢？"] = "Чем займёмся?",
     ["\"For example—Ted, disguised as a tutor, called a professor, I don't know him, but I remember him... He is in my mind like a circling ghost... He was originally just a Primordial Moon believer being hunted, someone who was resurrected because of a strange gray fog, someone who was corrupted by the crimson and surrendered to the crimson... He walked among the nobles, using the lies of a benevolent mother and the truth of the world to bewitch those who had fallen into despair...\""] = "«Например, Тед, выдававший себя за домашнего учителя, которого называли профессором. Я его не знаю, но помню... Он в моей голове, как кружащий призрак... Сначала он был лишь верующим в Изначальную Луну, за которым охотились, человеком, воскресшим из-за странного серого тумана, человеком, заражённым алой скверной и покорившимся алому... Он бродил среди дворян и ложью о милосердной матери и истине мира соблазнял тех, кто впал в отчаяние...»",
 }
