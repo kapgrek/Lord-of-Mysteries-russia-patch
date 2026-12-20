@@ -303,5 +303,7 @@ return {
     ["威克尔：但我的手没有抖。"] = "Викер: Но моя рука не дрожала.",
     ["希克斯？……这是，怎么回事？"] = "Хикс?… Что здесь происходит?",
     ["获得30%的攻击和防御加成"] = "Получено усиление атаки и защиты на 30%.",
+    ["平静片刻之后，继续抽丝剥茧。"] = "После короткого затишья продолжить распутывать нити.",
+    ["使用后获得<Highlight>刺客上装</>"] = "После использования получает <Highlight>верх Убийцы</>.",
     ["Gather collection item with specified TemplateID  Player creates public objects based on InstanceID list (does not take effect in open world)  Player creates public objects based on InstanceID list (does not take effect in open world)"] = "Собрать элемент коллекции с указанным TemplateID. Игрок создает общедоступные объекты на основе списка InstanceID (не действует в открытом мире). Игрок создает общедоступные объекты на основе списка InstanceID (не действует в открытом мире).",
 }

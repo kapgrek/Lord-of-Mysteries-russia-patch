@@ -337,5 +337,8 @@ return {
     ["这简直就是神来之笔。"] = "Это просто божественное озарение.",
     ["这些定制的人偶能做得和真人一模一样吗？"] = "Эти заказные куклы могут быть точной копией настоящего человека?",
     ["激活5个共鸣时，全体攻击提高1.5%。"] = "При активации 5 резонансов атака всех повышается на 1.5%.",
+    ["灵巧。"] = "Ловкость.",
+    ["情绪撕裂第二段"] = "Вторая часть «Разрыва эмоций»",
+    ["烧火封路-占坑"] = "Поджечь костёр и перекрыть путь — занять место",
     ["Converse with NPC  Object plays specified dialogue content  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)  NPC destroys itself (cannot destroy players or public NPCs in the open world)"] = "Разговор с NPC Объект воспроизводит указанный контент диалога NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире) NPC уничтожает себя (не может уничтожать игроков или публичных NPC в открытом мире)",
 }
