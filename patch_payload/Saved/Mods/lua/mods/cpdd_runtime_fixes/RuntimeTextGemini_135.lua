@@ -325,6 +325,8 @@ return {
     ["血肉爆炸"] = "Взрыв плоти",
     ["召唤追踪眼球，碰触到目标后会造成大量伤害。"] = "Призывает следящий глаз, который при соприкосновении с целью наносит огромный урон.",
     ["致盲，造成的伤害降低"] = "Ослепление, снижение наносимого урона",
+    ["氛围男2"] = "Атмосфера — мужчина 2",
+    ["氛围女2"] = "Атмосфера — женщина 2",
     ["播放CutScene  延迟执行  玩家停止自己播放情绪音乐"] = "Воспроизвести CutScene, задержать выполнение, плеер перестает воспроизводить эмоциональную музыку",
     ["Abby"] = "Эбби",
     ["\"What is your relationship with Emperor Roselle?\"\n      Klein thought for a moment and sighed:\n      \"I suppose we are old friends.\"\n      After all, above that mysterious door of light, the cocoons corresponding to the two of them were either side-by-side or separated by only one obstacle, hanging together for hundreds or thousands of years.\n      This was the relationship on a realistic level, while on a psychological level, Klein, who had read so many of the Emperor's diaries, had long since subconsciously regarded him as a true fellow countryman, sharing the same emotional destination and identity recognition with him."] = "— Какие у вас отношения с императором Розелем?\nКлейн подумал и со вздохом ответил:\n— Можно сказать, старые друзья.\nВедь на той таинственной двери света их коконы, пусть и не на соседних «полках», разделяла лишь одна преграда, и они висели рядом сотни и тысячи лет.\nЭто отношения на уровне реальности, а на уровне души Клейн, прочитавший столько дневников императора, давно незаметно стал считать его настоящим земляком, с тем же эмоциональным прибежищем и тем же ощущением себя.",

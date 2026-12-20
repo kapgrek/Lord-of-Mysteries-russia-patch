@@ -323,6 +323,8 @@ return {
     ["开启后获得以下全部奖励：<Highlight>绑定金镑×400</>、<Highlight>金纺线×5</>、<Highlight>蓝山晶石×5</>、<Highlight>非凡物质×5</>、<Highlight>聚合因子×60</>。"] = "После открытия вы получите все следующие награды: <Highlight>привязанные Золотые фунты×400</>, <Highlight>золотая пряжа×5</>, <Highlight>кристаллы Голубой горы×5</>, <Highlight>потустороннее вещество×5</>, <Highlight>факторы агрегации×60</>.",
     ["PVE新手32"] = "PVE Новичок 32",
     ["PVE新手60"] = "PVE Новичок 60",
+    ["“男仆”"] = "«Слуга»",
+    ["歌女终于想要与自己的人格和解了"] = "Певица наконец захотела примириться со своими личностями",
     ["Odin"] = "Один",
     ["<Highlight> Craft: </> Friendly Spirit World Creature, the Meow Thief enlightened by the \"Orange Light\" \n (Actively wiggling) (Crawling brightly and moderately) (Advancing generously) \n (Floating with the wind) (Light-footed) (Bathing in sunlight)"] = "<Highlight>Качество изготовления: </>Дружелюбное существо из Мира Духов, кошачий воришка, озаренный «Оранжевым светом»\n(Активно извивается) (Светло и умеренно ползет) (Гордо шагает вперед)\n(Развевается по ветру) (Легкая поступь) (Купается в солнечных лучах)",
     ["Stormy"] = "бурный",
