@@ -1,4 +1,4 @@
-# VerifyBatch.ps1 - Validates translation batch integrity and engine safety
+﻿# VerifyBatch.ps1 - Validates translation batch integrity and engine safety
 param(
     [int]$Batch = 0, # 0 = all batches
     [string]$BatchesDir = '..\source\translation_batches'
@@ -29,6 +29,7 @@ $formulaRegex = [System.Text.RegularExpressions.Regex]::new('\{\*[a-z]+,[^}]*\}'
 # {{player.name}}: identifier, must stay verbatim; {{he|she}} (gender variants) is translated, only the count is checked
 $templateRegex = [System.Text.RegularExpressions.Regex]::new('\{\{[A-Za-z_][A-Za-z0-9_.]*\}\}', [System.Text.RegularExpressions.RegexOptions]::Compiled)
 $variantRegex = [System.Text.RegularExpressions.Regex]::new('\{\{[^}|]*\|[^}]*\}\}', [System.Text.RegularExpressions.RegexOptions]::Compiled)
+$sequentialParamRegex = [System.Text.RegularExpressions.Regex]::new('\*(?:id|\.[12]f|[dsf])\*{0,2}(?![A-Za-z0-9_.*-])', [System.Text.RegularExpressions.RegexOptions]::Compiled)
 $positionalRegex = [System.Text.RegularExpressions.Regex]::new('\{\d+\}', [System.Text.RegularExpressions.RegexOptions]::Compiled)
 $numberRegex = [System.Text.RegularExpressions.Regex]::new('\d+(?:\.\d+)?', [System.Text.RegularExpressions.RegexOptions]::Compiled)
 $dateRegex = [System.Text.RegularExpressions.Regex]::new('(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{2,4})(?![\d.])', [System.Text.RegularExpressions.RegexOptions]::Compiled)
@@ -222,6 +223,16 @@ foreach ($file in $files) {
         if ($starBrokenRegex.IsMatch($ru)) {
             Write-Host "  [ERR $fileName ID:$id] Broken CheckStar syntax found in Russian translation!" -ForegroundColor Red
             $fileErrors++
+        }
+
+        # TASK-065: AssembleDescString consumes * parameters left to right,
+        # including *id inside buffdisc(). Braced tips formulas have their own
+        # resolver and are excluded. Keep this a warning for legacy batches.
+        $refParams = @($sequentialParamRegex.Matches($formulaRegex.Replace($refText, '')) | ForEach-Object { $_.Value })
+        $ruParams = @($sequentialParamRegex.Matches($formulaRegex.Replace($ru, '')) | ForEach-Object { $_.Value })
+        if (($refParams -join '|') -cne ($ruParams -join '|')) {
+            Write-Host "  [WARN $fileName ID:$id] sequential_params: ref=$($refParams -join ','); ru=$($ruParams -join ','). Parameter order changes generated values and referenced IDs!" -ForegroundColor Yellow
+            $fileWarnings++
         }
 
         # 8. Formula macros {*d,...}, templates {{player.name}}, positional {0} must survive verbatim (TASK-012 A6)
