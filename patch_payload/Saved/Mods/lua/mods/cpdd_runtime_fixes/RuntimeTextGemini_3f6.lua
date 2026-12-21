@@ -272,7 +272,7 @@ return {
     ["Show camera of the corpse after entering the door"] = "После входа в дверь показать труп камерой",
     ["隐秘空间-昔影重现-传送"] = "Скрытое пространство - Возвращение теней прошлого - Телепорт",
     ["终末猎杀-草丛10逐簇隐匿07"] = "End Hunt - Bush 10 Cluster-by-Cluster Concealment 07",
-    ["终末猎杀草丛;草丛组18"] = "End-of-Days Hunt Thicket; Thicket Group 18",
+    ["终末猎杀草丛;草丛组18"] = "Кусты «Финальной охоты»; группа кустов 18",
     ["玄霜华冕"] = "Венец чёрного инея",
     ["Why does Fighting Evil play cards automatically?"] = "Почему в «Битве со злом» карты разыгрываются автоматически?",
     ["<HighLight>间隔对最远的敌方造成伤害</>"] = "<HighLight>Периодически наносит урон самому дальнему врагу</>",

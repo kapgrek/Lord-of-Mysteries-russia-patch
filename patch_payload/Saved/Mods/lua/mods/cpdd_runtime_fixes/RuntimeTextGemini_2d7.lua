@@ -284,6 +284,8 @@ return {
     ["Wait, has Finch already left?"] = "Эй, Финч уже ушёл?",
     ["【普通】童话故事-苹果骑士-冲锋分散圈选没被点名的玩家"] = "[Normal] Fairy Tale - Apple Knight - Charge dispersion circle selection for players not marked",
     ["你对任何目标造成治疗的同时也会治疗愈心目标。"] = "Когда вы исцеляете любую цель, вы также исцеляете цель исцеления сердца.",
+    ["End-of-Days Hunt Thicket; Thicket Group 05"] = "Кусты «Финальной охоты»; группа кустов 05",
+    ["End-of-Days Hunt Thicket; Thicket Group 11"] = "Кусты «Финальной охоты»; группа кустов 11",
     ["反春天"] = "Антивесна",
     ["备战区自动整理"] = "Автосортировка зоны подготовки",
     ["Fighting Evil cross-server participation is temporarily disabled; please try again later."] = "Участие между серверами в «Борьбе со злом» временно отключено, повторите попытку позже",

@@ -318,7 +318,7 @@ return {
     ["It's the same this time; many people have volunteered to help with the chores, so you just need to focus on dealing with the enemies."] = "И в этот раз так же: многие сами пришли помочь с мелкими делами, а ты сосредоточься на врагах.",
     ["After landing a critical hit, Damage Increased by <HighLight>8%</>, Continuous for <HighLight>5</> seconds, stacking up to <HighLight>4</> times."] = "После критического удара урон повышается на <HighLight>8%</> на <HighLight>5</> сек., суммируется до <HighLight>4</> раз.",
     ["麦尼"] = "Мэни",
-    ["终末猎杀草丛;草丛组11"] = "End-of-Days Hunt Thicket; Thicket Group 11",
+    ["终末猎杀草丛;草丛组11"] = "Кусты «Финальной охоты»; группа кустов 11",
     ["Base Attributes: Critical Rate +25%, Attack +40%"] = "Базовые характеристики: шанс крита +25%, атака +40%",
     ["目标获得0.5秒霸体。"] = "Цель получает суперброню на 0.5 сек.",
     ["第二赛季第49天"] = "Сезон 2, день 49",

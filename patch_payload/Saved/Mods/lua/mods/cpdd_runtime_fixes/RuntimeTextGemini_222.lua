@@ -292,7 +292,7 @@ return {
     ["Leave with Rebecca <h>now</>."] = "<h>Уйдите</> с Ребеккой",
     ["这是总部给的调查报告，你可以先看看。"] = "Это отчёт о расследовании от штаб-квартиры, можешь пока ознакомиться.",
     ["Golden Toilet (Replica)"] = "Золотой унитаз (копия)",
-    ["终末猎杀草丛;草丛组23"] = "End-of-Days Hunt Thicket; Thicket Group 23",
+    ["终末猎杀草丛;草丛组23"] = "Кусты «Финальной охоты»; группа кустов 23",
     ["黑夜女神专属装备：目标生命值每10%增伤"] = "Эксклюзивное снаряжение Богини Вечной Ночи: урон растёт за каждые 10% ОЗ цели",
     ["Tarot Club Audrey Hall Tarot 8"] = "Таро: Одри Холл, Таро 8",
     ["Opening this has a high probability of obtaining <Highlight>20</> tributary crystals, a certain probability of obtaining <Highlight>50</> tributary crystals, a lower probability of obtaining <Highlight>250</> tributary crystals, and an extremely low probability of obtaining <Highlight>750</> tributary crystals."] = "После открытия с высоким шансом можно получить <Highlight>20</> кристаллов притока, с некоторым шансом — <Highlight>50</> кристаллов притока, с низким шансом — <Highlight>250</> кристаллов притока, с крайне низким шансом — <Highlight>750</> кристаллов притока.",

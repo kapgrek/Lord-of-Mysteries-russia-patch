@@ -291,6 +291,8 @@ return {
     ["Congratulations, you have just joined the Amon Family."] = "Поздравляю, вы только что вступили в семью Амона.",
     ["Final Hunt Bush Invisibility; Bush Group 03"] = "«Финальная охота»: невидимость в траве; группа травы 03",
     ["Bat Wings"] = "Крылья летучей мыши",
+    ["End-of-Days Hunt Thicket; Thicket Group 06"] = "Кусты «Финальной охоты»; группа кустов 06",
+    ["End-of-Days Hunt Thicket; Thicket Group 14"] = "Кусты «Финальной охоты»; группа кустов 14",
     ["Summon [Moon Corruption] to assist in battle; the star level increases with the tier.\n\n[May Manor] (7): The probability of [May Manor] pieces in the Chamber of Commerce changes to [Special Selection · May Manor].\n<HighLight> [Special Selection · May Manor] </> : Provides an additional 1 layer of [May Manor] Resonance. A maximum of 2 [Special Selection] pieces can exist at the same time."] = "Призывает 【Лунное осквернение】 для помощи в бою, звёздность растёт с уровнем.\n\n【Поместье Мэй】(7): шанс появления фигур 【Поместье Мэй】 в торговой палате заменяется на 【Избранный·Поместье Мэй】.\n<HighLight>【Избранный·Поместье Мэй】</>: дополнительно даёт 1 уровень резонанса 【Поместье Мэй】. Одновременно может быть не более 2 фигур 【Избранный】.",
     ["罗塞尔Boss终局-自清洁程序-密码台2-三阶段"] = "Финал босса Розеля - Программа самоочистки - Шифровальный пульт 2 - Третья стадия",
     ["—技能_幻影_重剑_南北_逆时针"] = "—Навык_Фантом_Двуручный меч_Север-юг_Против часовой",

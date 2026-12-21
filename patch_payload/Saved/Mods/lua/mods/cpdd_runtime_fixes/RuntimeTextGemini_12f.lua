@@ -292,6 +292,7 @@ return {
     ["随机获得<HighLight>1个3星1费棋子</>，并获得<HighLight>7/11金币</>。"] = "Вы получаете <HighLight>1 случайную 3-звёздную фигуру стоимостью 1</> и <HighLight>7/11 монет</>.",
     ["双生余烬镭射判定区域-385"] = "Twin Embers Laser Hitbox-385",
     ["终末猎杀-草丛17逐簇隐匿07"] = "Final Hunt-Bush 17 Cluster-by-Cluster Concealment 07",
+    ["End-of-Days Hunt Thicket; Thicket Group 23"] = "Кусты «Финальной охоты»; группа кустов 23",
     ["德普"] = "Депп",
     ["底分倍率"] = "Множитель базовых очков",
     ["How to chat with fellow players in Fighting Evil"] = "Как общаться с соперниками в «Битве со злом»?",
